@@ -1,0 +1,103 @@
+name: Sentinel OS · 100-Play Tape Cron
+
+on:
+  schedule:
+    - cron: '45 13,14 * * 1-5'   # 9:45 AM ET  (Market Open)
+    - cron: '30 16,17 * * 1-5'   # 12:30 PM ET (Midday)
+    - cron: '25 20,21 * * 1-5'   # 4:25 PM ET  (Official Close Settled)
+    - cron: '5 0,1 * * 2-6'      # 8:05 PM ET  (After-Hours EXT Close)
+  workflow_dispatch:
+    inputs:
+      commit_to_supabase:
+        description: 'Push quotes & news to Supabase?'
+        type: boolean
+        default: true
+      skip_graham:
+        description: 'Fast run (skip Graham EPS refresh)?'
+        type: boolean
+        default: false
+      hist_mode:
+        description: 'HIST lookback anchor'
+        type: choice
+        options:
+          - trading
+          - calendar
+        default: trading
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sentinel-tape-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-100-plays:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check ET Market Window Gate (DST-Safe)
+        id: gate
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_sync=true" >> "$GITHUB_OUTPUT"
+            echo "fast_mode=${{ inputs.skip_graham }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ET_HM=$(TZ="America/New_York" date +"%H:%M")
+          echo "Current New York time: $ET_HM"
+          case "$ET_HM" in
+            09:4*|09:5*|10:0*)
+              echo "run_sync=true" >> "$GITHUB_OUTPUT"
+              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
+            12:2*|12:3*|12:4*|12:5*)
+              echo "run_sync=true" >> "$GITHUB_OUTPUT"
+              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
+            16:2*|16:3*|16:4*|16:5*)
+              echo "run_sync=true" >> "$GITHUB_OUTPUT"
+              echo "fast_mode=false" >> "$GITHUB_OUTPUT" ;;
+            20:0*|20:1*|20:2*)
+              echo "run_sync=true" >> "$GITHUB_OUTPUT"
+              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "run_sync=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Checkout Repository
+        if: steps.gate.outputs.run_sync == 'true'
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        if: steps.gate.outputs.run_sync == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        if: steps.gate.outputs.run_sync == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Run Schwab-Aligned 100-Play Tape & News Sync
+        if: steps.gate.outputs.run_sync == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          FLAGS="--roster index.html --hist-mode ${{ inputs.hist_mode || 'trading' }}"
+          if [ "${{ steps.gate.outputs.fast_mode }}" = "true" ]; then
+            FLAGS="$FLAGS --skip-graham"
+          fi
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && [ "${{ inputs.commit_to_supabase || 'true' }}" = "true" ]; then
+            FLAGS="$FLAGS --commit"
+          fi
+          python cli/update_100_plays.py $FLAGS
+
+      - name: Commit backups/verified_tape.json Snapshot
+        if: steps.gate.outputs.run_sync == 'true'
+        run: |
+          git config user.name "Sentinel OS Bot"
+          git config user.email "sentinel-bot@users.noreply.github.com"
+          git add backups/verified_tape.json
+          git diff --staged --quiet || git commit -m "chore(tape): sync 100 plays & news [skip ci]"
+          git push
