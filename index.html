@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Wall St Equalizer · Sentinel OS (WEB v2.1.4)</title>
+  <style>
+    :root {
+      --bg: #050a14;
+      --bg-card: #0c1528;
+      --bg-elev: #111e38;
+      --border: #1e3154;
+      --border-soft: rgba(56, 189, 248, 0.22);
+      --text: #eaf2ff;
+      --muted: #8ea4c8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --gold: #fbbf24;
+      --font: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at top center, #0d1b36 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* App Shell */
+    .shell { max-width: 1180px; margin: 0 auto; padding: 10px 12px 72px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(12, 21, 40, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 8px 10px; position: sticky; top: 8px; z-index: 40;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-elev);
+      color: var(--text); font-size: 16px; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .icon-btn:hover { border-color: var(--cyan); }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #fff; font-weight: 800; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .tier-select {
+      background: #091326; color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+      max-width: 152px; outline: none;
+    }
+    .ez-btn {
+      border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800;
+      border: 1px solid rgba(45, 212, 191, 0.55); background: rgba(13, 148, 136, 0.18);
+      color: #5eead4; flex-shrink: 0;
+    }
+    .ez-btn.active { background: #14b8a6; color: #04131c; border-color: #5eead4; }
+    .nav-pill-btn {
+      border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .nav-pill-btn:hover { border-color: var(--cyan); }
+
+    /* 4-State Live Feed Telemetry Bar */
+    .telemetry-bar {
+      margin-top: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--bg-card);
+    }
+    .feed-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.02em; border: 1px solid transparent; cursor: pointer;
+    }
+    .feed-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .feed-live {
+      background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.65);
+      color: #6ee7b7; box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+    }
+    .feed-live .feed-dot { background: #10b981; animation: pulseDot 1.5s infinite; }
+    .feed-eod {
+      background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+    .feed-eod .feed-dot { background: #38bdf8; }
+    .feed-qa {
+      background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.6);
+      color: #fcd34d;
+    }
+    .feed-qa .feed-dot { background: #f59e0b; }
+    .feed-offline {
+      background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+    }
+    .feed-offline .feed-dot { background: #f43f5e; }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .telemetry-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+    }
+    .mini-btn:hover { border-color: var(--cyan); }
+    .mini-btn.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+    .mini-btn.cyan { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; }
+    .mini-btn.emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+    .mini-btn.rose { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af; }
+
+    /* Hub Tabs */
+    .tab-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 6px;
+      scrollbar-width: none;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--muted);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff; border-color: #7dd3fc;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.28);
+    }
+
+    /* Cards & Banners */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-top: 10px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .eyebrow {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--cyan);
+    }
+    .card-title { margin: 2px 0 0; font-size: 18px; font-weight: 800; }
+    .offline-banner {
+      background: rgba(245, 158, 11, 0.11); border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 14px; padding: 12px 14px; margin-top: 10px;
+      color: #fde68a; font-size: 13px; line-height: 1.45;
+    }
+    .offline-banner .cta-row { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b101d;
+      border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 800;
+    }
+    .btn-blue {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
+      border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 800;
+    }
+
+    /* High-Density Playbook Table */
+    .table-wrap { overflow-x: auto; margin-top: 8px; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+    thead th {
+      background: #0a1326; color: var(--muted); font-weight: 800; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.04em; padding: 9px 8px;
+      text-align: left; border-bottom: 1px solid var(--border); position: sticky; top: 0;
+    }
+    tbody td { padding: 9px 8px; border-bottom: 1px solid rgba(30, 49, 84, 0.65); vertical-align: middle; }
+    tbody tr { transition: background 0.15s; cursor: pointer; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+    .tkr-chip { font-weight: 800; color: #fff; font-size: 13px; }
+    .act-badge {
+      display: inline-block; padding: 3px 7px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.03em;
+    }
+    .act-strike { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .act-15d { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .act-hold { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .pos { color: #34d399; font-weight: 700; }
+    .neg { color: #fb7185; font-weight: 700; }
+    .muted { color: var(--muted); }
+    .blurred-row td { filter: blur(4px); user-select: none; pointer-events: none; opacity: 0.55; }
+
+    /* Filters */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+    .input-ctrl {
+      background: #081122; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; outline: none;
+    }
+    .input-ctrl:focus { border-color: var(--cyan); }
+    .chip-btn {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: #0a1428; color: var(--muted);
+    }
+    .chip-btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: #e0f2fe; }
+
+    /* News Cards */
+    .bullhorn-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(234, 88, 12, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.48); border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .news-card {
+      background: #091326; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .news-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; flex-wrap: wrap; }
+    .peer-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .peer-pill {
+      padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.12); color: #bae6fd;
+    }
+
+    /* Canvas Wrapper */
+    .canvas-box {
+      background: #060d1c; border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; margin-top: 10px; width: 100%;
+    }
+    canvas { width: 100%; display: block; border-radius: 8px; }
+
+    /* MHI Gauge & Pillars */
+    .mhi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .pillar-card { background: #091326; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .bar-track { height: 8px; background: #14223d; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #10b981); }
+
+    /* Lightning Round */
+    .lr-card {
+      background: #091326; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-top: 10px;
+    }
+    .lr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .lr-choice {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f1b33; color: var(--text); font-weight: 800; font-size: 13px;
+    }
+    .lr-choice.sel-bull { background: rgba(16, 185, 129, 0.25); border-color: #10b981; color: #6ee7b7; }
+    .lr-choice.sel-bear { background: rgba(244, 63, 94, 0.25); border-color: #f43f5e; color: #fda4af; }
+
+    /* Landing View */
+    .hero {
+      text-align: center; padding: 28px 16px; border-radius: 20px;
+      background: linear-gradient(160deg, rgba(14, 165, 233, 0.14), rgba(12, 21, 40, 0.96) 60%);
+      border: 1px solid var(--border-soft); margin-top: 12px;
+    }
+    .hero h1 { margin: 8px 0; font-size: clamp(24px, 5vw, 38px); line-height: 1.12; }
+    .hero p { color: var(--muted); max-width: 680px; margin: 10px auto 18px; font-size: 14px; line-height: 1.5; }
+    .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 14px; }
+    .tier-card {
+      background: #091326; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; text-align: left;
+    }
+
+    /* Modals & Drawer */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 15, 0.8);
+      backdrop-filter: blur(6px); z-index: 80; display: none;
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: #0b1427; border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 16px; position: relative;
+    }
+    .drawer-backdrop { justify-content: flex-start; padding: 0; }
+    .drawer {
+      width: min(330px, 86vw); height: 100vh; max-height: 100vh;
+      border-radius: 0 18px 18px 0; padding: 18px 14px;
+    }
+    .drawer-item {
+      width: 100%; text-align: left; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: #0f1b33; color: var(--text);
+      font-size: 13px; font-weight: 700; margin-top: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-item:hover { border-color: var(--cyan); }
+
+    /* 3D Flip Card */
+    .flip-scene { perspective: 1200px; width: 100%; }
+    .flip-inner {
+      position: relative; width: 100%; transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .flip-inner.flipped { transform: rotateY(180deg); }
+    .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-back {
+      position: absolute; inset: 0; transform: rotateY(180deg);
+      background: #0b1427; overflow-y: auto;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .stat-box {
+      background: #091326; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; text-align: center;
+    }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-val { font-size: 14px; font-weight: 800; margin-top: 3px; }
+
+    /* Read-Only Mock L0 Snapshot Frame */
+    .snapshot-frame {
+      pointer-events: none; user-select: none;
+      background: #071020; border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px; padding: 14px; margin-top: 10px;
+    }
+
+    .hidden { display: none !important; }
+    .footer-bar {
+      margin-top: 16px; padding: 12px; border-radius: 14px;
+      border: 1px solid var(--border); background: #091326;
+      font-size: 11px; color: var(--muted); line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- BLOCK 1: STICKY TOP HEADER -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="btnOpenDrawer" aria-label="Menu">☰</button>
+        <div class="brand-mark">W</div>
+        <select id="tierSwitcher" class="tier-select" aria-label="Active Pilot Tier">
+          <option value="L1">✓ @pilot · L1 Copper (12)</option>
+          <option value="L2">✓ @pilot · L2 Silver (25)</option>
+          <option value="L3">✓ @pilot · L3 Gold (45)</option>
+          <option value="L4">✓ @pilot · L4 Platinum (70)</option>
+          <option value="L5">✓ @pilot · L5 Apex (100)</option>
+          <option value="L0">🧪 Demo L0 Sandbox</option>
+        </select>
+      </div>
+      <div class="topbar-right">
+        <button id="btnEzToggle" class="ez-btn" title="Toggle Plain-English EZ Mode">EZ</button>
+        <button id="btnViewToggle" class="nav-pill-btn">← Landing</button>
+      </div>
+    </header>
+
+    <!-- BLOCK 2: PROMINENT 4-STATE LIVE FEED TELEMETRY BAR -->
+    <div id="telemetryBar" class="telemetry-bar">
+      <button id="liveFeedPill" class="feed-pill feed-offline" title="Open Admin & Live Supabase Console">
+        <span class="feed-dot"></span>
+        <span id="liveFeedLabel">LIVE FEED · OFFLINE</span>
+      </button>
+      <div class="telemetry-actions">
+        <span id="telemetryMeta" class="muted" style="font-size:11px;">No verified tape cached</span>
+        <button id="btnRefreshTape" class="mini-btn cyan">🔄 Refresh Tape</button>
+        <button id="btnOpenAdminTop" class="mini-btn amber">🛡️ Admin & Live Supabase</button>
+      </div>
+    </div>
+
+    <!-- LANDING VIEW -->
+    <section id="landingView" class="hidden">
+      <div class="hero">
+        <div class="eyebrow">THE WALL ST EQUALIZER · SENTINEL OS (WEB v2.1.4)</div>
+        <h1>Schwab-Aligned Tape Intelligence.<br/>Zero Mock Data on Paid Tiers.</h1>
+        <p>Built for disciplined retail investors and active traders. Strict tier-scoped playbooks, 6-Day Bullhorn news radar, same-sector peer telemetry, and all-weather v4.0 MHI regime awareness.</p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button id="btnEnterHub" class="btn-blue">Enter Member Hub →</button>
+          <button id="btnOpenNewsSnapshotHero" class="mini-btn cyan" style="padding:9px 14px; font-size:13px;">📰 Preview Mock L0 News Snapshot</button>
+        </div>
+        <div class="tier-grid">
+          <div class="tier-card"><div class="eyebrow">L1 · Copper</div><strong>12 Core Plays</strong><div class="muted" style="font-size:12px;margin-top:4px;">High-conviction leaders + live official close cache.</div></div>
+          <div class="tier-card"><div class="eyebrow">L2 · Silver</div><strong>25 Plays</strong><div class="muted" style="font-size:12px;margin-top:4px;">Expanded sector rotation + Tkr. Movers 45D.</div></div>
+          <div class="tier-card"><div class="eyebrow">L3 · Gold</div><strong>45 Plays</strong><div class="muted" style="font-size:12px;margin-top:4px;">Full Bullhorn News Radar + defensive ETFs.</div></div>
+          <div class="tier-card"><div class="eyebrow">L4 · Platinum</div><strong>70 Plays</strong><div class="muted" style="font-size:12px;margin-top:4px;">3X Core Trend Shield + Niche Tactical coverage.</div></div>
+          <div class="tier-card"><div class="eyebrow">L5 · Apex & Celestial</div><strong>Full 100 Plays</strong><div class="muted" style="font-size:12px;margin-top:4px;">Element 115, Apophis & Halley's Comet full deck.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBER HUB VIEW -->
+    <main id="hubView">
+      <nav class="tab-strip" id="tabStrip">
+        <button class="tab-btn active" data-tab="playbook" id="tabBtnPlaybook">📊 Playbook (12)</button>
+        <button class="tab-btn" data-tab="news">📰 News & Bullhorn</button>
+        <button class="tab-btn" data-tab="movers">🚀 Tkr. Movers</button>
+        <button class="tab-btn" data-tab="mhi">🩺 v4.0 MHI</button>
+        <button class="tab-btn" data-tab="lightning">⚡ Lightning Round</button>
+        <button class="tab-btn" data-tab="paper">🧪 23/7 Paper Trade</button>
+        <button class="tab-btn" data-tab="profile">👤 Profile</button>
+      </nav>
+
+      <!-- PAID TIER OFFLINE SAFEGUARD BANNER -->
+      <div id="paidOfflineBanner" class="offline-banner hidden">
+        <strong>⚠️ LIVE TAPE OFFLINE</strong> — Paid Tiers never display fake prices or fake news. Connect Supabase or import <code>verified_tape.json</code> in Admin (or run a 1-tap QA test load).
+        <div class="cta-row">
+          <button id="btnBannerAdmin" class="btn-primary">🛡️ Admin & Live Supabase</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: PLAYBOOK -->
+      <section id="panel-playbook" class="card">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow" id="pbEyebrow">TIER-SCOPED ACTIVE PLAYBOOK</div>
+            <h2 class="card-title" id="pbTitle">📊 Playbook · L1 Copper (12 Plays)</h2>
+          </div>
+          <span id="pbFeedBadge" class="feed-pill feed-offline" style="font-size:11px;padding:4px 10px;">
+            <span class="feed-dot"></span><span>OFFLINE</span>
+          </span>
+        </div>
+        <div class="filter-row">
+          <input id="pbSearch" class="input-ctrl" placeholder="Search ticker or sector..." style="min-width:170px; flex:1;" />
+          <select id="pbSectorFilter" class="input-ctrl"><option value="ALL">All Sectors</option></select>
+          <select id="pbActionFilter" class="input-ctrl">
+            <option value="ALL">All Actions</option>
+            <option value="STRIKE">STRIKE</option>
+            <option value="1-5D">1-5D</option>
+            <option value="HOLD">HOLD</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Intel</th>
+                <th>Hist (45·30·5·1D)</th>
+                <th>Action</th>
+                <th>TKR💲Rank</th>
+                <th>📣D</th>
+                <th>RVOL</th>
+                <th>Price (ZGAP%) // EXT</th>
+                <th>Graham</th>
+              </tr>
+            </thead>
+            <tbody id="playbookBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: NEWS & BULLHORN -->
+      <section id="panel-news" class="card hidden">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow">TIER-SCOPED CATALYST & PEER WIRE</div>
+            <h2 class="card-title">📰 News & 📣 6-Day Bullhorn</h2>
+          </div>
+          <span id="newsCountPill" class="chip-btn">0 Headlines</span>
+        </div>
+        <div id="bullhornRadar" class="bullhorn-box"></div>
+        <div class="filter-row">
+          <button class="chip-btn active" data-newsfilter="ALL">All</button>
+          <button class="chip-btn" data-newsfilter="BULLHORN">📣 Bullhorn Only</button>
+          <button class="chip-btn" data-newsfilter="SEC">🚨 SEC 13D/14D</button>
+          <select id="newsSectorFilter" class="input-ctrl"><option value="ALL">All Sectors</option></select>
+          <input id="newsSearch" class="input-ctrl" placeholder="Filter ticker or headline..." style="flex:1; min-width:150px;" />
+        </div>
+        <div id="newsFeedContainer" class="news-grid"></div>
+      </section>
+
+      <!-- TAB 3: TKR. MOVERS -->
+      <section id="panel-movers" class="card hidden">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow" id="moversEyebrow">TIER-SCOPED MOMENTUM (12 PLAYS)</div>
+            <h2 class="card-title" id="moversTitle">🚀 Tkr. Movers · 45D</h2>
+          </div>
+          <span id="moversFeedBadge" class="feed-pill feed-offline" style="font-size:11px;padding:4px 10px;">
+            <span class="feed-dot"></span><span>OFFLINE</span>
+          </span>
+        </div>
+        <div class="filter-row">
+          <button class="chip-btn" data-horizon="h1">1D</button>
+          <button class="chip-btn" data-horizon="h5">5D</button>
+          <button class="chip-btn" data-horizon="h30">30D</button>
+          <button class="chip-btn active" data-horizon="h45">45D</button>
+        </div>
+        <div class="canvas-box">
+          <canvas id="moversCanvas" height="330"></canvas>
+        </div>
+      </section>
+
+      <!-- TAB 4: v4.0 MHI -->
+      <section id="panel-mhi" class="card hidden">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow">MONOTONIC 0–1,500 ALL-WEATHER REGIME ENGINE</div>
+            <h2 class="card-title">🩺 v4.0 Market Health Indicator (MHI)</h2>
+          </div>
+          <span class="act-badge act-15d" style="font-size:12px; padding:5px 10px;">CALIBRATION READY · 3-SLEEVE DEFENSE</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">MHI Target Band</div><div class="stat-val" style="color:var(--cyan);">700 – 999</div><div class="muted" style="font-size:11px;">Scale-In / Tactical</div></div>
+          <div class="stat-box"><div class="stat-label">🪏 PB Load Override</div><div class="stat-val" style="color:var(--emerald);">STANDBY</div><div class="muted" style="font-size:11px;">Fires &lt;550 + VIX Roll</div></div>
+          <div class="stat-box"><div class="stat-label">War Trade (GPR)</div><div class="stat-val" style="color:var(--amber);">WATCH</div><div class="muted" style="font-size:11px;">Trigger: GPR &gt; 220</div></div>
+        </div>
+        <div class="mhi-grid">
+          <div class="pillar-card"><div class="eyebrow">Pillar 1 · Max 450</div><strong>Index Trend & Price Structure</strong><div class="muted" style="font-size:12px;">SPX & NDX vs 21-EMA, 50-SMA, 200-SMA</div><div class="bar-track"><div class="bar-fill" style="width:68%;"></div></div></div>
+          <div class="pillar-card"><div class="eyebrow">Pillar 2 · Max 300</div><strong>Volatility & Term Structure</strong><div class="muted" style="font-size:12px;">VIX Level + VIX/VIX3M Contango Ratio</div><div class="bar-track"><div class="bar-fill" style="width:54%;"></div></div></div>
+          <div class="pillar-card"><div class="eyebrow">Pillar 3 · Max 300</div><strong>Breadth & Leadership Rotation</strong><div class="muted" style="font-size:12px;">SOX/SPX, IWM/SPY, XLY/XLP, Sectors &gt;50D</div><div class="bar-track"><div class="bar-fill" style="width:61%;"></div></div></div>
+          <div class="pillar-card"><div class="eyebrow">Pillar 4 · Max 250</div><strong>Credit & Rate Stress</strong><div class="muted" style="font-size:12px;">HY OAS (BAMLH0A0HYM2) + 10Y / FRED DAAA</div><div class="bar-track"><div class="bar-fill" style="width:72%;"></div></div></div>
+          <div class="pillar-card"><div class="eyebrow">Pillar 5 · Max 200</div><strong>Tape Momentum & Thrust</strong><div class="muted" style="font-size:12px;">20D/5D ROC + Up/Down Volume Thrust</div><div class="bar-track"><div class="bar-fill" style="width:58%;"></div></div></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: LIGHTNING ROUND -->
+      <section id="panel-lightning" class="card hidden">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow">DAILY 3-PLAY CHALLENGE</div>
+            <h2 class="card-title">⚡ Lightning Round</h2>
+          </div>
+          <span id="lrSelectedPill" class="chip-btn">0 / 3 Selected</span>
+        </div>
+        <div id="lrContainer"></div>
+        <div id="lrActionRow" style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;"></div>
+        <div id="lrReceipt" class="hidden" style="margin-top:12px;"></div>
+      </section>
+
+      <!-- TAB 6: 23/7 PAPER TRADE -->
+      <section id="panel-paper" class="card hidden">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow">TIER-SCOPED PRACTICE BLOTTER</div>
+            <h2 class="card-title">🧪 23/7 Paper Trade</h2>
+          </div>
+          <button id="btnClearPaper" class="mini-btn rose">Clear Blotter</button>
+        </div>
+        <div class="filter-row">
+          <select id="paperTickerSelect" class="input-ctrl" style="min-width:160px;"></select>
+          <select id="paperSideSelect" class="input-ctrl"><option value="BUY">BUY (Long)</option><option value="SHORT">SHORT / Hedge</option></select>
+          <input id="paperQtyInput" type="number" min="1" value="10" class="input-ctrl" style="width:90px;" />
+          <button id="btnAddPaperTrade" class="btn-blue">Log Paper Order</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Side</th><th>Ticker</th><th>Qty</th><th>Ref Price</th><th>Feed State</th></tr></thead>
+            <tbody id="paperBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 7: PROFILE -->
+      <section id="panel-profile" class="card hidden">
+        <div class="eyebrow">SUBSCRIBER PROFILE & PUBLISHER COMPLIANCE</div>
+        <h2 class="card-title">👤 Pilot Account & 8-Tier Lineup</h2>
+        <p class="muted" style="font-size:13px; line-height:1.5;">
+          Active Framework: <strong>The Wall St Equalizer · Sentinel OS (WEB v2.1.4)</strong>.<br/>
+          8-Tier Lineup: <strong>Copper (L1)</strong> · <strong>Silver (L2)</strong> · <strong>Gold (L3)</strong> · <strong>Platinum (L4)</strong> · <strong>Apex (L5)</strong> + Celestial Sleeves (<strong>Element 115</strong>, <strong>Apophis</strong>, <strong>Halley's Comet</strong>).
+        </p>
+        <div class="pillar-card" style="margin-top:10px; font-size:12px; color:var(--muted); line-height:1.5;">
+          <strong style="color:var(--text);">Exempt Software Publisher Notice:</strong> The Wall St Equalizer publishes impersonal market data, quantitative screens, and educational regime metrics for general subscriber distribution. It does not provide personalized investment advice or execute trades. Leveraged inverse (`-3X`) and volatility (`UVXY`) ETFs carry daily reset and contango decay risks.
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        <strong>Sentinel OS Footer · WEB v2.1.4</strong> — Pipeline Integrity: <span id="footerIntegrity">100/100 Cards Same-Sector Verified · 0 Cross-Leaks</span> | Official Close Cache Key: <code>wse_verified_eod_cache_v1</code> | Exempt Software Publisher Mode
+      </footer>
+    </main>
+  </div>
+
+  <!-- NAVIGATION DRAWER -->
+  <div id="drawerBackdrop" class="backdrop drawer-backdrop">
+    <div class="modal drawer">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div><div class="eyebrow">SENTINEL OS v2.1.4</div><strong>Navigation & Tools</strong></div>
+        <button class="icon-btn" id="btnCloseDrawer">✕</button>
+      </div>
+      <button class="drawer-item" id="drwHub"><span>📊 Member Hub</span><span>→</span></button>
+      <button class="drawer-item" id="drwLanding"><span>🏠 Landing Page</span><span>→</span></button>
+      <button class="drawer-item" id="drwNewsSnap"><span>📰 News & Associated Peers (Mock L0)</span><span>Preview</span></button>
+      <button class="drawer-item" id="drwAdmin" style="border-color:rgba(245,158,11,0.55); color:#fcd34d;"><span>🛡️ Admin & Live Supabase</span><span>Setup</span></button>
+    </div>
+  </div>
+
+  <!-- READ-ONLY MOCK L0 NEWS SNAPSHOT MODAL -->
+  <div id="newsSnapshotBackdrop" class="backdrop">
+    <div class="modal">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div>
+          <span class="act-badge act-15d">SNAPSHOT · MOCK L0 DATA · READ-ONLY</span>
+          <h3 style="margin:6px 0 0;">📰 News & Associated Peers</h3>
+        </div>
+        <button class="icon-btn" id="btnCloseNewsSnapshot">✕</button>
+      </div>
+      <div class="snapshot-frame">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:11px; color:var(--muted);">●● READ-ONLY MOCK L0</span>
+          <span class="act-badge act-strike">SEC 13D/14D: Clear</span>
+        </div>
+        <div class="news-card" style="background:#0a152b;">
+          <div class="news-meta">
+            <span class="act-badge act-hold">📣 [Tu] 6-Day Bullhorn</span>
+            <span class="muted">2h ago · Wire</span>
+          </div>
+          <strong>L0-ACME (Mock L0 Ocean) — Grid Pilot Announced</strong>
+          <div class="muted" style="font-size:12px;">Fictional L0 sandbox release illustrating how Sentinel OS pairs a Bullhorn catalyst with same-sector peer sympathy moves.</div>
+        </div>
+        <div class="news-card" style="background:#0a152b; margin-top:10px;">
+          <div class="news-meta">
+            <strong>L0-NOVA · Same-Sector Peer</strong>
+            <span class="pos">Sympathy Lift</span>
+          </div>
+          <div style="font-size:12px;"><span class="pos">1D +1.1%</span> · <span class="pos">5D +2.4%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN & LIVE SUPABASE CONSOLE MODAL -->
+  <div id="adminBackdrop" class="backdrop">
+    <div class="modal">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div class="eyebrow">SENTINEL OS · DATA STREAM CONTROL</div>
+          <h3 style="margin:4px 0 0;">🛡️ Admin & Live Supabase</h3>
+        </div>
+        <button class="icon-btn" id="btnCloseAdmin">✕</button>
+      </div>
+
+      <div class="pillar-card" style="margin-top:12px;">
+        <div class="eyebrow">1. Live Supabase Connection (Read-Only Publishable Key)</div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <input id="inpSbUrl" class="input-ctrl" placeholder="Project URL (https://xxxx.supabase.co)" />
+          <input id="inpSbKey" class="input-ctrl" placeholder="Publishable key (sb_publishable_... or legacy anon JWT)" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnSaveSyncSb" class="btn-blue">Save & Sync Live</button>
+            <button id="btnClearSb" class="mini-btn rose">Disconnect Supabase</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillar-card" style="margin-top:10px;">
+        <div class="eyebrow">2. Import verified_tape.json (Quotes + News)</div>
+        <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="file" id="inpTapeFile" accept=".json" class="input-ctrl" style="flex:1;" />
+        </div>
+      </div>
+
+      <div class="pillar-card" style="margin-top:10px;">
+        <div class="eyebrow">3. 1-Tap Feed & Official Close Cache QA Controls</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button id="btnQaLive" class="mini-btn emerald">🟢 Simulate Live Feed Engaged (QA)</button>
+          <button id="btnQaEod" class="mini-btn cyan">🔵 Save & Drop to Official Close Cache</button>
+          <button id="btnQaOffline" class="mini-btn rose">🔴 Clear Cache & Force Offline</button>
+        </div>
+      </div>
+
+      <div class="pillar-card" style="margin-top:10px;">
+        <div class="eyebrow">4. Pipeline Integrity Check</div>
+        <div id="adminHealthLog" style="font-size:12px; color:#6ee7b7; margin-top:6px; line-height:1.45;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D STOCK FLIP CARD MODAL -->
+  <div id="flipBackdrop" class="backdrop">
+    <div class="modal" style="max-width:600px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <button id="btnToggleFlip" class="mini-btn cyan">🔄 Flip to Same-Sector Peers</button>
+        <button class="icon-btn" id="btnCloseFlip">✕</button>
+      </div>
+      <div class="flip-scene">
+        <div id="flipInner" class="flip-inner">
+          <div id="flipFront" class="flip-face"></div>
+          <div id="flipBack" class="flip-face flip-back"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       WSE_BASE_FRAMEWORK · BLOCK 1: CONFIGURATION & 100-PLAY PAID ROSTER
+       (Optional: paste your public Supabase URL & sb_publishable_ key below to
+        auto-connect all visitors without entering credentials in Admin.)
+       ========================================================================= */
+    const SENTINEL_TAPE_CONFIG = {
+      supabaseUrl: "",
+      supabasePublishableKey: "",
+      quotesTable: "wse_play_quotes",
+      newsTable: "wse_play_news",
+      metaTable: "wse_tape_meta",
+      lightningTable: "wse_lightning_rounds",
+      eodCacheKey: "wse_verified_eod_cache_v1",
+      sbCredsKey: "wse_sb_creds_v1",
+      paperKey: "wse_paper_trades_v1",
+      lrKey: "wse_lr_receipts_v1"
+    };
+
+    const TIER_LIMITS = { L1: 12, L2: 25, L3: 45, L4: 70, L5: 100 };
+    const TIER_LABELS = {
+      L0: "Demo L0 Sandbox",
+      L1: "L1 Copper (12 Plays)",
+      L2: "L2 Silver (25 Plays)",
+      L3: "L3 Gold (45 Plays)",
+      L4: "L4 Platinum (70 Plays)",
+      L5: "L5 Apex + Celestial (100 Plays)"
+    };
+
+    const PAID_ROSTER = [
+      { t: 'NVDA', n: 'NVIDIA Corp.', tier: 'L1', s: 'Semiconductors', act: 'STRIKE', r: 1, intel: '💪🏁' },
+      { t: 'AVGO', n: 'Broadcom Inc.', tier: 'L1', s: 'Semiconductors', act: 'STRIKE', r: 2, intel: '💪🐇' },
+      { t: 'MSFT', n: 'Microsoft Corp.', tier: 'L1', s: 'AI & Cloud', act: '1-5D', r: 3, intel: '💪🌟' },
+      { t: 'PLTR', n: 'Palantir Technologies', tier: 'L1', s: 'AI & Cloud', act: 'STRIKE', r: 4, intel: '🐇👀' },
+      { t: 'GE', n: 'GE Aerospace', tier: 'L1', s: 'Aerospace & Defense', act: 'STRIKE', r: 5, intel: '💪🏁' },
+      { t: 'NOC', n: 'Northrop Grumman', tier: 'L1', s: 'Aerospace & Defense', act: '1-5D', r: 6, intel: '💪🗽' },
+      { t: 'CEG', n: 'Constellation Energy', tier: 'L1', s: 'Power & Energy', act: 'STRIKE', r: 7, intel: '💪🌟' },
+      { t: 'VST', n: 'Vistra Corp.', tier: 'L1', s: 'Power & Energy', act: 'STRIKE', r: 8, intel: '🐇💪' },
+      { t: 'JPM', n: 'JPMorgan Chase', tier: 'L1', s: 'Financials', act: '1-5D', r: 9, intel: '💪🗽' },
+      { t: 'LLY', n: 'Eli Lilly & Co.', tier: 'L1', s: 'Healthcare', act: '1-5D', r: 10, intel: '💪🌟' },
+      { t: 'CAT', n: 'Caterpillar Inc.', tier: 'L1', s: 'Industrials', act: 'HOLD', r: 11, intel: '💪' },
+      { t: 'AMZN', n: 'Amazon.com Inc.', tier: 'L1', s: 'Consumer & Digital', act: 'STRIKE', r: 12, intel: '💪🏁' },
+      { t: 'GD', n: 'General Dynamics', tier: 'L2', s: 'Aerospace & Defense', act: '1-5D', r: 13, intel: '💪' },
+      { t: 'LMT', n: 'Lockheed Martin', tier: 'L2', s: 'Aerospace & Defense', act: 'HOLD', r: 14, intel: '💪🗽' },
+      { t: 'AMD', n: 'Advanced Micro Devices', tier: 'L2', s: 'Semiconductors', act: '1-5D', r: 15, intel: '👀💪' },
+      { t: 'TSM', n: 'Taiwan Semiconductor', tier: 'L2', s: 'Semiconductors', act: 'STRIKE', r: 16, intel: '💪🏁' },
+      { t: 'NOW', n: 'ServiceNow Inc.', tier: 'L2', s: 'AI & Cloud', act: 'STRIKE', r: 17, intel: '💪🌟' },
+      { t: 'CRWD', n: 'CrowdStrike Holdings', tier: 'L2', s: 'AI & Cloud', act: '1-5D', r: 18, intel: '🐇💪' },
+      { t: 'SO', n: 'Southern Company', tier: 'L2', s: 'Power & Energy', act: 'HOLD', r: 19, intel: '💪🗽' },
+      { t: 'DUK', n: 'Duke Energy Corp.', tier: 'L2', s: 'Power & Energy', act: 'HOLD', r: 20, intel: '💪🗽' },
+      { t: 'GS', n: 'Goldman Sachs Group', tier: 'L2', s: 'Financials', act: 'STRIKE', r: 21, intel: '💪🐇' },
+      { t: 'UNH', n: 'UnitedHealth Group', tier: 'L2', s: 'Healthcare', act: 'HOLD', r: 22, intel: '💪' },
+      { t: 'ETN', n: 'Eaton Corp.', tier: 'L2', s: 'Industrials', act: '1-5D', r: 23, intel: '💪🌟' },
+      { t: 'COST', n: 'Costco Wholesale', tier: 'L2', s: 'Consumer & Digital', act: '1-5D', r: 24, intel: '💪🗽' },
+      { t: 'NEM', n: 'Newmont Corp.', tier: 'L2', s: 'Metals & Mining', act: '1-5D', r: 25, intel: '🐍👀' },
+      { t: 'RTX', n: 'RTX Corp.', tier: 'L3', s: 'Aerospace & Defense', act: '1-5D', r: 26, intel: '💪' },
+      { t: 'LHX', n: 'L3Harris Technologies', tier: 'L3', s: 'Aerospace & Defense', act: 'HOLD', r: 27, intel: '💪' },
+      { t: 'KLAC', n: 'KLA Corp.', tier: 'L3', s: 'Semiconductors', act: 'STRIKE', r: 28, intel: '💪🏁' },
+      { t: 'LRCX', n: 'Lam Research', tier: 'L3', s: 'Semiconductors', act: '1-5D', r: 29, intel: '💪' },
+      { t: 'PANW', n: 'Palo Alto Networks', tier: 'L3', s: 'AI & Cloud', act: '1-5D', r: 30, intel: '💪🌟' },
+      { t: 'NET', n: 'Cloudflare Inc.', tier: 'L3', s: 'AI & Cloud', act: 'STRIKE', r: 31, intel: '🐇👀' },
+      { t: 'OKLO', n: 'Oklo Inc.', tier: 'L3', s: 'Power & Energy', act: '1-5D', r: 32, intel: '🐇🏡' },
+      { t: 'XLE', n: 'Energy Select SPDR', tier: 'L3', s: 'Power & Energy', act: 'HOLD', r: 33, intel: '💪' },
+      { t: 'V', n: 'Visa Inc.', tier: 'L3', s: 'Financials', act: '1-5D', r: 34, intel: '💪🗽' },
+      { t: 'MA', n: 'Mastercard Inc.', tier: 'L3', s: 'Financials', act: '1-5D', r: 35, intel: '💪🗽' },
+      { t: 'ISRG', n: 'Intuitive Surgical', tier: 'L3', s: 'Healthcare', act: 'STRIKE', r: 36, intel: '💪🏁' },
+      { t: 'TMO', n: 'Thermo Fisher Sci.', tier: 'L3', s: 'Healthcare', act: 'HOLD', r: 37, intel: '💪' },
+      { t: 'URI', n: 'United Rentals', tier: 'L3', s: 'Industrials', act: '1-5D', r: 38, intel: '💪' },
+      { t: 'PH', n: 'Parker-Hannifin', tier: 'L3', s: 'Industrials', act: 'STRIKE', r: 39, intel: '💪🌟' },
+      { t: 'WMT', n: 'Walmart Inc.', tier: 'L3', s: 'Consumer & Digital', act: 'STRIKE', r: 40, intel: '💪🗽' },
+      { t: 'ABNB', n: 'Airbnb Inc.', tier: 'L3', s: 'Consumer & Digital', act: '1-5D', r: 41, intel: '👀🐍' },
+      { t: 'FCX', n: 'Freeport-McMoRan', tier: 'L3', s: 'Metals & Mining', act: '1-5D', r: 42, intel: '💪👀' },
+      { t: 'AEM', n: 'Agnico Eagle Mines', tier: 'L3', s: 'Metals & Mining', act: 'STRIKE', r: 43, intel: '💪🏁' },
+      { t: 'SH', n: 'ProShares Short S&P500', tier: 'L3', s: 'Defense & Inverse', act: 'HOLD', r: 44, intel: '🗽' },
+      { t: 'VIXM', n: 'ProShares VIX Mid-Term', tier: 'L3', s: 'Defense & Inverse', act: 'HOLD', r: 45, intel: '🗽' },
+      { t: 'KTOS', n: 'Kratos Defense', tier: 'L4', s: 'Aerospace & Defense', act: 'STRIKE', r: 46, intel: '🐇👀' },
+      { t: 'SAIC', n: 'Science Applications', tier: 'L4', s: 'Aerospace & Defense', act: '1-5D', r: 47, intel: '💪🐍' },
+      { t: 'MRVL', n: 'Marvell Technology', tier: 'L4', s: 'Semiconductors', act: '1-5D', r: 48, intel: '💪👀' },
+      { t: 'AMAT', n: 'Applied Materials', tier: 'L4', s: 'Semiconductors', act: 'HOLD', r: 49, intel: '💪' },
+      { t: 'TYL', n: 'Tyler Technologies', tier: 'L4', s: 'AI & Cloud', act: '1-5D', r: 50, intel: '💪🗽' },
+      { t: 'BSY', n: 'Bentley Systems', tier: 'L4', s: 'AI & Cloud', act: '1-5D', r: 51, intel: '💪' },
+      { t: 'MNDY', n: 'monday.com Ltd.', tier: 'L4', s: 'AI & Cloud', act: 'STRIKE', r: 52, intel: '🐇💪' },
+      { t: 'AR', n: 'Antero Resources', tier: 'L4', s: 'Power & Energy', act: '1-5D', r: 53, intel: '🐍👀' },
+      { t: 'KNTK', n: 'Kinetik Holdings', tier: 'L4', s: 'Power & Energy', act: '1-5D', r: 54, intel: '💪' },
+      { t: 'BLK', n: 'BlackRock Inc.', tier: 'L4', s: 'Financials', act: '1-5D', r: 55, intel: '💪🗽' },
+      { t: 'MS', n: 'Morgan Stanley', tier: 'L4', s: 'Financials', act: 'STRIKE', r: 56, intel: '💪' },
+      { t: 'KKR', n: 'KKR & Co. Inc.', tier: 'L4', s: 'Financials', act: 'STRIKE', r: 57, intel: '💪🐇' },
+      { t: 'VRTX', n: 'Vertex Pharma', tier: 'L4', s: 'Healthcare', act: '1-5D', r: 58, intel: '💪🌟' },
+      { t: 'ADUS', n: 'Addus HomeCare', tier: 'L4', s: 'Healthcare', act: '1-5D', r: 59, intel: '💪' },
+      { t: 'BSX', n: 'Boston Scientific', tier: 'L4', s: 'Healthcare', act: 'STRIKE', r: 60, intel: '💪🏁' },
+      { t: 'PWR', n: 'Quanta Services', tier: 'L4', s: 'Industrials', act: 'STRIKE', r: 61, intel: '💪🌟' },
+      { t: 'VRT', n: 'Vertiv Holdings', tier: 'L4', s: 'Industrials', act: 'STRIKE', r: 62, intel: '🐇💪' },
+      { t: 'TT', n: 'Trane Technologies', tier: 'L4', s: 'Industrials', act: '1-5D', r: 63, intel: '💪' },
+      { t: 'GCT', n: 'GigaCloud Technology', tier: 'L4', s: 'Consumer & Digital', act: '1-5D', r: 64, intel: '👀🐍' },
+      { t: 'NFLX', n: 'Netflix Inc.', tier: 'L4', s: 'Consumer & Digital', act: 'STRIKE', r: 65, intel: '💪🏁' },
+      { t: 'SCCO', n: 'Southern Copper', tier: 'L4', s: 'Metals & Mining', act: '1-5D', r: 66, intel: '💪' },
+      { t: 'WPM', n: 'Wheaton Precious', tier: 'L4', s: 'Metals & Mining', act: 'STRIKE', r: 67, intel: '💪🗽' },
+      { t: 'SPXS', n: 'Direxion S&P500 Bear 3X', tier: 'L4', s: 'Defense & Inverse', act: '1-5D', r: 68, intel: '👀🚨' },
+      { t: 'SQQQ', n: 'ProShares UltraPro Short QQQ', tier: 'L4', s: 'Defense & Inverse', act: '1-5D', r: 69, intel: '👀🚨' },
+      { t: 'HIBS', n: 'Direxion High Beta Bear 3X', tier: 'L4', s: 'Defense & Inverse', act: '1-5D', r: 70, intel: '👀🚨' },
+      { t: 'AXON', n: 'Axon Enterprise', tier: 'L5', s: 'Aerospace & Defense', act: 'STRIKE', r: 71, intel: '💪🏁' },
+      { t: 'AVAV', n: 'AeroVironment Inc.', tier: 'L5', s: 'Aerospace & Defense', act: '1-5D', r: 72, intel: '🐇👀' },
+      { t: 'MU', n: 'Micron Technology', tier: 'L5', s: 'Semiconductors', act: '1-5D', r: 73, intel: '💪🐍' },
+      { t: 'ASML', n: 'ASML Holding NV', tier: 'L5', s: 'Semiconductors', act: 'HOLD', r: 74, intel: '💪🗽' },
+      { t: 'FROG', n: 'JFrog Ltd.', tier: 'L5', s: 'AI & Cloud', act: '1-5D', r: 75, intel: '👀🐍' },
+      { t: 'IONQ', n: 'IonQ Inc.', tier: 'L5', s: 'AI & Cloud', act: 'STRIKE', r: 76, intel: '🐇🏡' },
+      { t: 'REPX', n: 'Riley Exploration', tier: 'L5', s: 'Power & Energy', act: '1-5D', r: 77, intel: '🐍👀' },
+      { t: 'GEV', n: 'GE Vernova Inc.', tier: 'L5', s: 'Power & Energy', act: 'STRIKE', r: 78, intel: '💪🏁' },
+      { t: 'BX', n: 'Blackstone Inc.', tier: 'L5', s: 'Financials', act: '1-5D', r: 79, intel: '💪' },
+      { t: 'SCHW', n: 'Charles Schwab Corp.', tier: 'L5', s: 'Financials', act: '1-5D', r: 80, intel: '💪' },
+      { t: 'COIN', n: 'Coinbase Global', tier: 'L5', s: 'Financials', act: 'STRIKE', r: 81, intel: '🐇👀' },
+      { t: 'NVO', n: 'Novo Nordisk', tier: 'L5', s: 'Healthcare', act: 'HOLD', r: 82, intel: '💪' },
+      { t: 'SYK', n: 'Stryker Corp.', tier: 'L5', s: 'Healthcare', act: '1-5D', r: 83, intel: '💪' },
+      { t: 'HCA', n: 'HCA Healthcare', tier: 'L5', s: 'Healthcare', act: '1-5D', r: 84, intel: '💪' },
+      { t: 'DE', n: 'Deere & Co.', tier: 'L5', s: 'Industrials', act: 'HOLD', r: 85, intel: '💪' },
+      { t: 'EME', n: 'EMCOR Group', tier: 'L5', s: 'Industrials', act: 'STRIKE', r: 86, intel: '💪🏁' },
+      { t: 'FIX', n: 'Comfort Systems USA', tier: 'L5', s: 'Industrials', act: 'STRIKE', r: 87, intel: '💪🐇' },
+      { t: 'UBER', n: 'Uber Technologies', tier: 'L5', s: 'Consumer & Digital', act: '1-5D', r: 88, intel: '💪' },
+      { t: 'DASH', n: 'DoorDash Inc.', tier: 'L5', s: 'Consumer & Digital', act: 'STRIKE', r: 89, intel: '🐇💪' },
+      { t: 'MELI', n: 'MercadoLibre Inc.', tier: 'L5', s: 'Consumer & Digital', act: '1-5D', r: 90, intel: '💪🌟' },
+      { t: 'SPOT', n: 'Spotify Technology', tier: 'L5', s: 'Consumer & Digital', act: 'STRIKE', r: 91, intel: '💪🐇' },
+      { t: 'GOLD', n: 'Barrick Gold Corp.', tier: 'L5', s: 'Metals & Mining', act: 'HOLD', r: 92, intel: '💪' },
+      { t: 'MP', n: 'MP Materials Corp.', tier: 'L5', s: 'Metals & Mining', act: '1-5D', r: 93, intel: '🐍👀' },
+      { t: 'CCJ', n: 'Cameco Corp.', tier: 'L5', s: 'Metals & Mining', act: 'STRIKE', r: 94, intel: '💪🌟' },
+      { t: 'SLV', n: 'iShares Silver Trust', tier: 'L5', s: 'Metals & Mining', act: '1-5D', r: 95, intel: '👀' },
+      { t: 'UVXY', n: 'ProShares Ultra VIX ST', tier: 'L5', s: 'Defense & Inverse', act: '1-5D', r: 96, intel: '🐇🚨' },
+      { t: 'SOXS', n: 'Direxion Semi Bear 3X', tier: 'L5', s: 'Defense & Inverse', act: '1-5D', r: 97, intel: '👀🚨' },
+      { t: 'TZA', n: 'Direxion Small Cap Bear 3X', tier: 'L5', s: 'Defense & Inverse', act: 'HOLD', r: 98, intel: '🚨' },
+      { t: 'FAZ', n: 'Direxion Fin Bear 3X', tier: 'L5', s: 'Defense & Inverse', act: 'HOLD', r: 99, intel: '🚨' },
+      { t: 'IREN', n: 'IREN Limited', tier: 'L5', s: 'Metals & Mining', act: 'STRIKE', r: 100, intel: '🐇👀' }
+    ];
+
+    // Isolated Demo L0 Sandbox (NEVER mixed into L1-L5)
+    const DEMO_L0_PLAYS = [
+      { t: "NOK", n: "Nokia Corp. (Demo L0)", tier: "L0", s: "Demo Telecom", act: "1-5D", r: 1, intel: "👀", price: 4.42, h45: 8.4, h30: 5.1, h5: 1.9, h1: 0.68, rvol: 1.4, zgap: 1.8, ext_price: 4.45, ext_pct: 0.68, graham_tag: "On-Sale", blurred: false },
+      { t: "PFE", n: "Pfizer Inc. (Demo L0)", tier: "L0", s: "Demo Pharma", act: "HOLD", r: 2, intel: "🗽", price: 26.15, h45: -3.2, h30: 1.4, h5: 0.8, h1: -0.22, rvol: 1.1, zgap: -0.9, ext_price: null, ext_pct: null, graham_tag: "Bargain", blurred: false },
+      { t: "KHC", n: "Kraft Heinz (Demo L0)", tier: "L0", s: "Demo Staples", act: "HOLD", r: 3, intel: "🗽", price: 31.80, h45: -5.1, h30: -2.0, h5: 0.4, h1: 0.15, rvol: 0.9, zgap: -1.4, ext_price: null, ext_pct: null, graham_tag: "MKT", blurred: false },
+      { t: "L0-ACME", n: "Mock Grid Systems", tier: "L0", s: "Mock Energy", act: "STRIKE", r: 4, intel: "💪🏁", price: 112.40, h45: 18.2, h30: 11.4, h5: 4.2, h1: 1.85, rvol: 2.1, zgap: 2.3, ext_price: 113.10, ext_pct: 0.62, graham_tag: "MKT", blurred: true },
+      { t: "L0-NOVA", n: "Mock Nova Power", tier: "L0", s: "Mock Energy", act: "1-5D", r: 5, intel: "🐇", price: 84.10, h45: 12.6, h30: 7.8, h5: 2.4, h1: 1.10, rvol: 1.6, zgap: 1.5, ext_price: null, ext_pct: null, graham_tag: "On-Sale", blurred: true },
+      { t: "L0-VECT", n: "Mock Vector Chips", tier: "L0", s: "Mock Tech", act: "STRIKE", r: 6, intel: "💪", price: 194.20, h45: 24.5, h30: 14.0, h5: 5.1, h1: 2.10, rvol: 2.4, zgap: 3.1, ext_price: null, ext_pct: null, graham_tag: "Pricey", blurred: true },
+      { t: "L0-ORBT", n: "Mock Orbital Aero", tier: "L0", s: "Mock Defense", act: "1-5D", r: 7, intel: "👀", price: 68.50, h45: 9.8, h30: 4.9, h5: 1.2, h1: 0.55, rvol: 1.3, zgap: 0.9, ext_price: null, ext_pct: null, graham_tag: "MKT", blurred: true },
+      { t: "L0-KRYP", n: "Mock Cyber Shield", tier: "L0", s: "Mock Tech", act: "HOLD", r: 8, intel: "🐍", price: 54.30, h45: 4.2, h30: 2.1, h5: -0.6, h1: -0.35, rvol: 1.0, zgap: -0.4, ext_price: null, ext_pct: null, graham_tag: "MKT", blurred: true },
+      { t: "L0-SOLR", n: "Mock Solar Storage", tier: "L0", s: "Mock Energy", act: "1-5D", r: 9, intel: "🏡", price: 39.75, h45: 6.5, h30: 3.3, h5: 1.5, h1: 0.92, rvol: 1.5, zgap: 1.2, ext_price: null, ext_pct: null, graham_tag: "On-Sale", blurred: true },
+      { t: "L0-HELX", n: "Mock Helix Bio", tier: "L0", s: "Mock Bio", act: "HOLD", r: 10, intel: "🚨", price: 21.40, h45: -8.9, h30: -4.2, h5: -1.1, h1: -0.80, rvol: 1.8, zgap: -2.8, ext_price: null, ext_pct: null, graham_tag: "Pre-EPS", blurred: true }
+    ];
+
+    const DEMO_L0_NEWS = [
+      { id: "l0-1", ticker: "NOK", sector: "Demo Telecom", title: "Demo Sandbox: Telecom Core Routing Contract Update", summary: "Sample L0 sandbox wire item demonstrating 6-Day Bullhorn formatting without paid tier leakage.", publisher: "Sandbox Wire", published_at: new Date().toISOString(), is_bullhorn: true, bullhorn_day: "W", sec_flag: false, blurred: false },
+      { id: "l0-2", ticker: "PFE", sector: "Demo Pharma", title: "Demo Sandbox: Pipeline Milestone Scheduled for Investor Briefing", summary: "Sample L0 pharma catalyst card showing sector peer linking inside Demo mode.", publisher: "Sandbox Wire", published_at: new Date().toISOString(), is_bullhorn: true, bullhorn_day: "Th", sec_flag: false, blurred: false },
+      { id: "l0-3", ticker: "KHC", sector: "Demo Staples", title: "Demo Sandbox: Margin Stabilization & Supply Chain Review", summary: "Sample L0 defensive consumer note for educational walkthrough.", publisher: "Sandbox Wire", published_at: new Date().toISOString(), is_bullhorn: false, bullhorn_day: null, sec_flag: false, blurred: false },
+      { id: "l0-4", ticker: "L0-ACME", sector: "Mock Energy", title: "Upgrade to Copper L1+ to Unlock Live 6-Day Bullhorn Wire", summary: "Locked preview item.", publisher: "WSE", published_at: new Date().toISOString(), is_bullhorn: true, bullhorn_day: "Tu", sec_flag: false, blurred: true },
+      { id: "l0-5", ticker: "L0-NOVA", sector: "Mock Energy", title: "Upgrade to Silver L2+ for Same-Sector Sympathy Alerts", summary: "Locked preview item.", publisher: "WSE", published_at: new Date().toISOString(), is_bullhorn: false, bullhorn_day: null, sec_flag: false, blurred: true }
+    ];
+
+    /* =========================================================================
+       BLOCK 2: APPLICATION STATE & 4-STATE FEED ENGINE
+       ========================================================================= */
+    const state = {
+      tier: "L1",
+      tab: "playbook",
+      view: "hub",
+      ezMode: false,
+      moversHorizon: "h45",
+      newsFilter: "ALL",
+      feedMode: "OFFLINE", // 'LIVE' | 'EOD' | 'QA' | 'OFFLINE'
+      updatedLabel: "",
+      quotesByTicker: {},  // hydrated real/cached/QA quotes ONLY
+      newsItems: [],       // hydrated real/cached/QA news ONLY
+      lrPicks: {},         // { TICKER: 'BULL' | 'BEAR' }
+      activeFlipTicker: null
+    };
+
+    function getSbCreds() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SENTINEL_TAPE_CONFIG.sbCredsKey) || "{}");
+        return {
+          url: (saved.url || SENTINEL_TAPE_CONFIG.supabaseUrl || "").replace(/\/+$/, ""),
+          key: (saved.key || SENTINEL_TAPE_CONFIG.supabasePublishableKey || "").trim()
+        };
+      } catch {
+        return { url: "", key: "" };
+      }
+    }
+
+    // Supabase API key rules: sb_publishable_ keys go ONLY in `apikey` header; legacy eyJ... JWTs also include Authorization Bearer
+    function buildSupabaseHeaders(key) {
+      const h = { apikey: key, Accept: "application/json" };
+      if (key.startsWith("eyJ")) h["Authorization"] = "Bearer " + key;
+      return h;
+    }
+
+    function getVisiblePlays() {
+      if (state.tier === "L0") return DEMO_L0_PLAYS;
+      const limit = TIER_LIMITS[state.tier] || 12;
+      return PAID_ROSTER.slice(0, limit).map(base => {
+        const q = state.quotesByTicker[base.t];
+        return q ? { ...base, ...q, hydrated: true } : { ...base, hydrated: false };
+      });
+    }
+
+    function isPaidHydrated() {
+      return state.tier === "L0" || state.feedMode !== "OFFLINE";
+    }
+
+    function saveEodCache(quotesMap, newsList, updatedLabel) {
+      try {
+        localStorage.setItem(SENTINEL_TAPE_CONFIG.eodCacheKey, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          updatedLabel: updatedLabel || new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase(),
+          quotes: quotesMap,
+          news: newsList || []
+        }));
+      } catch (e) { console.warn("EOD cache save skipped:", e); }
+    }
+
+    function loadEodCache() {
+      try {
+        const raw = localStorage.getItem(SENTINEL_TAPE_CONFIG.eodCacheKey);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.quotes && Object.keys(parsed.quotes).length > 0) {
+          state.quotesByTicker = parsed.quotes;
+          state.newsItems = Array.isArray(parsed.news) ? parsed.news : [];
+          state.updatedLabel = parsed.updatedLabel || "VERIFIED CLOSE";
+          state.feedMode = "EOD";
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function normalizeQuoteRow(row) {
+      return {
+        price: row.price != null ? Number(row.price) : null,
+        prev_close: row.prev_close != null ? Number(row.prev_close) : null,
+        h45: row.h45 != null ? Number(row.h45) : null,
+        h30: row.h30 != null ? Number(row.h30) : null,
+        h5: row.h5 != null ? Number(row.h5) : null,
+        h1: row.h1 != null ? Number(row.h1) : (row.change_1d_pct != null ? Number(row.change_1d_pct) : null),
+        rvol: row.rvol != null ? Number(row.rvol) : (row.rvol_10d != null ? Number(row.rvol_10d) : null),
+        zgap: row.zgap != null ? Number(row.zgap) : (row.zgap_pct != null ? Number(row.zgap_pct) : null),
+        ext_price: row.ext_price != null ? Number(row.ext_price) : null,
+        ext_pct: row.ext_pct != null ? Number(row.ext_pct) : null,
+        high_52w: row.high_52w != null ? Number(row.high_52w) : null,
+        low_52w: row.low_52w != null ? Number(row.low_52w) : null,
+        graham_iv: row.graham_iv != null ? Number(row.graham_iv) : null,
+        graham_pct: row.graham_pct != null ? Number(row.graham_pct) : null,
+        graham_tag: row.graham_tag || "—",
+        session: row.session || "RTH"
+      };
+    }
+
+    async function hydrateLiveFeed() {
+      const creds = getSbCreds();
+      // 1. Try Supabase REST API first if configured
+      if (creds.url && creds.key) {
+        try {
+          const headers = buildSupabaseHeaders(creds.key);
+          const [qRes, nRes, mRes] = await Promise.all([
+            fetch(`${creds.url}/rest/v1/${SENTINEL_TAPE_CONFIG.quotesTable}?select=*&limit=250`, { headers }),
+            fetch(`${creds.url}/rest/v1/${SENTINEL_TAPE_CONFIG.newsTable}?select=*&order=published_at.desc&limit=250`, { headers }),
+            fetch(`${creds.url}/rest/v1/${SENTINEL_TAPE_CONFIG.metaTable}?select=*&limit=1`, { headers })
+          ]);
+          if (qRes.ok) {
+            const qRows = await qRes.json();
+            if (Array.isArray(qRows) && qRows.length > 0) {
+              const map = {};
+              qRows.forEach(r => { if (r.ticker) map[r.ticker.toUpperCase()] = normalizeQuoteRow(r); });
+              const nRows = nRes.ok ? await nRes.json() : [];
+              const mRows = mRes.ok ? await mRes.json() : [];
+              const lbl = (mRows[0] && mRows[0].updated_label) || new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + " ET";
+              state.quotesByTicker = map;
+              state.newsItems = Array.isArray(nRows) ? nRows : [];
+              state.updatedLabel = lbl;
+              state.feedMode = "LIVE";
+              saveEodCache(map, state.newsItems, lbl);
+              renderAll();
+              return { ok: true, source: "Supabase Live", count: Object.keys(map).length };
+            }
+          }
+        } catch (err) {
+          console.warn("Supabase fetch failed, checking fallback:", err);
+        }
+      }
+
+      // 2. Try hosted ./backups/verified_tape.json if running on GitHub Pages / Cloudflare Pages
+      try {
+        const res = await fetch("./backups/verified_tape.json?t=" + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.plays) && data.plays.length > 0) {
+            const map = {};
+            data.plays.forEach(r => { if (r.ticker) map[r.ticker.toUpperCase()] = normalizeQuoteRow(r); });
+            const lbl = (data.meta && data.meta.updated_label) || "OFFICIAL CLOSE";
+            state.quotesByTicker = map;
+            state.newsItems = Array.isArray(data.news) ? data.news : [];
+            state.updatedLabel = lbl;
+            state.feedMode = "EOD";
+            saveEodCache(map, state.newsItems, lbl);
+            renderAll();
+            return { ok: true, source: "verified_tape.json", count: Object.keys(map).length };
+          }
+        }
+      } catch {}
+
+      // 3. Fallback to localStorage Official Close Cache (NEVER fake mock data)
+      if (loadEodCache()) {
+        renderAll();
+        return { ok: true, source: "Local Official Close Cache", count: Object.keys(state.quotesByTicker).length };
+      }
+
+      state.feedMode = "OFFLINE";
+      state.quotesByTicker = {};
+      state.newsItems = [];
+      state.updatedLabel = "";
+      renderAll();
+      return { ok: false, source: "Offline", count: 0 };
+    }
+
+    // Explicit Admin-Only QA Test Generator (ONLY runs when Admin clicks QA button)
+    function generateAdminQaSnapshot(mode) {
+      const map = {};
+      const news = [];
+      const dow = ["M", "Tu", "W", "Th", "F"];
+      PAID_ROSTER.forEach((p, idx) => {
+        const seed = (idx * 37 + 19) % 100;
+        const px = Number((35 + (seed * 4.75)).toFixed(2));
+        const h1 = Number((((seed % 21) - 9) * 0.38).toFixed(2));
+        const h5 = Number((h1 * 2.1 + ((idx % 5) - 2) * 1.1).toFixed(2));
+        const h30 = Number((h5 * 1.6 + ((idx % 7) - 2) * 2.2).toFixed(2));
+        const h45 = Number((h30 * 1.25 + ((idx % 9) - 3) * 1.8).toFixed(2));
+        const zgap = Number((((idx % 13) - 4) * 0.65).toFixed(2));
+        const rvol = Number((0.85 + (idx % 17) * 0.14).toFixed(2));
+        const extPct = idx % 3 === 0 ? Number((((idx % 7) - 3) * 0.25).toFixed(2)) : null;
+        const tags = ["Bargain", "On-Sale", "MKT", "Pricey", "MKT"];
+        map[p.t] = {
+          price: px,
+          prev_close: Number((px / (1 + h1 / 100)).toFixed(2)),
+          h45, h30, h5, h1, rvol, zgap,
+          ext_price: extPct != null ? Number((px * (1 + extPct / 100)).toFixed(2)) : null,
+          ext_pct: extPct,
+          high_52w: Number((px * 1.18).toFixed(2)),
+          low_52w: Number((px * 0.68).toFixed(2)),
+          graham_iv: Number((px * 1.08).toFixed(2)),
+          graham_pct: -7.4,
+          graham_tag: tags[idx % tags.length],
+          session: extPct != null ? "POST" : "RTH"
+        };
+        if (idx < 36) {
+          const isBh = idx % 3 === 0;
+          const isSec = idx === 14 || idx === 27;
+          news.push({
+            id: "qa-" + p.t,
+            ticker: p.t,
+            tier: p.tier,
+            sector: p.s,
+            title: isSec
+              ? `[QA Test] ${p.t} Filing Watch — Institutional 13D/14D Activity Check`
+              : `${p.n} (${p.t}) ${isBh ? "Scheduled Catalyst & Institutional Tape Update" : "Sector Momentum & Volume Flow Note"}`,
+            summary: `Admin QA snapshot item verifying ${p.s} peer linking and Bullhorn filtering before live Supabase cutover.`,
+            publisher: "QA Test Wire",
+            published_at: new Date(Date.now() - idx * 3600 * 1000).toISOString(),
+            is_bullhorn: isBh,
+            bullhorn_day: isBh ? dow[idx % 5] : null,
+            sec_flag: isSec
+          });
+        }
+      });
+
+      const nowStr = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + " ET";
+      const dateStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+      state.quotesByTicker = map;
+      state.newsItems = news;
+      if (mode === "LIVE") {
+        state.feedMode = "QA";
+        state.updatedLabel = nowStr;
+      } else {
+        state.feedMode = "EOD";
+        state.updatedLabel = dateStr;
+        saveEodCache(map, news, dateStr);
+      }
+      renderAll();
+    }
+
+    /* =========================================================================
+       BLOCK 3: MOBILE-SAFE WRAPPED CANVAS HELPER & CHARTS
+       ========================================================================= */
+    function drawWrappedCanvasText(ctx, text, centerX, startY, maxWidth, lineHeight) {
+      const words = String(text).split(/\s+/);
+      let line = "";
+      let y = startY;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, centerX, y);
+          line = words[i];
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) ctx.fillText(line, centerX, y);
+    }
+
+    function renderMoversChart() {
+      const canvas = document.getElementById("moversCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = Math.max(280, canvas.parentElement.clientWidth - 20);
+      const cssH = 330;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      canvas.style.height = cssH + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = "#060d1c";
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const plays = getVisiblePlays().filter(p => !p.blurred);
+      const hKey = state.moversHorizon;
+      const hLabel = hKey.replace("h", "") + "D";
+      document.getElementById("moversEyebrow").textContent = `TIER-SCOPED MOMENTUM (${plays.length} PLAYS)`;
+      document.getElementById("moversTitle").textContent = `🚀 Tkr. Movers · ${hLabel}`;
+
+      const hydratedPlays = plays.filter(p => typeof p[hKey] === "number" && !Number.isNaN(p[hKey]));
+      if (hydratedPlays.length === 0) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "bold 14px Arial, sans-serif";
+        drawWrappedCanvasText(ctx, "LIVE FEED OFFLINE — NO OFFICIAL CLOSE CACHED", cssW / 2, cssH / 2 - 22, cssW - 48, 20);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "12px Arial, sans-serif";
+        drawWrappedCanvasText(
+          ctx,
+          "Connect Supabase, import verified_tape.json, or tap Admin QA Test Load to populate 45D / 30D / 5D / 1D momentum bars.",
+          cssW / 2, cssH / 2 + 10, cssW - 48, 18
+        );
+        return;
+      }
+
+      // Show top 6 leaders & bottom 4 laggards (up to 10 bars for crisp mobile legibility)
+      const sorted = [...hydratedPlays].sort((a, b) => b[hKey] - a[hKey]);
+      const sample = sorted.length <= 10 ? sorted : [...sorted.slice(0, 6), ...sorted.slice(-4)];
+      const maxAbs = Math.max(5, ...sample.map(p => Math.abs(p[hKey])));
+      const padL = 56, padR = 54, padT = 18, padB = 20;
+      const rowH = (cssH - padT - padB) / sample.length;
+      const zeroX = padL + (cssW - padL - padR) * 0.5;
+      const halfW = (cssW - padL - padR) * 0.46;
+
+      // Center zero line
+      ctx.strokeStyle = "rgba(148,163,184,0.35)";
+      ctx.beginPath();
+      ctx.moveTo(zeroX, padT - 4);
+      ctx.lineTo(zeroX, cssH - padB + 4);
+      ctx.stroke();
+
+      sample.forEach((p, i) => {
+        const val = p[hKey];
+        const y = padT + i * rowH + rowH * 0.18;
+        const bh = Math.max(12, rowH * 0.62);
+        const bw = (Math.abs(val) / maxAbs) * halfW;
+
+        ctx.fillStyle = "#eaf2ff";
+        ctx.font = "bold 12px Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(p.t, 10, y + bh * 0.72);
+
+        ctx.fillStyle = val >= 0 ? "#10b981" : "#f43f5e";
+        const bx = val >= 0 ? zeroX : zeroX - bw;
+        ctx.fillRect(bx, y, Math.max(2, bw), bh);
+
+        ctx.fillStyle = val >= 0 ? "#6ee7b7" : "#fda4af";
+        ctx.font = "bold 11px Arial, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText((val >= 0 ? "+" : "") + val.toFixed(1) + "%", cssW - 8, y + bh * 0.72);
+      });
+    }
+
+    function renderFlipPeerChart(targetPlay, peers) {
+      const canvas = document.getElementById("flipPeerCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = Math.max(260, canvas.parentElement.clientWidth - 20);
+      const cssH = 190;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      canvas.style.height = cssH + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#060d1c";
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const group = [targetPlay, ...peers].filter(p => typeof p.h45 === "number");
+      if (group.length === 0) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "bold 13px Arial, sans-serif";
+        drawWrappedCanvasText(ctx, "AWAITING VERIFIED PEER CLOSES", cssW / 2, cssH / 2 - 12, cssW - 48, 18);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px Arial, sans-serif";
+        drawWrappedCanvasText(ctx, "Sync Supabase or load verified_tape.json to plot 45D·30D·5D·1D peer comparison.", cssW / 2, cssH / 2 + 12, cssW - 48, 16);
+        return;
+      }
+
+      const colors = ["#38bdf8", "#10b981", "#f59e0b", "#a78bfa", "#fb7185"];
+      const keys = ["h45", "h30", "h5", "h1"];
+      const labels = ["45D", "30D", "5D", "1D"];
+      const allVals = group.flatMap(g => keys.map(k => Number(g[k] || 0)));
+      const minV = Math.min(-5, ...allVals);
+      const maxV = Math.max(5, ...allVals);
+      const padL = 38, padR = 16, padT = 18, padB = 26;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const yOf = v => padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+
+      // Zero line
+      ctx.strokeStyle = "rgba(148,163,184,0.28)";
+      ctx.beginPath();
+      ctx.moveTo(padL, yOf(0));
+      ctx.lineTo(cssW - padR, yOf(0));
+      ctx.stroke();
+
+      labels.forEach((lb, i) => {
+        const x = padL + (plotW / (labels.length - 1)) * i;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(lb, x, cssH - 8);
+      });
+
+      group.forEach((p, gi) => {
+        ctx.strokeStyle = colors[gi % colors.length];
+        ctx.lineWidth = gi === 0 ? 3 : 1.8;
+        ctx.beginPath();
+        keys.forEach((k, i) => {
+          const x = padL + (plotW / (keys.length - 1)) * i;
+          const y = yOf(Number(p[k] || 0));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    /* =========================================================================
+       BLOCK 4: UI RENDERERS (TELEMETRY, PLAYBOOK, NEWS, LIGHTNING, FLIP CARD)
+       ========================================================================= */
+    function fmtPct(v) {
+      if (v == null || Number.isNaN(Number(v))) return "—";
+      const n = Number(v);
+      return (n >= 0 ? "+" : "") + n.toFixed(1) + "%";
+    }
+    function fmtPx(v) {
+      return (v == null || Number.isNaN(Number(v))) ? "—" : "$" + Number(v).toFixed(2);
+    }
+
+    function updateTelemetryBar() {
+      const pill = document.getElementById("liveFeedPill");
+      const lbl = document.getElementById("liveFeedLabel");
+      const meta = document.getElementById("telemetryMeta");
+      const pbBadge = document.getElementById("pbFeedBadge");
+      const mvBadge = document.getElementById("moversFeedBadge");
+
+      let cls = "feed-offline", text = "LIVE FEED · OFFLINE", shortTxt = "OFFLINE", metaTxt = "No verified tape cached";
+      if (state.tier === "L0") {
+        cls = "feed-qa"; text = "DEMO L0 SANDBOX · ISOLATED"; shortTxt = "DEMO L0"; metaTxt = "Mock L0 isolated from Paid Tiers";
+      } else if (state.feedMode === "LIVE") {
+        cls = "feed-live"; text = `LIVE FEED · ENGAGED · ${state.updatedLabel}`; shortTxt = "LIVE ENGAGED";
+        metaTxt = `${Object.keys(state.quotesByTicker).length} plays · ${state.newsItems.length} headlines`;
+      } else if (state.feedMode === "EOD") {
+        cls = "feed-eod"; text = `OFFICIAL CLOSE · ${state.updatedLabel} · Live Feed Off`; shortTxt = `OFFICIAL CLOSE · ${state.updatedLabel}`;
+        metaTxt = `Cached ${Object.keys(state.quotesByTicker).length} closes in localStorage`;
+      } else if (state.feedMode === "QA") {
+        cls = "feed-qa"; text = `QA TEST FEED · ADMIN · ${state.updatedLabel}`; shortTxt = "QA TEST FEED";
+        metaTxt = "Temporary Admin QA load (not saved to Supabase)";
+      }
+
+      pill.className = "feed-pill " + cls;
+      lbl.textContent = text;
+      meta.textContent = metaTxt;
+      [pbBadge, mvBadge].forEach(b => {
+        b.className = "feed-pill " + cls;
+        b.innerHTML = `<span class="feed-dot"></span><span>${shortTxt}</span>`;
+      });
+
+      const showOfflineBanner = state.tier !== "L0" && state.feedMode === "OFFLINE";
+      document.getElementById("paidOfflineBanner").classList.toggle("hidden", !showOfflineBanner);
+    }
+
+    function renderPlaybook() {
+      const plays = getVisiblePlays();
+      document.getElementById("tabBtnPlaybook").textContent = `📊 Playbook (${plays.length})`;
+      document.getElementById("pbTitle").textContent = `📊 Playbook · ${TIER_LABELS[state.tier]}`;
+
+      // Populate sector dropdown cleanly
+      const secSel = document.getElementById("pbSectorFilter");
+      const curSec = secSel.value;
+      const sectors = [...new Set(plays.map(p => p.s))].sort();
+      secSel.innerHTML = `<option value="ALL">All Sectors (${sectors.length})</option>` +
+        sectors.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (sectors.includes(curSec)) secSel.value = curSec;
+
+      const qText = (document.getElementById("pbSearch").value || "").trim().toUpperCase();
+      const actF = document.getElementById("pbActionFilter").value;
+      const secF = secSel.value;
+
+      const newsByTkr = {};
+      (state.tier === "L0" ? DEMO_L0_NEWS : state.newsItems).forEach(n => {
+        if (n.is_bullhorn && !newsByTkr[n.ticker]) newsByTkr[n.ticker] = n.bullhorn_day || "W";
+      });
+
+      const filtered = plays.filter(p => {
+        if (secF !== "ALL" && p.s !== secF) return false;
+        if (actF !== "ALL" && p.act !== actF) return false;
+        if (qText && !p.t.includes(qText) && !p.n.toUpperCase().includes(qText) && !p.s.toUpperCase().includes(qText)) return false;
+        return true;
+      });
+
+      const body = document.getElementById("playbookBody");
+      body.innerHTML = filtered.map(p => {
+        const hasQuotes = state.tier === "L0" || p.hydrated;
+        const actCls = p.act === "STRIKE" ? "act-strike" : (p.act === "1-5D" ? "act-15d" : "act-hold");
+        const actTxt = state.ezMode ? (p.act === "STRIKE" ? "BUY NOW" : p.act === "1-5D" ? "WATCH" : "HOLD") : p.act;
+        const histHtml = hasQuotes
+          ? `<span class="${(p.h45||0)>=0?'pos':'neg'}">${fmtPct(p.h45)}</span> · <span>${fmtPct(p.h30)}</span> · <span>${fmtPct(p.h5)}</span> · <span class="${(p.h1||0)>=0?'pos':'neg'}">${fmtPct(p.h1)}</span>`
+          : `<span class="muted">— · — · — · —</span>`;
+        const bhDay = newsByTkr[p.t] ? `<span class="act-badge act-hold">📣${newsByTkr[p.t]}</span>` : `<span class="muted">—</span>`;
+        const rvolTxt = hasQuotes && p.rvol != null ? `${Number(p.rvol).toFixed(1)}x` : "—";
+        const extPart = hasQuotes && p.ext_price != null ? ` // <span class="${(p.ext_pct||0)>=0?'pos':'neg'}">${fmtPx(p.ext_price)}</span>` : "";
+        const pxCell = hasQuotes
+          ? `<strong>${fmtPx(p.price)}</strong> <span class="muted">(${fmtPct(p.zgap)})</span>${extPart}`
+          : `<span class="muted">—</span>`;
+        const grCell = hasQuotes ? (p.graham_tag || "—") : "—";
+        return `<tr class="${p.blurred ? 'blurred-row' : ''}" data-ticker="${p.t}">
+          <td>${p.intel}</td>
+          <td>${histHtml}</td>
+          <td><span class="act-badge ${actCls}">${actTxt}</span></td>
+          <td><span class="tkr-chip">${p.t}💲${p.r}</span><div class="muted" style="font-size:10px;">${p.s}</div></td>
+          <td>${bhDay}</td>
+          <td>${rvolTxt}</td>
+          <td>${pxCell}</td>
+          <td>${grCell}</td>
+        </tr>`;
+      }).join("");
+
+      body.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const t = tr.getAttribute("data-ticker");
+          if (t) openFlipCard(t);
+        });
+      });
+    }
+
+    function renderNews() {
+      const visiblePlays = getVisiblePlays();
+      const allowedSet = new Set(visiblePlays.map(p => p.t));
+      const allNews = state.tier === "L0"
+        ? DEMO_L0_NEWS
+        : state.newsItems.filter(n => allowedSet.has(n.ticker));
+
+      // Populate news sector dropdown
+      const nSecSel = document.getElementById("newsSectorFilter");
+      const curNSec = nSecSel.value;
+      const nSectors = [...new Set(visiblePlays.map(p => p.s))].sort();
+      nSecSel.innerHTML = `<option value="ALL">All Sectors</option>` + nSectors.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (nSectors.includes(curNSec)) nSecSel.value = curNSec;
+
+      const q = (document.getElementById("newsSearch").value || "").trim().toUpperCase();
+      const secF = nSecSel.value;
+
+      const filtered = allNews.filter(n => {
+        if (state.newsFilter === "BULLHORN" && !n.is_bullhorn) return false;
+        if (state.newsFilter === "SEC" && !n.sec_flag) return false;
+        if (secF !== "ALL" && n.sector !== secF) return false;
+        if (q && !n.ticker.toUpperCase().includes(q) && !n.title.toUpperCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("newsCountPill").textContent = `${filtered.length} Headlines`;
+
+      const radar = document.getElementById("bullhornRadar");
+      const bhItems = allNews.filter(n => n.is_bullhorn && !n.blurred).slice(0, 4);
+      if (state.tier !== "L0" && state.feedMode === "OFFLINE") {
+        radar.innerHTML = `<strong>⚠️ LIVE NEWS FEED OFFLINE</strong> — Connect Supabase or import <code>verified_tape.json</code> in Admin to populate 6-Day Bullhorn events and same-sector headlines.`;
+      } else if (bhItems.length === 0) {
+        radar.innerHTML = `<strong>📣 6-Day Bullhorn Event Radar:</strong> No active 6-day catalyst alerts in the current ${TIER_LABELS[state.tier]} view.`;
+      } else {
+        radar.innerHTML = `<div class="eyebrow" style="color:#fcd34d;margin-bottom:6px;">📣 6-DAY BULLHORN EVENT RADAR (${bhItems.length} ACTIVE)</div>` +
+          bhItems.map(b => `<div style="font-size:12px;margin-top:4px;"><strong>[${b.bullhorn_day || "W"}] ${b.ticker}</strong> — ${b.title}</div>`).join("");
+      }
+
+      const container = document.getElementById("newsFeedContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="pillar-card muted" style="grid-column:1/-1; text-align:center; padding:24px;">No headlines match this filter${state.feedMode === "OFFLINE" && state.tier !== "L0" ? " (Live feed offline)" : ""}.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => {
+        const peers = visiblePlays.filter(p => p.s === n.sector && p.t !== n.ticker && !p.blurred).slice(0, 4);
+        const peerHtml = peers.map(pr => `<button class="peer-pill" data-peer="${pr.t}">${pr.t} ${pr.h1 != null ? fmtPct(pr.h1) : ""}</button>`).join("");
+        return `<article class="news-card" style="${n.blurred ? 'filter:blur(4px);pointer-events:none;opacity:0.55;' : ''}">
+          <div class="news-meta">
+            <div>
+              <strong style="color:#fff;">${n.ticker}</strong> · <span class="muted">${n.sector || "General"}</span>
+              ${n.is_bullhorn ? `<span class="act-badge act-hold" style="margin-left:4px;">📣 [${n.bullhorn_day || "W"}]</span>` : ""}
+              ${n.sec_flag ? `<span class="act-badge" style="background:rgba(244,63,94,0.2);color:#fda4af;border:1px solid #f43f5e;margin-left:4px;">🚨 SEC 13D/14D</span>` : ""}
+            </div>
+            <span class="muted">${n.publisher || "Wire"}</span>
+          </div>
+          <div style="font-weight:700; font-size:13px; line-height:1.35;">${n.title}</div>
+          <div class="muted" style="font-size:12px; line-height:1.4;">${n.summary || ""}</div>
+          ${peers.length ? `<div class="peer-pills"><span class="muted" style="font-size:11px;align-self:center;">Peers:</span>${peerHtml}</div>` : ""}
+        </article>`;
+      }).join("");
+
+      container.querySelectorAll(".peer-pill").forEach(btn => {
+        btn.addEventListener("click", () => openFlipCard(btn.getAttribute("data-peer")));
+      });
+    }
+
+    function renderLightningRound() {
+      const visible = getVisiblePlays().filter(p => !p.blurred);
+      const trio = state.tier === "L0" ? visible.slice(0, 3) : visible.slice(0, 3);
+      const selCount = trio.filter(p => state.lrPicks[p.t]).length;
+      document.getElementById("lrSelectedPill").textContent = `${selCount} / 3 Selected`;
+
+      const cont = document.getElementById("lrContainer");
+      cont.innerHTML = trio.map(p => {
+        const pick = state.lrPicks[p.t];
+        const pxLabel = (state.tier === "L0" || p.hydrated) ? fmtPx(p.price) : "OFFLINE";
+        const subLabel = (state.tier === "L0" || p.hydrated)
+          ? `${p.rvol != null ? Number(p.rvol).toFixed(1) + "x RVOL" : "— RVOL"} · ZGAP ${fmtPct(p.zgap)}`
+          : "Awaiting live/cached quote";
+        return `<div class="lr-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div><strong style="font-size:16px;">${p.t}</strong><div class="muted" style="font-size:12px;">${p.n}</div></div>
+            <span class="chip-btn" style="color:#7dd3fc; border-color:rgba(56,189,248,0.5);">${pxLabel}</span>
+          </div>
+          <div class="muted" style="font-size:12px; margin-top:6px;">${subLabel}</div>
+          <div class="lr-btns">
+            <button class="lr-choice ${pick === 'BULL' ? 'sel-bull' : ''}" data-lr-tkr="${p.t}" data-lr-dir="BULL">▲ Bull</button>
+            <button class="lr-choice ${pick === 'BEAR' ? 'sel-bear' : ''}" data-lr-tkr="${p.t}" data-lr-dir="BEAR">▼ Bear</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      cont.querySelectorAll(".lr-choice").forEach(b => {
+        b.addEventListener("click", () => {
+          state.lrPicks[b.getAttribute("data-lr-tkr")] = b.getAttribute("data-lr-dir");
+          renderLightningRound();
+        });
+      });
+
+      const actionRow = document.getElementById("lrActionRow");
+      if (state.tier === "L0") {
+        actionRow.innerHTML = `<button id="btnLrDemoReveal" class="btn-primary" style="flex:1;">🧪 Demo L0 Sandbox Reveal</button>`;
+        document.getElementById("btnLrDemoReveal").onclick = () => {
+          if (selCount < 3) return alert("Select Bull or Bear on all 3 Demo L0 plays first.");
+          const r = document.getElementById("lrReceipt");
+          r.className = "bullhorn-box";
+          r.innerHTML = `<strong>🧪 Demo L0 Sandbox Preview Complete:</strong> Demo picks checked against isolated L0 sandbox data. Upgrade to L1–L5 for real 4:25 PM ET official close settlement.`;
+        };
+      } else {
+        // ZERO Mock Outcome button on Paid Tiers L1–L5!
+        actionRow.innerHTML = `<button id="btnLrLockPaid" class="btn-primary" style="flex:1;">🔒 Lock Picks · Settles 4:25 PM ET</button>`;
+        document.getElementById("btnLrLockPaid").onclick = async () => {
+          if (selCount < 3) return alert("Select Bull or Bear on all 3 plays before locking.");
+          const receipt = {
+            session_date: new Date().toISOString().slice(0, 10),
+            user_handle: "@pilot",
+            tier: state.tier,
+            picks: trio.map(p => ({ ticker: p.t, direction: state.lrPicks[p.t], ref_price: p.price || null })),
+            status: "LOCKED_PENDING_CLOSE",
+            locked_at: new Date().toISOString()
+          };
+          localStorage.setItem(SENTINEL_TAPE_CONFIG.lrKey, JSON.stringify(receipt));
+          // Attempt Supabase insert if connected
+          let sbNote = "Saved locally (connect Supabase to sync cloud receipt).";
+          const creds = getSbCreds();
+          if (creds.url && creds.key) {
+            try {
+              const res = await fetch(`${creds.url}/rest/v1/${SENTINEL_TAPE_CONFIG.lightningTable}`, {
+                method: "POST",
+                headers: { ...buildSupabaseHeaders(creds.key), "Content-Type": "application/json", Prefer: "return=minimal" },
+                body: JSON.stringify(receipt)
+              });
+              if (res.ok) sbNote = "Synced to Supabase wse_lightning_rounds.";
+            } catch {}
+          }
+          const r = document.getElementById("lrReceipt");
+          r.className = "bullhorn-box";
+          r.innerHTML = `<strong>🔒 Official Receipt Locked (${receipt.tier})</strong> — Settles against 4:25 PM ET Official Close.<br/>` +
+            `<span style="font-size:12px;">${receipt.picks.map(x => `${x.ticker}: ${x.direction}`).join(" · ")} — ${sbNote}</span>`;
+        };
+      }
+    }
+
+    function renderPaperTrade() {
+      const visible = getVisiblePlays().filter(p => !p.blurred);
+      const sel = document.getElementById("paperTickerSelect");
+      const prev = sel.value;
+      sel.innerHTML = visible.map(p => `<option value="${p.t}">${p.t} · ${p.s}</option>`).join("");
+      if (visible.some(p => p.t === prev)) sel.value = prev;
+
+      let rows = [];
+      try { rows = JSON.parse(localStorage.getItem(SENTINEL_TAPE_CONFIG.paperKey) || "[]"); } catch {}
+      const body = document.getElementById("paperBody");
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;padding:18px;">No paper orders logged yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.map(r => `<tr>
+        <td class="muted">${r.time}</td>
+        <td><span class="act-badge ${r.side === 'BUY' ? 'act-strike' : 'act-hold'}">${r.side}</span></td>
+        <td><strong>${r.ticker}</strong></td>
+        <td>${r.qty}</td>
+        <td>${r.price != null ? fmtPx(r.price) : "—"}</td>
+        <td class="muted">${r.feed}</td>
+      </tr>`).join("");
+    }
+
+    function openFlipCard(ticker) {
+      const visible = getVisiblePlays();
+      const play = visible.find(p => p.t === ticker) || PAID_ROSTER.find(p => p.t === ticker);
+      if (!play) return;
+      state.activeFlipTicker = ticker;
+
+      const hydratedPlay = state.quotesByTicker[play.t] ? { ...play, ...state.quotesByTicker[play.t], hydrated: true } : play;
+      const peers = PAID_ROSTER
+        .filter(p => p.s === play.s && p.t !== play.t)
+        .slice(0, 4)
+        .map(pr => state.quotesByTicker[pr.t] ? { ...pr, ...state.quotesByTicker[pr.t], hydrated: true } : pr);
+
+      const hasQ = state.tier === "L0" || hydratedPlay.hydrated;
+      const tkrNews = (state.tier === "L0" ? DEMO_L0_NEWS : state.newsItems).filter(n => n.ticker === play.t).slice(0, 2);
+
+      document.getElementById("flipFront").innerHTML = `
+        <div class="eyebrow">${hydratedPlay.s} · ${hydratedPlay.tier} · ${hydratedPlay.intel}</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-top:4px;">
+          <h2 style="margin:0;">${hydratedPlay.t} <span class="muted" style="font-size:14px;font-weight:600;">${hydratedPlay.n}</span></h2>
+          <strong style="font-size:20px;">${hasQ ? fmtPx(hydratedPlay.price) : "—"}</strong>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">1D Return</div><div class="stat-val ${(hydratedPlay.h1||0)>=0?'pos':'neg'}">${hasQ ? fmtPct(hydratedPlay.h1) : "—"}</div></div>
+          <div class="stat-box"><div class="stat-label">10D RVOL</div><div class="stat-val">${hasQ && hydratedPlay.rvol != null ? Number(hydratedPlay.rvol).toFixed(1) + "x" : "—"}</div></div>
+          <div class="stat-box"><div class="stat-label">ZGAP (21-EMA)</div><div class="stat-val">${hasQ ? fmtPct(hydratedPlay.zgap) : "—"}</div></div>
+          <div class="stat-box"><div class="stat-label">45D HIST</div><div class="stat-val">${hasQ ? fmtPct(hydratedPlay.h45) : "—"}</div></div>
+          <div class="stat-box"><div class="stat-label">EXT Quote</div><div class="stat-val">${hasQ && hydratedPlay.ext_price != null ? fmtPx(hydratedPlay.ext_price) : "—"}</div></div>
+          <div class="stat-box"><div class="stat-label">Graham 1974</div><div class="stat-val">${hasQ ? (hydratedPlay.graham_tag || "—") : "—"}</div></div>
+        </div>
+        <div class="pillar-card" style="margin-top:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="eyebrow">📰 Latest News & 📣 Bullhorn (Top 2)</div>
+            <button id="btnViewSectorNews" class="mini-btn cyan" style="padding:4px 8px;">View Sector News →</button>
+          </div>
+          ${tkrNews.length ? tkrNews.map(n => `<div style="font-size:12px; margin-top:6px; line-height:1.35;">${n.is_bullhorn ? "📣 " : "• "}<strong>${n.title}</strong></div>`).join("")
+            : `<div class="muted" style="font-size:12px; margin-top:6px;">${hasQ ? "No recent headlines synced for " + hydratedPlay.t : "Live news feed offline — connect Supabase or import verified_tape.json."}</div>`}
+        </div>
+      `;
+
+      const group = [hydratedPlay, ...peers];
+      const winner = group.filter(g => typeof g.h45 === "number").sort((a, b) => b.h45 - a.h45)[0];
+      const peerColors = ["#10b981", "#f59e0b", "#a78bfa", "#fb7185"];
+      document.getElementById("flipBack").innerHTML = `
+        <div class="eyebrow">SAME-SECTOR PEER TELEMETRY · ${hydratedPlay.s}</div>
+        <h3 style="margin:4px 0 8px;">${hydratedPlay.t} vs. 4 Same-Sector Peers (45D · 30D · 5D · 1D)</h3>
+        <div class="canvas-box" style="margin-top:0;"><canvas id="flipPeerCanvas" height="190"></canvas></div>
+        <div class="peer-pills" style="margin-top:10px;">
+          ${peers.map((pr, idx) => `<button class="peer-pill" style="border-color:${peerColors[idx]};" data-jump-peer="${pr.t}">${pr.t} ${pr.h45 != null ? fmtPct(pr.h45) : "—"}</button>`).join("")}
+        </div>
+        <div class="bullhorn-box" style="margin-top:10px; margin-bottom:0;">
+          <strong>🏆 Why ${winner ? winner.t : hydratedPlay.t} Is Winning:</strong>
+          <div style="font-size:12px; margin-top:4px;">${winner ? `${winner.t} leads the ${hydratedPlay.s} cohort over 45D (${fmtPct(winner.h45)}) with ${winner.rvol != null ? Number(winner.rvol).toFixed(1) + "x" : "—"} relative volume and ${fmtPct(winner.zgap)} ZGAP.` : "Sync Supabase or cached closes to rank live peer leadership."}</div>
+        </div>
+      `;
+
+      document.getElementById("flipInner").classList.remove("flipped");
+      document.getElementById("btnToggleFlip").textContent = "🔄 Flip to Same-Sector Peers";
+      document.getElementById("flipBackdrop").classList.add("open");
+
+      const vsBtn = document.getElementById("btnViewSectorNews");
+      if (vsBtn) {
+        vsBtn.onclick = () => {
+          document.getElementById("flipBackdrop").classList.remove("open");
+          switchTab("news");
+          document.getElementById("newsSectorFilter").value = hydratedPlay.s;
+          renderNews();
+        };
+      }
+      document.querySelectorAll("[data-jump-peer]").forEach(btn => {
+        btn.onclick = () => openFlipCard(btn.getAttribute("data-jump-peer"));
+      });
+      setTimeout(() => renderFlipPeerChart(hydratedPlay, peers), 30);
+    }
+
+    function runIntegrityAudit() {
+      const counts = {};
+      PAID_ROSTER.forEach(p => { counts[p.s] = (counts[p.s] || 0) + 1; });
+      const verified = PAID_ROSTER.filter(p => (counts[p.s] || 0) >= 5).length;
+      const leaks = PAID_ROSTER.filter(p => p.t.startsWith("L0-") || p.tier === "L0").length;
+      const msg = `${verified}/${PAID_ROSTER.length} Cards Same-Sector Verified · ${leaks} Cross-Leaks · Feed State: ${state.feedMode}`;
+      document.getElementById("adminHealthLog").textContent = msg;
+      document.getElementById("footerIntegrity").textContent = msg;
+    }
+
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll("#tabStrip .tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tabName));
+      ["playbook", "news", "movers", "mhi", "lightning", "paper", "profile"].forEach(t => {
+        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tabName);
+      });
+      if (tabName === "movers") setTimeout(renderMoversChart, 20);
+    }
+
+    function renderAll() {
+      updateTelemetryBar();
+      renderPlaybook();
+      renderNews();
+      renderLightningRound();
+      renderPaperTrade();
+      runIntegrityAudit();
+      if (state.tab === "movers") renderMoversChart();
+    }
+
+    /* =========================================================================
+       BLOCK 5: EVENT WIRING & INITIAL BOOT
+       ========================================================================= */
+    function openAdminModal() {
+      const creds = getSbCreds();
+      document.getElementById("inpSbUrl").value = creds.url;
+      document.getElementById("inpSbKey").value = creds.key;
+      runIntegrityAudit();
+      document.getElementById("adminBackdrop").classList.add("open");
+    }
+
+    document.getElementById("tierSwitcher").addEventListener("change", e => {
+      state.tier = e.target.value;
+      state.lrPicks = {};
+      renderAll();
+    });
+    document.getElementById("btnEzToggle").addEventListener("click", e => {
+      state.ezMode = !state.ezMode;
+      e.currentTarget.classList.toggle("active", state.ezMode);
+      renderPlaybook();
+    });
+    document.getElementById("btnViewToggle").addEventListener("click", () => {
+      state.view = state.view === "hub" ? "landing" : "hub";
+      document.getElementById("landingView").classList.toggle("hidden", state.view !== "landing");
+      document.getElementById("hubView").classList.toggle("hidden", state.view !== "hub");
+      document.getElementById("btnViewToggle").textContent = state.view === "hub" ? "← Landing" : "Enter Hub →";
+    });
+    document.getElementById("btnEnterHub").addEventListener("click", () => document.getElementById("btnViewToggle").click());
+
+    document.querySelectorAll("#tabStrip .tab-btn").forEach(b => {
+      b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
+    });
+    document.getElementById("pbSearch").addEventListener("input", renderPlaybook);
+    document.getElementById("pbSectorFilter").addEventListener("change", renderPlaybook);
+    document.getElementById("pbActionFilter").addEventListener("change", renderPlaybook);
+
+    document.querySelectorAll("[data-newsfilter]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.newsFilter = b.getAttribute("data-newsfilter");
+        document.querySelectorAll("[data-newsfilter]").forEach(x => x.classList.toggle("active", x === b));
+        renderNews();
+      });
+    });
+    document.getElementById("newsSectorFilter").addEventListener("change", renderNews);
+    document.getElementById("newsSearch").addEventListener("input", renderNews);
+
+    document.querySelectorAll("[data-horizon]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.moversHorizon = b.getAttribute("data-horizon");
+        document.querySelectorAll("[data-horizon]").forEach(x => x.classList.toggle("active", x === b));
+        renderMoversChart();
+      });
+    });
+
+    // Paper trade actions
+    document.getElementById("btnAddPaperTrade").addEventListener("click", () => {
+      const tkr = document.getElementById("paperTickerSelect").value;
+      const side = document.getElementById("paperSideSelect").value;
+      const qty = Math.max(1, parseInt(document.getElementById("paperQtyInput").value || "1", 10));
+      const play = getVisiblePlays().find(p => p.t === tkr);
+      let rows = [];
+      try { rows = JSON.parse(localStorage.getItem(SENTINEL_TAPE_CONFIG.paperKey) || "[]"); } catch {}
+      rows.unshift({
+        time: new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
+        side, ticker: tkr, qty, price: play ? play.price : null, feed: state.feedMode
+      });
+      localStorage.setItem(SENTINEL_TAPE_CONFIG.paperKey, JSON.stringify(rows.slice(0, 50)));
+      renderPaperTrade();
+    });
+    document.getElementById("btnClearPaper").addEventListener("click", () => {
+      localStorage.removeItem(SENTINEL_TAPE_CONFIG.paperKey);
+      renderPaperTrade();
+    });
+
+    // Drawer & Modals
+    document.getElementById("btnOpenDrawer").onclick = () => document.getElementById("drawerBackdrop").classList.add("open");
+    document.getElementById("btnCloseDrawer").onclick = () => document.getElementById("drawerBackdrop").classList.remove("open");
+    document.getElementById("drwHub").onclick = () => {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      if (state.view !== "hub") document.getElementById("btnViewToggle").click();
+    };
+    document.getElementById("drwLanding").onclick = () => {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      if (state.view !== "landing") document.getElementById("btnViewToggle").click();
+    };
+    document.getElementById("drwNewsSnap").onclick = () => {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.getElementById("newsSnapshotBackdrop").classList.add("open");
+    };
+    document.getElementById("btnOpenNewsSnapshotHero").onclick = () => document.getElementById("newsSnapshotBackdrop").classList.add("open");
+    document.getElementById("btnCloseNewsSnapshot").onclick = () => document.getElementById("newsSnapshotBackdrop").classList.remove("open");
+    document.getElementById("drwAdmin").onclick = () => { document.getElementById("drawerBackdrop").classList.remove("open"); openAdminModal(); };
+    document.getElementById("liveFeedPill").onclick = openAdminModal;
+    document.getElementById("btnOpenAdminTop").onclick = openAdminModal;
+    document.getElementById("btnBannerAdmin").onclick = openAdminModal;
+    document.getElementById("btnCloseAdmin").onclick = () => document.getElementById("adminBackdrop").classList.remove("open");
+
+    document.getElementById("btnCloseFlip").onclick = () => document.getElementById("flipBackdrop").classList.remove("open");
+    document.getElementById("btnToggleFlip").onclick = () => {
+      const inner = document.getElementById("flipInner");
+      const flipped = inner.classList.toggle("flipped");
+      document.getElementById("btnToggleFlip").textContent = flipped ? "🔄 Flip to Front Metrics" : "🔄 Flip to Same-Sector Peers";
+    };
+
+    // Admin Supabase & File Import Controls
+    document.getElementById("btnRefreshTape").onclick = async () => {
+      const res = await hydrateLiveFeed();
+      if (!res.ok) alert("Live feed offline and no Official Close cache found. Open Admin & Live Supabase to connect.");
+    };
+    document.getElementById("btnSaveSyncSb").onclick = async () => {
+      const url = document.getElementById("inpSbUrl").value.trim().replace(/\/+$/, "");
+      const key = document.getElementById("inpSbKey").value.trim();
+      localStorage.setItem(SENTINEL_TAPE_CONFIG.sbCredsKey, JSON.stringify({ url, key }));
+      const res = await hydrateLiveFeed();
+      alert(res.ok ? `Connected (${res.source}): ${res.count} plays loaded.` : "Could not load rows from Supabase. Check URL, Publishable key, and confirm your GitHub Actions sync populated wse_play_quotes.");
+    };
+    document.getElementById("btnClearSb").onclick = () => {
+      localStorage.removeItem(SENTINEL_TAPE_CONFIG.sbCredsKey);
+      document.getElementById("inpSbUrl").value = "";
+      document.getElementById("inpSbKey").value = "";
+      hydrateLiveFeed();
+    };
+    document.getElementById("inpTapeFile").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          const map = {};
+          (data.plays || []).forEach(r => { if (r.ticker) map[r.ticker.toUpperCase()] = normalizeQuoteRow(r); });
+          const lbl = (data.meta && data.meta.updated_label) || "IMPORTED CLOSE";
+          state.quotesByTicker = map;
+          state.newsItems = Array.isArray(data.news) ? data.news : [];
+          state.updatedLabel = lbl;
+          state.feedMode = "EOD";
+          saveEodCache(map, state.newsItems, lbl);
+          renderAll();
+          alert(`Imported ${Object.keys(map).length} plays & ${state.newsItems.length} headlines.`);
+        } catch (err) {
+          alert("Invalid verified_tape.json file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById("btnQaLive").onclick = () => generateAdminQaSnapshot("LIVE");
+    document.getElementById("btnQaEod").onclick = () => generateAdminQaSnapshot("EOD");
+    document.getElementById("btnQaOffline").onclick = () => {
+      localStorage.removeItem(SENTINEL_TAPE_CONFIG.eodCacheKey);
+      state.quotesByTicker = {};
+      state.newsItems = [];
+      state.updatedLabel = "";
+      state.feedMode = "OFFLINE";
+      renderAll();
+    };
+
+    window.addEventListener("resize", () => { if (state.tab === "movers") renderMoversChart(); });
+
+    // Initial boot: try Supabase -> verified_tape.json -> localStorage Official Close Cache -> clean Offline
+    hydrateLiveFeed();
+  </script>
+</body>
+</html>
