@@ -99,5 +99,29 @@ jobs:
           git config user.name "Sentinel OS Bot"
           git config user.email "sentinel-bot@users.noreply.github.com"
           git add backups/verified_tape.json
-          git diff --staged --quiet || git commit -m "chore(tape): sync 100 plays & news [skip ci]"
-          git push
+          if git diff --staged --quiet; then
+            echo "No tape snapshot changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(tape): sync 100 plays & news [skip ci]"
+
+          snapshot=$(mktemp)
+          cp backups/verified_tape.json "$snapshot"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp "$snapshot" backups/verified_tape.json
+            git add backups/verified_tape.json
+            git diff --cached --quiet && exit 0
+            git commit -m "chore(tape): sync 100 plays & news [skip ci]"
+            if git push origin HEAD:main; then
+              rm -f "$snapshot"
+              exit 0
+            fi
+            echo "Push rejected; retrying snapshot update ($attempt/5)..."
+            sleep 2
+          done
+          rm -f "$snapshot"
+          echo "Failed to push tape snapshot after 5 attempts."
+          exit 1
