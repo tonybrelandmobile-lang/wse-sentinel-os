@@ -1,127 +1,180 @@
 name: Sentinel OS · 100-Play Tape Cron
 
 on:
-  schedule:
-    - cron: '45 13,14 * * 1-5'   # 9:45 AM ET  (Market Open)
-    - cron: '30 16,17 * * 1-5'   # 12:30 PM ET (Midday)
-    - cron: '25 20,21 * * 1-5'   # 4:25 PM ET  (Official Close Settled)
-    - cron: '5 0,1 * * 2-6'      # 8:05 PM ET  (After-Hours EXT Close)
-  workflow_dispatch:
-    inputs:
-      commit_to_supabase:
-        description: 'Push quotes & news to Supabase?'
-        type: boolean
-        default: true
-      skip_graham:
-        description: 'Fast run (skip Graham EPS refresh)?'
-        type: boolean
-        default: false
-      hist_mode:
-        description: 'HIST lookback anchor'
-        type: choice
-        options:
-          - trading
-          - calendar
-        default: trading
+schedule:
+- cron: '45 13,14 * * 1-5'   # 9:45 AM ET  (Market Open)
+- cron: '30 16,17 * * 1-5'   # 12:30 PM ET (Midday)
+- cron: '25 20,21 * * 1-5'   # 4:25 PM ET  (Official Close Settled)
+- cron: '5 0,1 * * 2-6'      # 8:05 PM ET  (After-Hours EXT Close)
+workflow_dispatch:
+inputs:
+commit_to_supabase:
+description: 'Push quotes & news to Supabase?'
+type: boolean
+default: true
+skip_graham:
+description: 'Fast run (skip Graham EPS & EXT info refresh)?'
+type: boolean
+default: false
+hist_mode:
+description: 'HIST lookback anchor'
+type: choice
+options:
+- trading
+- calendar
+default: trading
 
 permissions:
-  contents: write
+contents: write
 
 concurrency:
-  group: sentinel-tape-sync
-  cancel-in-progress: false
+group: sentinel-tape-sync-${{ github.ref }}
+cancel-in-progress: false
 
 jobs:
-  sync-100-plays:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check ET Market Window Gate (DST-Safe)
-        id: gate
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "run_sync=true" >> "$GITHUB_OUTPUT"
-            echo "fast_mode=${{ inputs.skip_graham }}" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          ET_HM=$(TZ="America/New_York" date +"%H:%M")
-          echo "Current New York time: $ET_HM"
-          case "$ET_HM" in
-            09:4*|09:5*|10:0*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
-            12:2*|12:3*|12:4*|12:5*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
-            16:2*|16:3*|16:4*|16:5*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=false" >> "$GITHUB_OUTPUT" ;;
-            20:0*|20:1*|20:2*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
-            *)
-              echo "run_sync=false" >> "$GITHUB_OUTPUT" ;;
-          esac
+sync-100-plays:
+name: sync-100-plays
+runs-on: ubuntu-latest
+timeout-minutes: 10
 
-      - name: Checkout Repository
-        if: steps.gate.outputs.run_sync == 'true'
-        uses: actions/checkout@v7
+steps:
+  - name: Check ET Market Window Gate (DST-Safe)
+    id: gate
+    shell: bash
+    run: |
+      if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+        echo "run_sync=true" >> "$GITHUB_OUTPUT"
+        echo "fast_mode=${{ inputs.skip_graham }}" >> "$GITHUB_OUTPUT"
+        echo "Manual dispatch — bypassing market window gate (fast_mode=${{ inputs.skip_graham }})."
+        exit 0
+      fi
 
-      - name: Set up Python 3.13
-        if: steps.gate.outputs.run_sync == 'true'
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-          cache: 'pip'
+      ET_DOW=$(TZ="America/New_York" date +"%u")
+      ET_HM=$(TZ="America/New_York" date +"%H:%M")
+      echo "Current New York time: DOW=$ET_DOW TIME=$ET_HM ET"
 
-      - name: Install Dependencies
-        if: steps.gate.outputs.run_sync == 'true'
-        run: pip install -r requirements.txt
+      # Strictly Mon-Fri (1-5) in New York
+      if [ "$ET_DOW" -lt 1 ] \vert{}\vert{} [ "$ET_DOW" -gt 5 ]; then
+        echo "run_sync=false" >> "$GITHUB_OUTPUT"
+        echo "Weekend in New York — skipping."
+        exit 0
+      fi
 
-      - name: Run Schwab-Aligned 100-Play Tape & News Sync
-        if: steps.gate.outputs.run_sync == 'true'
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          FLAGS="--roster index.html --hist-mode ${{ inputs.hist_mode || 'trading' }}"
-          if [ "${{ steps.gate.outputs.fast_mode }}" = "true" ]; then
-            FLAGS="$FLAGS --skip-graham"
-          fi
-          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && [ "${{ inputs.commit_to_supabase || 'true' }}" = "true" ]; then
-            FLAGS="$FLAGS --commit"
-          fi
-          python cli/update_100_plays.py $FLAGS
+      # Tolerates GitHub cron queue delays while rejecting off-DST duplicate hours
+      case "$ET_HM" in
+        09:4*|09:5*|10:0*|10:1*|10:2*)
+          echo "run_sync=true" >> "$GITHUB_OUTPUT"
+          echo "fast_mode=true" >> "$GITHUB_OUTPUT"
+          echo "Matched 9:45 AM ET Market Open window (fast_mode=true)." ;;
+        12:2*|12:3*|12:4*|12:5*|13:0*|13:1*)
+          echo "run_sync=true" >> "$GITHUB_OUTPUT"
+          echo "fast_mode=true" >> "$GITHUB_OUTPUT"
+          echo "Matched 12:30 PM ET Midday window (fast_mode=true)." ;;
+        16:2*|16:3*|16:4*|16:5*|17:0*|17:1*)
+          echo "run_sync=true" >> "$GITHUB_OUTPUT"
+          echo "fast_mode=false" >> "$GITHUB_OUTPUT"
+          echo "Matched 4:25 PM ET Official Close window (full Graham + News sync)." ;;
+        20:0*|20:1*|20:2*|20:3*|20:4*)
+          echo "run_sync=true" >> "$GITHUB_OUTPUT"
+          echo "fast_mode=false" >> "$GITHUB_OUTPUT"
+          echo "Matched 8:05 PM ET After-Hours EXT Close window (full EXT + News sync)." ;;
+        *)
+          echo "run_sync=false" >> "$GITHUB_OUTPUT"
+          echo "Off-DST duplicate or outside scheduled ET windows — skipping." ;;
+      esac
 
-      - name: Commit backups/verified_tape.json Snapshot
-        if: steps.gate.outputs.run_sync == 'true'
-        run: |
-          git config user.name "Sentinel OS Bot"
-          git config user.email "sentinel-bot@users.noreply.github.com"
-          git add backups/verified_tape.json
-          if git diff --staged --quiet; then
-            echo "No tape snapshot changes to commit."
-            exit 0
-          fi
+  - name: Checkout Repository
+    if: steps.gate.outputs.run_sync == 'true'
+    uses: actions/checkout@v7
+    with:
+      ref: ${{ github.ref_name }}
+      fetch-depth: 0
 
-          git commit -m "chore(tape): sync 100 plays & news [skip ci]"
+  - name: Set up Python 3.13
+    if: steps.gate.outputs.run_sync == 'true'
+    uses: actions/setup-python@v7
+    with:
+      python-version: '3.13'
+      cache: 'pip'
+      cache-dependency-path: requirements.txt
 
-          snapshot=$(mktemp)
-          cp backups/verified_tape.json "$snapshot"
-          for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git reset --hard origin/main
-            cp "$snapshot" backups/verified_tape.json
-            git add backups/verified_tape.json
-            git diff --cached --quiet && exit 0
-            git commit -m "chore(tape): sync 100 plays & news [skip ci]"
-            if git push origin HEAD:main; then
-              rm -f "$snapshot"
-              exit 0
-            fi
-            echo "Push rejected; retrying snapshot update ($attempt/5)..."
-            sleep 2
-          done
-          rm -f "$snapshot"
-          echo "Failed to push tape snapshot after 5 attempts."
+  - name: Install Dependencies
+    if: steps.gate.outputs.run_sync == 'true'
+    shell: bash
+    run: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+
+  - name: Run Schwab-Aligned 100-Play Tape & News Sync
+    if: steps.gate.outputs.run_sync == 'true'
+    shell: bash
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    run: |
+      set -euo pipefail
+
+      ACTIVE_KEY="${SUPABASE_SECRET_KEY:-${SUPABASE_SERVICE_ROLE_KEY:-}}"
+      export SUPABASE_SERVICE_ROLE_KEY="$ACTIVE_KEY"
+
+      FLAGS="--roster index.html --hist-mode ${{ inputs.hist_mode || 'trading' }}"
+      if [ "${{ steps.gate.outputs.fast_mode }}" = "true" ]; then
+        FLAGS="$FLAGS --skip-graham"
+      fi
+
+      WANT_COMMIT="${{ github.event_name == 'schedule' && 'true' || inputs.commit_to_supabase }}"
+      if [ "$WANT_COMMIT" = "true" ]; then
+        if [ -n "${SUPABASE_URL:-}" ] && [ -n "${ACTIVE_KEY:-}" ]; then
+          FLAGS="$FLAGS --commit"
+        else
+          echo "::error::SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) is missing in Repository Secrets."
           exit 1
+        fi
+      fi
+
+      echo "Running: python cli/update_100_plays.py $FLAGS"
+      python cli/update_100_plays.py $FLAGS
+
+  - name: Commit backups/verified_tape.json Snapshot
+    if: steps.gate.outputs.run_sync == 'true'
+    shell: bash
+    run: |
+      set -euo pipefail
+
+      if [ ! -f backups/verified_tape.json ]; then
+        echo "No backups/verified_tape.json generated; skipping commit."
+        exit 0
+      fi
+
+      cp backups/verified_tape.json /tmp/verified_tape.json
+
+      git config user.name "Sentinel OS Bot"
+      git config user.email "sentinel-bot@users.noreply.github.com"
+
+      BRANCH="${GITHUB_REF_NAME:-main}"
+      for ATTEMPT in 1 2 3; do
+        git fetch origin "$BRANCH"
+        git reset --hard "origin/$BRANCH"
+
+        mkdir -p backups
+        cp /tmp/verified_tape.json backups/verified_tape.json
+        git add backups/verified_tape.json
+
+        if git diff --staged --quiet; then
+          echo "backups/verified_tape.json already up to date on $BRANCH."
+          exit 0
+        fi
+
+        git commit -m "chore(tape): sync 100 plays & news [skip ci]"
+        if git push origin "HEAD:$BRANCH"; then
+          echo "Pushed backups/verified_tape.json on attempt $ATTEMPT."
+          exit 0
+        fi
+
+        echo "Remote advanced during sync (attempt $ATTEMPT/3); retrying in 2s..."
+        sleep 2
+      done
+
+      echo "::error::Failed to push backups/verified_tape.json after 3 attempts."
+      exit 1
