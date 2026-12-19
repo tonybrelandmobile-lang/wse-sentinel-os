@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 ===============================================================================
-THE WALL ST EQUALIZER · SENTINEL OS (SVC v3.1.0 · LOGIC v14.9.57)
-Verified Stock Pricing, Tape, News, Bullhorn & 1974 Graham Updater CLI
+THE WALL ST EQUALIZER · SENTINEL OS (SVC v3.2.0 · LOGIC v14.9.57 · ZERO-MOCK)
+Verified Stock Pricing, Real 1YR-1D Curves, Benchmarks, News & 1974 Graham CLI
 -------------------------------------------------------------------------------
 WHERE TO PASTE: GitHub -> cli/update_100_plays.py
 
@@ -11,14 +11,13 @@ Uses pure Python 3.13 stdlib (`urllib.request`, `json`, `csv`, `xml`, `zoneinfo`
 with automatic HTTP 429 retry/backoff and Stooq Daily CSV fallback.
 
 - Ring 1 (`--ring active`):
-  3x/day (9:35 AM, 12:30 PM, 3:30 PM ET) + 4:25 PM ET close settlement.
   Syncs all 113 Active Paid Plays directly from Supabase `wse_play_quotes`
-  (preserving Demo L0 isolation) + Sector Peers + 30D Exited plays +
-  FRED `DAAA` 1974 Benjamin Graham valuations + Yahoo Finance RSS & Bullhorn
-  headlines -> `backups/verified_tape.json` & Supabase.
+  (preserving Demo L0 isolation) + Same-Sector Peers + Live Market Benchmarks
+  (`^IXIC`, `^DJI`, `^RUT`, `^GSPC`, `^VIX`) + Real 1YR/90D/45D/30D/5D/1D
+  closing-bar curves + FRED `DAAA` 1974 Benjamin Graham valuations +
+  Yahoo Finance RSS & Bullhorn headlines -> `backups/verified_tape.json` & Supabase.
 
 - Ring 2 (`--ring l0-500`):
-  1x/day (10:00 AM ET).
   Syncs ~500 L0 Ocean Promotion Candidates + `wse_l0_intake_queue` with
   Guardian, Oracle Warp, and Sentinel OS Risk telemetry -> `backups/l0_promotion_500.json`.
 
@@ -73,6 +72,15 @@ CRYPTO_SPOT_SYMBOLS = {
 }
 IPO_ANCHOR_DEFAULTS: Dict[str, float] = {
     "QNT": 60.00,  # June 4, 2026 Nasdaq IPO issue price (Overlay #12)
+}
+
+# Real Market Benchmarks & Macro Telemetry (Zero Mock Indices)
+BENCHMARK_SYMBOLS: Dict[str, Tuple[str, str]] = {
+    "NASD":    ("^IXIC", "Nasdaq Composite"),
+    "DOW":     ("^DJI",  "Dow Jones Industrial Average"),
+    "RUSSELL": ("^RUT",  "Russell 2000 Index"),
+    "SPX":     ("^GSPC", "S&P 500 Index"),
+    "VIX":     ("^VIX",  "CBOE Volatility Index"),
 }
 
 TIER_RANK_BY_CODE: Dict[str, int] = {
@@ -184,46 +192,55 @@ CANONICAL_100_FALLBACK: List[Tuple[str, str, str, str, str]] = [
     ("IREN", "IREN Limited", "L5", "Metals & Mining", "STRIKE"),
 ]
 
-# 2. Permanent Sector Benchmark Peer Pool (Priced 3x/day for 3D Flip Card Comparisons)
+# 2. Permanent Same-Sector Benchmark Peer Pool (Priced on Ring 1 for Flip Card Page 2)
 PERMANENT_SECTOR_PEERS: List[Tuple[str, str, str]] = [
-    ("QCOM", "Qualcomm Inc.", "Semiconductors"),
-    ("TXN", "Texas Instruments", "Semiconductors"),
-    ("ADI", "Analog Devices", "Semiconductors"),
-    ("ANET", "Arista Networks", "Semiconductors"),
-    ("ORCL", "Oracle Corp.", "AI & Cloud"),
-    ("CRM", "Salesforce Inc.", "AI & Cloud"),
-    ("ADBE", "Adobe Inc.", "AI & Cloud"),
-    ("SNOW", "Snowflake Inc.", "AI & Cloud"),
-    ("HWM", "Howmet Aerospace", "Aerospace & Defense"),
-    ("TDG", "TransDigm Group", "Aerospace & Defense"),
-    ("TXT", "Textron Inc.", "Aerospace & Defense"),
-    ("CW", "Curtiss-Wright", "Aerospace & Defense"),
-    ("NEE", "NextEra Energy", "Power & Energy"),
-    ("NRG", "NRG Energy", "Power & Energy"),
-    ("TLN", "Talen Energy", "Power & Energy"),
-    ("LNG", "Cheniere Energy", "Power & Energy"),
-    ("BAC", "Bank of America", "Financials"),
-    ("WFC", "Wells Fargo", "Financials"),
-    ("AXP", "American Express", "Financials"),
-    ("IBKR", "Interactive Brokers", "Financials"),
-    ("ABBV", "AbbVie Inc.", "Healthcare"),
-    ("AMGN", "Amgen Inc.", "Healthcare"),
-    ("REGN", "Regeneron Pharma", "Healthcare"),
-    ("MRK", "Merck & Co.", "Healthcare"),
-    ("HON", "Honeywell Intl", "Industrials"),
-    ("EMR", "Emerson Electric", "Industrials"),
-    ("ROK", "Rockwell Automation", "Industrials"),
-    ("CMI", "Cummins Inc.", "Industrials"),
-    ("AAPL", "Apple Inc.", "Consumer & Digital"),
-    ("META", "Meta Platforms", "Consumer & Digital"),
-    ("GOOGL", "Alphabet Inc.", "Consumer & Digital"),
-    ("TSLA", "Tesla Inc.", "Consumer & Digital"),
-    ("NUE", "Nucor Corp.", "Metals & Mining"),
-    ("STLD", "Steel Dynamics", "Metals & Mining"),
-    ("AA", "Alcoa Corp.", "Metals & Mining"),
-    ("ALB", "Albemarle Corp.", "Metals & Mining"),
-    ("SPY", "SPDR S&P 500 ETF", "Defense & Inverse"),
-    ("QQQ", "Invesco QQQ Trust", "Defense & Inverse"),
+    ("FLEX", "Flex Ltd.", "Electronics Mfg & Interconnects"),
+    ("SANM", "Sanmina Corp.", "Electronics Mfg & Interconnects"),
+    ("FN",   "Fabrinet", "Electronics Mfg & Interconnects"),
+    ("TEL",  "TE Connectivity", "Electronics Mfg & Interconnects"),
+    ("CIEN", "Ciena Corp.", "Optical & Networking Hardware"),
+    ("LITE", "Lumentum Holdings", "Optical & Networking Hardware"),
+    ("CDW",  "CDW Corp.", "Optical & Networking Hardware"),
+    ("NVDA", "NVIDIA Corp.", "Semiconductors & Chip Equipment"),
+    ("AMD",  "Advanced Micro Devices", "Semiconductors & Chip Equipment"),
+    ("QCOM", "Qualcomm Inc.", "Semiconductors & Chip Equipment"),
+    ("TXN",  "Texas Instruments", "Semiconductors & Chip Equipment"),
+    ("ON",   "ON Semiconductor", "Semiconductors & Chip Equipment"),
+    ("SNPS", "Synopsys Inc.", "Semiconductors & Chip Equipment"),
+    ("AMAT", "Applied Materials", "Semiconductors & Chip Equipment"),
+    ("KLAC", "KLA Corp.", "Semiconductors & Chip Equipment"),
+    ("FTNT", "Fortinet Inc.", "Cybersecurity Software"),
+    ("ZS",   "Zscaler Inc.", "Cybersecurity Software"),
+    ("TTD",  "The Trade Desk", "Digital Media & Consumer Tech"),
+    ("GOOGL","Alphabet Inc.", "Digital Media & Consumer Tech"),
+    ("NFLX", "Netflix Inc.", "Digital Media & Consumer Tech"),
+    ("KMX",  "CarMax Inc.", "Consumer Retail & Dining"),
+    ("SHAK", "Shake Shack Inc.", "Consumer Retail & Dining"),
+    ("CMG",  "Chipotle Mexican Grill", "Consumer Retail & Dining"),
+    ("SBUX", "Starbucks Corp.", "Consumer Retail & Dining"),
+    ("SHOP", "Shopify Inc.", "Consumer Retail & Dining"),
+    ("GE",   "GE Aerospace", "Aerospace, Space & Defense"),
+    ("CRS",  "Carpenter Technology", "Aerospace, Space & Defense"),
+    ("VST",  "Vistra Corp.", "Nuclear & Baseload Power"),
+    ("GEV",  "GE Vernova Inc.", "Nuclear & Baseload Power"),
+    ("SMR",  "NuScale Power", "Nuclear & Baseload Power"),
+    ("CCJ",  "Cameco Corp.", "Nuclear & Baseload Power"),
+    ("WMB",  "Williams Companies", "Energy, LNG & Midstream"),
+    ("STLD", "Steel Dynamics", "Industrials, Robotics & Materials"),
+    ("CLF",  "Cleveland-Cliffs", "Industrials, Robotics & Materials"),
+    ("ROK",  "Rockwell Automation", "Industrials, Robotics & Materials"),
+    ("HON",  "Honeywell Intl", "Industrials, Robotics & Materials"),
+    ("FAST", "Fastenal Co.", "Industrials, Robotics & Materials"),
+    ("GWW",  "W.W. Grainger", "Industrials, Robotics & Materials"),
+    ("ISRG", "Intuitive Surgical", "MedTech & Surgical Devices"),
+    ("BSX",  "Boston Scientific", "MedTech & Surgical Devices"),
+    ("V",    "Visa Inc.", "FinTech, Payments & Financials"),
+    ("AFRM", "Affirm Holdings", "FinTech, Payments & Financials"),
+    ("ICE",  "Intercontinental Exchange", "FinTech, Payments & Financials"),
+    ("NDAQ", "Nasdaq Inc.", "FinTech, Payments & Financials"),
+    ("CB",   "Chubb Ltd.", "FinTech, Payments & Financials"),
+    ("PGR",  "Progressive Corp.", "FinTech, Payments & Financials"),
+    ("TRV",  "Travelers Companies", "FinTech, Payments & Financials"),
 ]
 
 # 3. Embedded EPS & Growth Baseline Seed (for zero-overhead 1974 Benjamin Graham computation)
@@ -268,7 +285,7 @@ FUNDAMENTALS_SEED: Dict[str, Tuple[float, float]] = {
     "CCJ": (1.25, 20.0),
 }
 
-# 4. Cleaned ~500 L0 Ocean Promotion Universe (Updated 1x Daily at 10:00 AM ET)
+# 4. Cleaned ~500 L0 Ocean Promotion Universe (Updated 1x Daily at 10:05 AM ET)
 L0_OCEAN_TICKER_STR = """
 AAPL META GOOGL TSLA ORCL CRM ADBE SNOW QCOM TXN ADI ANET HWM TDG TXT CW
 NEE NRG TLN LNG BAC WFC AXP IBKR ABBV AMGN REGN MRK HON EMR ROK CMI
@@ -480,7 +497,7 @@ def load_active_and_peer_rosters(
             "prev_tier": None,
             "movement_tag": "HOLD",
         }
-    return active_map, build_peer_map(active_map, []), [], "canonical_fallback_v301"
+    return active_map, build_peer_map(active_map, []), [], "canonical_fallback_v320"
 
 
 def build_peer_map(
@@ -555,10 +572,13 @@ def fetch_yahoo_v8_bars(ticker: str, asset_class: str = "EQUITY") -> Optional[Di
     """
     Overlay #12 Asset-Class Disambiguator:
     - `CRYPTO` tokens (APO Sleeve A) query Yahoo v8 as `{TICKER}-USD` (e.g., BTC-USD, HYPE-USD, PAXG-USD).
+    - `INDEX` benchmarks (^IXIC, ^DJI, ^RUT, ^GSPC, ^VIX) query verbatim with percent-encoding.
     - Primary US equities (including QNT Quantinuum, SPCX SpaceX) query as exact equity symbols.
     """
     if asset_class == "CRYPTO":
         y_sym = urllib.parse.quote(f"{ticker.upper()}-USD")
+    elif asset_class == "INDEX":
+        y_sym = urllib.parse.quote(ticker.upper(), safe="")
     else:
         y_sym = urllib.parse.quote(ticker.replace(".", "-"))
     hosts = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")
@@ -735,6 +755,61 @@ def compute_ema_series(closes: List[float], period: int) -> List[float]:
     return out
 
 
+def build_real_curves(
+    bars: List[Tuple[str, float, float, float, float]],
+) -> Tuple[Dict[str, List[float]], Dict[str, List[str]]]:
+    """
+    Builds compact, 100% real normalized % return curves and real calendar axis
+    labels directly from verified historical OHLCV bars (zero synthetic waves).
+    """
+    specs = (
+        ("1YR", 252, 36, True),
+        ("90D",  90, 30, True),
+        ("45D",  45, 24, False),
+        ("30D",  30, 20, False),
+        ("5D",    6,  6, False),
+        ("1D",    2,  2, False),
+    )
+    curves: Dict[str, List[float]] = {}
+    curve_dates: Dict[str, List[str]] = {}
+    n_total = len(bars)
+    if n_total < 2:
+        return curves, curve_dates
+
+    for tf, lookback, max_pts, use_year in specs:
+        sub = bars[-min(n_total, lookback):]
+        if len(sub) < 2:
+            sub = bars[-2:]
+        m = len(sub)
+        if m <= max_pts:
+            idxs = list(range(m))
+        else:
+            idxs = [round(i * (m - 1) / (max_pts - 1)) for i in range(max_pts)]
+        base_px = sub[0][3]
+        if base_px <= 0:
+            continue
+        pts: List[float] = []
+        for idx in idxs:
+            c = sub[idx][3]
+            pts.append(round(((c - base_px) / base_px) * 100.0, 2))
+        pts[0] = 0.0
+        curves[tf] = pts
+
+        # 5 evenly spaced real calendar labels for X-axis display
+        lbl_idxs = [0, m // 4, m // 2, (3 * (m - 1)) // 4, m - 1]
+        lbls: List[str] = []
+        for li in lbl_idxs:
+            ds = sub[min(m - 1, max(0, li))][0]
+            try:
+                dt = datetime.strptime(ds, "%Y-%m-%d")
+                lbls.append(dt.strftime("%b '%y") if use_year else dt.strftime("%b %d"))
+            except ValueError:
+                lbls.append(ds)
+        curve_dates[tf] = lbls
+
+    return curves, curve_dates
+
+
 def fetch_and_score_ticker(
     ticker: str,
     aaa_yield: float,
@@ -744,7 +819,7 @@ def fetch_and_score_ticker(
     ipo_anchor: Optional[float] = None,
 ) -> Optional[Dict[str, Any]]:
     raw = fetch_yahoo_v8_bars(ticker, asset_class=asset_class)
-    if raw is None and asset_class != "CRYPTO":
+    if raw is None and asset_class not in ("CRYPTO", "INDEX"):
         raw = fetch_stooq_csv_bars(ticker)
     if raw is None:
         return None
@@ -811,6 +886,9 @@ def fetch_and_score_ticker(
     h5 = pct_lookback(bars, 5, hist_mode)
     h30 = pct_lookback(bars, 30, hist_mode)
     h45 = pct_lookback(bars, 45, hist_mode)
+    h90 = pct_lookback(bars, 90, hist_mode)
+    h1y = pct_lookback(bars, 252, hist_mode)
+    curves, curve_dates = build_real_curves(bars)
 
     ext_px = raw.get("ext_price")
     ext_pct = None
@@ -919,10 +997,14 @@ def fetch_and_score_ticker(
         "avg_dollar_vol_m": avg_dvol_m,
         "low52": low52,
         "high52": high52,
+        "h1y": h1y,
+        "h90": h90,
         "h45": h45,
         "h30": h30,
         "h5": h5,
         "h1": h1,
+        "curves": curves,
+        "curve_dates": curve_dates,
         "graham_iv": graham_iv,
         "graham_pct": graham_pct,
         "graham_tag": graham_tag,
@@ -1209,7 +1291,9 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
     ny_label = datetime.now(tz=NY_TZ).strftime("%b %d · %I:%M %p ET")
 
     active_rows: List[Dict[str, Any]] = []
+    active_json_rows: List[Dict[str, Any]] = []
     peer_rows: List[Dict[str, Any]] = []
+    peer_json_rows: List[Dict[str, Any]] = []
     sympathy_anchors: List[str] = []
     legacy_tape: Dict[str, Any] = {}
     as_of_date = datetime.now(tz=NY_TZ).strftime("%Y-%m-%d")
@@ -1224,15 +1308,8 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
             flags.insert(0, "APEX_TOP_13")
         if "OV14_SYMPATHY_ANCHOR" in flags:
             sympathy_anchors.append(sym)
-
-        # Enforce Overlay #13 & #17 [HOLD] caps on pre-reclaim Celestial or <$1.00 bid-deficiency plays
-        eff_action = meta["action"]
-        if "OV17_BID_DEFICIENCY_CAP" in flags:
-            eff_action = "HOLD"
-        elif meta.get("sleeve_code") in ("E115", "HAL") and q.get("rgap_200e_pct") is not None and q["rgap_200e_pct"] < 0.0:
-            eff_action = "HOLD"
-
-        active_rows.append(sanitize_for_json({
+        eff_action = "HOLD" if "OV17_BID_DEFICIENCY_CAP" in flags else meta["action"]
+        active_row = sanitize_for_json({
             "ticker": sym,
             "rank_num": meta["rank"],
             "name": meta["name"],
@@ -1287,6 +1364,14 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
             "data_source": q["data_source"],
             "quote_as_of": now_iso,
             "updated_at": now_iso,
+        })
+        active_rows.append(active_row)
+        active_json_rows.append(sanitize_for_json({
+            **active_row,
+            "h90": q.get("h90"),
+            "h1y": q.get("h1y"),
+            "curves": q.get("curves") or {},
+            "curve_dates": q.get("curve_dates") or {},
         }))
         legacy_tape[sym] = {
             "verified": True,
@@ -1315,7 +1400,7 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
         q = scored.get(sym)
         if not q:
             continue
-        peer_rows.append(sanitize_for_json({
+        peer_row = sanitize_for_json({
             "ticker": sym,
             "name": pmeta["name"] or q.get("name_hint") or sym,
             "sector": pmeta["sector"],
@@ -1339,12 +1424,84 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
             "graham_tag": q["graham_tag"],
             "data_source": q["data_source"],
             "updated_at": now_iso,
+        })
+        peer_rows.append(peer_row)
+        peer_json_rows.append(sanitize_for_json({
+            **peer_row,
+            "h90": q.get("h90"),
+            "h1y": q.get("h1y"),
+            "curves": q.get("curves") or {},
+            "curve_dates": q.get("curve_dates") or {},
         }))
+
+    # Real Market Benchmarks (NASD, DOW, RUSSELL, SPX, VIX) & Live Macro Telemetry
+    benchmarks_doc: Dict[str, Any] = {}
+    for b_key, (b_sym, b_name) in BENCHMARK_SYMBOLS.items():
+        bq = fetch_and_score_ticker(b_sym, aaa_yield, hist_mode=args.hist_mode, asset_class="INDEX", sleeve_code="INDEX")
+        if bq:
+            benchmarks_doc[b_key] = sanitize_for_json({
+                "key": b_key,
+                "symbol": b_sym,
+                "name": b_name,
+                "as_of": bq["as_of"],
+                "price": bq["price"],
+                "h1y": bq["h1y"],
+                "h90": bq["h90"],
+                "h45": bq["h45"],
+                "h30": bq["h30"],
+                "h5": bq["h5"],
+                "h1": bq["h1"],
+                "high_52w": bq["high52"],
+                "sma200": bq["sma200"],
+                "curves": bq["curves"],
+                "curve_dates": bq["curve_dates"],
+                "data_source": bq["data_source"],
+            })
+
+    breadth_elig = [r for r in active_rows if r.get("rgap_200e_pct") is not None]
+    breadth_above = sum(1 for r in breadth_elig if float(r["rgap_200e_pct"]) >= 0.0)
+    breadth_pct = round((breadth_above / len(breadth_elig)) * 100.0, 1) if breadth_elig else None
+
+    spx_b = benchmarks_doc.get("SPX")
+    vix_b = benchmarks_doc.get("VIX")
+    live_mhi_score: Optional[int] = None
+    live_crash_pct: Optional[float] = None
+    if spx_b and vix_b:
+        spx_px = float(spx_b["price"])
+        spx_200 = float(spx_b.get("sma200") or spx_px)
+        spx_hi52 = float(spx_b.get("high_52w") or spx_px)
+        vix_px = float(vix_b["price"])
+        trend_pts = 450.0 if spx_px >= spx_200 else max(80.0, 450.0 + ((spx_px - spx_200) / max(1.0, spx_200)) * 2200.0)
+        vix_pts = max(50.0, min(450.0, 450.0 - max(0.0, vix_px - 12.0) * 14.0))
+        breadth_pts = (float(breadth_pct) / 100.0) * 350.0 if breadth_pct is not None else 175.0
+        rate_pts = max(50.0, min(250.0, 250.0 - max(0.0, aaa_yield - 4.0) * 40.0))
+        live_mhi_score = int(round(max(0.0, min(1500.0, trend_pts + vix_pts + breadth_pts + rate_pts))))
+        dd_from_hi = max(0.0, ((spx_hi52 - spx_px) / max(1.0, spx_hi52)) * 100.0)
+        live_crash_pct = round(max(4.0, min(95.0, max(0.0, vix_px - 11.0) * 1.9 + dd_from_hi * 1.4)), 1)
+
+    macro_doc = sanitize_for_json({
+        "as_of": as_of_date,
+        "spx_price": spx_b["price"] if spx_b else None,
+        "spx_1d_pct": spx_b["h1"] if spx_b else None,
+        "spx_sma200": spx_b["sma200"] if spx_b else None,
+        "vix_price": vix_b["price"] if vix_b else None,
+        "vix_1d_pct": vix_b["h1"] if vix_b else None,
+        "daaa_yield": aaa_yield,
+        "daaa_date": aaa_src,
+        "breadth_above_200e_pct": breadth_pct,
+        "mhi_score": live_mhi_score,
+        "crash_risk_pct": live_crash_pct,
+        "regime": (
+            "STRIKE" if (live_mhi_score is not None and live_mhi_score >= 900)
+            else ("TACTICAL" if (live_mhi_score is not None and live_mhi_score >= 551)
+                  else ("DEFENSE" if live_mhi_score is not None else "OFFLINE"))
+        ),
+    })
 
     news_rows = [] if args.skip_news else fetch_yahoo_rss_news(list(active_meta.keys()), active_meta, pinned_bh)
 
     doc = sanitize_for_json({
-        "version": "SVC v3.1.0 · Logic v14.9.57",
+        "version": "SVC v3.2.0 · Logic v14.9.57 (Zero-Mock)",
         "trace_id": trace_id,
         "as_of": as_of_date,
         "synced_at": now_iso,
@@ -1354,9 +1511,10 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
         "verified_count": len(active_rows),
         "peers_count": len(peer_rows),
         "news_count": len(news_rows),
+        "benchmarks_count": len(benchmarks_doc),
         "sympathy_anchors": sympathy_anchors,
         "meta": {
-            "engine_version": "SVC v3.1.0 · Logic v14.9.57",
+            "engine_version": "SVC v3.2.0 · Logic v14.9.57",
             "last_ring": "active",
             "updated_at": now_iso,
             "updated_label": f"{as_of_date} · {ny_label}",
@@ -1365,8 +1523,10 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
             "plays_synced": len(active_rows),
             "peers_synced": len(peer_rows),
         },
-        "plays": active_rows,
-        "peers": peer_rows,
+        "macro": macro_doc,
+        "benchmarks": benchmarks_doc,
+        "plays": active_json_rows,
+        "peers": peer_json_rows,
         "news": news_rows,
         "tape": legacy_tape,
     })
@@ -1432,7 +1592,7 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
 
         meta_payload: Dict[str, Any] = {
             "id": 1,
-            "engine_version": "SVC v3.1.0 · Logic v14.9.57",
+            "engine_version": "SVC v3.2.0 · Logic v14.9.57",
             "updated_at": now_iso,
             "updated_label": f"{as_of_date} · {ny_label}",
             "hist_mode": args.hist_mode,
@@ -1459,7 +1619,7 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
     elapsed_ms = max(1, int((time.perf_counter() - t0) * 1000))
     print(json.dumps({
         "ok": True,
-        "version": "SVC v3.1.0 · Logic v14.9.57",
+        "version": "SVC v3.2.0 · Logic v14.9.57",
         "ring": "active",
         "trace_id": trace_id,
         "as_of": as_of_date,
@@ -1467,6 +1627,7 @@ def run_active_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
         "verified_count": len(active_rows),
         "peers_count": len(peer_rows),
         "news_count": len(news_rows),
+        "benchmarks_count": len(benchmarks_doc),
         "sympathy_anchors": sympathy_anchors,
         "db_quotes_upserted": db_quotes,
         "db_peers_upserted": db_peers,
@@ -1583,7 +1744,7 @@ def run_l0_500_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
     l0_out = Path(args.l0_output)
     l0_out.parent.mkdir(parents=True, exist_ok=True)
     l0_out.write_text(json.dumps({
-        "version": "SVC v3.1.0 · Logic v14.9.57",
+        "version": "SVC v3.2.0 · Logic v14.9.57",
         "ring": "l0-500",
         "trace_id": trace_id,
         "synced_at": now_iso,
@@ -1625,7 +1786,7 @@ def run_l0_500_ring(args: argparse.Namespace, sb_url: str, sb_key: str) -> int:
     elapsed_ms = max(1, int((time.perf_counter() - t0) * 1000))
     print(json.dumps({
         "ok": True,
-        "version": "SVC v3.1.0 · Logic v14.9.57",
+        "version": "SVC v3.2.0 · Logic v14.9.57",
         "ring": "l0-500",
         "trace_id": trace_id,
         "candidates_scored": len(l0_rows),
