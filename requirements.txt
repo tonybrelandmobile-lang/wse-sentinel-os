@@ -1,6 +1,5 @@
-yfinance>=0.2.55
-pandas>=2.2.0
-numpy>=2.0.0
-scipy>=1.15.0
-scikit-learn>=1.6.0
+# Sentinel OS (SVC v3.1.0) — Zero yfinance, scipy, sklearn, or pandas
+
+# Required only for IANA timezone support (America/New_York) on Python 3.13
+
 tzdata>=2024.2
