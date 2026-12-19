@@ -1,3 +1,63 @@
+name: Sentinel OS · 100-Play Tape Cron
+
+on:
+schedule:
+# Deduplicated UTC schedule covering both EDT (UTC-4) & EST (UTC-5)
+- cron: '35 12 * * 1-5'   # 8:35 AM EDT                  -> Ring 1 (Pre-Market Brief + News)
+- cron: '35 13 * * 1-5'   # 9:35 AM EDT / 8:35 AM EST    -> Ring 1 (Open / Pre-Market)
+- cron: '35 14 * * 1-5'   # 9:35 AM EST                  -> Ring 1 (Opening Bell Tape)
+- cron: '5 14 * * 1-5'    # 10:05 AM EDT                 -> Ring 2 (L0-500 Post-30m ORH)
+- cron: '5 15 * * 1-5'    # 10:05 AM EST                 -> Ring 2 (L0-500 Post-30m ORH)
+- cron: '30 16 * * 1-5'   # 12:30 PM EDT                 -> Ring 1 (Midday Tape)
+- cron: '30 17 * * 1-5'   # 12:30 PM EST                 -> Ring 1 (Midday Tape)
+- cron: '30 19 * * 1-5'   # 3:30 PM EDT                  -> Ring 1 (Pre-Close Tape)
+- cron: '30 20 * * 1-5'   # 3:30 PM EST                  -> Ring 1 (Pre-Close Tape)
+- cron: '25 20 * * 1-5'   # 4:25 PM EDT                  -> Ring 1 Close + LR Settlement
+- cron: '25 21 * * 1-5'   # 4:25 PM EST                  -> Ring 1 Close + LR Settlement
+- cron: '0 22 * * 1-5'    # 6:00 PM EDT                  -> Ring 1 (Post-Market Earnings/AH Seal)
+- cron: '0 23 * * 1-5'    # 6:00 PM EST                  -> Ring 1 (Post-Market Earnings/AH Seal)
+- cron: '15 22 * * 0'     # 6:15 PM EDT Sunday           -> Ring 1 (Apophis 24/7 Crypto & Futures)
+- cron: '15 23 * * 0'     # 6:15 PM EST Sunday           -> Ring 1 (Apophis 24/7 Crypto & Futures)
+
+workflow_dispatch:
+inputs:
+ring:
+description: 'Which data ring to sync?'
+type: choice
+options:
+- active
+- l0-500
+- both
+default: active
+commit_to_supabase:
+description: 'Push quotes, peers & news to Supabase?'
+type: boolean
+default: true
+settle_lr:
+description: 'Settle pending Lightning Round tickets?'
+type: boolean
+default: false
+hist_mode:
+description: 'HIST lookback anchor'
+type: choice
+options:
+- trading
+- calendar
+default: trading
+
+permissions:
+contents: write
+
+concurrency:
+group: sentinel-tape-sync-${{ github.ref }}
+cancel-in-progress: false
+
+jobs:
+sync-100-plays:
+name: sync-100-plays
+runs-on: ubuntu-latest
+timeout-minutes: 8
+
 steps:
   - name: Check ET Offset & Dispatch Ring (Queue-Delay Proof)
     id: gate
