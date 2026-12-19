@@ -1,127 +1,141 @@
-name: Sentinel OS · 100-Play Tape Cron
+steps:
+  - name: Check ET Offset & Dispatch Ring (Queue-Delay Proof)
+    id: gate
+    shell: bash
+    run: |
+      if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+        echo "run_sync=true" >> "$GITHUB_OUTPUT"
+        echo "target_ring=${{ inputs.ring \vert{}\vert{} 'active' }}" >> "$GITHUB_OUTPUT"
+        echo "settle_lr=${{ inputs.settle_lr \vert{}\vert{} 'false' }}" >> "$GITHUB_OUTPUT"
+        echo "Manual dispatch -> ring=${{ inputs.ring || 'active' }}"
+        exit 0
+      fi
 
-on:
-  schedule:
-    - cron: '45 13,14 * * 1-5'   # 9:45 AM ET  (Market Open)
-    - cron: '30 16,17 * * 1-5'   # 12:30 PM ET (Midday)
-    - cron: '25 20,21 * * 1-5'   # 4:25 PM ET  (Official Close Settled)
-    - cron: '5 0,1 * * 2-6'      # 8:05 PM ET  (After-Hours EXT Close)
-  workflow_dispatch:
-    inputs:
-      commit_to_supabase:
-        description: 'Push quotes & news to Supabase?'
-        type: boolean
-        default: true
-      skip_graham:
-        description: 'Fast run (skip Graham EPS refresh)?'
-        type: boolean
-        default: false
-      hist_mode:
-        description: 'HIST lookback anchor'
-        type: choice
-        options:
-          - trading
-          - calendar
-        default: trading
+      ET_OFFSET=$(TZ="America/New_York" date +"%z")
+      SCHED="${{ github.event.schedule }}"
+      echo "Triggered cron='$SCHED' \vert{} New York UTC offset='$ET_OFFSET'"
 
-permissions:
-  contents: write
+      RUN_SYNC="false"
+      TARGET_RING="active"
+      SETTLE_LR="false"
 
-concurrency:
-  group: sentinel-tape-sync
-  cancel-in-progress: false
+      if [ "$ET_OFFSET" = "-0400" ]; then
+        case "$SCHED" in
+          "35 12 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "35 13 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "5 14 * * 1-5")  RUN_SYNC="true"; TARGET_RING="l0-500" ;;
+          "30 16 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "30 19 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "25 20 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; SETTLE_LR="true" ;;
+          "0 22 * * 1-5")  RUN_SYNC="true"; TARGET_RING="active" ;;
+          "15 22 * * 0")   RUN_SYNC="true"; TARGET_RING="active" ;;
+        esac
+      elif [ "$ET_OFFSET" = "-0500" ]; then
+        case "$SCHED" in
+          "35 13 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "35 14 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "5 15 * * 1-5")  RUN_SYNC="true"; TARGET_RING="l0-500" ;;
+          "30 17 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "30 20 * * 1-5") RUN_SYNC="true"; TARGET_RING="active" ;;
+          "25 21 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; SETTLE_LR="true" ;;
+          "0 23 * * 1-5")  RUN_SYNC="true"; TARGET_RING="active" ;;
+          "15 23 * * 0")   RUN_SYNC="true"; TARGET_RING="active" ;;
+        esac
+      fi
 
-jobs:
-  sync-100-plays:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check ET Market Window Gate (DST-Safe)
-        id: gate
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "run_sync=true" >> "$GITHUB_OUTPUT"
-            echo "fast_mode=${{ inputs.skip_graham }}" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          ET_HM=$(TZ="America/New_York" date +"%H:%M")
-          echo "Current New York time: $ET_HM"
-          case "$ET_HM" in
-            09:4*|09:5*|10:0*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
-            12:2*|12:3*|12:4*|12:5*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
-            16:2*|16:3*|16:4*|16:5*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=false" >> "$GITHUB_OUTPUT" ;;
-            20:0*|20:1*|20:2*)
-              echo "run_sync=true" >> "$GITHUB_OUTPUT"
-              echo "fast_mode=true" >> "$GITHUB_OUTPUT" ;;
-            *)
-              echo "run_sync=false" >> "$GITHUB_OUTPUT" ;;
-          esac
+      echo "run_sync=$RUN_SYNC" >> "$GITHUB_OUTPUT"
+      echo "target_ring=$TARGET_RING" >> "$GITHUB_OUTPUT"
+      echo "settle_lr=$SETTLE_LR" >> "$GITHUB_OUTPUT"
+      echo "Decision -> run_sync=$RUN_SYNC | target_ring=$TARGET_RING \vert{} settle_lr=$SETTLE_LR"
 
-      - name: Checkout Repository
-        if: steps.gate.outputs.run_sync == 'true'
-        uses: actions/checkout@v7
+  - name: Checkout Repository
+    if: steps.gate.outputs.run_sync == 'true'
+    uses: actions/checkout@v4
+    with:
+      ref: ${{ github.ref_name }}
+      fetch-depth: 0
 
-      - name: Set up Python 3.13
-        if: steps.gate.outputs.run_sync == 'true'
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-          cache: 'pip'
+  - name: Set up Python 3.13
+    if: steps.gate.outputs.run_sync == 'true'
+    uses: actions/setup-python@v5
+    with:
+      python-version: '3.13'
 
-      - name: Install Dependencies
-        if: steps.gate.outputs.run_sync == 'true'
-        run: pip install -r requirements.txt
+  - name: Install Lightweight Dependencies (<1s)
+    if: steps.gate.outputs.run_sync == 'true'
+    shell: bash
+    run: pip install -r requirements.txt
 
-      - name: Run Schwab-Aligned 100-Play Tape & News Sync
-        if: steps.gate.outputs.run_sync == 'true'
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          FLAGS="--roster index.html --hist-mode ${{ inputs.hist_mode || 'trading' }}"
-          if [ "${{ steps.gate.outputs.fast_mode }}" = "true" ]; then
-            FLAGS="$FLAGS --skip-graham"
-          fi
-          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && [ "${{ inputs.commit_to_supabase || 'true' }}" = "true" ]; then
-            FLAGS="$FLAGS --commit"
-          fi
-          python cli/update_100_plays.py $FLAGS
+  - name: Run Pure-Python Multi-Ring Tape, Peer & News Sync
+    if: steps.gate.outputs.run_sync == 'true'
+    shell: bash
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    run: |
+      set -euo pipefail
 
-      - name: Commit backups/verified_tape.json Snapshot
-        if: steps.gate.outputs.run_sync == 'true'
-        run: |
-          git config user.name "Sentinel OS Bot"
-          git config user.email "sentinel-bot@users.noreply.github.com"
-          git add backups/verified_tape.json
-          if git diff --staged --quiet; then
-            echo "No tape snapshot changes to commit."
-            exit 0
-          fi
+      ACTIVE_KEY="${SUPABASE_SECRET_KEY:-${SUPABASE_SERVICE_ROLE_KEY:-}}"
+      export SUPABASE_SECRET_KEY="$ACTIVE_KEY"
 
-          git commit -m "chore(tape): sync 100 plays & news [skip ci]"
+      FLAGS="--ring ${{ steps.gate.outputs.target_ring }} --roster index.html --hist-mode${{ inputs.hist_mode || 'trading' }}"
 
-          snapshot=$(mktemp)
-          cp backups/verified_tape.json "$snapshot"
-          for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git reset --hard origin/main
-            cp "$snapshot" backups/verified_tape.json
-            git add backups/verified_tape.json
-            git diff --cached --quiet && exit 0
-            git commit -m "chore(tape): sync 100 plays & news [skip ci]"
-            if git push origin HEAD:main; then
-              rm -f "$snapshot"
-              exit 0
-            fi
-            echo "Push rejected; retrying snapshot update ($attempt/5)..."
-            sleep 2
-          done
-          rm -f "$snapshot"
-          echo "Failed to push tape snapshot after 5 attempts."
+      if [ "${{ steps.gate.outputs.settle_lr }}" = "true" ]; then
+        FLAGS="$FLAGS --settle-lr"
+      fi
+
+      WANT_COMMIT="${{ github.event_name == 'schedule' && 'true' || inputs.commit_to_supabase }}"
+      if [ "$WANT_COMMIT" = "true" ]; then
+        if [ -n "${SUPABASE_URL:-}" ] && [ -n "${ACTIVE_KEY:-}" ]; then
+          FLAGS="$FLAGS --commit"
+        else
+          echo "::error::Missing SUPABASE_URL or SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) in GitHub Repository Secrets."
           exit 1
+        fi
+      fi
+
+      echo "Executing: python cli/update_100_plays.py $FLAGS"
+      python cli/update_100_plays.py $FLAGS
+
+  - name: Commit Snapshot Artifacts to main (Race-Safe)
+    if: steps.gate.outputs.run_sync == 'true'
+    shell: bash
+    run: |
+      set -euo pipefail
+
+      mkdir -p /tmp/wse_snapshots
+      [ -f backups/verified_tape.json ] && cp backups/verified_tape.json /tmp/wse_snapshots/verified_tape.json || true
+      [ -f backups/l0_promotion_500.json ] && cp backups/l0_promotion_500.json /tmp/wse_snapshots/l0_promotion_500.json || true
+
+      git config user.name "Sentinel OS Bot"
+      git config user.email "sentinel-bot@users.noreply.github.com"
+
+      BRANCH="${GITHUB_REF_NAME:-main}"
+      for ATTEMPT in 1 2 3 4; do
+        git fetch origin "$BRANCH"
+        git reset --hard "origin/$BRANCH"
+
+        mkdir -p backups
+        [ -f /tmp/wse_snapshots/verified_tape.json ] && cp /tmp/wse_snapshots/verified_tape.json backups/verified_tape.json || true
+        [ -f /tmp/wse_snapshots/l0_promotion_500.json ] && cp /tmp/wse_snapshots/l0_promotion_500.json backups/l0_promotion_500.json || true
+
+        git add backups/
+
+        if git diff --staged --quiet; then
+          echo "Snapshots already up to date on $BRANCH."
+          exit 0
+        fi
+
+        git commit -m "chore(tape): sync ${{ steps.gate.outputs.target_ring }} snapshot [skip ci]"
+        if git push origin "HEAD:$BRANCH"; then
+          echo "Pushed snapshot cleanly on attempt $ATTEMPT."
+          exit 0
+        fi
+
+        echo "Branch $BRANCH advanced concurrently (attempt$ATTEMPT/4); retrying in 2s..."
+        sleep 2
+      done
+
+      echo "::error::Failed to push snapshots after 4 attempts."
+      exit 1
