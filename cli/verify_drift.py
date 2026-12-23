@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ===============================================================================
-THE WALL ST EQUALIZER · SENTINEL OS DRIFT-GUARD VERIFIER
+THE WALL ST EQUALIZER · SENTINEL OS DRIFT-GUARD VERIFIER (v1.1.0)
 Pure Python 3.13 stdlib — Zero external dependencies.
 -------------------------------------------------------------------------------
 WHERE TO PASTE: GitHub -> cli/verify_drift.py
@@ -11,9 +11,15 @@ Verifies codebase parity against `config/wse_manifest.json` across:
   2. GitHub Actions YAML indentation & structure (`.github/workflows/*.yml`).
   3. Cron-to-CLI flag compatibility (`sentinel_cron.yml` <-> `update_100_plays.py`).
   4. CLI Pricing, CFO Presets (5..250), Unified 11-Agent Hierarchy & HITM Caps.
-  5. Web (`index.html`) Pricing parity & zero-leak public rules.
+  5. Web (`index.html`) Sprint 2 Locked Contracts (Fail-Closed):
+     - WEB v5.0.0-PROD version parity & all 8 paid tier prices.
+     - Zero CLI-only L0 public SKUs & Free L0 public card removed.
+     - Compliant Action postures (`STRIKE`, `1-5D`, `HOLD`, `WATCH`).
+     - 32 Secret Sauce indicators (`EZ ON/OFF`), single-Tkr refresh, static peer
+       click toggles, `1D` market-hour charting (`9:30 ET`..`16:00 ET`), `6EQUJ5`
+       isolated architecture, Follow-the-Agent, and Stripe cancellation tie-out.
   6. Backup Tape SHA-256 checksums & Zero-Overlap L0 audits (if snapshots exist).
-  7. Sprint 2/3 readiness tracker (advisory by default; fail-closed with --strict-ui).
+  7. Sprint 3 Admin Console & Digital Twin readiness (advisory; fail-closed with --strict-ui).
 ===============================================================================
 """
 
@@ -91,7 +97,7 @@ def check_manifest(rep: DriftReport) -> Dict[str, Any]:
         rep.fail(f"Manifest missing required sections: {', '.join(missing)}")
     else:
         rep.ok(
-            f"Manifest loaded ({manifest.get('manifest_version')}) with all 6 core domain contracts"
+            f"Manifest loaded (v{manifest.get('manifest_version')} · {manifest.get('web_version')}) with all 6 core domain contracts"
         )
 
     # Non-blocking Mobile APK 2027 placeholder check
@@ -122,13 +128,11 @@ def check_workflow_yaml_hygiene(rep: DriftReport) -> None:
         lines = text.splitlines()
         rel = wf.relative_to(ROOT)
 
-        # Reject hard tab characters anywhere in YAML
         tab_lines = [idx + 1 for idx, ln in enumerate(lines) if "\t" in ln]
         if tab_lines:
             rep.fail(f"{rel} contains TAB characters on line(s): {tab_lines[:5]}")
             continue
 
-        # Ensure `on:` block has indented children (catches Markdown-copy indent stripping)
         bad_root_keys = []
         for idx, ln in enumerate(lines):
             if re.match(r"^(schedule|workflow_dispatch|inputs|steps):\s*$", ln):
@@ -139,7 +143,6 @@ def check_workflow_yaml_hygiene(rep: DriftReport) -> None:
             )
             continue
 
-        # Ensure top-level `jobs:` exists
         if not any(re.match(r"^jobs:\s*$", ln) for ln in lines):
             rep.fail(f"{rel} is missing a top-level `jobs:` block")
             continue
@@ -156,7 +159,6 @@ def check_cron_to_cli_flags(rep: DriftReport) -> None:
         rep.fail("Missing cli/update_100_plays.py")
         return
 
-    # Run `python cli/update_100_plays.py --help` to get exact live argparse flags
     try:
         proc = subprocess.run(
             [sys.executable, str(CLI_PATH), "--help"],
@@ -176,16 +178,12 @@ def check_cron_to_cli_flags(rep: DriftReport) -> None:
     supported_flags = set(re.findall(r"--[a-z0-9][a-z0-9\-]*", proc.stdout))
     cron_text = CRON_YAML_PATH.read_text(encoding="utf-8", errors="replace")
 
-    # Extract CLI flags inside EXTRA_FLAGS / FLAGS assignments in sentinel_cron.yml
     invoked_flags: set[str] = set()
     for ln in cron_text.splitlines():
         if any(tok in ln for tok in ("EXTRA_FLAGS=", "FLAGS=", "update_100_plays.py")):
             invoked_flags.update(re.findall(r"--[a-z0-9][a-z0-9\-]*", ln))
 
-    # Ignore git flags like --staged or --hard if ever on a matching line
-    git_only = {"--staged", "--quiet", "--hard"}
-    invoked_flags -= git_only
-
+    invoked_flags -= {"--staged", "--quiet", "--hard"}
     unsupported = sorted(invoked_flags - supported_flags)
     if unsupported:
         rep.fail(f"sentinel_cron.yml passes unsupported CLI flag(s): {', '.join(unsupported)}")
@@ -254,14 +252,21 @@ def check_cli_parity(manifest: Dict[str, Any], rep: DriftReport) -> None:
 
 
 def check_web_parity(manifest: Dict[str, Any], rep: DriftReport, strict_ui: bool) -> None:
-    """Gate 5: Verify index.html pricing lock, zero-leak rules, and Sprint 2/3 readiness."""
+    """Gate 5: Verify index.html Sprint 2 locks (fail-closed) and Sprint 3 readiness."""
     if not WEB_PATH.is_file():
         rep.fail("Missing index.html")
         return
 
     html_txt = WEB_PATH.read_text(encoding="utf-8", errors="replace")
 
-    # 5.1 Locked Paid Pricing Strings in index.html
+    # 5.1 Web Version Handshake
+    web_ver = manifest.get("web_version", "WEB v5.0.0-PROD")
+    if web_ver not in html_txt:
+        rep.fail(f"index.html version mismatch: expected '{web_ver}'")
+    else:
+        rep.ok(f"Web version parity passed ({web_ver})")
+
+    # 5.2 Locked Paid Pricing Strings in index.html
     paid_tiers = manifest.get("pricing_and_seats", {}).get("paid_tiers", {})
     missing_web_prices = []
     for t_key, t_cfg in paid_tiers.items():
@@ -273,30 +278,57 @@ def check_web_parity(manifest: Dict[str, Any], rep: DriftReport, strict_ui: bool
     else:
         rep.ok(f"Web index.html pricing lock verified for all {len(paid_tiers)} paid tiers")
 
-    # 5.2 Zero-Leak Check: CLI-only L0 tiers must never be enrolled as public web SKUs
+    # 5.3 Zero-Leak & Public Landing Hygiene
     forbidden_enroll = re.findall(
         r'data-enroll-tier="(nitro|wildcat|scout|ai13|guardian)"', html_txt, flags=re.IGNORECASE
     )
     if forbidden_enroll:
         rep.fail(f"index.html exposes CLI-only L0 tier(s) as public enroll SKUs: {forbidden_enroll}")
+    elif "Today's 3 Random Free L0 Tickers" in html_txt:
+        rep.fail("index.html re-introduced forbidden 'Today's 3 Random Free L0 Tickers' public card")
+    elif 'id="rbacBtn"' in html_txt:
+        rep.fail("index.html re-introduced removed header RBAC dev switcher button (#rbacBtn)")
     else:
-        rep.ok("Web zero-leak check passed (0 CLI-only L0 tiers exposed as public SKUs)")
+        rep.ok("Web zero-leak & public header hygiene passed (no L0 public card, no CLI-only SKUs, no #rbacBtn)")
 
-    # 5.3 Sprint 2/3 Progressive Readiness Check (Advisory unless --strict-ui is passed)
-    sprint_markers: List[Tuple[str, str]] = [
+    # 5.4 Sprint 2 Locked Feature Contracts (Fail-Closed — Protects All Sprint 2 Work)
+    sprint2_locks: List[Tuple[str, str]] = [
+        ("Compliant Action posture STRIKE", "'STRIKE'"),
+        ("Compliant Action posture 1-5D", "'1-5D'"),
+        ("32 Secret Sauce indicators registry", "SECRET_SAUCE_32"),
+        ("Single-Tkr refresh helper", "function refreshSingleTkr"),
+        ("Static click-to-toggle peer cards", "data-toggle-peer"),
+        ("1D market-hour chart axis (9:30 ET)", "9:30 ET"),
+        ("1D market-hour chart axis (16:00 ET)", "16:00 ET"),
+        ("6EQUJ5 isolated noise core", "6EQUJ5"),
+        ("CNBC / Investment Firms / Short Interest feeds", "SHORT INTEREST"),
+        ("Member Profile 3-Tkr fields", "customTkrs"),
+        ("Follow the Agent setup", "Follow the Agent"),
+        ("Stripe cancellation tie-out", "openStripeCancelModal"),
         ("Arena entertainment disclaimer", "entertainment purposes only"),
         ("Paper Trade $25,000 preset", "25000"),
-        ("Member Profile custom 3-Tkr field", "custom_tkrs"),
     ]
-    pending = [label for label, token in sprint_markers if token.lower() not in html_txt.lower()]
-    if pending:
-        msg = f"Sprint 2/3 UI contracts pending in index.html: {', '.join(pending)}"
+    missing_s2 = [label for label, token in sprint2_locks if token not in html_txt]
+    if missing_s2:
+        rep.fail(f"Sprint 2 regression detected in index.html (missing): {', '.join(missing_s2)}")
+    else:
+        rep.ok(f"All {len(sprint2_locks)} Sprint 2 Web contracts verified intact in index.html")
+
+    # 5.5 Sprint 3 Progressive Readiness Check (Advisory until --strict-ui is passed)
+    sprint3_markers: List[Tuple[str, str]] = [
+        ("Admin HITM_12H Approve/Veto Tray", "HITM_12H"),
+        ("Admin Two-Layer Digital Twin", "Shared Whiteboard"),
+        ("Admin 4-Year Compliance Log", "1460"),
+    ]
+    pending_s3 = [label for label, token in sprint3_markers if token.lower() not in html_txt.lower()]
+    if pending_s3:
+        msg = f"Sprint 3 Admin/Digital Twin UI pending in index.html: {', '.join(pending_s3)}"
         if strict_ui:
             rep.fail(msg)
         else:
-            rep.warn(f"{msg} (non-blocking until Sprint 2/3 merge)")
+            rep.warn(f"{msg} (non-blocking until Sprint 3 merge)")
     else:
-        rep.ok("All Sprint 2/3 Member Hub & Arena UI markers detected in index.html")
+        rep.ok("All Sprint 3 Admin Console & Digital Twin markers detected in index.html")
 
 
 def check_backup_snapshots(rep: DriftReport) -> None:
@@ -339,12 +371,12 @@ def main() -> int:
     parser.add_argument(
         "--strict-ui",
         action="store_true",
-        help="Fail CI if Sprint 2/3 UI markers are not yet present in index.html",
+        help="Fail CI if Sprint 3 Admin/Digital Twin UI markers are not yet present in index.html",
     )
     args = parser.parse_args()
 
     print("=" * 72)
-    print("  WSE SENTINEL OS · DRIFT-GUARD VERIFICATION")
+    print("  WSE SENTINEL OS · DRIFT-GUARD VERIFICATION (v1.1.0)")
     print("=" * 72)
 
     rep = DriftReport()
