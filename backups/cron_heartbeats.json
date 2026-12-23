@@ -1,0 +1,62 @@
+{
+  "service_version": "SVC v3.5.0",
+  "updated_at_utc": "2026-12-23T15:09:44.068536+00:00",
+  "latest": {
+    "slot_et": "MANUAL_DISPATCH",
+    "cron_expr": "",
+    "ring": "830p_seal",
+    "flags": [
+      "--ring",
+      "active",
+      "--roster",
+      "index.html",
+      "--hist-mode",
+      "trading",
+      "--mhi",
+      "--emit-heartbeat",
+      "--seal-830p",
+      "--hitm-batch",
+      "--cfo-sync",
+      "--audit-archive",
+      "--settle-lr",
+      "--commit"
+    ],
+    "owner_agent": "AGT-SNT-00",
+    "status": "SUCCESS",
+    "duration_ms": 19102,
+    "failover_used": false,
+    "records_synced": 111,
+    "tape_sha256": "cb9f8b1e4b6d8f1021a040a0521712f393ed04ec7715972e277138b3e1fb1381",
+    "recorded_at_utc": "2026-12-23T15:09:44.068536+00:00"
+  },
+  "recent_runs": [
+    {
+      "slot_et": "MANUAL_DISPATCH",
+      "cron_expr": "",
+      "ring": "830p_seal",
+      "flags": [
+        "--ring",
+        "active",
+        "--roster",
+        "index.html",
+        "--hist-mode",
+        "trading",
+        "--mhi",
+        "--emit-heartbeat",
+        "--seal-830p",
+        "--hitm-batch",
+        "--cfo-sync",
+        "--audit-archive",
+        "--settle-lr",
+        "--commit"
+      ],
+      "owner_agent": "AGT-SNT-00",
+      "status": "SUCCESS",
+      "duration_ms": 19102,
+      "failover_used": false,
+      "records_synced": 111,
+      "tape_sha256": "cb9f8b1e4b6d8f1021a040a0521712f393ed04ec7715972e277138b3e1fb1381",
+      "recorded_at_utc": "2026-12-23T15:09:44.068536+00:00"
+    }
+  ]
+}
