@@ -1,244 +1,244 @@
 name: Sentinel OS - 100-Play Tape Cron
 
 on:
-schedule:
-# Deduplicated UTC schedule covering both EDT (UTC-4) & EST (UTC-5)
-- cron: '35 12 * * 1-5'   # 08:35 AM EDT                  -> Ring 1 (Pre-Market Brief + MHI + News + Bullhorn AM)
-- cron: '35 13 * * 1-5'   # 09:35 AM EDT / 08:35 AM EST   -> Ring 1 (Open EDT / Pre-Market EST)
-- cron: '35 14 * * 1-5'   # 09:35 AM EST                  -> Ring 1 (Opening Bell Tape)
-- cron: '5 14 * * 1-5'    # 10:05 AM EDT                  -> Ring 2 (L0-500 Post-30m ORH + Nitro 13)
-- cron: '5 15 * * 1-5'    # 10:05 AM EST                  -> Ring 2 (L0-500 Post-30m ORH + Nitro 13)
-- cron: '30 16 * * 1-5'   # 12:30 PM EDT                  -> Ring 1 (Midday Tape + MHI + Bullhorn Mid)
-- cron: '30 17 * * 1-5'   # 12:30 PM EST                  -> Ring 1 (Midday Tape + MHI + Bullhorn Mid)
-- cron: '30 19 * * 1-5'   # 03:30 PM EDT                  -> Ring 1 (Pre-Close Risk Sweep)
-- cron: '30 20 * * 1-5'   # 03:30 PM EST                  -> Ring 1 (Pre-Close Risk Sweep)
-- cron: '25 20 * * 1-5'   # 04:25 PM EDT                  -> Ring 1 (Close + Arena & LR Settlement)
-- cron: '25 21 * * 1-5'   # 04:25 PM EST                  -> Ring 1 (Close + Arena & LR Settlement)
-- cron: '0 22 * * 1-5'    # 06:00 PM EDT                  -> Ring 1 (Post-Market Earnings/AH Seal + Bullhorn PM)
-- cron: '0 23 * * 1-5'    # 06:00 PM EST                  -> Ring 1 (Post-Market Earnings/AH Seal + Bullhorn PM)
-- cron: '30 0 * * 2-6'    # 08:30 PM EDT (Mon-Fri)        -> Both Rings (8:30P Seal + Nightly HITM Batch + Admin Bell)
-- cron: '30 1 * * 2-6'    # 08:30 PM EST (Mon-Fri)        -> Both Rings (8:30P Seal + Nightly HITM Batch + Admin Bell)
-- cron: '30 3 * * 2-6'    # 11:30 PM EDT (Mon-Fri)        -> Nightly Ops (CFO Sync + 4-Yr Compliance Archive)
-- cron: '30 4 * * 2-6'    # 11:30 PM EST (Mon-Fri)        -> Nightly Ops (CFO Sync + 4-Yr Compliance Archive)
-- cron: '15 22 * * 0'     # 06:15 PM EDT Sunday           -> Ring 1 (Apophis 24/7 Crypto & Futures + DR Check)
-- cron: '15 23 * * 0'     # 06:15 PM EST Sunday           -> Ring 1 (Apophis 24/7 Crypto & Futures + DR Check)
+  schedule:
+    # Deduplicated UTC schedule covering both EDT (UTC-4) & EST (UTC-5)
+    - cron: '35 12 * * 1-5'   # 08:35 AM EDT                  -> Ring 1 (Pre-Market Brief + MHI + News + Bullhorn AM)
+    - cron: '35 13 * * 1-5'   # 09:35 AM EDT / 08:35 AM EST   -> Ring 1 (Open EDT / Pre-Market EST)
+    - cron: '35 14 * * 1-5'   # 09:35 AM EST                  -> Ring 1 (Opening Bell Tape)
+    - cron: '5 14 * * 1-5'    # 10:05 AM EDT                  -> Ring 2 (L0-500 Post-30m ORH + Nitro 13)
+    - cron: '5 15 * * 1-5'    # 10:05 AM EST                  -> Ring 2 (L0-500 Post-30m ORH + Nitro 13)
+    - cron: '30 16 * * 1-5'   # 12:30 PM EDT                  -> Ring 1 (Midday Tape + MHI + Bullhorn Mid)
+    - cron: '30 17 * * 1-5'   # 12:30 PM EST                  -> Ring 1 (Midday Tape + MHI + Bullhorn Mid)
+    - cron: '30 19 * * 1-5'   # 03:30 PM EDT                  -> Ring 1 (Pre-Close Risk Sweep)
+    - cron: '30 20 * * 1-5'   # 03:30 PM EST                  -> Ring 1 (Pre-Close Risk Sweep)
+    - cron: '25 20 * * 1-5'   # 04:25 PM EDT                  -> Ring 1 (Close + Arena & LR Settlement)
+    - cron: '25 21 * * 1-5'   # 04:25 PM EST                  -> Ring 1 (Close + Arena & LR Settlement)
+    - cron: '0 22 * * 1-5'    # 06:00 PM EDT                  -> Ring 1 (Post-Market Earnings/AH Seal + Bullhorn PM)
+    - cron: '0 23 * * 1-5'    # 06:00 PM EST                  -> Ring 1 (Post-Market Earnings/AH Seal + Bullhorn PM)
+    - cron: '30 0 * * 2-6'    # 08:30 PM EDT (Mon-Fri)        -> Both Rings (8:30P Seal + Nightly HITM Batch + Admin Bell)
+    - cron: '30 1 * * 2-6'    # 08:30 PM EST (Mon-Fri)        -> Both Rings (8:30P Seal + Nightly HITM Batch + Admin Bell)
+    - cron: '30 3 * * 2-6'    # 11:30 PM EDT (Mon-Fri)        -> Nightly Ops (CFO Sync + 4-Yr Compliance Archive)
+    - cron: '30 4 * * 2-6'    # 11:30 PM EST (Mon-Fri)        -> Nightly Ops (CFO Sync + 4-Yr Compliance Archive)
+    - cron: '15 22 * * 0'     # 06:15 PM EDT Sunday           -> Ring 1 (Apophis 24/7 Crypto & Futures + DR Check)
+    - cron: '15 23 * * 0'     # 06:15 PM EST Sunday           -> Ring 1 (Apophis 24/7 Crypto & Futures + DR Check)
 
-workflow_dispatch:
-inputs:
-ring:
-description: 'Which data ring to sync?'
-type: choice
-options:
-- active
-- l0-500
-- both
-default: active
-commit_to_supabase:
-description: 'Push quotes, peers, news & telemetry to Supabase?'
-type: boolean
-default: true
-settle_lr:
-description: 'Settle pending Lightning Round tickets?'
-type: boolean
-default: false
-run_hitm_batch:
-description: 'Run 8:30P Seal + Nightly HITM Referral Batch?'
-type: boolean
-default: false
-run_cfo_sync:
-description: 'Run CFO Sync & 4-Year Compliance Archive?'
-type: boolean
-default: false
-hist_mode:
-description: 'HIST lookback anchor'
-type: choice
-options:
-- trading
-- calendar
-default: trading
+  workflow_dispatch:
+    inputs:
+      ring:
+        description: 'Which data ring to sync?'
+        type: choice
+        options:
+          - active
+          - l0-500
+          - both
+        default: active
+      commit_to_supabase:
+        description: 'Push quotes, peers, news & telemetry to Supabase?'
+        type: boolean
+        default: true
+      settle_lr:
+        description: 'Settle pending Lightning Round tickets?'
+        type: boolean
+        default: false
+      run_hitm_batch:
+        description: 'Run 8:30P Seal + Nightly HITM Referral Batch?'
+        type: boolean
+        default: false
+      run_cfo_sync:
+        description: 'Run CFO Sync & 4-Year Compliance Archive?'
+        type: boolean
+        default: false
+      hist_mode:
+        description: 'HIST lookback anchor'
+        type: choice
+        options:
+          - trading
+          - calendar
+        default: trading
 
 permissions:
-contents: write
+  contents: write
 
 concurrency:
-group: sentinel-tape-sync-${{ github.ref }}
-cancel-in-progress: false
+  group: sentinel-tape-sync-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-sync-100-plays:
-name: sync-100-plays
-runs-on: ubuntu-latest
-timeout-minutes: 8
+  sync-100-plays:
+    name: sync-100-plays
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
 
-steps:
-  - name: Check ET Offset & Dispatch Ring
-    id: gate
-    shell: bash
-    run: |
-      if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-        TARGET_RING="${{ inputs.ring }}"
-        [ -z "$TARGET_RING" ] && TARGET_RING="active"
-        SETTLE_LR="${{ inputs.settle_lr }}"
-        [ -z "$SETTLE_LR" ] && SETTLE_LR="false"
-        EXTRA_FLAGS="--mhi --emit-heartbeat"
-        if [ "${{ inputs.run_hitm_batch }}" = "true" ]; then
-          EXTRA_FLAGS="$EXTRA_FLAGS --seal-830p --hitm-batch"
-        fi
-        if [ "${{ inputs.run_cfo_sync }}" = "true" ]; then
-          EXTRA_FLAGS="$EXTRA_FLAGS --cfo-sync --audit-archive"
-        fi
-        echo "run_sync=true" >> "$GITHUB_OUTPUT"
-        echo "target_ring=$TARGET_RING" >> "$GITHUB_OUTPUT"
-        echo "settle_lr=$SETTLE_LR" >> "$GITHUB_OUTPUT"
-        echo "extra_flags=$EXTRA_FLAGS" >> "$GITHUB_OUTPUT"
-        echo "slot_label=MANUAL_DISPATCH" >> "$GITHUB_OUTPUT"
-        echo "Manual dispatch -> ring=$TARGET_RING | settle_lr=$SETTLE_LR \vert{} extra_flags=$EXTRA_FLAGS"
-        exit 0
-      fi
+    steps:
+      - name: Check ET Offset & Dispatch Ring
+        id: gate
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET_RING="${{ inputs.ring }}"
+            [ -z "$TARGET_RING" ] && TARGET_RING="active"
+            SETTLE_LR="${{ inputs.settle_lr }}"
+            [ -z "$SETTLE_LR" ] && SETTLE_LR="false"
+            EXTRA_FLAGS="--mhi --emit-heartbeat"
+            if [ "${{ inputs.run_hitm_batch }}" = "true" ]; then
+              EXTRA_FLAGS="$EXTRA_FLAGS --seal-830p --hitm-batch"
+            fi
+            if [ "${{ inputs.run_cfo_sync }}" = "true" ]; then
+              EXTRA_FLAGS="$EXTRA_FLAGS --cfo-sync --audit-archive"
+            fi
+            echo "run_sync=true" >> "$GITHUB_OUTPUT"
+            echo "target_ring=$TARGET_RING" >> "$GITHUB_OUTPUT"
+            echo "settle_lr=$SETTLE_LR" >> "$GITHUB_OUTPUT"
+            echo "extra_flags=$EXTRA_FLAGS" >> "$GITHUB_OUTPUT"
+            echo "slot_label=MANUAL_DISPATCH" >> "$GITHUB_OUTPUT"
+            echo "Manual dispatch -> ring=$TARGET_RING | settle_lr=$SETTLE_LR | extra_flags=$EXTRA_FLAGS"
+            exit 0
+          fi
 
-      ET_OFFSET=$(TZ="America/New_York" date +"%z")
-      SCHED="${{ github.event.schedule }}"
-      echo "Triggered cron='$SCHED' \vert{} New York UTC offset='$ET_OFFSET'"
+          ET_OFFSET=$(TZ="America/New_York" date +"%z")
+          SCHED="${{ github.event.schedule }}"
+          echo "Triggered cron='$SCHED' | New York UTC offset='$ET_OFFSET'"
 
-      RUN_SYNC="false"
-      TARGET_RING="active"
-      SETTLE_LR="false"
-      EXTRA_FLAGS="--emit-heartbeat"
-      SLOT_LABEL="SKIPPED"
+          RUN_SYNC="false"
+          TARGET_RING="active"
+          SETTLE_LR="false"
+          EXTRA_FLAGS="--emit-heartbeat"
+          SLOT_LABEL="SKIPPED"
 
-      if [ "$ET_OFFSET" = "-0400" ]; then
-        case "$SCHED" in
-          "35 12 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn am --emit-heartbeat"; SLOT_LABEL="08:35 AM ET" ;;
-          "35 13 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="09:35 AM ET" ;;
-          "5 14 * * 1-5")  RUN_SYNC="true"; TARGET_RING="l0-500"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="10:05 AM ET" ;;
-          "30 16 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn mid --emit-heartbeat"; SLOT_LABEL="12:30 PM ET" ;;
-          "30 19 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="03:30 PM ET" ;;
-          "25 20 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; SETTLE_LR="true"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="04:25 PM ET" ;;
-          "0 22 * * 1-5")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--bullhorn pm --emit-heartbeat"; SLOT_LABEL="06:00 PM ET" ;;
-          "30 0 * * 2-6")  RUN_SYNC="true"; TARGET_RING="both";   EXTRA_FLAGS="--seal-830p --hitm-batch --emit-heartbeat"; SLOT_LABEL="08:30 PM ET" ;;
-          "30 3 * * 2-6")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--cfo-sync --audit-archive --emit-heartbeat"; SLOT_LABEL="11:30 PM ET" ;;
-          "15 22 * * 0")   RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --dr-check --emit-heartbeat"; SLOT_LABEL="Sun 06:15 PM ET" ;;
-        esac
-      elif [ "$ET_OFFSET" = "-0500" ]; then
-        case "$SCHED" in
-          "35 13 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn am --emit-heartbeat"; SLOT_LABEL="08:35 AM ET" ;;
-          "35 14 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="09:35 AM ET" ;;
-          "5 15 * * 1-5")  RUN_SYNC="true"; TARGET_RING="l0-500"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="10:05 AM ET" ;;
-          "30 17 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn mid --emit-heartbeat"; SLOT_LABEL="12:30 PM ET" ;;
-          "30 20 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="03:30 PM ET" ;;
-          "25 21 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; SETTLE_LR="true"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="04:25 PM ET" ;;
-          "0 23 * * 1-5")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--bullhorn pm --emit-heartbeat"; SLOT_LABEL="06:00 PM ET" ;;
-          "30 1 * * 2-6")  RUN_SYNC="true"; TARGET_RING="both";   EXTRA_FLAGS="--seal-830p --hitm-batch --emit-heartbeat"; SLOT_LABEL="08:30 PM ET" ;;
-          "30 4 * * 2-6")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--cfo-sync --audit-archive --emit-heartbeat"; SLOT_LABEL="11:30 PM ET" ;;
-          "15 23 * * 0")   RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --dr-check --emit-heartbeat"; SLOT_LABEL="Sun 06:15 PM ET" ;;
-        esac
-      fi
+          if [ "$ET_OFFSET" = "-0400" ]; then
+            case "$SCHED" in
+              "35 12 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn am --emit-heartbeat"; SLOT_LABEL="08:35 AM ET" ;;
+              "35 13 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="09:35 AM ET" ;;
+              "5 14 * * 1-5")  RUN_SYNC="true"; TARGET_RING="l0-500"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="10:05 AM ET" ;;
+              "30 16 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn mid --emit-heartbeat"; SLOT_LABEL="12:30 PM ET" ;;
+              "30 19 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="03:30 PM ET" ;;
+              "25 20 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; SETTLE_LR="true"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="04:25 PM ET" ;;
+              "0 22 * * 1-5")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--bullhorn pm --emit-heartbeat"; SLOT_LABEL="06:00 PM ET" ;;
+              "30 0 * * 2-6")  RUN_SYNC="true"; TARGET_RING="both";   EXTRA_FLAGS="--seal-830p --hitm-batch --emit-heartbeat"; SLOT_LABEL="08:30 PM ET" ;;
+              "30 3 * * 2-6")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--cfo-sync --audit-archive --emit-heartbeat"; SLOT_LABEL="11:30 PM ET" ;;
+              "15 22 * * 0")   RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --dr-check --emit-heartbeat"; SLOT_LABEL="Sun 06:15 PM ET" ;;
+            esac
+          elif [ "$ET_OFFSET" = "-0500" ]; then
+            case "$SCHED" in
+              "35 13 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn am --emit-heartbeat"; SLOT_LABEL="08:35 AM ET" ;;
+              "35 14 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="09:35 AM ET" ;;
+              "5 15 * * 1-5")  RUN_SYNC="true"; TARGET_RING="l0-500"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="10:05 AM ET" ;;
+              "30 17 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --bullhorn mid --emit-heartbeat"; SLOT_LABEL="12:30 PM ET" ;;
+              "30 20 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="03:30 PM ET" ;;
+              "25 21 * * 1-5") RUN_SYNC="true"; TARGET_RING="active"; SETTLE_LR="true"; EXTRA_FLAGS="--emit-heartbeat"; SLOT_LABEL="04:25 PM ET" ;;
+              "0 23 * * 1-5")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--bullhorn pm --emit-heartbeat"; SLOT_LABEL="06:00 PM ET" ;;
+              "30 1 * * 2-6")  RUN_SYNC="true"; TARGET_RING="both";   EXTRA_FLAGS="--seal-830p --hitm-batch --emit-heartbeat"; SLOT_LABEL="08:30 PM ET" ;;
+              "30 4 * * 2-6")  RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--cfo-sync --audit-archive --emit-heartbeat"; SLOT_LABEL="11:30 PM ET" ;;
+              "15 23 * * 0")   RUN_SYNC="true"; TARGET_RING="active"; EXTRA_FLAGS="--mhi --dr-check --emit-heartbeat"; SLOT_LABEL="Sun 06:15 PM ET" ;;
+            esac
+          fi
 
-      echo "run_sync=$RUN_SYNC" >> "$GITHUB_OUTPUT"
-      echo "target_ring=$TARGET_RING" >> "$GITHUB_OUTPUT"
-      echo "settle_lr=$SETTLE_LR" >> "$GITHUB_OUTPUT"
-      echo "extra_flags=$EXTRA_FLAGS" >> "$GITHUB_OUTPUT"
-      echo "slot_label=$SLOT_LABEL" >> "$GITHUB_OUTPUT"
-      echo "Decision -> run_sync=$RUN_SYNC | slot=$SLOT_LABEL \vert{} ring=$TARGET_RING | settle_lr=$SETTLE_LR \vert{} extra=$EXTRA_FLAGS"
+          echo "run_sync=$RUN_SYNC" >> "$GITHUB_OUTPUT"
+          echo "target_ring=$TARGET_RING" >> "$GITHUB_OUTPUT"
+          echo "settle_lr=$SETTLE_LR" >> "$GITHUB_OUTPUT"
+          echo "extra_flags=$EXTRA_FLAGS" >> "$GITHUB_OUTPUT"
+          echo "slot_label=$SLOT_LABEL" >> "$GITHUB_OUTPUT"
+          echo "Decision -> run_sync=$RUN_SYNC | slot=$SLOT_LABEL | ring=$TARGET_RING | settle_lr=$SETTLE_LR | extra=$EXTRA_FLAGS"
 
-  - name: Checkout Repository
-    if: steps.gate.outputs.run_sync == 'true'
-    uses: actions/checkout@v4
-    with:
-      ref: ${{ github.ref_name }}
-      fetch-depth: 0
+      - name: Checkout Repository
+        if: steps.gate.outputs.run_sync == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
 
-  - name: Set up Python 3.13
-    if: steps.gate.outputs.run_sync == 'true'
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.13'
+      - name: Set up Python 3.13
+        if: steps.gate.outputs.run_sync == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
 
-  - name: Install Lightweight Dependencies
-    if: steps.gate.outputs.run_sync == 'true'
-    shell: bash
-    run: |
-      if [ -f requirements.txt ]; then
-        pip install -r requirements.txt
-      else
-        echo "No requirements.txt found; running pure Python stdlib."
-      fi
+      - name: Install Lightweight Dependencies
+        if: steps.gate.outputs.run_sync == 'true'
+        shell: bash
+        run: |
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            echo "No requirements.txt found; running pure Python stdlib."
+          fi
 
-  - name: Run Pure-Python Multi-Ring Tape, Peer, News & Agent Sync
-    if: steps.gate.outputs.run_sync == 'true'
-    shell: bash
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      WSE_CRON_SLOT_ET: ${{ steps.gate.outputs.slot_label }}
-      WSE_CRON_EXPR: ${{ github.event.schedule }}
-    run: |
-      set -euo pipefail
+      - name: Run Pure-Python Multi-Ring Tape, Peer, News & Agent Sync
+        if: steps.gate.outputs.run_sync == 'true'
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WSE_CRON_SLOT_ET: ${{ steps.gate.outputs.slot_label }}
+          WSE_CRON_EXPR: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
 
-      ACTIVE_KEY="${SUPABASE_SECRET_KEY:-${SUPABASE_SERVICE_ROLE_KEY:-}}"
-      export SUPABASE_SECRET_KEY="$ACTIVE_KEY"
+          ACTIVE_KEY="${SUPABASE_SECRET_KEY:-${SUPABASE_SERVICE_ROLE_KEY:-}}"
+          export SUPABASE_SECRET_KEY="$ACTIVE_KEY"
 
-      HIST_MODE="${{ inputs.hist_mode }}"
-      [ -z "$HIST_MODE" ] && HIST_MODE="trading"
-      FLAGS="--ring ${{ steps.gate.outputs.target_ring }} --roster index.html --hist-mode $HIST_MODE${{ steps.gate.outputs.extra_flags }}"
+          HIST_MODE="${{ inputs.hist_mode }}"
+          [ -z "$HIST_MODE" ] && HIST_MODE="trading"
+          FLAGS="--ring ${{ steps.gate.outputs.target_ring }} --roster index.html --hist-mode $HIST_MODE ${{ steps.gate.outputs.extra_flags }}"
 
-      if [ "${{ steps.gate.outputs.settle_lr }}" = "true" ]; then
-        FLAGS="$FLAGS --settle-lr"
-      fi
+          if [ "${{ steps.gate.outputs.settle_lr }}" = "true" ]; then
+            FLAGS="$FLAGS --settle-lr"
+          fi
 
-      if [ "${{ github.event_name }}" = "schedule" ] \vert{}\vert{} [ "${{ inputs.commit_to_supabase }}" = "true" ]; then
-        if [ -n "${SUPABASE_URL:-}" ] && [ -n "${ACTIVE_KEY:-}" ]; then
-          FLAGS="$FLAGS --commit"
-        else
-          echo "::error::Missing SUPABASE_URL or SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) in GitHub Secrets."
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.commit_to_supabase }}" = "true" ]; then
+            if [ -n "${SUPABASE_URL:-}" ] && [ -n "${ACTIVE_KEY:-}" ]; then
+              FLAGS="$FLAGS --commit"
+            else
+              echo "::error::Missing SUPABASE_URL or SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) in GitHub Secrets."
+              exit 1
+            fi
+          fi
+
+          echo "Executing: python cli/update_100_plays.py $FLAGS"
+          python cli/update_100_plays.py $FLAGS
+
+      - name: Commit Snapshot & Heartbeat Artifacts to main (Race-Safe)
+        if: steps.gate.outputs.run_sync == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p /tmp/wse_snapshots
+          for ART in verified_tape.json l0_promotion_500.json hitm_state.json cron_heartbeats.json; do
+            [ -f "backups/$ART" ] && cp "backups/$ART" "/tmp/wse_snapshots/$ART" || true
+          done
+
+          git config user.name "Sentinel OS Bot"
+          git config user.email "sentinel-bot@users.noreply.github.com"
+
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          for ATTEMPT in 1 2 3 4; do
+            git fetch origin "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+
+            mkdir -p backups
+            for ART in verified_tape.json l0_promotion_500.json hitm_state.json cron_heartbeats.json; do
+              [ -f "/tmp/wse_snapshots/$ART" ] && cp "/tmp/wse_snapshots/$ART" "backups/$ART" || true
+            done
+
+            git add backups/
+
+            if git diff --staged --quiet; then
+              echo "Snapshots already up to date on $BRANCH."
+              exit 0
+            fi
+
+            git commit -m "chore(tape): sync ${{ steps.gate.outputs.target_ring }} [${{ steps.gate.outputs.slot_label }}] [skip ci]"
+            if git push origin "HEAD:$BRANCH"; then
+              echo "Pushed snapshot cleanly on attempt $ATTEMPT."
+              exit 0
+            fi
+
+            echo "Branch $BRANCH advanced concurrently (attempt $ATTEMPT/4); retrying in 2s..."
+            sleep 2
+          done
+
+          echo "::error::Failed to push snapshots after 4 attempts."
           exit 1
-        fi
-      fi
-
-      echo "Executing: python cli/update_100_plays.py $FLAGS"
-      python cli/update_100_plays.py $FLAGS
-
-  - name: Commit Snapshot & Heartbeat Artifacts to main (Race-Safe)
-    if: steps.gate.outputs.run_sync == 'true'
-    shell: bash
-    run: |
-      set -euo pipefail
-
-      mkdir -p /tmp/wse_snapshots
-      for ART in verified_tape.json l0_promotion_500.json hitm_state.json cron_heartbeats.json; do
-        [ -f "backups/$ART" ] && cp "backups/$ART" "/tmp/wse_snapshots/$ART" || true
-      done
-
-      git config user.name "Sentinel OS Bot"
-      git config user.email "sentinel-bot@users.noreply.github.com"
-
-      BRANCH="${GITHUB_REF_NAME:-main}"
-      for ATTEMPT in 1 2 3 4; do
-        git fetch origin "$BRANCH"
-        git reset --hard "origin/$BRANCH"
-
-        mkdir -p backups
-        for ART in verified_tape.json l0_promotion_500.json hitm_state.json cron_heartbeats.json; do
-          [ -f "/tmp/wse_snapshots/$ART" ] && cp "/tmp/wse_snapshots/$ART" "backups/$ART" || true
-        done
-
-        git add backups/
-
-        if git diff --staged --quiet; then
-          echo "Snapshots already up to date on $BRANCH."
-          exit 0
-        fi
-
-        git commit -m "chore(tape): sync ${{ steps.gate.outputs.target_ring }} [${{ steps.gate.outputs.slot_label }}] [skip ci]"
-        if git push origin "HEAD:$BRANCH"; then
-          echo "Pushed snapshot cleanly on attempt $ATTEMPT."
-          exit 0
-        fi
-
-        echo "Branch $BRANCH advanced concurrently (attempt$ATTEMPT/4); retrying in 2s..."
-        sleep 2
-      done
-
-      echo "::error::Failed to push snapshots after 4 attempts."
-      exit 1
