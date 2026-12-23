@@ -1,0 +1,173 @@
+{
+"manifest_version": "1.0.0",
+"service_version": "SVC v3.5.0",
+"logic_version": "Logic v15.0.0",
+"web_version": "WEB v4.9.9-PROD",
+"pricing_and_seats": {
+"free": {
+"name": "Free (L0)",
+"price_monthly_usd": 0.0,
+"seats": 3,
+"visibility": "PUBLIC_MOBILE_AD",
+"ad_supported": true,
+"sole_direct_upgrade_tier": "copper"
+},
+"paid_tiers": {
+"copper":     { "name": "Copper",         "price_monthly_usd": 29.95,  "seats": 10, "group": "MINERAL",       "ad_free": true },
+"silver":     { "name": "Silver",         "price_monthly_usd": 59.95,  "seats": 22, "group": "MINERAL",       "ad_free": true },
+"gold":       { "name": "Gold",           "price_monthly_usd": 99.95,  "seats": 35, "group": "MINERAL",       "ad_free": true },
+"platinum":   { "name": "Platinum",       "price_monthly_usd": 149.95, "seats": 53, "group": "MINERAL",       "ad_free": true },
+"apex":       { "name": "APEX Top 13",    "price_monthly_usd": 249.95, "seats": 13, "group": "MINERAL",       "ad_free": true },
+"element115": { "name": "Element 115",    "price_monthly_usd": 49.95,  "seats": 13, "group": "CONSTELLATION", "ad_free": true },
+"apophis":    { "name": "Apophis",        "price_monthly_usd": 49.95,  "seats": 13, "group": "CONSTELLATION", "ad_free": true, "bonus_crypto_seats": 13 },
+"halleys":    { "name": "Halley's Comet", "price_monthly_usd": 49.95,  "seats": 13, "group": "CONSTELLATION", "ad_free": true }
+},
+"cli_only_l0_tiers": [
+{ "id": "NITRO_13", "pass": 1, "seats": 13,        "visibility": "CLI_ONLY" },
+{ "id": "AI_13",    "pass": 2, "seats": 13,        "visibility": "CLI_ONLY" },
+{ "id": "WILDCAT",  "pass": 3, "seats": 13,        "visibility": "CLI_ONLY" },
+{ "id": "SCOUT",    "pass": 4, "seats": 13,        "visibility": "CLI_ONLY" },
+{ "id": "FREE",     "pass": 5, "seats": 3,         "visibility": "PUBLIC_MOBILE_AD" },
+{ "id": "GUARDIAN", "pass": 6, "seats": "REMAINDER", "visibility": "CLI_ONLY" }
+]
+},
+"web_landing_page": {
+"zero_live_paid_tickers": true,
+"coded_sim_actors": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+"forbidden_public_dom_hooks": ["admin_bell", "member_profile_button", "admin_quick_links"],
+"legal_policy_version": "LEGAL_v1.0.0",
+"require_one_time_enrollment_ack": true,
+"public_footer_small_print_required": true
+},
+"member_hub_and_arena": {
+"locked_columns_order": [
+"tkr",
+"action",
+"intel",
+"bullhorn",
+"zgap_pct",
+"rgap_pct",
+"price_stop",
+"est_90d"
+],
+"rows_per_column": 2,
+"left_pinned_column": "tkr",
+"snap_slide_right_columns": true,
+"ez_default": "ON",
+"flip_card_sides": 3,
+"flip_card_exact_match_peers": 4,
+"profile_custom_tkr_slots": 3,
+"notifications_default_off": true,
+"paper_trade": {
+"starting_capital_options_usd": [500, 1000, 3000, 5000, 10000, 25000],
+"default_roi_pct_before_first_trade": 0,
+"performance_windows": ["90D", "5D", "1D"],
+"equal_weighted": true,
+"wse_precalculated_buy_and_stop": true,
+"require_trade_confirmation": true,
+"require_reset_final_confirmation": true,
+"promoted_tkr_celebration_counts": [1, 2, 3],
+"celebration_banner_and_sound": true
+},
+"lightning_round": {
+"daily_picks_limit": 3,
+"allow_repeat_entries": false,
+"cutoff_et": "09:25 AM ET",
+"settlement_et": "04:25 PM ET",
+"hitm_promotion_bonus_enabled": true,
+"month_end_winner_bell_reminder": true
+},
+"arena_legal_disclaimer": "At WSE this app is for entertainment purposes only."
+},
+"admin_console_and_digital_twin": {
+"admin_only_rbac": true,
+"compliance_log_retention_days": 1460,
+"hitm_daily_hard_cap": 5,
+"hitm_sla_hours": 12,
+"admin_bell_severities": ["IDLE", "BATCH", "SLA_WARN", "STOP_HIT"],
+"unified_agent_hierarchy": {
+"layer_0_executive": ["ADMIN"],
+"layer_1_commander": ["AGT-SNT-00"],
+"layer_2_intel_lead": ["AGT-ORC-01"],
+"layer_3_frontline": [
+"AGT-GRD-L0",
+"AGT-TR1-COP",
+"AGT-TR2-SLV",
+"AGT-TR3-GLD",
+"AGT-TR4-PLT",
+"AGT-TR5-APX",
+"AGT-TR6-E115",
+"AGT-TR7-APO",
+"AGT-TR8-HAL"
+]
+},
+"shared_whiteboard_zones": [
+"TICKER_LOCKS",
+"HANDOFF_FEED",
+"SHARED_STATE",
+"BLOCKERS"
+],
+"digital_twin": {
+"hosted_inside": "ADMIN_CONSOLE",
+"api_nodes": [
+"yahoo_v8",
+"stooq_csv",
+"fred_daaa",
+"energy_futures",
+"yahoo_rss",
+"supabase_rls",
+"stripe_webhooks",
+"mobile_ad_sdk"
+],
+"expected_cron_slots_et": [
+"08:35 AM ET",
+"09:35 AM ET",
+"10:05 AM ET",
+"12:30 PM ET",
+"03:30 PM ET",
+"04:25 PM ET",
+"06:00 PM ET",
+"08:30 PM ET",
+"11:30 PM ET",
+"Sun 06:15 PM ET"
+],
+"dead_mans_switch_grace_minutes": 10
+},
+"cfo_forecast": {
+"web_growth_presets_stage_1": [5, 10, 25, 75, 100],
+"web_growth_presets_stage_2": [125, 150, 200, 250],
+"default_voluntary_churn_pct": 5.0,
+"default_involuntary_churn_pct": 1.5,
+"default_dunning_recovery_pct": 65.0,
+"opex_brackets_usd": {
+"bracket_a_5_25": 145.0,
+"bracket_b_75_100": 420.0,
+"bracket_c_125_150": 780.0,
+"bracket_d_200_250": 1350.0
+}
+}
+},
+"customer_acquisition": {
+"sole_free_upgrade_path": "copper",
+"zero_live_paid_tickers_in_creatives": true,
+"referral_reward_hold_days": 30,
+"attribution_tables": [
+"acquisition_events",
+"referral_codes",
+"referral_conversions"
+]
+},
+"mobile_apk": {
+"status": "PLACEHOLDER_NEXT_YEAR",
+"target_year": 2027,
+"enforced": false,
+"notes": "Forward-compatible placeholder for next year's iOS/Android APK launch. Non-blocking in CI.",
+"planned_contracts": {
+"free_tier_ad_gate": "entitlement.tier === 'FREE'",
+"instant_ad_teardown_on_paid": true,
+"custom_tkr_3_chip_sync_field": "member_profiles.custom_tkrs",
+"small_business_iap_fee_pct": 15.0,
+"unified_entitlement_table": "member_entitlements"
+}
+}
+}
