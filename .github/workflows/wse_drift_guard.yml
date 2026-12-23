@@ -1,0 +1,40 @@
+name: Sentinel OS - Drift Guard
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'config/**'
+      - 'cli/**'
+      - 'index.html'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'config/**'
+      - 'cli/**'
+      - 'index.html'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-drift:
+    name: verify-drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run WSE Drift-Guard Verifier
+        shell: bash
+        run: python cli/verify_drift.py
