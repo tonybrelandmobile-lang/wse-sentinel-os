@@ -1,0 +1,39 @@
+{
+  "updated_at_utc": "2026-12-24T02:23:24.855409+00:00",
+  "hitm_referrals": [
+    {
+      "referral_id": "HITM-20261224-DHT",
+      "tkr": "DHT",
+      "name": "DHT Holdings, Inc.",
+      "nitro_rank": 1,
+      "trigger_type": "VACANCY",
+      "proposed_tier": "copper",
+      "price": 23.58,
+      "graham_band": "Pre-EPS",
+      "guardian_score": 90.0,
+      "oracle_warp_score": 73.8,
+      "created_at_utc": "2026-12-24T02:23:24.855367+00:00",
+      "expires_at_utc": "2026-12-24T14:23:24.855367+00:00",
+      "status": "PENDING"
+    },
+    {
+      "referral_id": "HITM-20261224-FRO",
+      "tkr": "FRO",
+      "name": "Frontline Plc",
+      "nitro_rank": 2,
+      "trigger_type": "VACANCY",
+      "proposed_tier": "copper",
+      "price": 50.66,
+      "graham_band": "Pre-EPS",
+      "guardian_score": 90.0,
+      "oracle_warp_score": 73.6,
+      "created_at_utc": "2026-12-24T02:23:24.855367+00:00",
+      "expires_at_utc": "2026-12-24T14:23:24.855367+00:00",
+      "status": "PENDING"
+    }
+  ],
+  "hitm_veto_cooldowns": {},
+  "demotion_penalty_box": {},
+  "approved_promotions": [],
+  "arena_winner_reminders": []
+}
