@@ -1,26 +1,26 @@
 {
   "version": "SVC v3.5.0 \u00b7 Logic v15.0.0 (Zero-Mock + Unified Hierarchy + Digital Twin)",
-  "trace_id": "trc-4b3a4a",
+  "trace_id": "trc-14ab47",
   "as_of": "2026-12-24",
-  "synced_at": "2026-12-25T21:56:48.092878+00:00",
+  "synced_at": "2026-12-25T23:29:57.889164+00:00",
   "roster_source": "supabase:wse_play_quotes",
   "aaa_yield": 5.25,
   "aaa_source": "fallback",
   "verified_count": 111,
   "peers_count": 49,
-  "news_count": 40,
+  "news_count": 39,
   "benchmarks_count": 5,
   "sympathy_anchors": [],
   "meta": {
     "engine_version": "SVC v3.5.0 \u00b7 Logic v15.0.0",
     "last_ring": "active",
-    "updated_at": "2026-12-25T21:56:48.092878+00:00",
-    "updated_label": "2026-12-24 \u00b7 Dec 25 \u00b7 04:56 PM ET",
+    "updated_at": "2026-12-25T23:29:57.889164+00:00",
+    "updated_label": "2026-12-24 \u00b7 Dec 25 \u00b7 06:29 PM ET",
     "hist_mode": "trading",
     "daaa_yield": 5.25,
     "plays_synced": 111,
     "peers_synced": 49,
-    "execution_ms": 18432
+    "execution_ms": 18720
   },
   "pricing_lock": {
     "free": {
@@ -87,8 +87,8 @@
   "arena_month_end_winner_reminder": null,
   "telemetry": {
     "digital_twin_state": "HEALTHY",
-    "execution_ms": 18432,
-    "execution_timer_s": 18.43,
+    "execution_ms": 18720,
+    "execution_timer_s": 18.72,
     "api_status": {
       "yahoo_v8": {
         "status": "HEALTHY",
@@ -109,7 +109,7 @@
       },
       "yahoo_rss": {
         "status": "HEALTHY",
-        "headlines_count": 40
+        "headlines_count": 39
       },
       "supabase_rls": {
         "status": "HEALTHY",
@@ -141,12 +141,11 @@
           "ADMIN"
         ],
         "status": "HEALTHY",
-        "metric": "49 Peers \u00b7 40 News \u00b7 Crack $31.29",
+        "metric": "49 Peers \u00b7 39 News \u00b7 Crack $31.29",
         "detail": "Synthesizes WARP/Graham/Flip-Card Peers, Bullhorn Drafting, Arena Settlement & HITM Queue.",
         "active_task_id": "TSK-20261225-ORC01",
         "held_locks": [
-          "FLIP_CARD_PEERS",
-          "ARENA_SETTLE"
+          "FLIP_CARD_PEERS"
         ]
       },
       {
@@ -336,9 +335,9 @@
           "category": "INGEST_TAPE",
           "priority": "P2_NORMAL",
           "channel_status": "HEALTHY",
-          "latency_ms": 18432,
-          "summary": "Slot [04:25 PM ET]: 111 paid plays + 49 peers synced (0 Stooq failovers).",
-          "timestamp_utc": "2026-12-25T21:56:50.654027+00:00"
+          "latency_ms": 18720,
+          "summary": "Slot [06:00 PM ET]: 111 paid plays + 49 peers synced (0 Stooq failovers).",
+          "timestamp_utc": "2026-12-25T23:30:00.465344+00:00"
         },
         {
           "task_id": "TSK-20261225-ORC01",
@@ -348,25 +347,25 @@
           "priority": "P2_NORMAL",
           "channel_status": "HEALTHY",
           "latency_ms": 145,
-          "summary": "Refreshed Graham IV (DAAA 5.25%), 3:2:1 Crack ($31.29) & 40 wire/Bullhorn items.",
-          "timestamp_utc": "2026-12-25T21:56:50.654027+00:00"
+          "summary": "Refreshed Graham IV (DAAA 5.25%), 3:2:1 Crack ($31.29) & 39 wire/Bullhorn items.",
+          "timestamp_utc": "2026-12-25T23:30:00.465344+00:00"
         },
         {
-          "task_id": "TSK-20261225-ARN01",
+          "task_id": "TSK-20261225-BLH01",
           "from_agent": "AGT-ORC-01",
           "to_agent": "AGT-SNT-00",
-          "category": "ARENA_SETTLE",
-          "priority": "P1_HIGH",
+          "category": "NOTIFY_DISPATCH",
+          "priority": "P2_NORMAL",
           "channel_status": "HEALTHY",
-          "latency_ms": 210,
-          "summary": "4:25 PM ET Arena Paper Trade & Lightning Round settlement executed.",
-          "timestamp_utc": "2026-12-25T21:56:50.654027+00:00"
+          "latency_ms": 95,
+          "summary": "Bullhorn (PM) + Refined News scrubbed for zero-leak Free/Member delivery.",
+          "timestamp_utc": "2026-12-25T23:30:00.465344+00:00"
         }
       ],
       "SHARED_STATE": {
-        "active_slot_et": "04:25 PM ET",
+        "active_slot_et": "06:00 PM ET",
         "failover_active": false,
-        "bullhorn_edition": null,
+        "bullhorn_edition": "pm",
         "remaining_hitm_daily_quota": 5
       },
       "BLOCKERS": []
@@ -377,7 +376,7 @@
       "pie_in_sky_count": 50,
       "earth_mineral_count": 61,
       "peers_count": 49,
-      "news_count": 40,
+      "news_count": 39,
       "benchmarks_count": 5,
       "force_rls_finance": true,
       "copper_2995_lock": true
@@ -419,9 +418,9 @@
         "category": "INGEST_TAPE",
         "priority": "P2_NORMAL",
         "channel_status": "HEALTHY",
-        "latency_ms": 18432,
-        "summary": "Slot [04:25 PM ET]: 111 paid plays + 49 peers synced (0 Stooq failovers).",
-        "timestamp_utc": "2026-12-25T21:56:50.654027+00:00"
+        "latency_ms": 18720,
+        "summary": "Slot [06:00 PM ET]: 111 paid plays + 49 peers synced (0 Stooq failovers).",
+        "timestamp_utc": "2026-12-25T23:30:00.465344+00:00"
       },
       {
         "task_id": "TSK-20261225-ORC01",
@@ -431,25 +430,25 @@
         "priority": "P2_NORMAL",
         "channel_status": "HEALTHY",
         "latency_ms": 145,
-        "summary": "Refreshed Graham IV (DAAA 5.25%), 3:2:1 Crack ($31.29) & 40 wire/Bullhorn items.",
-        "timestamp_utc": "2026-12-25T21:56:50.654027+00:00"
+        "summary": "Refreshed Graham IV (DAAA 5.25%), 3:2:1 Crack ($31.29) & 39 wire/Bullhorn items.",
+        "timestamp_utc": "2026-12-25T23:30:00.465344+00:00"
       },
       {
-        "task_id": "TSK-20261225-ARN01",
+        "task_id": "TSK-20261225-BLH01",
         "from_agent": "AGT-ORC-01",
         "to_agent": "AGT-SNT-00",
-        "category": "ARENA_SETTLE",
-        "priority": "P1_HIGH",
+        "category": "NOTIFY_DISPATCH",
+        "priority": "P2_NORMAL",
         "channel_status": "HEALTHY",
-        "latency_ms": 210,
-        "summary": "4:25 PM ET Arena Paper Trade & Lightning Round settlement executed.",
-        "timestamp_utc": "2026-12-25T21:56:50.654027+00:00"
+        "latency_ms": 95,
+        "summary": "Bullhorn (PM) + Refined News scrubbed for zero-leak Free/Member delivery.",
+        "timestamp_utc": "2026-12-25T23:30:00.465344+00:00"
       }
     ],
     "SHARED_STATE": {
-      "active_slot_et": "04:25 PM ET",
+      "active_slot_et": "06:00 PM ET",
       "failover_active": false,
-      "bullhorn_edition": null,
+      "bullhorn_edition": "pm",
       "remaining_hitm_daily_quota": 5
     },
     "BLOCKERS": []
@@ -761,13 +760,13 @@
         "sector": "Crypto Privacy & Zero-Knowledge PoW",
         "plays_count": 1,
         "strike_count": 0,
-        "avg_1d_pct": 0.69,
-        "avg_5d_pct": 22.08,
-        "avg_30d_pct": 5.59,
-        "avg_rvol": 1.22,
-        "rotation_score": 11.26,
+        "avg_1d_pct": 0.55,
+        "avg_5d_pct": 21.92,
+        "avg_30d_pct": 5.45,
+        "avg_rvol": 1.07,
+        "rotation_score": 10.51,
         "leader_ticker": "ZEC",
-        "leader_30d_pct": 5.59
+        "leader_30d_pct": 5.45
       },
       {
         "sector": "Enterprise SaaS",
@@ -1046,6 +1045,18 @@
         "leader_30d_pct": 3.02
       },
       {
+        "sector": "Crypto DeFi Lending Protocol",
+        "plays_count": 1,
+        "strike_count": 0,
+        "avg_1d_pct": 0.91,
+        "avg_5d_pct": 1.06,
+        "avg_30d_pct": 0.05,
+        "avg_rvol": 1.03,
+        "rotation_score": 0.7,
+        "leader_ticker": "AAVE",
+        "leader_30d_pct": 0.05
+      },
+      {
         "sector": "Communication Services & Streaming",
         "plays_count": 1,
         "strike_count": 0,
@@ -1056,18 +1067,6 @@
         "rotation_score": 0.59,
         "leader_ticker": "SPOT",
         "leader_30d_pct": 2.05
-      },
-      {
-        "sector": "Crypto DeFi Lending Protocol",
-        "plays_count": 1,
-        "strike_count": 0,
-        "avg_1d_pct": 0.42,
-        "avg_5d_pct": 0.57,
-        "avg_30d_pct": -0.43,
-        "avg_rvol": 1.02,
-        "rotation_score": 0.17,
-        "leader_ticker": "AAVE",
-        "leader_30d_pct": -0.43
       },
       {
         "sector": "FinTech & Restaurant SaaS",
@@ -1142,18 +1141,6 @@
         "leader_30d_pct": 3.31
       },
       {
-        "sector": "Crypto Tokenized Physical Gold",
-        "plays_count": 1,
-        "strike_count": 0,
-        "avg_1d_pct": 0.11,
-        "avg_5d_pct": -0.9,
-        "avg_30d_pct": 1.22,
-        "avg_rvol": 0.72,
-        "rotation_score": -0.86,
-        "leader_ticker": "PAXG",
-        "leader_30d_pct": 1.22
-      },
-      {
         "sector": "Industrial IoT & AI Software",
         "plays_count": 1,
         "strike_count": 1,
@@ -1166,6 +1153,18 @@
         "leader_30d_pct": 2.13
       },
       {
+        "sector": "Crypto Tokenized Physical Gold",
+        "plays_count": 1,
+        "strike_count": 0,
+        "avg_1d_pct": 0.03,
+        "avg_5d_pct": -0.98,
+        "avg_30d_pct": 1.14,
+        "avg_rvol": 0.72,
+        "rotation_score": -0.94,
+        "leader_ticker": "PAXG",
+        "leader_30d_pct": 1.14
+      },
+      {
         "sector": "Cloud Data & AI Software",
         "plays_count": 1,
         "strike_count": 0,
@@ -1176,6 +1175,18 @@
         "rotation_score": -1.51,
         "leader_ticker": "SNOW",
         "leader_30d_pct": -0.92
+      },
+      {
+        "sector": "Crypto Layer-1 Smart Contracts",
+        "plays_count": 1,
+        "strike_count": 0,
+        "avg_1d_pct": 1.74,
+        "avg_5d_pct": 3.05,
+        "avg_30d_pct": -6.13,
+        "avg_rvol": 0.9,
+        "rotation_score": -1.74,
+        "leader_ticker": "ETH",
+        "leader_30d_pct": -6.13
       },
       {
         "sector": "Optical Networking & Photonics",
@@ -1202,18 +1213,6 @@
         "leader_30d_pct": 1.41
       },
       {
-        "sector": "Crypto Layer-1 Smart Contracts",
-        "plays_count": 1,
-        "strike_count": 0,
-        "avg_1d_pct": 1.45,
-        "avg_5d_pct": 2.76,
-        "avg_30d_pct": -6.4,
-        "avg_rvol": 0.9,
-        "rotation_score": -2.02,
-        "leader_ticker": "ETH",
-        "leader_30d_pct": -6.4
-      },
-      {
         "sector": "Consumer & Aviation Electronics",
         "plays_count": 1,
         "strike_count": 0,
@@ -1236,6 +1235,18 @@
         "rotation_score": -2.09,
         "leader_ticker": "AMRX",
         "leader_30d_pct": 3.64
+      },
+      {
+        "sector": "Crypto PoW Payments",
+        "plays_count": 1,
+        "strike_count": 0,
+        "avg_1d_pct": -0.68,
+        "avg_5d_pct": -2.3,
+        "avg_30d_pct": -0.99,
+        "avg_rvol": 0.78,
+        "rotation_score": -2.27,
+        "leader_ticker": "LTC",
+        "leader_30d_pct": -0.99
       },
       {
         "sector": "Healthcare & Biotech",
@@ -1262,18 +1273,6 @@
         "leader_30d_pct": -1.84
       },
       {
-        "sector": "Crypto Stablecoin Settlement Layer-1",
-        "plays_count": 1,
-        "strike_count": 1,
-        "avg_1d_pct": 0.1,
-        "avg_5d_pct": 2.28,
-        "avg_30d_pct": -5.68,
-        "avg_rvol": 0.72,
-        "rotation_score": -2.86,
-        "leader_ticker": "TRX",
-        "leader_30d_pct": -5.68
-      },
-      {
         "sector": "AI Interconnects & Electronics",
         "plays_count": 1,
         "strike_count": 0,
@@ -1286,16 +1285,16 @@
         "leader_30d_pct": -1.06
       },
       {
-        "sector": "Crypto PoW Payments",
+        "sector": "Crypto Stablecoin Settlement Layer-1",
         "plays_count": 1,
-        "strike_count": 0,
-        "avg_1d_pct": -1.62,
-        "avg_5d_pct": -3.23,
-        "avg_30d_pct": -1.93,
-        "avg_rvol": 0.78,
-        "rotation_score": -3.2,
-        "leader_ticker": "LTC",
-        "leader_30d_pct": -1.93
+        "strike_count": 1,
+        "avg_1d_pct": -0.02,
+        "avg_5d_pct": 2.15,
+        "avg_30d_pct": -5.8,
+        "avg_rvol": 0.71,
+        "rotation_score": -3.02,
+        "leader_ticker": "TRX",
+        "leader_30d_pct": -5.8
       },
       {
         "sector": "B2B E-Commerce & Logistics",
@@ -1361,13 +1360,13 @@
         "sector": "Crypto Cross-Border Settlement & Spot ETF",
         "plays_count": 1,
         "strike_count": 0,
-        "avg_1d_pct": 0.42,
-        "avg_5d_pct": 4.89,
-        "avg_30d_pct": -12.95,
-        "avg_rvol": 0.9,
-        "rotation_score": -4.43,
+        "avg_1d_pct": 0.64,
+        "avg_5d_pct": 5.12,
+        "avg_30d_pct": -12.76,
+        "avg_rvol": 0.85,
+        "rotation_score": -4.42,
         "leader_ticker": "XRP",
-        "leader_30d_pct": -12.95
+        "leader_30d_pct": -12.76
       },
       {
         "sector": "Superconducting Quantum Computing",
@@ -1397,13 +1396,25 @@
         "sector": "Crypto Layer-1 Store of Value",
         "plays_count": 1,
         "strike_count": 0,
-        "avg_1d_pct": 0.96,
-        "avg_5d_pct": 7.01,
-        "avg_30d_pct": -17.76,
-        "avg_rvol": 1.05,
-        "rotation_score": -5.15,
+        "avg_1d_pct": 1.31,
+        "avg_5d_pct": 7.39,
+        "avg_30d_pct": -17.46,
+        "avg_rvol": 1.01,
+        "rotation_score": -4.97,
         "leader_ticker": "BTC",
-        "leader_30d_pct": -17.76
+        "leader_30d_pct": -17.46
+      },
+      {
+        "sector": "Crypto High-Throughput Layer-1",
+        "plays_count": 1,
+        "strike_count": 0,
+        "avg_1d_pct": 0.09,
+        "avg_5d_pct": 3.14,
+        "avg_30d_pct": -12.9,
+        "avg_rvol": 0.81,
+        "rotation_score": -5.45,
+        "leader_ticker": "SOL",
+        "leader_30d_pct": -12.9
       },
       {
         "sector": "Life Sciences Cloud SaaS",
@@ -1442,28 +1453,16 @@
         "leader_30d_pct": -3.88
       },
       {
-        "sector": "Crypto High-Throughput Layer-1",
-        "plays_count": 1,
-        "strike_count": 0,
-        "avg_1d_pct": -0.22,
-        "avg_5d_pct": 2.82,
-        "avg_30d_pct": -13.17,
-        "avg_rvol": 0.81,
-        "rotation_score": -5.74,
-        "leader_ticker": "SOL",
-        "leader_30d_pct": -13.17
-      },
-      {
         "sector": "Crypto Exchange Ecosystem Layer-1",
         "plays_count": 1,
         "strike_count": 0,
-        "avg_1d_pct": 0.56,
-        "avg_5d_pct": 3.36,
-        "avg_30d_pct": -15.82,
-        "avg_rvol": 0.95,
-        "rotation_score": -6.03,
+        "avg_1d_pct": 0.81,
+        "avg_5d_pct": 3.61,
+        "avg_30d_pct": -15.61,
+        "avg_rvol": 0.94,
+        "rotation_score": -5.84,
         "leader_ticker": "BNB",
-        "leader_30d_pct": -15.82
+        "leader_30d_pct": -15.61
       },
       {
         "sector": "Memory Architecture & IP",
@@ -1490,6 +1489,18 @@
         "leader_30d_pct": -2.94
       },
       {
+        "sector": "Crypto Oracle & RWA Middleware",
+        "plays_count": 1,
+        "strike_count": 0,
+        "avg_1d_pct": -0.21,
+        "avg_5d_pct": 0.83,
+        "avg_30d_pct": -12.44,
+        "avg_rvol": 0.74,
+        "rotation_score": -6.39,
+        "leader_ticker": "LINK",
+        "leader_30d_pct": -12.44
+      },
+      {
         "sector": "Precision Timing Semiconductors",
         "plays_count": 1,
         "strike_count": 0,
@@ -1512,18 +1523,6 @@
         "rotation_score": -6.54,
         "leader_ticker": "CLS",
         "leader_30d_pct": -5.73
-      },
-      {
-        "sector": "Crypto Oracle & RWA Middleware",
-        "plays_count": 1,
-        "strike_count": 0,
-        "avg_1d_pct": -0.72,
-        "avg_5d_pct": 0.3,
-        "avg_30d_pct": -12.89,
-        "avg_rvol": 0.76,
-        "rotation_score": -6.8,
-        "leader_ticker": "LINK",
-        "leader_30d_pct": -12.89
       },
       {
         "sector": "Lunar & Space Infrastructure",
@@ -2029,6 +2028,25 @@
     {
       "event_date": "2026-12-24",
       "event_window": "8:30P_ET",
+      "ticker": "PANW",
+      "name": "Palo Alto Networks, Inc.",
+      "sleeve_code": "EARTH",
+      "tier": "L4",
+      "event_type": "BELL_CONGRATS",
+      "action_posture": "STRIKE",
+      "prev_rank": null,
+      "new_rank": 12,
+      "rank_delta": 0,
+      "price": 500.95,
+      "rvol_10d": 0.41,
+      "zgap_pct": 11.72,
+      "rgap_200e_pct": 51.07,
+      "notes": "Breakout milestone (0.88% 1D on 0.41x RVOL near 52W high).",
+      "actor": "SENTINEL_830P"
+    },
+    {
+      "event_date": "2026-12-24",
+      "event_window": "8:30P_ET",
       "ticker": "S",
       "name": "SentinelOne, Inc.",
       "sleeve_code": "EARTH",
@@ -2105,25 +2123,6 @@
     {
       "event_date": "2026-12-24",
       "event_window": "8:30P_ET",
-      "ticker": "PANW",
-      "name": "Palo Alto Networks, Inc.",
-      "sleeve_code": "EARTH",
-      "tier": "L4",
-      "event_type": "BELL_CONGRATS",
-      "action_posture": "STRIKE",
-      "prev_rank": null,
-      "new_rank": 12,
-      "rank_delta": 0,
-      "price": 500.95,
-      "rvol_10d": 0.41,
-      "zgap_pct": 11.72,
-      "rgap_200e_pct": 51.07,
-      "notes": "Breakout milestone (0.88% 1D on 0.41x RVOL near 52W high).",
-      "actor": "SENTINEL_830P"
-    },
-    {
-      "event_date": "2026-12-24",
-      "event_window": "8:30P_ET",
       "ticker": "CDNS",
       "name": "Cadence Design Systems, Inc.",
       "sleeve_code": "EARTH",
@@ -2143,25 +2142,6 @@
     {
       "event_date": "2026-12-24",
       "event_window": "8:30P_ET",
-      "ticker": "CSCO",
-      "name": "Cisco Systems, Inc.",
-      "sleeve_code": "EARTH",
-      "tier": "L3",
-      "event_type": "BELL_CONGRATS",
-      "action_posture": "STRIKE",
-      "prev_rank": null,
-      "new_rank": 30,
-      "rank_delta": 0,
-      "price": 133.23,
-      "rvol_10d": 0.26,
-      "zgap_pct": 12.01,
-      "rgap_200e_pct": 26.9,
-      "notes": "Breakout milestone (1.63% 1D on 0.26x RVOL near 52W high).",
-      "actor": "SENTINEL_830P"
-    },
-    {
-      "event_date": "2026-12-24",
-      "event_window": "8:30P_ET",
       "ticker": "PLUS",
       "name": "ePlus inc.",
       "sleeve_code": "EARTH",
@@ -2176,6 +2156,25 @@
       "zgap_pct": 5.33,
       "rgap_200e_pct": 15.54,
       "notes": "Breakout milestone (-0.21% 1D on 0.37x RVOL near 52W high).",
+      "actor": "SENTINEL_830P"
+    },
+    {
+      "event_date": "2026-12-24",
+      "event_window": "8:30P_ET",
+      "ticker": "CSCO",
+      "name": "Cisco Systems, Inc.",
+      "sleeve_code": "EARTH",
+      "tier": "L3",
+      "event_type": "BELL_CONGRATS",
+      "action_posture": "STRIKE",
+      "prev_rank": null,
+      "new_rank": 30,
+      "rank_delta": 0,
+      "price": 133.23,
+      "rvol_10d": 0.26,
+      "zgap_pct": 12.01,
+      "rgap_200e_pct": 26.9,
+      "notes": "Breakout milestone (1.63% 1D on 0.26x RVOL near 52W high).",
       "actor": "SENTINEL_830P"
     },
     {
@@ -3556,8 +3555,8 @@
       "inst_muscle": 60.2,
       "roi_90": 15.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -3809,8 +3808,8 @@
       "inst_muscle": 60.2,
       "roi_90": 18.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -4063,8 +4062,8 @@
       "inst_muscle": 64.0,
       "roi_90": 31.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -4315,8 +4314,8 @@
       "inst_muscle": 59.6,
       "roi_90": 17.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -4567,8 +4566,8 @@
       "inst_muscle": 59.9,
       "roi_90": 25.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -4820,8 +4819,8 @@
       "inst_muscle": 61.6,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -5072,8 +5071,8 @@
       "inst_muscle": 66.9,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -5324,8 +5323,8 @@
       "inst_muscle": 61.9,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -5580,8 +5579,8 @@
       "inst_muscle": 58.7,
       "roi_90": 52.2,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -5834,8 +5833,8 @@
       "inst_muscle": 53.1,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -6087,8 +6086,8 @@
       "inst_muscle": 60.5,
       "roi_90": 36.3,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -6340,8 +6339,8 @@
       "inst_muscle": 52.0,
       "roi_90": 23.7,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -6594,8 +6593,8 @@
       "inst_muscle": 62.3,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -6846,8 +6845,8 @@
       "inst_muscle": 60.5,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -7099,8 +7098,8 @@
       "inst_muscle": 62.3,
       "roi_90": 14.4,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -7353,8 +7352,8 @@
       "inst_muscle": 62.2,
       "roi_90": 43.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -7608,8 +7607,8 @@
       "inst_muscle": 62.4,
       "roi_90": 26.3,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -7861,8 +7860,8 @@
       "inst_muscle": 57.4,
       "roi_90": 18.8,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -8114,8 +8113,8 @@
       "inst_muscle": 63.8,
       "roi_90": 32.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Micro",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -8366,8 +8365,8 @@
       "inst_muscle": 62.2,
       "roi_90": 32.2,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -8619,8 +8618,8 @@
       "inst_muscle": 61.6,
       "roi_90": 26.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -8875,8 +8874,8 @@
       "inst_muscle": 61.7,
       "roi_90": 17.8,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -9131,8 +9130,8 @@
       "inst_muscle": 60.6,
       "roi_90": 16.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -9384,8 +9383,8 @@
       "inst_muscle": 62.3,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -9578,6 +9577,259 @@
       }
     },
     {
+      "ticker": "VEEV",
+      "rank_num": 43,
+      "name": "Veeva Systems Inc.",
+      "sector": "Life Sciences Cloud SaaS",
+      "action": "1-5D",
+      "intel": "\ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
+      "tier": "L2",
+      "tier_rank": 2,
+      "portfolios": [
+        "Earth Mineral L2 (Silver)"
+      ],
+      "peer_tickers": [
+        "MANH",
+        "DCBO",
+        "SNOW",
+        "LLY"
+      ],
+      "hitm_status": "ACTIVE",
+      "asset_class": "EQUITY",
+      "exchange_mic": "US",
+      "sleeve_code": "EARTH",
+      "is_apex_top13": false,
+      "prev_rank": null,
+      "prev_tier": null,
+      "movement_tag": "HOLD",
+      "price": 274.38,
+      "prev_close": 272.27,
+      "change_1d_pct": 0.77,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "h45": -14.4,
+      "h30": -9.97,
+      "h5": 3.38,
+      "h1": 0.77,
+      "rvol_10d": 0.4,
+      "rvol": 0.4,
+      "ema9": 270.93,
+      "ema21": 273.12,
+      "ema200": 246.76,
+      "rgap_200e_pct": 11.19,
+      "macd_hist": 1.5737,
+      "ipo_anchor": null,
+      "mnav_ratio": null,
+      "nav_discount_pct": null,
+      "overlay_flags": [],
+      "notes": "Mineral Slot #43 | Close $270.53 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -13%,-8.6%,-2.3%,+1.9% | Vol: 1.8x | ZGap/Ctx: 1.2% (+8.9%) | Est. 90D Target: +8\u201313% | Intel: \ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
+      "sma50": 289.37,
+      "sma200": 225.7,
+      "zgap_pct": 0.46,
+      "zgap": 0.46,
+      "high_52w": 325.99,
+      "low_52w": 148.05,
+      "graham_iv": 217.19,
+      "graham_pct": 26.33,
+      "graham_tag": "Pricey",
+      "inst_muscle": 61.6,
+      "roi_90": 14.0,
+      "data_source": "YAHOO_V8",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
+      "mcap_bucket": "Large",
+      "admin_indicators": [
+        "3M_VERIFIED",
+        "10D_REFRESH",
+        "DROP_READY",
+        "SUB_FEED"
+      ],
+      "dilution_risk": "CLEAR",
+      "rank_velocity": 0,
+      "is_ai_core": false,
+      "guardian_score": 84.0,
+      "oracle_warp_score": 40.0,
+      "h90": 13.03,
+      "h1y": 22.14,
+      "curves": {
+        "1YR": [
+          0.0,
+          6.54,
+          -1.09,
+          -2.96,
+          -17.82,
+          -18.73,
+          -19.23,
+          -16.72,
+          -18.06,
+          -21.81,
+          -32.59,
+          -27.1,
+          -23.61,
+          -29.04,
+          -29.55,
+          -18.57,
+          -28.09,
+          -28.91,
+          -14.53,
+          -13.79,
+          -17.1,
+          -5.69,
+          12.46,
+          10.6,
+          24.96,
+          18.68,
+          22.34,
+          26.17,
+          32.36,
+          43.8,
+          34.97,
+          34.62,
+          21.8,
+          22.29,
+          17.07,
+          22.14
+        ],
+        "90D": [
+          0.0,
+          -1.01,
+          12.4,
+          11.25,
+          9.6,
+          3.98,
+          6.22,
+          3.67,
+          9.5,
+          10.98,
+          8.9,
+          12.55,
+          17.87,
+          24.71,
+          26.96,
+          28.7,
+          26.62,
+          22.31,
+          23.55,
+          21.73,
+          20.13,
+          10.44,
+          9.01,
+          5.52,
+          6.57,
+          11.36,
+          5.43,
+          6.12,
+          7.14,
+          9.31
+        ],
+        "45D": [
+          0.0,
+          -1.35,
+          -1.47,
+          -2.97,
+          -6.0,
+          -3.86,
+          -5.83,
+          -5.27,
+          -6.24,
+          -7.21,
+          -14.06,
+          -17.46,
+          -15.17,
+          -15.8,
+          -17.62,
+          -17.07,
+          -12.91,
+          -14.36,
+          -16.17,
+          -17.78,
+          -17.42,
+          -16.13,
+          -15.36,
+          -14.93
+        ],
+        "30D": [
+          0.0,
+          -1.04,
+          -4.63,
+          -13.06,
+          -11.97,
+          -9.52,
+          -10.09,
+          -12.42,
+          -12.14,
+          -11.55,
+          -9.16,
+          -7.57,
+          -8.66,
+          -12.5,
+          -12.31,
+          -11.93,
+          -12.23,
+          -11.08,
+          -9.72,
+          -9.27
+        ],
+        "5D": [
+          0.0,
+          1.93,
+          1.32,
+          2.86,
+          2.58,
+          3.38
+        ],
+        "1D": [
+          0.0,
+          0.77
+        ]
+      },
+      "curve_dates": {
+        "1YR": [
+          "Dec '25",
+          "Mar '26",
+          "Jun '26",
+          "Sep '26",
+          "Dec '26"
+        ],
+        "90D": [
+          "Aug '26",
+          "Sep '26",
+          "Oct '26",
+          "Nov '26",
+          "Dec '26"
+        ],
+        "45D": [
+          "Oct 22",
+          "Nov 06",
+          "Nov 23",
+          "Dec 09",
+          "Dec 24"
+        ],
+        "30D": [
+          "Nov 12",
+          "Nov 23",
+          "Dec 04",
+          "Dec 14",
+          "Dec 24"
+        ],
+        "5D": [
+          "Dec 17",
+          "Dec 18",
+          "Dec 22",
+          "Dec 22",
+          "Dec 24"
+        ],
+        "1D": [
+          "Dec 23",
+          "Dec 23",
+          "Dec 24",
+          "Dec 23",
+          "Dec 24"
+        ]
+      }
+    },
+    {
       "ticker": "PLTR",
       "rank_num": 15,
       "name": "Palantir Technologies Inc.",
@@ -9637,8 +9889,8 @@
       "inst_muscle": 61.5,
       "roi_90": 15.4,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -9856,42 +10108,42 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 49657.44,
+      "price": 49834.19,
       "prev_close": 49187.5,
-      "change_1d_pct": 0.96,
+      "change_1d_pct": 1.31,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -32.64,
-      "h30": -17.76,
-      "h5": 7.01,
-      "h1": 0.96,
-      "rvol_10d": 1.05,
-      "rvol": 1.05,
-      "ema9": 47595.28,
-      "ema21": 48798.62,
-      "ema200": 67771.12,
-      "rgap_200e_pct": -26.73,
-      "macd_hist": 1173.1014,
+      "h45": -32.4,
+      "h30": -17.46,
+      "h5": 7.39,
+      "h1": 1.31,
+      "rvol_10d": 1.01,
+      "rvol": 1.01,
+      "ema9": 47630.63,
+      "ema21": 48814.69,
+      "ema200": 67772.88,
+      "rgap_200e_pct": -26.47,
+      "macd_hist": 1184.3811,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
       "overlay_flags": [],
       "notes": "Apophis Sleeve A \u00b7 L1 Core Anchor | Close $45,719 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -28%,-30%,-6.2%,+0.8% | Vol: 1.1x | ZGap/Ctx: 4.8% (Macro L1) | Est. 90D Target: +10\u201316% | Intel: \ud83d\udc23\ud83d\udcaa\ud83d\udd12",
-      "sma50": 56600.65,
-      "sma200": 68444.42,
-      "zgap_pct": 1.76,
-      "zgap": 1.76,
+      "sma50": 56604.18,
+      "sma200": 68445.3,
+      "zgap_pct": 2.09,
+      "zgap": 2.09,
       "high_52w": 97860.6,
       "low_52w": 40863.93,
       "graham_iv": null,
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
-      "inst_muscle": 70.7,
+      "inst_muscle": 70.1,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -9902,9 +10154,9 @@
       "rank_velocity": 0,
       "is_ai_core": false,
       "guardian_score": 72.0,
-      "oracle_warp_score": 50.5,
-      "h90": -41.17,
-      "h1y": -35.62,
+      "oracle_warp_score": 51.1,
+      "h90": -40.96,
+      "h1y": -35.39,
       "curves": {
         "1YR": [
           0.0,
@@ -9942,7 +10194,7 @@
           -30.33,
           -38.03,
           -39.65,
-          -34.43
+          -34.19
         ],
         "90D": [
           0.0,
@@ -9974,7 +10226,7 @@
           -47.92,
           -44.3,
           -43.19,
-          -41.2
+          -41.0
         ],
         "45D": [
           0.0,
@@ -10000,7 +10252,7 @@
           -36.39,
           -39.18,
           -36.46,
-          -32.86
+          -32.62
         ],
         "30D": [
           0.0,
@@ -10022,7 +10274,7 @@
           -23.29,
           -20.68,
           -22.31,
-          -17.91
+          -17.62
         ],
         "5D": [
           0.0,
@@ -10030,11 +10282,11 @@
           3.4,
           1.28,
           5.99,
-          7.01
+          7.39
         ],
         "1D": [
           0.0,
-          0.96
+          1.31
         ]
       },
       "curve_dates": {
@@ -10143,8 +10395,8 @@
       "inst_muscle": 52.0,
       "roi_90": 20.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -10395,8 +10647,8 @@
       "inst_muscle": 62.6,
       "roi_90": 19.1,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -10649,8 +10901,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -10901,8 +11153,8 @@
       "inst_muscle": 59.8,
       "roi_90": 14.8,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -11095,6 +11347,516 @@
       }
     },
     {
+      "ticker": "PANW",
+      "rank_num": 12,
+      "name": "Palo Alto Networks, Inc.",
+      "sector": "Cybersecurity Software",
+      "action": "STRIKE",
+      "intel": "\ud83c\udfc1\ud83d\ude80\ud83d\udc14\ud83d\udcaa\u2714\ufe0f",
+      "tier": "L4",
+      "tier_rank": 4,
+      "portfolios": [
+        "Earth Mineral L4 (Platinum)",
+        "Apex Top 13 (High-ROI)"
+      ],
+      "peer_tickers": [
+        "CRWD",
+        "S",
+        "NET",
+        "CSCO"
+      ],
+      "hitm_status": "ACTIVE",
+      "asset_class": "EQUITY",
+      "exchange_mic": "US",
+      "sleeve_code": "EARTH",
+      "is_apex_top13": true,
+      "prev_rank": null,
+      "prev_tier": null,
+      "movement_tag": "HOLD",
+      "price": 500.95,
+      "prev_close": 496.6,
+      "change_1d_pct": 0.88,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "h45": 44.26,
+      "h30": 49.77,
+      "h5": 7.5,
+      "h1": 0.88,
+      "rvol_10d": 0.41,
+      "rvol": 0.41,
+      "ema9": 478.92,
+      "ema21": 448.39,
+      "ema200": 331.61,
+      "rgap_200e_pct": 51.07,
+      "macd_hist": 3.6033,
+      "ipo_anchor": null,
+      "mnav_ratio": null,
+      "nav_discount_pct": null,
+      "overlay_flags": [
+        "APEX_TOP_13"
+      ],
+      "notes": "Mineral Slot #12 | Close $487.45 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +37%,+55%,+9.5%,+4.6% | Vol: 2.0x | ZGap/Ctx: 3.3% (+50%) | Est. 90D Target: +11\u201315% | Intel: \ud83c\udfc1\ud83d\ude80\ud83d\udc14\ud83d\udcaa\u2714\ufe0f | Catalyst (\ud83d\udce3F): PANW \u2014 BofA $560 Buy Resumption + Wells Fargo $540 Hike \u2014 15.5M breakout volume (+5.21% AH to $490.27) claiming 6th staged Apex Top 13 slot.",
+      "sma50": 389.76,
+      "sma200": 313.73,
+      "zgap_pct": 11.72,
+      "zgap": 11.72,
+      "high_52w": 506.91,
+      "low_52w": 139.57,
+      "graham_iv": 249.42,
+      "graham_pct": 100.85,
+      "graham_tag": "Rip off",
+      "inst_muscle": 61.7,
+      "roi_90": 33.9,
+      "data_source": "YAHOO_V8",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
+      "mcap_bucket": "Mega",
+      "admin_indicators": [
+        "3M_VERIFIED",
+        "10D_REFRESH",
+        "DROP_READY",
+        "SUB_FEED",
+        "BELL_CONGRATS"
+      ],
+      "dilution_risk": "CLEAR",
+      "rank_velocity": 0,
+      "is_ai_core": true,
+      "guardian_score": 80.0,
+      "oracle_warp_score": 73.2,
+      "h90": 33.89,
+      "h1y": 165.83,
+      "curves": {
+        "1YR": [
+          0.0,
+          2.89,
+          -0.42,
+          -2.5,
+          -11.91,
+          -19.88,
+          -20.32,
+          -12.48,
+          -13.53,
+          -14.93,
+          -17.36,
+          -3.85,
+          -3.91,
+          14.41,
+          34.21,
+          57.7,
+          48.33,
+          54.38,
+          89.72,
+          87.86,
+          71.82,
+          94.4,
+          110.14,
+          86.2,
+          74.31,
+          99.04,
+          106.91,
+          115.85,
+          99.01,
+          101.94,
+          85.83,
+          71.22,
+          87.31,
+          147.6,
+          133.29,
+          165.83
+        ],
+        "90D": [
+          0.0,
+          -2.46,
+          6.42,
+          0.65,
+          -7.37,
+          -5.91,
+          4.26,
+          1.06,
+          8.38,
+          7.96,
+          12.09,
+          12.73,
+          12.25,
+          2.92,
+          -5.41,
+          5.78,
+          9.65,
+          -2.23,
+          -12.53,
+          -9.28,
+          -10.43,
+          -5.51,
+          -1.88,
+          12.29,
+          28.39,
+          30.95,
+          22.25,
+          26.55,
+          37.11,
+          39.25
+        ],
+        "45D": [
+          0.0,
+          10.01,
+          11.15,
+          3.09,
+          -1.33,
+          -11.34,
+          -11.57,
+          -8.05,
+          -9.09,
+          -10.94,
+          -4.23,
+          -3.27,
+          -0.54,
+          3.34,
+          12.02,
+          30.14,
+          28.24,
+          28.44,
+          23.72,
+          21.19,
+          28.27,
+          37.34,
+          38.87,
+          41.14
+        ],
+        "30D": [
+          0.0,
+          -2.04,
+          -4.14,
+          12.11,
+          6.4,
+          9.4,
+          10.38,
+          25.2,
+          23.22,
+          43.16,
+          44.61,
+          46.01,
+          41.28,
+          36.31,
+          33.31,
+          41.1,
+          44.42,
+          52.87,
+          52.76,
+          55.26
+        ],
+        "5D": [
+          0.0,
+          4.61,
+          5.85,
+          5.77,
+          6.57,
+          7.5
+        ],
+        "1D": [
+          0.0,
+          0.88
+        ]
+      },
+      "curve_dates": {
+        "1YR": [
+          "Dec '25",
+          "Mar '26",
+          "Jun '26",
+          "Sep '26",
+          "Dec '26"
+        ],
+        "90D": [
+          "Aug '26",
+          "Sep '26",
+          "Oct '26",
+          "Nov '26",
+          "Dec '26"
+        ],
+        "45D": [
+          "Oct 22",
+          "Nov 06",
+          "Nov 23",
+          "Dec 09",
+          "Dec 24"
+        ],
+        "30D": [
+          "Nov 12",
+          "Nov 23",
+          "Dec 04",
+          "Dec 14",
+          "Dec 24"
+        ],
+        "5D": [
+          "Dec 17",
+          "Dec 18",
+          "Dec 22",
+          "Dec 22",
+          "Dec 24"
+        ],
+        "1D": [
+          "Dec 23",
+          "Dec 23",
+          "Dec 24",
+          "Dec 23",
+          "Dec 24"
+        ]
+      }
+    },
+    {
+      "ticker": "CEG",
+      "rank_num": 39,
+      "name": "Constellation Energy Corporation",
+      "sector": "Utilities & Nuclear Baseload",
+      "action": "1-5D",
+      "intel": "\ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
+      "tier": "L2",
+      "tier_rank": 2,
+      "portfolios": [
+        "Earth Mineral L2 (Silver)"
+      ],
+      "peer_tickers": [
+        "TLN",
+        "BE",
+        "GNRC",
+        "LEU"
+      ],
+      "hitm_status": "ACTIVE",
+      "asset_class": "EQUITY",
+      "exchange_mic": "US",
+      "sleeve_code": "EARTH",
+      "is_apex_top13": false,
+      "prev_rank": null,
+      "prev_tier": null,
+      "movement_tag": "HOLD",
+      "price": 280.65,
+      "prev_close": 281.66,
+      "change_1d_pct": -0.36,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "h45": 3.66,
+      "h30": 2.16,
+      "h5": 4.71,
+      "h1": -0.36,
+      "rvol_10d": 0.21,
+      "rvol": 0.21,
+      "ema9": 269.33,
+      "ema21": 260.56,
+      "ema200": 276.78,
+      "rgap_200e_pct": 1.4,
+      "macd_hist": 5.1742,
+      "ipo_anchor": null,
+      "mnav_ratio": null,
+      "nav_discount_pct": null,
+      "overlay_flags": [],
+      "notes": "Mineral Slot #39 | Close $273.67 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +4.0%,0.0%,+15%,+2.1% | Vol: 2.4x | ZGap/Ctx: 3.4% (+0.3%) | Est. 90D Target: +10\u201314% | Intel: \ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
+      "sma50": 257.89,
+      "sma200": 272.47,
+      "zgap_pct": 7.71,
+      "zgap": 7.71,
+      "high_52w": 378.5,
+      "low_52w": 225.43,
+      "graham_iv": 339.39,
+      "graham_pct": -17.31,
+      "graham_tag": "On-Sale",
+      "inst_muscle": 58.9,
+      "roi_90": 21.6,
+      "data_source": "YAHOO_V8",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
+      "mcap_bucket": "Large",
+      "admin_indicators": [
+        "3M_VERIFIED",
+        "10D_REFRESH",
+        "DROP_READY",
+        "SUB_FEED"
+      ],
+      "dilution_risk": "CLEAR",
+      "rank_velocity": 0,
+      "is_ai_core": true,
+      "guardian_score": 77.0,
+      "oracle_warp_score": 47.1,
+      "h90": 5.18,
+      "h1y": -22.14,
+      "curves": {
+        "1YR": [
+          0.0,
+          -6.06,
+          -14.63,
+          -20.12,
+          -24.5,
+          -19.09,
+          -9.24,
+          -16.58,
+          -21.77,
+          -22.53,
+          -20.52,
+          -20.34,
+          -14.61,
+          -18.55,
+          -20.7,
+          -24.36,
+          -31.56,
+          -25.02,
+          -31.79,
+          -28.39,
+          -23.89,
+          -25.86,
+          -22.7,
+          -24.14,
+          -19.54,
+          -27.9,
+          -27.42,
+          -25.76,
+          -22.45,
+          -29.69,
+          -26.93,
+          -21.66,
+          -32.08,
+          -31.19,
+          -32.79,
+          -22.14
+        ],
+        "90D": [
+          0.0,
+          -0.27,
+          3.01,
+          2.24,
+          9.04,
+          4.3,
+          -5.21,
+          -7.1,
+          -4.58,
+          -3.5,
+          -6.08,
+          9.27,
+          7.19,
+          0.3,
+          -5.59,
+          -7.56,
+          -5.87,
+          -6.17,
+          -12.59,
+          -2.34,
+          2.2,
+          -4.17,
+          -10.7,
+          -12.57,
+          -3.89,
+          -12.42,
+          -17.59,
+          -8.09,
+          2.39,
+          2.37
+        ],
+        "45D": [
+          0.0,
+          -1.07,
+          1.12,
+          2.81,
+          3.21,
+          -6.1,
+          -2.06,
+          4.92,
+          10.65,
+          8.86,
+          2.95,
+          -6.97,
+          -4.06,
+          -6.7,
+          -0.7,
+          3.25,
+          -4.69,
+          -5.05,
+          -8.64,
+          -7.64,
+          -1.26,
+          7.23,
+          9.64,
+          9.97
+        ],
+        "30D": [
+          0.0,
+          -1.62,
+          -5.07,
+          -10.75,
+          -15.93,
+          -13.3,
+          -16.69,
+          -15.12,
+          -10.26,
+          -6.69,
+          -12.16,
+          -14.97,
+          -14.19,
+          -20.0,
+          -16.54,
+          -10.76,
+          -5.09,
+          -0.59,
+          -0.92,
+          -0.62
+        ],
+        "5D": [
+          0.0,
+          2.1,
+          4.74,
+          4.4,
+          5.09,
+          4.71
+        ],
+        "1D": [
+          0.0,
+          -0.36
+        ]
+      },
+      "curve_dates": {
+        "1YR": [
+          "Dec '25",
+          "Mar '26",
+          "Jun '26",
+          "Sep '26",
+          "Dec '26"
+        ],
+        "90D": [
+          "Aug '26",
+          "Sep '26",
+          "Oct '26",
+          "Nov '26",
+          "Dec '26"
+        ],
+        "45D": [
+          "Oct 22",
+          "Nov 06",
+          "Nov 23",
+          "Dec 09",
+          "Dec 24"
+        ],
+        "30D": [
+          "Nov 12",
+          "Nov 23",
+          "Dec 04",
+          "Dec 14",
+          "Dec 24"
+        ],
+        "5D": [
+          "Dec 17",
+          "Dec 18",
+          "Dec 22",
+          "Dec 22",
+          "Dec 24"
+        ],
+        "1D": [
+          "Dec 23",
+          "Dec 23",
+          "Dec 24",
+          "Dec 23",
+          "Dec 24"
+        ]
+      }
+    },
+    {
       "ticker": "S",
       "rank_num": 28,
       "name": "SentinelOne, Inc.",
@@ -11154,8 +11916,8 @@
       "inst_muscle": 60.6,
       "roi_90": 37.3,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -11411,8 +12173,8 @@
       "inst_muscle": 58.4,
       "roi_90": 27.1,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -11666,8 +12428,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -11919,8 +12681,8 @@
       "inst_muscle": 67.2,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -12172,8 +12934,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -12390,56 +13152,55 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 814.01,
+      "price": 812.92,
       "prev_close": 808.47,
-      "change_1d_pct": 0.69,
+      "change_1d_pct": 0.55,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -22.05,
-      "h30": 5.59,
-      "h5": 22.08,
-      "h1": 0.69,
-      "rvol_10d": 1.22,
-      "rvol": 1.22,
-      "ema9": 737.01,
-      "ema21": 739.47,
-      "ema200": 840.76,
-      "rgap_200e_pct": -3.18,
-      "macd_hist": 23.6596,
+      "h45": -22.16,
+      "h30": 5.45,
+      "h5": 21.92,
+      "h1": 0.55,
+      "rvol_10d": 1.07,
+      "rvol": 1.07,
+      "ema9": 736.8,
+      "ema21": 739.37,
+      "ema200": 840.75,
+      "rgap_200e_pct": -3.31,
+      "macd_hist": 23.5901,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
       "overlay_flags": [],
       "notes": "Apophis Sleeve A \u00b7 PoW Privacy | Close $658.43 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +28%,-22%,-11%,+0.2% | Vol: 1.3x | ZGap/Ctx: 6.8% (+28% YTD) | Est. 90D Target: +16\u201325% | Intel: \ud83d\ude80\ud83e\ude8f\ud83c\udf1f",
-      "sma50": 825.17,
-      "sma200": 843.12,
-      "zgap_pct": 10.08,
-      "zgap": 10.08,
+      "sma50": 825.15,
+      "sma200": 843.11,
+      "zgap_pct": 9.95,
+      "zgap": 9.95,
       "high_52w": 1683.55,
       "low_52w": 188.62,
       "graham_iv": null,
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
-      "inst_muscle": 73.1,
+      "inst_muscle": 71.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
         "10D_REFRESH",
-        "DROP_READY",
-        "SUB_FEED"
+        "DROP_READY"
       ],
       "dilution_risk": "CLEAR",
       "rank_velocity": 0,
       "is_ai_core": false,
-      "guardian_score": 69.8,
+      "guardian_score": 68.0,
       "oracle_warp_score": 58.0,
-      "h90": -50.68,
-      "h1y": 147.35,
+      "h90": -50.75,
+      "h1y": 147.02,
       "curves": {
         "1YR": [
           0.0,
@@ -12477,7 +13238,7 @@
           191.12,
           121.33,
           108.32,
-          151.17
+          150.83
         ],
         "90D": [
           0.0,
@@ -12509,7 +13270,7 @@
           -58.96,
           -57.19,
           -50.68,
-          -48.81
+          -48.88
         ],
         "45D": [
           0.0,
@@ -12535,7 +13296,7 @@
           -29.57,
           -36.82,
           -26.27,
-          -15.79
+          -15.9
         ],
         "30D": [
           0.0,
@@ -12557,7 +13318,7 @@
           -2.27,
           14.96,
           4.46,
-          19.31
+          19.15
         ],
         "5D": [
           0.0,
@@ -12565,11 +13326,11 @@
           17.63,
           6.89,
           21.25,
-          22.08
+          21.92
         ],
         "1D": [
           0.0,
-          0.69
+          0.55
         ]
       },
       "curve_dates": {
@@ -12677,8 +13438,8 @@
       "inst_muscle": 59.1,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -12930,14 +13691,13 @@
       "inst_muscle": 61.9,
       "roi_90": 17.2,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
         "10D_REFRESH",
         "DROP_READY",
-        "SUB_FEED",
         "BELL_CONGRATS"
       ],
       "dilution_risk": "CLEAR",
@@ -13184,13 +13944,12 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
-        "10D_REFRESH",
-        "SUB_FEED"
+        "10D_REFRESH"
       ],
       "dilution_risk": "HIGH_RISK",
       "rank_velocity": 0,
@@ -13436,14 +14195,13 @@
       "inst_muscle": 58.1,
       "roi_90": 23.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
         "10D_REFRESH",
-        "DROP_READY",
-        "SUB_FEED"
+        "DROP_READY"
       ],
       "dilution_risk": "CLEAR",
       "rank_velocity": 0,
@@ -13689,8 +14447,8 @@
       "inst_muscle": 59.4,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -13942,8 +14700,8 @@
       "inst_muscle": 60.2,
       "roi_90": 46.4,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -14135,258 +14893,6 @@
       }
     },
     {
-      "ticker": "VEEV",
-      "rank_num": 43,
-      "name": "Veeva Systems Inc.",
-      "sector": "Life Sciences Cloud SaaS",
-      "action": "1-5D",
-      "intel": "\ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
-      "tier": "L2",
-      "tier_rank": 2,
-      "portfolios": [
-        "Earth Mineral L2 (Silver)"
-      ],
-      "peer_tickers": [
-        "MANH",
-        "DCBO",
-        "SNOW",
-        "LLY"
-      ],
-      "hitm_status": "ACTIVE",
-      "asset_class": "EQUITY",
-      "exchange_mic": "US",
-      "sleeve_code": "EARTH",
-      "is_apex_top13": false,
-      "prev_rank": null,
-      "prev_tier": null,
-      "movement_tag": "HOLD",
-      "price": 274.38,
-      "prev_close": 272.27,
-      "change_1d_pct": 0.77,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "h45": -14.4,
-      "h30": -9.97,
-      "h5": 3.38,
-      "h1": 0.77,
-      "rvol_10d": 0.4,
-      "rvol": 0.4,
-      "ema9": 270.93,
-      "ema21": 273.12,
-      "ema200": 246.76,
-      "rgap_200e_pct": 11.19,
-      "macd_hist": 1.5737,
-      "ipo_anchor": null,
-      "mnav_ratio": null,
-      "nav_discount_pct": null,
-      "overlay_flags": [],
-      "notes": "Mineral Slot #43 | Close $270.53 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -13%,-8.6%,-2.3%,+1.9% | Vol: 1.8x | ZGap/Ctx: 1.2% (+8.9%) | Est. 90D Target: +8\u201313% | Intel: \ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
-      "sma50": 289.37,
-      "sma200": 225.7,
-      "zgap_pct": 0.46,
-      "zgap": 0.46,
-      "high_52w": 325.99,
-      "low_52w": 148.05,
-      "graham_iv": 217.19,
-      "graham_pct": 26.33,
-      "graham_tag": "Pricey",
-      "inst_muscle": 61.6,
-      "roi_90": 14.0,
-      "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
-      "mcap_bucket": "Large",
-      "admin_indicators": [
-        "3M_VERIFIED",
-        "10D_REFRESH",
-        "DROP_READY"
-      ],
-      "dilution_risk": "CLEAR",
-      "rank_velocity": 0,
-      "is_ai_core": false,
-      "guardian_score": 84.0,
-      "oracle_warp_score": 40.0,
-      "h90": 13.03,
-      "h1y": 22.14,
-      "curves": {
-        "1YR": [
-          0.0,
-          6.54,
-          -1.09,
-          -2.96,
-          -17.82,
-          -18.73,
-          -19.23,
-          -16.72,
-          -18.06,
-          -21.81,
-          -32.59,
-          -27.1,
-          -23.61,
-          -29.04,
-          -29.55,
-          -18.57,
-          -28.09,
-          -28.91,
-          -14.53,
-          -13.79,
-          -17.1,
-          -5.69,
-          12.46,
-          10.6,
-          24.96,
-          18.68,
-          22.34,
-          26.17,
-          32.36,
-          43.8,
-          34.97,
-          34.62,
-          21.8,
-          22.29,
-          17.07,
-          22.14
-        ],
-        "90D": [
-          0.0,
-          -1.01,
-          12.4,
-          11.25,
-          9.6,
-          3.98,
-          6.22,
-          3.67,
-          9.5,
-          10.98,
-          8.9,
-          12.55,
-          17.87,
-          24.71,
-          26.96,
-          28.7,
-          26.62,
-          22.31,
-          23.55,
-          21.73,
-          20.13,
-          10.44,
-          9.01,
-          5.52,
-          6.57,
-          11.36,
-          5.43,
-          6.12,
-          7.14,
-          9.31
-        ],
-        "45D": [
-          0.0,
-          -1.35,
-          -1.47,
-          -2.97,
-          -6.0,
-          -3.86,
-          -5.83,
-          -5.27,
-          -6.24,
-          -7.21,
-          -14.06,
-          -17.46,
-          -15.17,
-          -15.8,
-          -17.62,
-          -17.07,
-          -12.91,
-          -14.36,
-          -16.17,
-          -17.78,
-          -17.42,
-          -16.13,
-          -15.36,
-          -14.93
-        ],
-        "30D": [
-          0.0,
-          -1.04,
-          -4.63,
-          -13.06,
-          -11.97,
-          -9.52,
-          -10.09,
-          -12.42,
-          -12.14,
-          -11.55,
-          -9.16,
-          -7.57,
-          -8.66,
-          -12.5,
-          -12.31,
-          -11.93,
-          -12.23,
-          -11.08,
-          -9.72,
-          -9.27
-        ],
-        "5D": [
-          0.0,
-          1.93,
-          1.32,
-          2.86,
-          2.58,
-          3.38
-        ],
-        "1D": [
-          0.0,
-          0.77
-        ]
-      },
-      "curve_dates": {
-        "1YR": [
-          "Dec '25",
-          "Mar '26",
-          "Jun '26",
-          "Sep '26",
-          "Dec '26"
-        ],
-        "90D": [
-          "Aug '26",
-          "Sep '26",
-          "Oct '26",
-          "Nov '26",
-          "Dec '26"
-        ],
-        "45D": [
-          "Oct 22",
-          "Nov 06",
-          "Nov 23",
-          "Dec 09",
-          "Dec 24"
-        ],
-        "30D": [
-          "Nov 12",
-          "Nov 23",
-          "Dec 04",
-          "Dec 14",
-          "Dec 24"
-        ],
-        "5D": [
-          "Dec 17",
-          "Dec 18",
-          "Dec 22",
-          "Dec 22",
-          "Dec 24"
-        ],
-        "1D": [
-          "Dec 23",
-          "Dec 23",
-          "Dec 24",
-          "Dec 23",
-          "Dec 24"
-        ]
-      }
-    },
-    {
       "ticker": "BMNR",
       "rank_num": 3,
       "name": "Bitmine Immersion Technologies, Inc.",
@@ -14446,8 +14952,8 @@
       "inst_muscle": 68.2,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -14698,8 +15204,8 @@
       "inst_muscle": 60.9,
       "roi_90": 24.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -14950,8 +15456,8 @@
       "inst_muscle": 59.4,
       "roi_90": 23.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -15203,8 +15709,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -15455,8 +15961,8 @@
       "inst_muscle": 61.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -15707,8 +16213,8 @@
       "inst_muscle": 62.4,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -15958,8 +16464,8 @@
       "inst_muscle": 61.5,
       "roi_90": 19.3,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -16151,515 +16657,6 @@
       }
     },
     {
-      "ticker": "PANW",
-      "rank_num": 12,
-      "name": "Palo Alto Networks, Inc.",
-      "sector": "Cybersecurity Software",
-      "action": "STRIKE",
-      "intel": "\ud83c\udfc1\ud83d\ude80\ud83d\udc14\ud83d\udcaa\u2714\ufe0f",
-      "tier": "L4",
-      "tier_rank": 4,
-      "portfolios": [
-        "Earth Mineral L4 (Platinum)",
-        "Apex Top 13 (High-ROI)"
-      ],
-      "peer_tickers": [
-        "CRWD",
-        "S",
-        "NET",
-        "CSCO"
-      ],
-      "hitm_status": "ACTIVE",
-      "asset_class": "EQUITY",
-      "exchange_mic": "US",
-      "sleeve_code": "EARTH",
-      "is_apex_top13": true,
-      "prev_rank": null,
-      "prev_tier": null,
-      "movement_tag": "HOLD",
-      "price": 500.95,
-      "prev_close": 496.6,
-      "change_1d_pct": 0.88,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "h45": 44.26,
-      "h30": 49.77,
-      "h5": 7.5,
-      "h1": 0.88,
-      "rvol_10d": 0.41,
-      "rvol": 0.41,
-      "ema9": 478.92,
-      "ema21": 448.39,
-      "ema200": 331.61,
-      "rgap_200e_pct": 51.07,
-      "macd_hist": 3.6033,
-      "ipo_anchor": null,
-      "mnav_ratio": null,
-      "nav_discount_pct": null,
-      "overlay_flags": [
-        "APEX_TOP_13"
-      ],
-      "notes": "Mineral Slot #12 | Close $487.45 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +37%,+55%,+9.5%,+4.6% | Vol: 2.0x | ZGap/Ctx: 3.3% (+50%) | Est. 90D Target: +11\u201315% | Intel: \ud83c\udfc1\ud83d\ude80\ud83d\udc14\ud83d\udcaa\u2714\ufe0f | Catalyst (\ud83d\udce3F): PANW \u2014 BofA $560 Buy Resumption + Wells Fargo $540 Hike \u2014 15.5M breakout volume (+5.21% AH to $490.27) claiming 6th staged Apex Top 13 slot.",
-      "sma50": 389.76,
-      "sma200": 313.73,
-      "zgap_pct": 11.72,
-      "zgap": 11.72,
-      "high_52w": 506.91,
-      "low_52w": 139.57,
-      "graham_iv": 249.42,
-      "graham_pct": 100.85,
-      "graham_tag": "Rip off",
-      "inst_muscle": 61.7,
-      "roi_90": 33.9,
-      "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
-      "mcap_bucket": "Mega",
-      "admin_indicators": [
-        "3M_VERIFIED",
-        "10D_REFRESH",
-        "DROP_READY",
-        "SUB_FEED",
-        "BELL_CONGRATS"
-      ],
-      "dilution_risk": "CLEAR",
-      "rank_velocity": 0,
-      "is_ai_core": true,
-      "guardian_score": 80.0,
-      "oracle_warp_score": 73.2,
-      "h90": 33.89,
-      "h1y": 165.83,
-      "curves": {
-        "1YR": [
-          0.0,
-          2.89,
-          -0.42,
-          -2.5,
-          -11.91,
-          -19.88,
-          -20.32,
-          -12.48,
-          -13.53,
-          -14.93,
-          -17.36,
-          -3.85,
-          -3.91,
-          14.41,
-          34.21,
-          57.7,
-          48.33,
-          54.38,
-          89.72,
-          87.86,
-          71.82,
-          94.4,
-          110.14,
-          86.2,
-          74.31,
-          99.04,
-          106.91,
-          115.85,
-          99.01,
-          101.94,
-          85.83,
-          71.22,
-          87.31,
-          147.6,
-          133.29,
-          165.83
-        ],
-        "90D": [
-          0.0,
-          -2.46,
-          6.42,
-          0.65,
-          -7.37,
-          -5.91,
-          4.26,
-          1.06,
-          8.38,
-          7.96,
-          12.09,
-          12.73,
-          12.25,
-          2.92,
-          -5.41,
-          5.78,
-          9.65,
-          -2.23,
-          -12.53,
-          -9.28,
-          -10.43,
-          -5.51,
-          -1.88,
-          12.29,
-          28.39,
-          30.95,
-          22.25,
-          26.55,
-          37.11,
-          39.25
-        ],
-        "45D": [
-          0.0,
-          10.01,
-          11.15,
-          3.09,
-          -1.33,
-          -11.34,
-          -11.57,
-          -8.05,
-          -9.09,
-          -10.94,
-          -4.23,
-          -3.27,
-          -0.54,
-          3.34,
-          12.02,
-          30.14,
-          28.24,
-          28.44,
-          23.72,
-          21.19,
-          28.27,
-          37.34,
-          38.87,
-          41.14
-        ],
-        "30D": [
-          0.0,
-          -2.04,
-          -4.14,
-          12.11,
-          6.4,
-          9.4,
-          10.38,
-          25.2,
-          23.22,
-          43.16,
-          44.61,
-          46.01,
-          41.28,
-          36.31,
-          33.31,
-          41.1,
-          44.42,
-          52.87,
-          52.76,
-          55.26
-        ],
-        "5D": [
-          0.0,
-          4.61,
-          5.85,
-          5.77,
-          6.57,
-          7.5
-        ],
-        "1D": [
-          0.0,
-          0.88
-        ]
-      },
-      "curve_dates": {
-        "1YR": [
-          "Dec '25",
-          "Mar '26",
-          "Jun '26",
-          "Sep '26",
-          "Dec '26"
-        ],
-        "90D": [
-          "Aug '26",
-          "Sep '26",
-          "Oct '26",
-          "Nov '26",
-          "Dec '26"
-        ],
-        "45D": [
-          "Oct 22",
-          "Nov 06",
-          "Nov 23",
-          "Dec 09",
-          "Dec 24"
-        ],
-        "30D": [
-          "Nov 12",
-          "Nov 23",
-          "Dec 04",
-          "Dec 14",
-          "Dec 24"
-        ],
-        "5D": [
-          "Dec 17",
-          "Dec 18",
-          "Dec 22",
-          "Dec 22",
-          "Dec 24"
-        ],
-        "1D": [
-          "Dec 23",
-          "Dec 23",
-          "Dec 24",
-          "Dec 23",
-          "Dec 24"
-        ]
-      }
-    },
-    {
-      "ticker": "CEG",
-      "rank_num": 39,
-      "name": "Constellation Energy Corporation",
-      "sector": "Utilities & Nuclear Baseload",
-      "action": "1-5D",
-      "intel": "\ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
-      "tier": "L2",
-      "tier_rank": 2,
-      "portfolios": [
-        "Earth Mineral L2 (Silver)"
-      ],
-      "peer_tickers": [
-        "TLN",
-        "BE",
-        "GNRC",
-        "LEU"
-      ],
-      "hitm_status": "ACTIVE",
-      "asset_class": "EQUITY",
-      "exchange_mic": "US",
-      "sleeve_code": "EARTH",
-      "is_apex_top13": false,
-      "prev_rank": null,
-      "prev_tier": null,
-      "movement_tag": "HOLD",
-      "price": 280.65,
-      "prev_close": 281.66,
-      "change_1d_pct": -0.36,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "h45": 3.66,
-      "h30": 2.16,
-      "h5": 4.71,
-      "h1": -0.36,
-      "rvol_10d": 0.21,
-      "rvol": 0.21,
-      "ema9": 269.33,
-      "ema21": 260.56,
-      "ema200": 276.78,
-      "rgap_200e_pct": 1.4,
-      "macd_hist": 5.1742,
-      "ipo_anchor": null,
-      "mnav_ratio": null,
-      "nav_discount_pct": null,
-      "overlay_flags": [],
-      "notes": "Mineral Slot #39 | Close $273.67 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +4.0%,0.0%,+15%,+2.1% | Vol: 2.4x | ZGap/Ctx: 3.4% (+0.3%) | Est. 90D Target: +10\u201314% | Intel: \ud83e\ude8f\ud83d\udcaa\ud83c\udf1f\u2714\ufe0f",
-      "sma50": 257.89,
-      "sma200": 272.47,
-      "zgap_pct": 7.71,
-      "zgap": 7.71,
-      "high_52w": 378.5,
-      "low_52w": 225.43,
-      "graham_iv": 339.39,
-      "graham_pct": -17.31,
-      "graham_tag": "On-Sale",
-      "inst_muscle": 58.9,
-      "roi_90": 21.6,
-      "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
-      "mcap_bucket": "Large",
-      "admin_indicators": [
-        "3M_VERIFIED",
-        "10D_REFRESH",
-        "DROP_READY"
-      ],
-      "dilution_risk": "CLEAR",
-      "rank_velocity": 0,
-      "is_ai_core": true,
-      "guardian_score": 77.0,
-      "oracle_warp_score": 47.1,
-      "h90": 5.18,
-      "h1y": -22.14,
-      "curves": {
-        "1YR": [
-          0.0,
-          -6.06,
-          -14.63,
-          -20.12,
-          -24.5,
-          -19.09,
-          -9.24,
-          -16.58,
-          -21.77,
-          -22.53,
-          -20.52,
-          -20.34,
-          -14.61,
-          -18.55,
-          -20.7,
-          -24.36,
-          -31.56,
-          -25.02,
-          -31.79,
-          -28.39,
-          -23.89,
-          -25.86,
-          -22.7,
-          -24.14,
-          -19.54,
-          -27.9,
-          -27.42,
-          -25.76,
-          -22.45,
-          -29.69,
-          -26.93,
-          -21.66,
-          -32.08,
-          -31.19,
-          -32.79,
-          -22.14
-        ],
-        "90D": [
-          0.0,
-          -0.27,
-          3.01,
-          2.24,
-          9.04,
-          4.3,
-          -5.21,
-          -7.1,
-          -4.58,
-          -3.5,
-          -6.08,
-          9.27,
-          7.19,
-          0.3,
-          -5.59,
-          -7.56,
-          -5.87,
-          -6.17,
-          -12.59,
-          -2.34,
-          2.2,
-          -4.17,
-          -10.7,
-          -12.57,
-          -3.89,
-          -12.42,
-          -17.59,
-          -8.09,
-          2.39,
-          2.37
-        ],
-        "45D": [
-          0.0,
-          -1.07,
-          1.12,
-          2.81,
-          3.21,
-          -6.1,
-          -2.06,
-          4.92,
-          10.65,
-          8.86,
-          2.95,
-          -6.97,
-          -4.06,
-          -6.7,
-          -0.7,
-          3.25,
-          -4.69,
-          -5.05,
-          -8.64,
-          -7.64,
-          -1.26,
-          7.23,
-          9.64,
-          9.97
-        ],
-        "30D": [
-          0.0,
-          -1.62,
-          -5.07,
-          -10.75,
-          -15.93,
-          -13.3,
-          -16.69,
-          -15.12,
-          -10.26,
-          -6.69,
-          -12.16,
-          -14.97,
-          -14.19,
-          -20.0,
-          -16.54,
-          -10.76,
-          -5.09,
-          -0.59,
-          -0.92,
-          -0.62
-        ],
-        "5D": [
-          0.0,
-          2.1,
-          4.74,
-          4.4,
-          5.09,
-          4.71
-        ],
-        "1D": [
-          0.0,
-          -0.36
-        ]
-      },
-      "curve_dates": {
-        "1YR": [
-          "Dec '25",
-          "Mar '26",
-          "Jun '26",
-          "Sep '26",
-          "Dec '26"
-        ],
-        "90D": [
-          "Aug '26",
-          "Sep '26",
-          "Oct '26",
-          "Nov '26",
-          "Dec '26"
-        ],
-        "45D": [
-          "Oct 22",
-          "Nov 06",
-          "Nov 23",
-          "Dec 09",
-          "Dec 24"
-        ],
-        "30D": [
-          "Nov 12",
-          "Nov 23",
-          "Dec 04",
-          "Dec 14",
-          "Dec 24"
-        ],
-        "5D": [
-          "Dec 17",
-          "Dec 18",
-          "Dec 22",
-          "Dec 22",
-          "Dec 24"
-        ],
-        "1D": [
-          "Dec 23",
-          "Dec 23",
-          "Dec 24",
-          "Dec 23",
-          "Dec 24"
-        ]
-      }
-    },
-    {
       "ticker": "LTCN",
       "rank_num": 9,
       "name": "Grayscale Litecoin Trust",
@@ -16719,8 +16716,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Micro",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -16970,8 +16967,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -17223,8 +17220,8 @@
       "inst_muscle": 58.9,
       "roi_90": 18.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -17475,8 +17472,8 @@
       "inst_muscle": 59.9,
       "roi_90": 27.4,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -17729,8 +17726,8 @@
       "inst_muscle": 61.0,
       "roi_90": 30.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -17981,8 +17978,8 @@
       "inst_muscle": 60.3,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -18232,8 +18229,8 @@
       "inst_muscle": 62.2,
       "roi_90": 30.4,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -18484,8 +18481,8 @@
       "inst_muscle": 61.9,
       "roi_90": 15.2,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -18735,8 +18732,8 @@
       "inst_muscle": 60.5,
       "roi_90": 20.4,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -18988,8 +18985,8 @@
       "inst_muscle": 61.3,
       "roi_90": 22.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -19206,32 +19203,32 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 1582.61,
+      "price": 1587.1,
       "prev_close": 1560.0,
-      "change_1d_pct": 1.45,
+      "change_1d_pct": 1.74,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -22.81,
-      "h30": -6.4,
-      "h5": 2.76,
-      "h1": 1.45,
+      "h45": -22.59,
+      "h30": -6.13,
+      "h5": 3.05,
+      "h1": 1.74,
       "rvol_10d": 0.9,
       "rvol": 0.9,
-      "ema9": 1526.92,
-      "ema21": 1527.2,
-      "ema200": 2034.92,
-      "rgap_200e_pct": -22.23,
-      "macd_hist": 32.0609,
+      "ema9": 1527.82,
+      "ema21": 1527.61,
+      "ema200": 2034.96,
+      "rgap_200e_pct": -22.01,
+      "macd_hist": 32.3475,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
       "overlay_flags": [],
       "notes": "Apophis Sleeve A \u00b7 L1 Core Anchor | Close $1,420 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -36%,-29%,-7.1%,+1.1% | Vol: 1.1x | ZGap/Ctx: 5.5% (Smart L1) | Est. 90D Target: +10\u201317% | Intel: \ud83d\udc23\ud83d\udcaa",
-      "sma50": 1662.6,
-      "sma200": 2035.21,
-      "zgap_pct": 3.63,
-      "zgap": 3.63,
+      "sma50": 1662.69,
+      "sma200": 2035.23,
+      "zgap_pct": 3.89,
+      "zgap": 3.89,
       "high_52w": 3397.9,
       "low_52w": 1245.52,
       "graham_iv": null,
@@ -19240,8 +19237,8 @@
       "inst_muscle": 68.6,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -19252,8 +19249,8 @@
       "is_ai_core": false,
       "guardian_score": 72.0,
       "oracle_warp_score": 40.0,
-      "h90": -41.28,
-      "h1y": -34.63,
+      "h90": -41.11,
+      "h1y": -34.45,
       "curves": {
         "1YR": [
           0.0,
@@ -19291,7 +19288,7 @@
           -31.48,
           -38.39,
           -35.57,
-          -32.69
+          -32.5
         ],
         "90D": [
           0.0,
@@ -19323,7 +19320,7 @@
           -49.43,
           -41.82,
           -42.5,
-          -41.1
+          -40.93
         ],
         "45D": [
           0.0,
@@ -19349,7 +19346,7 @@
           -23.96,
           -27.74,
           -25.87,
-          -23.02
+          -22.8
         ],
         "30D": [
           0.0,
@@ -19371,7 +19368,7 @@
           -8.74,
           -8.46,
           -9.7,
-          -6.23
+          -5.96
         ],
         "5D": [
           0.0,
@@ -19379,11 +19376,11 @@
           0.32,
           -1.04,
           1.29,
-          2.76
+          3.05
         ],
         "1D": [
           0.0,
-          1.45
+          1.74
         ]
       },
       "curve_dates": {
@@ -19418,6 +19415,259 @@
         "5D": [
           "Dec 19",
           "Dec 20",
+          "Dec 22",
+          "Dec 22",
+          "Dec 24"
+        ],
+        "1D": [
+          "Dec 23",
+          "Dec 23",
+          "Dec 24",
+          "Dec 23",
+          "Dec 24"
+        ]
+      }
+    },
+    {
+      "ticker": "PLUS",
+      "rank_num": 25,
+      "name": "ePlus inc.",
+      "sector": "IT Infrastructure & AI Solutions",
+      "action": "STRIKE",
+      "intel": "\ud83d\ude80\ud83e\udd5a\ud83d\udcb0\ud83d\udcaa\u2714\ufe0f",
+      "tier": "L4",
+      "tier_rank": 4,
+      "portfolios": [
+        "Earth Mineral L4 (Platinum)"
+      ],
+      "peer_tickers": [
+        "CSCO",
+        "EXTR",
+        "ANET",
+        "CDNS"
+      ],
+      "hitm_status": "ACTIVE",
+      "asset_class": "EQUITY",
+      "exchange_mic": "US",
+      "sleeve_code": "EARTH",
+      "is_apex_top13": false,
+      "prev_rank": null,
+      "prev_tier": null,
+      "movement_tag": "HOLD",
+      "price": 105.45,
+      "prev_close": 105.67,
+      "change_1d_pct": -0.21,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "h45": 12.01,
+      "h30": 8.5,
+      "h5": 7.57,
+      "h1": -0.21,
+      "rvol_10d": 0.37,
+      "rvol": 0.37,
+      "ema9": 102.22,
+      "ema21": 100.11,
+      "ema200": 91.27,
+      "rgap_200e_pct": 15.54,
+      "macd_hist": 0.5483,
+      "ipo_anchor": null,
+      "mnav_ratio": null,
+      "nav_discount_pct": null,
+      "overlay_flags": [],
+      "notes": "Mineral Slot #25 | Close $103.64 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +17%,+8.8%,+6.8%,+5.7% | Vol: 3.0x | ZGap/Ctx: 2.6% (+16%) | Est. 90D Target: +6\u201310% | Intel: \ud83d\ude80\ud83e\udd5a\ud83d\udcb0\ud83d\udcaa\u2714\ufe0f",
+      "sma50": 96.62,
+      "sma200": 88.43,
+      "zgap_pct": 5.33,
+      "zgap": 5.33,
+      "high_52w": 106.6,
+      "low_52w": 73.09,
+      "graham_iv": 120.14,
+      "graham_pct": -12.23,
+      "graham_tag": "On-Sale",
+      "inst_muscle": 61.2,
+      "roi_90": 25.4,
+      "data_source": "YAHOO_V8",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
+      "mcap_bucket": "Mid",
+      "admin_indicators": [
+        "3M_VERIFIED",
+        "10D_REFRESH",
+        "DROP_READY",
+        "BELL_CONGRATS"
+      ],
+      "dilution_risk": "CLEAR",
+      "rank_velocity": 0,
+      "is_ai_core": false,
+      "guardian_score": 95.0,
+      "oracle_warp_score": 58.4,
+      "h90": 22.42,
+      "h1y": 17.13,
+      "curves": {
+        "1YR": [
+          0.0,
+          -4.13,
+          -2.68,
+          -6.53,
+          -2.97,
+          -8.08,
+          -11.75,
+          -15.33,
+          -17.31,
+          -16.42,
+          -9.6,
+          -4.7,
+          -5.35,
+          -6.39,
+          -8.77,
+          -6.3,
+          -6.94,
+          -12.03,
+          -7.44,
+          -3.94,
+          -1.12,
+          7.8,
+          -1.46,
+          -4.19,
+          -3.07,
+          2.45,
+          1.26,
+          3.32,
+          5.24,
+          5.92,
+          -0.2,
+          7.89,
+          5.25,
+          15.52,
+          6.99,
+          17.13
+        ],
+        "90D": [
+          0.0,
+          -0.31,
+          1.31,
+          0.06,
+          6.44,
+          1.71,
+          6.6,
+          5.28,
+          5.35,
+          3.8,
+          7.94,
+          7.23,
+          9.67,
+          9.75,
+          8.73,
+          10.2,
+          9.97,
+          3.11,
+          -4.74,
+          11.65,
+          11.45,
+          12.04,
+          9.51,
+          11.86,
+          19.68,
+          16.5,
+          12.07,
+          12.77,
+          18.7,
+          21.87
+        ],
+        "45D": [
+          0.0,
+          0.37,
+          -1.03,
+          -3.37,
+          -6.55,
+          -14.27,
+          -4.2,
+          0.48,
+          1.02,
+          -0.88,
+          0.83,
+          -4.18,
+          -1.45,
+          2.5,
+          1.47,
+          7.71,
+          4.25,
+          5.2,
+          1.31,
+          0.52,
+          1.49,
+          7.79,
+          6.4,
+          9.67
+        ],
+        "30D": [
+          0.0,
+          -1.88,
+          -1.85,
+          -1.53,
+          -5.15,
+          -2.44,
+          0.6,
+          -0.35,
+          0.44,
+          6.62,
+          7.07,
+          3.79,
+          4.14,
+          -0.16,
+          -0.49,
+          0.46,
+          0.93,
+          5.74,
+          5.32,
+          8.57
+        ],
+        "5D": [
+          0.0,
+          5.72,
+          4.77,
+          4.36,
+          7.79,
+          7.57
+        ],
+        "1D": [
+          0.0,
+          -0.21
+        ]
+      },
+      "curve_dates": {
+        "1YR": [
+          "Dec '25",
+          "Mar '26",
+          "Jun '26",
+          "Sep '26",
+          "Dec '26"
+        ],
+        "90D": [
+          "Aug '26",
+          "Sep '26",
+          "Oct '26",
+          "Nov '26",
+          "Dec '26"
+        ],
+        "45D": [
+          "Oct 22",
+          "Nov 06",
+          "Nov 23",
+          "Dec 09",
+          "Dec 24"
+        ],
+        "30D": [
+          "Nov 12",
+          "Nov 23",
+          "Dec 04",
+          "Dec 14",
+          "Dec 24"
+        ],
+        "5D": [
+          "Dec 17",
+          "Dec 18",
           "Dec 22",
           "Dec 22",
           "Dec 24"
@@ -19491,8 +19741,8 @@
       "inst_muscle": 65.2,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -19747,8 +19997,8 @@
       "inst_muscle": 60.5,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -20000,8 +20250,8 @@
       "inst_muscle": 59.6,
       "roi_90": 24.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -20252,8 +20502,8 @@
       "inst_muscle": 61.9,
       "roi_90": 34.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -20504,8 +20754,8 @@
       "inst_muscle": 58.9,
       "roi_90": 29.8,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -20697,259 +20947,6 @@
       }
     },
     {
-      "ticker": "PLUS",
-      "rank_num": 25,
-      "name": "ePlus inc.",
-      "sector": "IT Infrastructure & AI Solutions",
-      "action": "STRIKE",
-      "intel": "\ud83d\ude80\ud83e\udd5a\ud83d\udcb0\ud83d\udcaa\u2714\ufe0f",
-      "tier": "L4",
-      "tier_rank": 4,
-      "portfolios": [
-        "Earth Mineral L4 (Platinum)"
-      ],
-      "peer_tickers": [
-        "CSCO",
-        "EXTR",
-        "ANET",
-        "CDNS"
-      ],
-      "hitm_status": "ACTIVE",
-      "asset_class": "EQUITY",
-      "exchange_mic": "US",
-      "sleeve_code": "EARTH",
-      "is_apex_top13": false,
-      "prev_rank": null,
-      "prev_tier": null,
-      "movement_tag": "HOLD",
-      "price": 105.45,
-      "prev_close": 105.67,
-      "change_1d_pct": -0.21,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "h45": 12.01,
-      "h30": 8.5,
-      "h5": 7.57,
-      "h1": -0.21,
-      "rvol_10d": 0.37,
-      "rvol": 0.37,
-      "ema9": 102.22,
-      "ema21": 100.11,
-      "ema200": 91.27,
-      "rgap_200e_pct": 15.54,
-      "macd_hist": 0.5483,
-      "ipo_anchor": null,
-      "mnav_ratio": null,
-      "nav_discount_pct": null,
-      "overlay_flags": [],
-      "notes": "Mineral Slot #25 | Close $103.64 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +17%,+8.8%,+6.8%,+5.7% | Vol: 3.0x | ZGap/Ctx: 2.6% (+16%) | Est. 90D Target: +6\u201310% | Intel: \ud83d\ude80\ud83e\udd5a\ud83d\udcb0\ud83d\udcaa\u2714\ufe0f",
-      "sma50": 96.62,
-      "sma200": 88.43,
-      "zgap_pct": 5.33,
-      "zgap": 5.33,
-      "high_52w": 106.6,
-      "low_52w": 73.09,
-      "graham_iv": 120.14,
-      "graham_pct": -12.23,
-      "graham_tag": "On-Sale",
-      "inst_muscle": 61.2,
-      "roi_90": 25.4,
-      "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
-      "mcap_bucket": "Mid",
-      "admin_indicators": [
-        "3M_VERIFIED",
-        "10D_REFRESH",
-        "DROP_READY",
-        "BELL_CONGRATS"
-      ],
-      "dilution_risk": "CLEAR",
-      "rank_velocity": 0,
-      "is_ai_core": false,
-      "guardian_score": 95.0,
-      "oracle_warp_score": 58.4,
-      "h90": 22.42,
-      "h1y": 17.13,
-      "curves": {
-        "1YR": [
-          0.0,
-          -4.13,
-          -2.68,
-          -6.53,
-          -2.97,
-          -8.08,
-          -11.75,
-          -15.33,
-          -17.31,
-          -16.42,
-          -9.6,
-          -4.7,
-          -5.35,
-          -6.39,
-          -8.77,
-          -6.3,
-          -6.94,
-          -12.03,
-          -7.44,
-          -3.94,
-          -1.12,
-          7.8,
-          -1.46,
-          -4.19,
-          -3.07,
-          2.45,
-          1.26,
-          3.32,
-          5.24,
-          5.92,
-          -0.2,
-          7.89,
-          5.25,
-          15.52,
-          6.99,
-          17.13
-        ],
-        "90D": [
-          0.0,
-          -0.31,
-          1.31,
-          0.06,
-          6.44,
-          1.71,
-          6.6,
-          5.28,
-          5.35,
-          3.8,
-          7.94,
-          7.23,
-          9.67,
-          9.75,
-          8.73,
-          10.2,
-          9.97,
-          3.11,
-          -4.74,
-          11.65,
-          11.45,
-          12.04,
-          9.51,
-          11.86,
-          19.68,
-          16.5,
-          12.07,
-          12.77,
-          18.7,
-          21.87
-        ],
-        "45D": [
-          0.0,
-          0.37,
-          -1.03,
-          -3.37,
-          -6.55,
-          -14.27,
-          -4.2,
-          0.48,
-          1.02,
-          -0.88,
-          0.83,
-          -4.18,
-          -1.45,
-          2.5,
-          1.47,
-          7.71,
-          4.25,
-          5.2,
-          1.31,
-          0.52,
-          1.49,
-          7.79,
-          6.4,
-          9.67
-        ],
-        "30D": [
-          0.0,
-          -1.88,
-          -1.85,
-          -1.53,
-          -5.15,
-          -2.44,
-          0.6,
-          -0.35,
-          0.44,
-          6.62,
-          7.07,
-          3.79,
-          4.14,
-          -0.16,
-          -0.49,
-          0.46,
-          0.93,
-          5.74,
-          5.32,
-          8.57
-        ],
-        "5D": [
-          0.0,
-          5.72,
-          4.77,
-          4.36,
-          7.79,
-          7.57
-        ],
-        "1D": [
-          0.0,
-          -0.21
-        ]
-      },
-      "curve_dates": {
-        "1YR": [
-          "Dec '25",
-          "Mar '26",
-          "Jun '26",
-          "Sep '26",
-          "Dec '26"
-        ],
-        "90D": [
-          "Aug '26",
-          "Sep '26",
-          "Oct '26",
-          "Nov '26",
-          "Dec '26"
-        ],
-        "45D": [
-          "Oct 22",
-          "Nov 06",
-          "Nov 23",
-          "Dec 09",
-          "Dec 24"
-        ],
-        "30D": [
-          "Nov 12",
-          "Nov 23",
-          "Dec 04",
-          "Dec 14",
-          "Dec 24"
-        ],
-        "5D": [
-          "Dec 17",
-          "Dec 18",
-          "Dec 22",
-          "Dec 22",
-          "Dec 24"
-        ],
-        "1D": [
-          "Dec 23",
-          "Dec 23",
-          "Dec 24",
-          "Dec 23",
-          "Dec 24"
-        ]
-      }
-    },
-    {
       "ticker": "COIN",
       "rank_num": 12,
       "name": "Coinbase Global, Inc.",
@@ -21009,8 +21006,8 @@
       "inst_muscle": 52.0,
       "roi_90": 20.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -21261,8 +21258,8 @@
       "inst_muscle": 53.9,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -21515,8 +21512,8 @@
       "inst_muscle": 63.8,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Micro",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -21768,8 +21765,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -22019,8 +22016,8 @@
       "inst_muscle": 62.7,
       "roi_90": 16.7,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -22272,8 +22269,8 @@
       "inst_muscle": 62.4,
       "roi_90": 20.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -22523,8 +22520,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -22777,8 +22774,8 @@
       "inst_muscle": 57.8,
       "roi_90": 17.2,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -23031,8 +23028,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -23282,8 +23279,8 @@
       "inst_muscle": 59.8,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Micro",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -23535,8 +23532,8 @@
       "inst_muscle": 59.9,
       "roi_90": 22.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -23790,8 +23787,8 @@
       "inst_muscle": 60.9,
       "roi_90": 17.8,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -24044,8 +24041,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -24261,42 +24258,42 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 465.99,
+      "price": 467.13,
       "prev_close": 463.37,
-      "change_1d_pct": 0.56,
+      "change_1d_pct": 0.81,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -31.43,
-      "h30": -15.82,
-      "h5": 3.36,
-      "h1": 0.56,
-      "rvol_10d": 0.95,
-      "rvol": 0.95,
-      "ema9": 455.04,
-      "ema21": 465.13,
-      "ema200": 622.77,
-      "rgap_200e_pct": -25.17,
-      "macd_hist": 9.1739,
+      "h45": -31.26,
+      "h30": -15.61,
+      "h5": 3.61,
+      "h1": 0.81,
+      "rvol_10d": 0.94,
+      "rvol": 0.94,
+      "ema9": 455.27,
+      "ema21": 465.24,
+      "ema200": 622.78,
+      "rgap_200e_pct": -24.99,
+      "macd_hist": 9.2467,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
       "overlay_flags": [],
       "notes": "Apophis Sleeve A \u00b7 Exchange L1 | Close $435.88 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -49%,-27%,-2.4%,+1.0% | Vol: 1.0x | ZGap/Ctx: 3.6% ($451.30 7D) | Est. 90D Target: +10\u201316% | Intel: \ud83d\udc23\ud83d\udcaa\ud83d\udcb0",
-      "sma50": 529.19,
-      "sma200": 628.54,
-      "zgap_pct": 0.18,
-      "zgap": 0.18,
+      "sma50": 529.21,
+      "sma200": 628.55,
+      "zgap_pct": 0.41,
+      "zgap": 0.41,
       "high_52w": 954.86,
       "low_52w": 407.59,
       "graham_iv": null,
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
-      "inst_muscle": 69.3,
+      "inst_muscle": 69.2,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -24308,8 +24305,8 @@
       "is_ai_core": false,
       "guardian_score": 72.0,
       "oracle_warp_score": 40.0,
-      "h90": -39.74,
-      "h1y": -27.58,
+      "h90": -39.59,
+      "h1y": -27.4,
       "curves": {
         "1YR": [
           0.0,
@@ -24347,7 +24344,7 @@
           -17.58,
           -29.33,
           -29.74,
-          -26.07
+          -25.89
         ],
         "90D": [
           0.0,
@@ -24379,7 +24376,7 @@
           -44.82,
           -41.71,
           -40.78,
-          -40.17
+          -40.03
         ],
         "45D": [
           0.0,
@@ -24405,7 +24402,7 @@
           -33.19,
           -35.07,
           -33.26,
-          -31.42
+          -31.25
         ],
         "30D": [
           0.0,
@@ -24427,7 +24424,7 @@
           -18.5,
           -16.62,
           -18.02,
-          -15.76
+          -15.55
         ],
         "5D": [
           0.0,
@@ -24435,11 +24432,11 @@
           2.31,
           0.59,
           2.78,
-          3.36
+          3.61
         ],
         "1D": [
           0.0,
-          0.56
+          0.81
         ]
       },
       "curve_dates": {
@@ -24547,8 +24544,8 @@
       "inst_muscle": 64.4,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -24801,8 +24798,8 @@
       "inst_muscle": 52.0,
       "roi_90": 16.3,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -25055,8 +25052,8 @@
       "inst_muscle": 76.4,
       "roi_90": 28.1,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -25308,8 +25305,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -25559,8 +25556,8 @@
       "inst_muscle": 60.5,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -25812,8 +25809,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -26063,8 +26060,8 @@
       "inst_muscle": 60.1,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -26318,8 +26315,8 @@
       "inst_muscle": 61.5,
       "roi_90": 53.9,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -26570,8 +26567,8 @@
       "inst_muscle": 52.0,
       "roi_90": 23.3,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -26821,8 +26818,8 @@
       "inst_muscle": 52.0,
       "roi_90": 16.8,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -27072,8 +27069,8 @@
       "inst_muscle": 60.2,
       "roi_90": 14.1,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -27324,8 +27321,8 @@
       "inst_muscle": 59.5,
       "roi_90": 22.2,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -27576,8 +27573,8 @@
       "inst_muscle": 52.0,
       "roi_90": 23.5,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -27828,8 +27825,8 @@
       "inst_muscle": 52.0,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -28045,22 +28042,22 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 0.2864,
+      "price": 0.286,
       "prev_close": 0.2861,
-      "change_1d_pct": 0.1,
+      "change_1d_pct": -0.02,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -9.8,
-      "h30": -5.68,
-      "h5": 2.28,
-      "h1": 0.1,
-      "rvol_10d": 0.72,
-      "rvol": 0.72,
+      "h45": -9.91,
+      "h30": -5.8,
+      "h5": 2.15,
+      "h1": -0.02,
+      "rvol_10d": 0.71,
+      "rvol": 0.71,
       "ema9": 0.28,
       "ema21": 0.28,
       "ema200": 0.31,
-      "rgap_200e_pct": -7.61,
+      "rgap_200e_pct": -7.74,
       "macd_hist": 0.0025,
       "ipo_anchor": null,
       "mnav_ratio": null,
@@ -28069,18 +28066,18 @@
       "notes": "Apophis Sleeve A \u00b7 Stablecoin Rail | Close $0.280 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): +0.8%,-8.2%,+4.3%,+0.8% | Vol: 1.1x | ZGap/Ctx: 3.8% (+0.8% 1Y) | Est. 90D Target: +10\u201316% | Intel: \ud83d\udc23\ud83d\udcaa\ud83c\udf1f",
       "sma50": 0.29,
       "sma200": 0.32,
-      "zgap_pct": 2.29,
-      "zgap": 2.29,
+      "zgap_pct": 2.14,
+      "zgap": 2.14,
       "high_52w": 0.38,
       "low_52w": 0.25,
       "graham_iv": null,
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
-      "inst_muscle": 66.1,
+      "inst_muscle": 65.9,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -28092,8 +28089,8 @@
       "is_ai_core": false,
       "guardian_score": 72.0,
       "oracle_warp_score": 40.0,
-      "h90": -14.33,
-      "h1y": -12.66,
+      "h90": -14.44,
+      "h1y": -12.76,
       "curves": {
         "1YR": [
           0.0,
@@ -28131,7 +28128,7 @@
           -14.25,
           -18.76,
           -14.83,
-          -13.13
+          -13.24
         ],
         "90D": [
           0.0,
@@ -28163,7 +28160,7 @@
           -16.04,
           -15.07,
           -15.11,
-          -14.1
+          -14.21
         ],
         "45D": [
           0.0,
@@ -28189,7 +28186,7 @@
           -10.57,
           -12.3,
           -10.25,
-          -9.55
+          -9.65
         ],
         "30D": [
           0.0,
@@ -28211,7 +28208,7 @@
           -7.8,
           -6.81,
           -6.44,
-          -5.7
+          -5.81
         ],
         "5D": [
           0.0,
@@ -28219,11 +28216,11 @@
           1.07,
           1.48,
           2.18,
-          2.28
+          2.15
         ],
         "1D": [
           0.0,
-          0.1
+          -0.02
         ]
       },
       "curve_dates": {
@@ -28297,23 +28294,23 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 0.8156,
+      "price": 0.8174,
       "prev_close": 0.8122,
-      "change_1d_pct": 0.42,
+      "change_1d_pct": 0.64,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -22.74,
-      "h30": -12.95,
-      "h5": 4.89,
-      "h1": 0.42,
-      "rvol_10d": 0.9,
-      "rvol": 0.9,
+      "h45": -22.57,
+      "h30": -12.76,
+      "h5": 5.12,
+      "h1": 0.64,
+      "rvol_10d": 0.85,
+      "rvol": 0.85,
       "ema9": 0.79,
       "ema21": 0.8,
       "ema200": 1.15,
-      "rgap_200e_pct": -29.08,
-      "macd_hist": 0.0155,
+      "rgap_200e_pct": -28.92,
+      "macd_hist": 0.0157,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
@@ -28321,18 +28318,18 @@
       "notes": "Apophis Sleeve A \u00b7 Spot ETF Rail | Close $0.768 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -60%,-22%,-4.7%,+1.1% | Vol: 1.2x | ZGap/Ctx: 4.2% ($0.80 Swg) | Est. 90D Target: +14\u201322% | Intel: \ud83e\ude8f\ud83d\udcaa\ud83c\udf1f | Catalyst (\ud83d\udce3Su): XRP \u2014 Live US Spot Canary XRPC ETF + $1.77B Daily Institutional Liquidity \u2014 High-liquidity regulated institutional rail seated in Apophis #10.",
       "sma50": 0.89,
       "sma200": 1.16,
-      "zgap_pct": 1.95,
-      "zgap": 1.95,
+      "zgap_pct": 2.17,
+      "zgap": 2.17,
       "high_52w": 2.41,
       "low_52w": 0.68,
       "graham_iv": null,
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
-      "inst_muscle": 68.6,
+      "inst_muscle": 67.9,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -28344,9 +28341,9 @@
       "rank_velocity": 0,
       "is_ai_core": false,
       "guardian_score": 72.0,
-      "oracle_warp_score": 47.3,
-      "h90": -46.63,
-      "h1y": -44.78,
+      "oracle_warp_score": 47.7,
+      "h90": -46.51,
+      "h1y": -44.66,
       "curves": {
         "1YR": [
           0.0,
@@ -28384,7 +28381,7 @@
           -40.7,
           -46.0,
           -46.33,
-          -43.15
+          -43.03
         ],
         "90D": [
           0.0,
@@ -28416,7 +28413,7 @@
           -51.72,
           -47.73,
           -48.67,
-          -46.28
+          -46.17
         ],
         "45D": [
           0.0,
@@ -28442,7 +28439,7 @@
           -24.62,
           -28.4,
           -26.43,
-          -22.53
+          -22.36
         ],
         "30D": [
           0.0,
@@ -28464,7 +28461,7 @@
           -17.53,
           -17.34,
           -17.85,
-          -13.5
+          -13.31
         ],
         "5D": [
           0.0,
@@ -28472,11 +28469,11 @@
           0.24,
           -0.39,
           4.45,
-          4.89
+          5.12
         ],
         "1D": [
           0.0,
-          0.42
+          0.64
         ]
       },
       "curve_dates": {
@@ -28584,8 +28581,8 @@
       "inst_muscle": 62.6,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Sm",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -28836,8 +28833,8 @@
       "inst_muscle": 60.5,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -29087,8 +29084,8 @@
       "inst_muscle": 57.8,
       "roi_90": 24.8,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -29305,23 +29302,23 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 61.12,
+      "price": 61.31,
       "prev_close": 61.26,
-      "change_1d_pct": -0.22,
+      "change_1d_pct": 0.09,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -26.59,
-      "h30": -13.17,
-      "h5": 2.82,
-      "h1": -0.22,
+      "h45": -26.36,
+      "h30": -12.9,
+      "h5": 3.14,
+      "h1": 0.09,
       "rvol_10d": 0.81,
       "rvol": 0.81,
-      "ema9": 59.58,
-      "ema21": 60.64,
-      "ema200": 84.38,
-      "rgap_200e_pct": -27.57,
-      "macd_hist": 1.2829,
+      "ema9": 59.62,
+      "ema21": 60.66,
+      "ema200": 84.39,
+      "rgap_200e_pct": -27.35,
+      "macd_hist": 1.295,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
@@ -29329,8 +29326,8 @@
       "notes": "Apophis Sleeve A \u00b7 L1 Core Anchor | Close $56.40 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -38%,-26%,-4.2%,+2.1% | Vol: 1.2x | ZGap/Ctx: 4.9% ($60 Swg) | Est. 90D Target: +12\u201320% | Intel: \ud83e\ude8f\ud83d\udcaa\ud83c\udf1f",
       "sma50": 67.79,
       "sma200": 84.96,
-      "zgap_pct": 0.79,
-      "zgap": 0.79,
+      "zgap_pct": 1.07,
+      "zgap": 1.07,
       "high_52w": 148.22,
       "low_52w": 53.0,
       "graham_iv": null,
@@ -29339,8 +29336,8 @@
       "inst_muscle": 67.3,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -29352,8 +29349,8 @@
       "is_ai_core": false,
       "guardian_score": 72.0,
       "oracle_warp_score": 40.0,
-      "h90": -49.66,
-      "h1y": -31.23,
+      "h90": -49.51,
+      "h1y": -31.01,
       "curves": {
         "1YR": [
           0.0,
@@ -29391,7 +29388,7 @@
           -20.19,
           -33.56,
           -33.07,
-          -29.1
+          -28.88
         ],
         "90D": [
           0.0,
@@ -29423,7 +29420,7 @@
           -55.63,
           -50.61,
           -50.51,
-          -49.93
+          -49.77
         ],
         "45D": [
           0.0,
@@ -29449,7 +29446,7 @@
           -27.65,
           -30.38,
           -29.02,
-          -26.65
+          -26.42
         ],
         "30D": [
           0.0,
@@ -29471,7 +29468,7 @@
           -16.2,
           -14.84,
           -16.62,
-          -13.83
+          -13.57
         ],
         "5D": [
           0.0,
@@ -29479,11 +29476,11 @@
           1.62,
           -0.5,
           3.05,
-          2.82
+          3.14
         ],
         "1D": [
           0.0,
-          -0.22
+          0.09
         ]
       },
       "curve_dates": {
@@ -29557,23 +29554,23 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 41.9,
+      "price": 42.3,
       "prev_close": 42.59,
-      "change_1d_pct": -1.62,
+      "change_1d_pct": -0.68,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -17.32,
-      "h30": -1.93,
-      "h5": -3.23,
-      "h1": -1.62,
+      "h45": -16.53,
+      "h30": -0.99,
+      "h5": -2.3,
+      "h1": -0.68,
       "rvol_10d": 0.78,
       "rvol": 0.78,
-      "ema9": 41.91,
-      "ema21": 41.26,
+      "ema9": 41.99,
+      "ema21": 41.29,
       "ema200": 50.31,
-      "rgap_200e_pct": -16.72,
-      "macd_hist": 0.5619,
+      "rgap_200e_pct": -15.92,
+      "macd_hist": 0.5876,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
@@ -29581,8 +29578,8 @@
       "notes": "Apophis Sleeve A \u00b7 7D Rebound | Close $40.87 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -49%,-9.4%,+14.2%,+1.9% | Vol: 1.2x | ZGap/Ctx: 4.7% ($42.78 7D) | Est. 90D Target: +12\u201318% | Intel: \ud83e\ude8f\ud83d\udc40",
       "sma50": 42.5,
       "sma200": 49.35,
-      "zgap_pct": 1.55,
-      "zgap": 1.55,
+      "zgap_pct": 2.45,
+      "zgap": 2.45,
       "high_52w": 84.75,
       "low_52w": 31.29,
       "graham_iv": null,
@@ -29591,8 +29588,8 @@
       "inst_muscle": 66.9,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -29604,8 +29601,8 @@
       "is_ai_core": false,
       "guardian_score": 72.0,
       "oracle_warp_score": 40.0,
-      "h90": -42.31,
-      "h1y": -25.81,
+      "h90": -41.76,
+      "h1y": -25.1,
       "curves": {
         "1YR": [
           0.0,
@@ -29643,7 +29640,7 @@
           -27.92,
           -30.66,
           -25.02,
-          -24.81
+          -24.09
         ],
         "90D": [
           0.0,
@@ -29675,7 +29672,7 @@
           -43.53,
           -38.45,
           -40.18,
-          -41.25
+          -40.69
         ],
         "45D": [
           0.0,
@@ -29701,7 +29698,7 @@
           -12.61,
           -17.06,
           -15.88,
-          -16.6
+          -15.79
         ],
         "30D": [
           0.0,
@@ -29723,7 +29720,7 @@
           -1.19,
           -2.64,
           -3.57,
-          -4.39
+          -3.47
         ],
         "5D": [
           0.0,
@@ -29731,11 +29728,11 @@
           -1.47,
           -2.4,
           -1.64,
-          -3.23
+          -2.3
         ],
         "1D": [
           0.0,
-          -1.62
+          -0.68
         ]
       },
       "curve_dates": {
@@ -29846,8 +29843,8 @@
       "inst_muscle": 59.5,
       "roi_90": 22.1,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mega",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -30065,42 +30062,42 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 7.88,
+      "price": 7.92,
       "prev_close": 7.94,
-      "change_1d_pct": -0.72,
+      "change_1d_pct": -0.21,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -23.31,
-      "h30": -12.89,
-      "h5": 0.3,
-      "h1": -0.72,
-      "rvol_10d": 0.76,
-      "rvol": 0.76,
-      "ema9": 7.74,
+      "h45": -22.92,
+      "h30": -12.44,
+      "h5": 0.83,
+      "h1": -0.21,
+      "rvol_10d": 0.74,
+      "rvol": 0.74,
+      "ema9": 7.75,
       "ema21": 7.8,
       "ema200": 9.87,
-      "rgap_200e_pct": -20.16,
-      "macd_hist": 0.1569,
+      "rgap_200e_pct": -19.76,
+      "macd_hist": 0.1595,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
       "overlay_flags": [],
       "notes": "Apophis Sleeve A \u00b7 Oracle Core | Close $7.38 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -35%,-22%,-3.5%,+1.8% | Vol: 1.1x | ZGap/Ctx: 5.4% ($7.80 Swg) | Est. 90D Target: +11\u201318% | Intel: \ud83e\ude8f\ud83d\udcaa",
-      "sma50": 8.54,
+      "sma50": 8.55,
       "sma200": 9.86,
-      "zgap_pct": 1.03,
-      "zgap": 1.03,
+      "zgap_pct": 1.54,
+      "zgap": 1.54,
       "high_52w": 15.74,
       "low_52w": 6.71,
       "graham_iv": null,
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
-      "inst_muscle": 66.6,
+      "inst_muscle": 66.4,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -30112,8 +30109,8 @@
       "is_ai_core": false,
       "guardian_score": 72.0,
       "oracle_warp_score": 40.0,
-      "h90": -44.32,
-      "h1y": -18.12,
+      "h90": -44.03,
+      "h1y": -17.69,
       "curves": {
         "1YR": [
           0.0,
@@ -30151,7 +30148,7 @@
           -7.43,
           -22.2,
           -15.75,
-          -15.19
+          -14.75
         ],
         "90D": [
           0.0,
@@ -30183,7 +30180,7 @@
           -50.48,
           -43.7,
           -43.85,
-          -43.86
+          -43.57
         ],
         "45D": [
           0.0,
@@ -30209,7 +30206,7 @@
           -22.46,
           -24.55,
           -24.4,
-          -22.68
+          -22.28
         ],
         "30D": [
           0.0,
@@ -30231,7 +30228,7 @@
           -15.24,
           -14.97,
           -16.87,
-          -14.99
+          -14.54
         ],
         "5D": [
           0.0,
@@ -30239,11 +30236,11 @@
           0.33,
           -1.92,
           1.04,
-          0.3
+          0.83
         ],
         "1D": [
           0.0,
-          -0.72
+          -0.21
         ]
       },
       "curve_dates": {
@@ -30317,42 +30314,42 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 94.91,
+      "price": 95.37,
       "prev_close": 94.51,
-      "change_1d_pct": 0.42,
+      "change_1d_pct": 0.91,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -23.13,
-      "h30": -0.43,
-      "h5": 0.57,
-      "h1": 0.42,
-      "rvol_10d": 1.02,
-      "rvol": 1.02,
-      "ema9": 93.05,
-      "ema21": 92.71,
+      "h45": -22.76,
+      "h30": 0.05,
+      "h5": 1.06,
+      "h1": 0.91,
+      "rvol_10d": 1.03,
+      "rvol": 1.03,
+      "ema9": 93.14,
+      "ema21": 92.75,
       "ema200": 113.06,
-      "rgap_200e_pct": -16.05,
-      "macd_hist": 1.4077,
+      "rgap_200e_pct": -15.65,
+      "macd_hist": 1.4371,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
       "overlay_flags": [],
       "notes": "Apophis Sleeve A \u00b7 DeFi Lending | Close $98.40 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -42%,-18%,+7.5%,+7.8% | Vol: 1.4x | ZGap/Ctx: 6.1% ($105 Swg) | Est. 90D Target: +15\u201324% | Intel: \ud83d\ude80\ud83e\ude8f\ud83c\udf1f",
-      "sma50": 98.67,
+      "sma50": 98.68,
       "sma200": 111.35,
-      "zgap_pct": 2.37,
-      "zgap": 2.37,
+      "zgap_pct": 2.82,
+      "zgap": 2.82,
       "high_52w": 187.29,
       "low_52w": 58.05,
       "graham_iv": null,
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
-      "inst_muscle": 70.3,
+      "inst_muscle": 70.4,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -30364,8 +30361,8 @@
       "is_ai_core": false,
       "guardian_score": 72.0,
       "oracle_warp_score": 40.0,
-      "h90": -39.02,
-      "h1y": -17.65,
+      "h90": -38.72,
+      "h1y": -17.25,
       "curves": {
         "1YR": [
           0.0,
@@ -30403,7 +30400,7 @@
           -8.15,
           -12.67,
           -4.9,
-          -6.42
+          -5.97
         ],
         "90D": [
           0.0,
@@ -30435,7 +30432,7 @@
           -44.38,
           -37.73,
           -40.15,
-          -38.74
+          -38.44
         ],
         "45D": [
           0.0,
@@ -30461,7 +30458,7 @@
           -20.13,
           -24.05,
           -23.58,
-          -21.41
+          -21.03
         ],
         "30D": [
           0.0,
@@ -30483,7 +30480,7 @@
           -0.09,
           -1.84,
           -2.29,
-          0.48
+          0.96
         ],
         "5D": [
           0.0,
@@ -30491,11 +30488,11 @@
           -1.75,
           -2.2,
           0.15,
-          0.57
+          1.06
         ],
         "1D": [
           0.0,
-          0.42
+          0.91
         ]
       },
       "curve_dates": {
@@ -30569,23 +30566,23 @@
       "prev_rank": null,
       "prev_tier": null,
       "movement_tag": "HOLD",
-      "price": 3615.8,
+      "price": 3613.01,
       "prev_close": 3611.93,
-      "change_1d_pct": 0.11,
+      "change_1d_pct": 0.03,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "h45": -10.2,
-      "h30": 1.22,
-      "h5": -0.9,
-      "h1": 0.11,
+      "h45": -10.27,
+      "h30": 1.14,
+      "h5": -0.98,
+      "h1": 0.03,
       "rvol_10d": 0.72,
       "rvol": 0.72,
-      "ema9": 3623.27,
-      "ema21": 3652.61,
-      "ema200": 4068.14,
-      "rgap_200e_pct": -11.12,
-      "macd_hist": -2.2613,
+      "ema9": 3622.72,
+      "ema21": 3652.36,
+      "ema200": 4068.12,
+      "rgap_200e_pct": -11.19,
+      "macd_hist": -2.4394,
       "ipo_anchor": null,
       "mnav_ratio": null,
       "nav_discount_pct": null,
@@ -30593,10 +30590,10 @@
         "OV18_GOLD_BALLAST_13"
       ],
       "notes": "Apophis Sleeve A \u00b7 On-Chain Gold | Close $3,628 | His(45D,30D,5D,1D or 1Y,30D,7D,24H): -16%,-2.8%,-2.0%,-1.2% | Vol: 1.4x | ZGap/Ctx: 2.3% (Gold Hedge) | Est. 90D Target: +6\u201310% | Intel: \ud83d\udc23\ud83d\udcb0\ud83d\udd12",
-      "sma50": 3721.82,
-      "sma200": 4083.62,
-      "zgap_pct": -1.01,
-      "zgap": -1.01,
+      "sma50": 3721.76,
+      "sma200": 4083.61,
+      "zgap_pct": -1.08,
+      "zgap": -1.08,
       "high_52w": 5622.81,
       "low_52w": 3426.35,
       "graham_iv": null,
@@ -30605,8 +30602,8 @@
       "inst_muscle": 52.1,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -30617,8 +30614,8 @@
       "is_ai_core": false,
       "guardian_score": 60.0,
       "oracle_warp_score": 40.0,
-      "h90": -15.52,
-      "h1y": -25.01,
+      "h90": -15.58,
+      "h1y": -25.06,
       "curves": {
         "1YR": [
           0.0,
@@ -30656,7 +30653,7 @@
           -22.3,
           -22.52,
           -23.99,
-          -24.31
+          -24.37
         ],
         "90D": [
           0.0,
@@ -30688,7 +30685,7 @@
           -14.44,
           -14.65,
           -15.75,
-          -15.08
+          -15.15
         ],
         "45D": [
           0.0,
@@ -30714,7 +30711,7 @@
           -8.53,
           -9.27,
           -9.53,
-          -8.99
+          -9.06
         ],
         "30D": [
           0.0,
@@ -30736,7 +30733,7 @@
           2.58,
           0.86,
           1.05,
-          1.66
+          1.58
         ],
         "5D": [
           0.0,
@@ -30744,11 +30741,11 @@
           -1.68,
           -1.49,
           -1.01,
-          -0.9
+          -0.98
         ],
         "1D": [
           0.0,
-          0.11
+          0.03
         ]
       },
       "curve_dates": {
@@ -30856,8 +30853,8 @@
       "inst_muscle": 52.0,
       "roi_90": 20.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -31108,8 +31105,8 @@
       "inst_muscle": 56.1,
       "roi_90": 14.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Large",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -31360,8 +31357,8 @@
       "inst_muscle": 53.1,
       "roi_90": 20.0,
       "data_source": "YAHOO_V8",
-      "quote_as_of": "2026-12-25T21:56:48.092878+00:00",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "quote_as_of": "2026-12-25T23:29:57.889164+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "mcap_bucket": "Mid",
       "admin_indicators": [
         "3M_VERIFIED",
@@ -31577,7 +31574,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -29.05,
       "h1y": 34.71,
       "curves": {
@@ -31780,7 +31777,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -11.74,
       "h1y": 13.39,
       "curves": {
@@ -31983,7 +31980,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -27.79,
       "h1y": -27.15,
       "curves": {
@@ -32186,7 +32183,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 7.51,
       "h1y": -5.22,
       "curves": {
@@ -32389,7 +32386,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -34.08,
       "h1y": 10.62,
       "curves": {
@@ -32592,7 +32589,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -27.59,
       "h1y": 61.82,
       "curves": {
@@ -32795,7 +32792,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 39.33,
       "h1y": 34.61,
       "curves": {
@@ -32998,7 +32995,7 @@
       "graham_pct": -8.16,
       "graham_tag": "On-Sale",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -35.46,
       "h1y": -25.56,
       "curves": {
@@ -33201,7 +33198,7 @@
       "graham_pct": 157.27,
       "graham_tag": "Rip off",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -0.68,
       "h1y": 123.78,
       "curves": {
@@ -33404,7 +33401,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 2.92,
       "h1y": -5.69,
       "curves": {
@@ -33607,7 +33604,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 7.88,
       "h1y": 66.04,
       "curves": {
@@ -33810,7 +33807,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -13.13,
       "h1y": 25.6,
       "curves": {
@@ -34013,7 +34010,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 5.27,
       "h1y": -10.77,
       "curves": {
@@ -34216,7 +34213,7 @@
       "graham_pct": 13.07,
       "graham_tag": "Pricey",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -42.15,
       "h1y": 13.6,
       "curves": {
@@ -34419,7 +34416,7 @@
       "graham_pct": -86.48,
       "graham_tag": "Bargain",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -28.85,
       "h1y": 8.32,
       "curves": {
@@ -34622,7 +34619,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 27.93,
       "h1y": 147.84,
       "curves": {
@@ -34825,7 +34822,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 55.85,
       "h1y": 25.55,
       "curves": {
@@ -35028,7 +35025,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 14.23,
       "h1y": -59.98,
       "curves": {
@@ -35231,7 +35228,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -14.9,
       "h1y": -6.57,
       "curves": {
@@ -35434,7 +35431,7 @@
       "graham_pct": -92.92,
       "graham_tag": "Bargain",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -15.66,
       "h1y": -30.57,
       "curves": {
@@ -35637,7 +35634,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 5.57,
       "h1y": 54.32,
       "curves": {
@@ -35840,7 +35837,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -7.85,
       "h1y": -21.9,
       "curves": {
@@ -36043,7 +36040,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 11.42,
       "h1y": -1.69,
       "curves": {
@@ -36246,7 +36243,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 0.61,
       "h1y": 25.36,
       "curves": {
@@ -36449,7 +36446,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 22.79,
       "h1y": 5.36,
       "curves": {
@@ -36652,7 +36649,7 @@
       "graham_pct": 89.33,
       "graham_tag": "Rip off",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -3.99,
       "h1y": 14.27,
       "curves": {
@@ -36855,7 +36852,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -38.1,
       "h1y": -1.51,
       "curves": {
@@ -37058,7 +37055,7 @@
       "graham_pct": -45.48,
       "graham_tag": "Bargain",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 5.85,
       "h1y": -8.0,
       "curves": {
@@ -37261,7 +37258,7 @@
       "graham_pct": 171.97,
       "graham_tag": "Rip off",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -18.99,
       "h1y": 22.65,
       "curves": {
@@ -37464,7 +37461,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -64.93,
       "h1y": -79.6,
       "curves": {
@@ -37667,7 +37664,7 @@
       "graham_pct": 33.14,
       "graham_tag": "Pricey",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -29.55,
       "h1y": -27.13,
       "curves": {
@@ -37870,7 +37867,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -0.43,
       "h1y": 25.69,
       "curves": {
@@ -38073,7 +38070,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -10.83,
       "h1y": 26.96,
       "curves": {
@@ -38276,7 +38273,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 14.9,
       "h1y": -1.3,
       "curves": {
@@ -38479,7 +38476,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -6.77,
       "h1y": 1.14,
       "curves": {
@@ -38682,7 +38679,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 2.97,
       "h1y": 13.28,
       "curves": {
@@ -38885,7 +38882,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 2.26,
       "h1y": 26.15,
       "curves": {
@@ -39088,7 +39085,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 9.06,
       "h1y": 39.92,
       "curves": {
@@ -39291,7 +39288,7 @@
       "graham_pct": 50.66,
       "graham_tag": "Rip off",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 12.04,
       "h1y": -24.15,
       "curves": {
@@ -39494,7 +39491,7 @@
       "graham_pct": -44.07,
       "graham_tag": "Bargain",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -6.78,
       "h1y": -51.02,
       "curves": {
@@ -39697,7 +39694,7 @@
       "graham_pct": 39.4,
       "graham_tag": "Rip off",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 22.83,
       "h1y": 26.03,
       "curves": {
@@ -39900,7 +39897,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -6.44,
       "h1y": -9.22,
       "curves": {
@@ -40103,7 +40100,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 16.46,
       "h1y": 11.23,
       "curves": {
@@ -40306,7 +40303,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 19.03,
       "h1y": 15.86,
       "curves": {
@@ -40509,7 +40506,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 5.12,
       "h1y": 15.79,
       "curves": {
@@ -40712,7 +40709,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 11.21,
       "h1y": 1.47,
       "curves": {
@@ -40915,7 +40912,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": 4.91,
       "h1y": 32.13,
       "curves": {
@@ -41118,7 +41115,7 @@
       "graham_pct": null,
       "graham_tag": "Pre-EPS",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -45.32,
       "h1y": -4.16,
       "curves": {
@@ -41321,7 +41318,7 @@
       "graham_pct": 13.58,
       "graham_tag": "Pricey",
       "data_source": "YAHOO_V8",
-      "updated_at": "2026-12-25T21:56:48.092878+00:00",
+      "updated_at": "2026-12-25T23:29:57.889164+00:00",
       "h90": -31.92,
       "h1y": 10.72,
       "curves": {
@@ -41521,47 +41518,47 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
-      "id": "MA-bc2b7657-c558-398a-bf5a-785fa4aa4bea",
+      "id": "MA-d79ca461-90ec-32be-b9da-b77ed531b1f1",
       "ticker": "MA",
       "tier": "L4",
       "tier_rank": 4,
       "sector": "Financials & Payments",
-      "title": "Should You Buy Amazon Stock After U.S. Retailers' Fastest Holiday Sales Growth Since 2022?",
-      "headline": "Should You Buy Amazon Stock After U.S. Retailers' Fastest Holiday Sales Growth Since 2022?",
-      "summary": "A great holiday shopping season may do surprisingly little to change the investment case for the e-commerce giant.",
+      "title": "A $12 Billion Fund Has 22% of Its Stock Portfolio in Mastercard. Shares Have Climbed 24% Since Sept. 30",
+      "headline": "A $12 Billion Fund Has 22% of Its Stock Portfolio in Mastercard. Shares Have Climbed 24% Since Sept. 30",
+      "summary": "Key TakeawaysA $12 billion fund had 22% of its US stock holdings in Mastercard at Sept. 30, making it the fund\u2019s biggest holding by far.",
       "publisher": "Yahoo Finance Wire",
       "source": "Yahoo Finance Wire",
-      "url": "https://www.fool.com/investing/2026/12/25/should-you-buy-amazon-stock-after-u-s-retailers-fastest-holiday-sales-growth-since-2022/?.tsrc=rss",
+      "url": "https://www.tikr.com/blog/a-12-billion-fund-has-22-of-its-stock-portfolio-in-mastercard-shares-have-climbed-19-since-sept-30?ref=yahoofinance&tlnk=yf-261225-83q46mhh&.tsrc=rss",
       "is_bullhorn": false,
       "is_pinned_bullhorn": false,
       "bullhorn_day": null,
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
-      "id": "BB-cfe3dd29-492c-3dce-b4d3-64c5f87d1275",
+      "id": "BB-71c896be-ab85-381a-8aec-3940bbf41078",
       "ticker": "BB",
       "tier": "HAL",
       "tier_rank": 5,
       "sector": "Embedded QNX & Cyber Software",
-      "title": "How Rare Is BlackBerry's Record Operating Margin?",
-      "headline": "How Rare Is BlackBerry's Record Operating Margin?",
-      "summary": "One software company now keeps nearly 18 cents of every dollar it sells after paying the costs of running the business. That company is BlackBerry, and its operating margin over the twelve months to November 2026, reported on December 17, is the highest in ten years. So what do you think BlackBerry usually keeps.",
+      "title": "Is BlackBerry (TSX:BB) Fully Valued On Raised Guidance And QNX Momentum?",
+      "headline": "Is BlackBerry (TSX:BB) Fully Valued On Raised Guidance And QNX Momentum?",
+      "summary": "BlackBerry (TSX:BB) moved back into focus after its third quarter fiscal 2027 update, where management raised revenue guidance, highlighted QNX momentum, and outlined plans for acquisitions supported by share buybacks. Recent trading reflects that story catching up with the share price. BlackBerry\u2019s stock has climbed sharply with a 30 day share price return ",
       "publisher": "Yahoo Finance Wire",
       "source": "Yahoo Finance Wire",
-      "url": "https://www.trefis.com/stock/bb/articles/638299/how-rare-is-blackberry-s-record-operating-margin/2026-12-24?.tsrc=rss",
-      "is_bullhorn": false,
+      "url": "https://finance.yahoo.com/markets/stocks/articles/blackberry-tsx-bb-fully-valued-230824056.html?.tsrc=rss",
+      "is_bullhorn": true,
       "is_pinned_bullhorn": false,
-      "bullhorn_day": null,
-      "bullhorn_type": null,
+      "bullhorn_day": "W",
+      "bullhorn_type": "Catalyst",
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "KRMN-444629ef-5848-3daf-a535-358c5a7cdcff",
@@ -41581,7 +41578,7 @@
       "bullhorn_type": "Catalyst",
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "ADPT-9188ee2f-24c5-376f-b5c9-442f249dc03f",
@@ -41601,27 +41598,27 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
-      "id": "MU-beaccb62-752d-3a56-bbfd-676b80f61c2f",
+      "id": "MU-4d9dac64-0066-30a1-9a01-bdda83405af1",
       "ticker": "MU",
       "tier": "L1",
       "tier_rank": 1,
       "sector": "Memory & HBM Semiconductors",
-      "title": "Three of 2025\u2019s Best S&P 500 Stocks Doubled Again in 2026",
-      "headline": "Three of 2025\u2019s Best S&P 500 Stocks Doubled Again in 2026",
-      "summary": "Micron, Western Digital and Seagate doubled again while most of last year's winners kept climbing, yet buyers from June are sitting on steep losses. The profits behind these runs hinge on one fragile variable, and the next earnings reports may show whether it holds.",
+      "title": "Micron Is Up 225% in the Past Year. Has the Window to Buy the Stock Closed?",
+      "headline": "Micron Is Up 225% in the Past Year. Has the Window to Buy the Stock Closed?",
+      "summary": "The AI-driven memory boom is still going. Here's what Micron's latest results, customer deals, and low valuation could mean for long-term investors.",
       "publisher": "Yahoo Finance Wire",
       "source": "Yahoo Finance Wire",
-      "url": "https://247wallst.com/investing/2026/12/25/three-of-2025s-best-sp-500-stocks-doubled-again-in-2026/?.tsrc=rss",
+      "url": "https://www.fool.com/investing/2026/12/25/micron-is-up-225-in-the-past-year-has-the-window-to-buy-the-stock-closed/?.tsrc=rss",
       "is_bullhorn": false,
       "is_pinned_bullhorn": false,
       "bullhorn_day": null,
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "ABTC-982e498e-8122-38de-872e-b15f5aec0cc7",
@@ -41641,7 +41638,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "IOT-d3ee8442-e6ec-3f05-a991-62141ebad9b9",
@@ -41661,7 +41658,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "AXGN-8221015b-f6d5-3848-bf08-83d6e1d7848c",
@@ -41681,7 +41678,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "FWDI-2cdc1260-5bc1-3b1c-9514-306f4bd04f71",
@@ -41701,7 +41698,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "CVNA-4281b7c7-e932-3b14-9b6b-8c35595d1d01",
@@ -41721,7 +41718,7 @@
       "bullhorn_type": "Catalyst",
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "GCT-b94e05c9-ba78-3be8-a9b6-47551ce50d85",
@@ -41741,7 +41738,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "IONQ-e1dfd85e-05d6-39af-af46-c732d8518644",
@@ -41761,7 +41758,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "SITM-e5ead1b5-370c-393d-b208-746005c0ebdc",
@@ -41781,7 +41778,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "INFQ-a6f1da02-2cf4-36fa-8484-bafdc20701c7",
@@ -41801,7 +41798,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "QNT-50a1a00f-818f-3679-ad18-72984238e9eb",
@@ -41821,7 +41818,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "ANET-6f171571-e31c-303f-b1d5-7ec16a54e45d",
@@ -41841,7 +41838,7 @@
       "bullhorn_type": "Catalyst",
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "LNG-fd58dcfd-65c7-3d7f-a960-82db2d02475e",
@@ -41861,7 +41858,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "SENS-921aa4ce-4bea-3bd0-a283-e3669fa027db",
@@ -41881,7 +41878,7 @@
       "bullhorn_type": "Catalyst",
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "DCBO-7c8b4d92-500a-3c8b-9aef-bbe5721479ba",
@@ -41901,7 +41898,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "EE-20386379-3800-3b85-80e3-92b15a65eee3",
@@ -41921,7 +41918,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "COHR-fa4b8d40-7873-3d90-9e8d-b400ad96d0e8",
@@ -41941,27 +41938,27 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
-      "id": "AMZN-54009f78-8c6b-383f-b0d2-8f8366516671",
+      "id": "AMZN-d8ae1a59-8812-31d8-8107-905cfec437b2",
       "ticker": "AMZN",
       "tier": "L5",
       "tier_rank": 5,
       "sector": "Cloud Hyperscaler & E-Commerce",
-      "title": "New Nancy Pelosi? A Congresswoman Just Disclosed 3,013 Stock Trades at Once",
-      "headline": "New Nancy Pelosi? A Congresswoman Just Disclosed 3,013 Stock Trades at Once",
-      "summary": "Headlines compare a Georgia congresswoman's massive stock disclosure to Nancy Pelosi's trading, but the paperwork tells a different story. Look closer at the dates, the accounts, and who actually manages them before you accept the label.",
+      "title": "Amazon.com (AMZN) Cancels $45 Million Sam Altman Biopic",
+      "headline": "Amazon.com (AMZN) Cancels $45 Million Sam Altman Biopic",
+      "summary": "Amazon.com (NasdaqGS: AMZN) has cancelled the planned release of Artificial, a US$45 million biopic on OpenAI CEO Sam Altman. The film was in development for Amazon's Prime Video unit and had been expected to anchor a new slate of AI themed originals. The decision comes as OpenAI increases its use of Amazon Web Services for cloud infrastructure under an expa",
       "publisher": "Yahoo Finance Wire",
       "source": "Yahoo Finance Wire",
-      "url": "https://247wallst.com/investing/2026/12/25/new-nancy-pelosi-a-congresswoman-just-disclosed-3013-stock-trades-at-once/?.tsrc=rss",
+      "url": "https://finance.yahoo.com/technology/ai/articles/amazon-com-amzn-cancels-45-220707874.html?.tsrc=rss",
       "is_bullhorn": false,
       "is_pinned_bullhorn": false,
       "bullhorn_day": null,
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "BE-e022b50b-e846-3e94-9915-c058c6237d83",
@@ -41981,7 +41978,27 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
+    },
+    {
+      "id": "VEEV-15bf160b-314f-30a3-8549-00933d8af4d9",
+      "ticker": "VEEV",
+      "tier": "L2",
+      "tier_rank": 2,
+      "sector": "Life Sciences Cloud SaaS",
+      "title": "The Zacks Analyst Blog Highlights Hinge Health, Clover Health, Privia Health, Veeva and Tempus",
+      "headline": "The Zacks Analyst Blog Highlights Hinge Health, Clover Health, Privia Health, Veeva and Tempus",
+      "summary": "Hinge Health, Clover Health, Privia Health, Veeva and Tempus are included in this Analyst Blog.",
+      "publisher": "Yahoo Finance Wire",
+      "source": "Yahoo Finance Wire",
+      "url": "https://finance.yahoo.com/healthcare/articles/zacks-analyst-blog-highlights-hinge-043900657.html?.tsrc=rss",
+      "is_bullhorn": false,
+      "is_pinned_bullhorn": false,
+      "bullhorn_day": null,
+      "bullhorn_type": null,
+      "sec_flag": false,
+      "sec_13d": "Clear",
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "PLTR-9e22a9d4-5ac4-3f0d-9448-ad4c0ef52bcb",
@@ -42001,7 +42018,27 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
+    },
+    {
+      "id": "SUI-f95bc791-3b35-376c-9f89-d2ce203b3f90",
+      "ticker": "SUI",
+      "tier": "APO",
+      "tier_rank": 5,
+      "sector": "Crypto Move Layer-1",
+      "title": "Sun Communities (SUI) Stock Could Be 32% Undervalued On Rental Cash Flow Strength",
+      "headline": "Sun Communities (SUI) Stock Could Be 32% Undervalued On Rental Cash Flow Strength",
+      "summary": "Sun Communities has had a mixed run in recent years, which puts fresh focus on whether the current share price lines up with what its cash flows can support. With the stock changing hands at around US$119.38 at the last close, the question is how that market tag compares with the cash the business is expected to generate over time. Over the past 5 years the ",
+      "publisher": "Yahoo Finance Wire",
+      "source": "Yahoo Finance Wire",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/sun-communities-sui-stock-could-221446944.html?.tsrc=rss",
+      "is_bullhorn": false,
+      "is_pinned_bullhorn": false,
+      "bullhorn_day": null,
+      "bullhorn_type": null,
+      "sec_flag": false,
+      "sec_13d": "Clear",
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "BTC-34a7205c-38b7-33c2-8849-c8aa2c917b4d",
@@ -42021,7 +42058,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "LEU-1bab3b55-74fb-39b1-8509-e1ae0fb2f5ff",
@@ -42041,7 +42078,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "AMRX-10587800-4e5c-393b-9b09-3057a3be4f4d",
@@ -42061,7 +42098,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "TER-d25030a0-6b4b-37d7-ba82-6abb53dd32e5",
@@ -42081,7 +42118,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "RMBS-df48e027-b701-3469-9a90-be2bf362f597",
@@ -42101,7 +42138,47 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
+    },
+    {
+      "id": "PANW-48c3261b-65f3-3900-aca9-e87a60c267cc",
+      "ticker": "PANW",
+      "tier": "L4",
+      "tier_rank": 4,
+      "sector": "Cybersecurity Software",
+      "title": "Sales, Earnings Gains Push Palo Alto Shares Higher \u2013 Up 170% YTD",
+      "headline": "Sales, Earnings Gains Push Palo Alto Shares Higher \u2013 Up 170% YTD",
+      "summary": "Cybersecurity firm Palo Alto Networks, Inc. (PANW) up 5,651% since institutions first bought big in 2013.",
+      "publisher": "Yahoo Finance Wire",
+      "source": "Yahoo Finance Wire",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/sales-earnings-gains-push-palo-175738260.html?.tsrc=rss",
+      "is_bullhorn": true,
+      "is_pinned_bullhorn": false,
+      "bullhorn_day": "Th",
+      "bullhorn_type": "Catalyst",
+      "sec_flag": false,
+      "sec_13d": "Clear",
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
+    },
+    {
+      "id": "CEG-41cd8ba6-c0ba-3463-a447-4fa687f50753",
+      "ticker": "CEG",
+      "tier": "L2",
+      "tier_rank": 2,
+      "sector": "Utilities & Nuclear Baseload",
+      "title": "The 1 Nuclear Energy Stock I'd Add to a Long-Term Portfolio Right Now",
+      "headline": "The 1 Nuclear Energy Stock I'd Add to a Long-Term Portfolio Right Now",
+      "summary": "Constellation offers an attractive combination of growth and value.",
+      "publisher": "Yahoo Finance Wire",
+      "source": "Yahoo Finance Wire",
+      "url": "https://www.fool.com/investing/2026/12/25/the-1-nuclear-energy-stock-id-add-to-a-long-term-portfolio-right-now/?.tsrc=rss",
+      "is_bullhorn": false,
+      "is_pinned_bullhorn": false,
+      "bullhorn_day": null,
+      "bullhorn_type": null,
+      "sec_flag": false,
+      "sec_13d": "Clear",
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "S-5aebf028-5760-3ba8-9750-4db3bb7a69f8",
@@ -42121,7 +42198,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "NET-e1dfd85e-05d6-39af-af46-c732d8518644",
@@ -42141,7 +42218,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "CRDO-15186f87-ea85-3201-a4cb-be80c0d1507a",
@@ -42161,7 +42238,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "SBET-63d15da1-5202-3559-af76-7b3232841ace",
@@ -42181,7 +42258,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     },
     {
       "id": "ASTS-2354244d-c184-3053-ae64-3649352a835b",
@@ -42201,107 +42278,7 @@
       "bullhorn_type": null,
       "sec_flag": false,
       "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
-    },
-    {
-      "id": "ZEC-170b03d6-b924-30fd-b069-59970664c395",
-      "ticker": "ZEC",
-      "tier": "APO",
-      "tier_rank": 5,
-      "sector": "Crypto Privacy & Zero-Knowledge PoW",
-      "title": "Coinbase to Make Bitcoin Holdings Quantum-Resistant by January 2027",
-      "headline": "Coinbase to Make Bitcoin Holdings Quantum-Resistant by January 2027",
-      "summary": "Coinbase (NASDAQ: $COIN) plans to upgrade all Bitcoin (CRYPTO: $BTC) held in its custody to protect against potenti...",
-      "publisher": "Yahoo Finance Wire",
-      "source": "Yahoo Finance Wire",
-      "url": "https://www.cryptoprowl.com/releases/coinbase-to-make-bitcoin-holdings-quantum-resistant-by-january-2027-8334?.tsrc=rss",
-      "is_bullhorn": false,
-      "is_pinned_bullhorn": false,
-      "bullhorn_day": null,
-      "bullhorn_type": null,
-      "sec_flag": false,
-      "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
-    },
-    {
-      "id": "SNOW-913dd41a-436d-35fa-ba2c-3ba6c0f8994a",
-      "ticker": "SNOW",
-      "tier": "L2",
-      "tier_rank": 2,
-      "sector": "Cloud Data & AI Software",
-      "title": "Snowflake (SNOW) Stock Looks Fully Priced On Sales",
-      "headline": "Snowflake (SNOW) Stock Looks Fully Priced On Sales",
-      "summary": "Snowflake has delivered strong share gains in recent years, and the stock last closed at US$298.45. With that kind of price level in focus, the open question is whether investors are now paying a justified amount for its sales. Over the past 3 years, Snowflake has returned 48.3%, which puts real weight on whether its current valuation can still be grounded i",
-      "publisher": "Yahoo Finance Wire",
-      "source": "Yahoo Finance Wire",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/snowflake-snow-stock-looks-fully-001119850.html?.tsrc=rss",
-      "is_bullhorn": false,
-      "is_pinned_bullhorn": false,
-      "bullhorn_day": null,
-      "bullhorn_type": null,
-      "sec_flag": false,
-      "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
-    },
-    {
-      "id": "TRGP-130b0aac-065e-3176-8680-d85c95950878",
-      "ticker": "TRGP",
-      "tier": "L3",
-      "tier_rank": 3,
-      "sector": "Energy & Midstream NGL",
-      "title": "100 Shares of Targa Resources (TRGP) Paid $10 a Quarter. Now They Pay $125",
-      "headline": "100 Shares of Targa Resources (TRGP) Paid $10 a Quarter. Now They Pay $125",
-      "summary": "Targa Resources Corp. (NYSE:TRGP) takes eighth place in our ranking of 10 non-tech stocks that beat the leading AI chipmaker over five years. Did Targa Resources need November\u2019s selloff to beat the AI chipmaker over five years? The chipmaker lost about 25% in November 2026, even after a one-day gain of 31.48% on November 23. [\u2026]",
-      "publisher": "Yahoo Finance Wire",
-      "source": "Yahoo Finance Wire",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/100-shares-targa-resources-trgp-001543080.html?.tsrc=rss",
-      "is_bullhorn": false,
-      "is_pinned_bullhorn": false,
-      "bullhorn_day": null,
-      "bullhorn_type": null,
-      "sec_flag": false,
-      "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
-    },
-    {
-      "id": "LUNR-c34c6704-3b03-38e1-9a23-6d00c61b7eca",
-      "ticker": "LUNR",
-      "tier": "HAL",
-      "tier_rank": 5,
-      "sector": "Lunar & Space Infrastructure",
-      "title": "SpaceX\u2019s Starship Double Catch Wins Retail Bulls, But ASTS Leads Weekly Gains \u2013 SPCX Edges Past VOYG As RKLB, RDW And LUNR Slide",
-      "headline": "SpaceX\u2019s Starship Double Catch Wins Retail Bulls, But ASTS Leads Weekly Gains \u2013 SPCX Edges Past VOYG As RKLB, RDW And LUNR Slide",
-      "summary": "SPCX was the only stock among the six with \u2018extremely bullish\u2019 retail sentiment, while VOYG recorded \u2018extremely high\u2019 message volume and LUNR remained the sole \u2018bearish\u2019 stock.",
-      "publisher": "Yahoo Finance Wire",
-      "source": "Yahoo Finance Wire",
-      "url": "https://stocktwits.com/news-articles/markets/equity/spacex-starship-double-catch-retail-bulls-asts-leads-weekly-gains-spcx-edges-past-voyg-rklb-rdw-lunr-slide/cNdkWIcRa7J?.tsrc=rss",
-      "is_bullhorn": false,
-      "is_pinned_bullhorn": false,
-      "bullhorn_day": null,
-      "bullhorn_type": null,
-      "sec_flag": false,
-      "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
-    },
-    {
-      "id": "FROG-8ae625ae-1fb8-33e8-95f8-924935550f49",
-      "ticker": "FROG",
-      "tier": "HAL",
-      "tier_rank": 5,
-      "sector": "DevSecOps & AI Software Supply Chain",
-      "title": "JFrog stock: sentiment and valuation after an 85% rally",
-      "headline": "JFrog stock: sentiment and valuation after an 85% rally",
-      "summary": "Investing.com -- JFrog Ltd (FROG) has had a strong year, and the valuation now leaves little room for error. The stock is up about +85.6% YTD and +70.2% over 1 year. 52-week range: $34.05\u2013$124.12.",
-      "publisher": "Yahoo Finance Wire",
-      "source": "Yahoo Finance Wire",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/jfrog-stock-sentiment-valuation-85-205055129.html?.tsrc=rss",
-      "is_bullhorn": false,
-      "is_pinned_bullhorn": false,
-      "bullhorn_day": null,
-      "bullhorn_type": null,
-      "sec_flag": false,
-      "sec_13d": "Clear",
-      "published_at": "2026-12-25T21:56:42.714045+00:00"
+      "published_at": "2026-12-25T23:29:52.278570+00:00"
     }
   ],
   "tape": {
@@ -42881,6 +42858,30 @@
         "rating": "Rip off"
       }
     },
+    "VEEV": {
+      "verified": true,
+      "price": 274.38,
+      "prev_close": 272.27,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "ema21": 273.12,
+      "zgap": 0.46,
+      "rvol10d": 0.4,
+      "low52": 148.05,
+      "high52": 325.99,
+      "hist": {
+        "45d": -14.4,
+        "30d": -9.97,
+        "5d": 3.38,
+        "1d": 0.77
+      },
+      "graham": {
+        "val": 217.19,
+        "gap": 26.33,
+        "rating": "Pricey"
+      }
+    },
     "PLTR": {
       "verified": true,
       "price": 208.16,
@@ -42907,21 +42908,21 @@
     },
     "BTC": {
       "verified": true,
-      "price": 49657.44,
+      "price": 49834.19,
       "prev_close": 49187.5,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 48798.62,
-      "zgap": 1.76,
-      "rvol10d": 1.05,
+      "ema21": 48814.69,
+      "zgap": 2.09,
+      "rvol10d": 1.01,
       "low52": 40863.93,
       "high52": 97860.6,
       "hist": {
-        "45d": -32.64,
-        "30d": -17.76,
-        "5d": 7.01,
-        "1d": 0.96
+        "45d": -32.4,
+        "30d": -17.46,
+        "5d": 7.39,
+        "1d": 1.31
       },
       "graham": {
         "val": null,
@@ -43023,6 +43024,54 @@
         "val": 79.77,
         "gap": 18.28,
         "rating": "Pricey"
+      }
+    },
+    "PANW": {
+      "verified": true,
+      "price": 500.95,
+      "prev_close": 496.6,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "ema21": 448.39,
+      "zgap": 11.72,
+      "rvol10d": 0.41,
+      "low52": 139.57,
+      "high52": 506.91,
+      "hist": {
+        "45d": 44.26,
+        "30d": 49.77,
+        "5d": 7.5,
+        "1d": 0.88
+      },
+      "graham": {
+        "val": 249.42,
+        "gap": 100.85,
+        "rating": "Rip off"
+      }
+    },
+    "CEG": {
+      "verified": true,
+      "price": 280.65,
+      "prev_close": 281.66,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "ema21": 260.56,
+      "zgap": 7.71,
+      "rvol10d": 0.21,
+      "low52": 225.43,
+      "high52": 378.5,
+      "hist": {
+        "45d": 3.66,
+        "30d": 2.16,
+        "5d": 4.71,
+        "1d": -0.36
+      },
+      "graham": {
+        "val": 339.39,
+        "gap": -17.31,
+        "rating": "On-Sale"
       }
     },
     "S": {
@@ -43147,21 +43196,21 @@
     },
     "ZEC": {
       "verified": true,
-      "price": 814.01,
+      "price": 812.92,
       "prev_close": 808.47,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 739.47,
-      "zgap": 10.08,
-      "rvol10d": 1.22,
+      "ema21": 739.37,
+      "zgap": 9.95,
+      "rvol10d": 1.07,
       "low52": 188.62,
       "high52": 1683.55,
       "hist": {
-        "45d": -22.05,
-        "30d": 5.59,
-        "5d": 22.08,
-        "1d": 0.69
+        "45d": -22.16,
+        "30d": 5.45,
+        "5d": 21.92,
+        "1d": 0.55
       },
       "graham": {
         "val": null,
@@ -43311,30 +43360,6 @@
         "val": 54.08,
         "gap": 242.83,
         "rating": "Rip off"
-      }
-    },
-    "VEEV": {
-      "verified": true,
-      "price": 274.38,
-      "prev_close": 272.27,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "ema21": 273.12,
-      "zgap": 0.46,
-      "rvol10d": 0.4,
-      "low52": 148.05,
-      "high52": 325.99,
-      "hist": {
-        "45d": -14.4,
-        "30d": -9.97,
-        "5d": 3.38,
-        "1d": 0.77
-      },
-      "graham": {
-        "val": 217.19,
-        "gap": 26.33,
-        "rating": "Pricey"
       }
     },
     "BMNR": {
@@ -43503,54 +43528,6 @@
         "val": 666.62,
         "gap": 115.31,
         "rating": "Rip off"
-      }
-    },
-    "PANW": {
-      "verified": true,
-      "price": 500.95,
-      "prev_close": 496.6,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "ema21": 448.39,
-      "zgap": 11.72,
-      "rvol10d": 0.41,
-      "low52": 139.57,
-      "high52": 506.91,
-      "hist": {
-        "45d": 44.26,
-        "30d": 49.77,
-        "5d": 7.5,
-        "1d": 0.88
-      },
-      "graham": {
-        "val": 249.42,
-        "gap": 100.85,
-        "rating": "Rip off"
-      }
-    },
-    "CEG": {
-      "verified": true,
-      "price": 280.65,
-      "prev_close": 281.66,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "ema21": 260.56,
-      "zgap": 7.71,
-      "rvol10d": 0.21,
-      "low52": 225.43,
-      "high52": 378.5,
-      "hist": {
-        "45d": 3.66,
-        "30d": 2.16,
-        "5d": 4.71,
-        "1d": -0.36
-      },
-      "graham": {
-        "val": 339.39,
-        "gap": -17.31,
-        "rating": "On-Sale"
       }
     },
     "LTCN": {
@@ -43795,26 +43772,50 @@
     },
     "ETH": {
       "verified": true,
-      "price": 1582.61,
+      "price": 1587.1,
       "prev_close": 1560.0,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 1527.2,
-      "zgap": 3.63,
+      "ema21": 1527.61,
+      "zgap": 3.89,
       "rvol10d": 0.9,
       "low52": 1245.52,
       "high52": 3397.9,
       "hist": {
-        "45d": -22.81,
-        "30d": -6.4,
-        "5d": 2.76,
-        "1d": 1.45
+        "45d": -22.59,
+        "30d": -6.13,
+        "5d": 3.05,
+        "1d": 1.74
       },
       "graham": {
         "val": null,
         "gap": null,
         "rating": "Pre-EPS"
+      }
+    },
+    "PLUS": {
+      "verified": true,
+      "price": 105.45,
+      "prev_close": 105.67,
+      "ext_price": null,
+      "ext_pct": null,
+      "session": "RTH",
+      "ema21": 100.11,
+      "zgap": 5.33,
+      "rvol10d": 0.37,
+      "low52": 73.09,
+      "high52": 106.6,
+      "hist": {
+        "45d": 12.01,
+        "30d": 8.5,
+        "5d": 7.57,
+        "1d": -0.21
+      },
+      "graham": {
+        "val": 120.14,
+        "gap": -12.23,
+        "rating": "On-Sale"
       }
     },
     "NLST": {
@@ -43935,30 +43936,6 @@
         "val": null,
         "gap": null,
         "rating": "Pre-EPS"
-      }
-    },
-    "PLUS": {
-      "verified": true,
-      "price": 105.45,
-      "prev_close": 105.67,
-      "ext_price": null,
-      "ext_pct": null,
-      "session": "RTH",
-      "ema21": 100.11,
-      "zgap": 5.33,
-      "rvol10d": 0.37,
-      "low52": 73.09,
-      "high52": 106.6,
-      "hist": {
-        "45d": 12.01,
-        "30d": 8.5,
-        "5d": 7.57,
-        "1d": -0.21
-      },
-      "graham": {
-        "val": 120.14,
-        "gap": -12.23,
-        "rating": "On-Sale"
       }
     },
     "COIN": {
@@ -44275,21 +44252,21 @@
     },
     "BNB": {
       "verified": true,
-      "price": 465.99,
+      "price": 467.13,
       "prev_close": 463.37,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 465.13,
-      "zgap": 0.18,
-      "rvol10d": 0.95,
+      "ema21": 465.24,
+      "zgap": 0.41,
+      "rvol10d": 0.94,
       "low52": 407.59,
       "high52": 954.86,
       "hist": {
-        "45d": -31.43,
-        "30d": -15.82,
-        "5d": 3.36,
-        "1d": 0.56
+        "45d": -31.26,
+        "30d": -15.61,
+        "5d": 3.61,
+        "1d": 0.81
       },
       "graham": {
         "val": null,
@@ -44635,21 +44612,21 @@
     },
     "TRX": {
       "verified": true,
-      "price": 0.2864,
+      "price": 0.286,
       "prev_close": 0.2861,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
       "ema21": 0.28,
-      "zgap": 2.29,
-      "rvol10d": 0.72,
+      "zgap": 2.14,
+      "rvol10d": 0.71,
       "low52": 0.25,
       "high52": 0.38,
       "hist": {
-        "45d": -9.8,
-        "30d": -5.68,
-        "5d": 2.28,
-        "1d": 0.1
+        "45d": -9.91,
+        "30d": -5.8,
+        "5d": 2.15,
+        "1d": -0.02
       },
       "graham": {
         "val": null,
@@ -44659,21 +44636,21 @@
     },
     "XRP": {
       "verified": true,
-      "price": 0.8156,
+      "price": 0.8174,
       "prev_close": 0.8122,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
       "ema21": 0.8,
-      "zgap": 1.95,
-      "rvol10d": 0.9,
+      "zgap": 2.17,
+      "rvol10d": 0.85,
       "low52": 0.68,
       "high52": 2.41,
       "hist": {
-        "45d": -22.74,
-        "30d": -12.95,
-        "5d": 4.89,
-        "1d": 0.42
+        "45d": -22.57,
+        "30d": -12.76,
+        "5d": 5.12,
+        "1d": 0.64
       },
       "graham": {
         "val": null,
@@ -44755,21 +44732,21 @@
     },
     "SOL": {
       "verified": true,
-      "price": 61.12,
+      "price": 61.31,
       "prev_close": 61.26,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 60.64,
-      "zgap": 0.79,
+      "ema21": 60.66,
+      "zgap": 1.07,
       "rvol10d": 0.81,
       "low52": 53.0,
       "high52": 148.22,
       "hist": {
-        "45d": -26.59,
-        "30d": -13.17,
-        "5d": 2.82,
-        "1d": -0.22
+        "45d": -26.36,
+        "30d": -12.9,
+        "5d": 3.14,
+        "1d": 0.09
       },
       "graham": {
         "val": null,
@@ -44779,21 +44756,21 @@
     },
     "LTC": {
       "verified": true,
-      "price": 41.9,
+      "price": 42.3,
       "prev_close": 42.59,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 41.26,
-      "zgap": 1.55,
+      "ema21": 41.29,
+      "zgap": 2.45,
       "rvol10d": 0.78,
       "low52": 31.29,
       "high52": 84.75,
       "hist": {
-        "45d": -17.32,
-        "30d": -1.93,
-        "5d": -3.23,
-        "1d": -1.62
+        "45d": -16.53,
+        "30d": -0.99,
+        "5d": -2.3,
+        "1d": -0.68
       },
       "graham": {
         "val": null,
@@ -44827,21 +44804,21 @@
     },
     "LINK": {
       "verified": true,
-      "price": 7.88,
+      "price": 7.92,
       "prev_close": 7.94,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
       "ema21": 7.8,
-      "zgap": 1.03,
-      "rvol10d": 0.76,
+      "zgap": 1.54,
+      "rvol10d": 0.74,
       "low52": 6.71,
       "high52": 15.74,
       "hist": {
-        "45d": -23.31,
-        "30d": -12.89,
-        "5d": 0.3,
-        "1d": -0.72
+        "45d": -22.92,
+        "30d": -12.44,
+        "5d": 0.83,
+        "1d": -0.21
       },
       "graham": {
         "val": null,
@@ -44851,21 +44828,21 @@
     },
     "AAVE": {
       "verified": true,
-      "price": 94.91,
+      "price": 95.37,
       "prev_close": 94.51,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 92.71,
-      "zgap": 2.37,
-      "rvol10d": 1.02,
+      "ema21": 92.75,
+      "zgap": 2.82,
+      "rvol10d": 1.03,
       "low52": 58.05,
       "high52": 187.29,
       "hist": {
-        "45d": -23.13,
-        "30d": -0.43,
-        "5d": 0.57,
-        "1d": 0.42
+        "45d": -22.76,
+        "30d": 0.05,
+        "5d": 1.06,
+        "1d": 0.91
       },
       "graham": {
         "val": null,
@@ -44875,21 +44852,21 @@
     },
     "PAXG": {
       "verified": true,
-      "price": 3615.8,
+      "price": 3613.01,
       "prev_close": 3611.93,
       "ext_price": null,
       "ext_pct": null,
       "session": "RTH",
-      "ema21": 3652.61,
-      "zgap": -1.01,
+      "ema21": 3652.36,
+      "zgap": -1.08,
       "rvol10d": 0.72,
       "low52": 3426.35,
       "high52": 5622.81,
       "hist": {
-        "45d": -10.2,
-        "30d": 1.22,
-        "5d": -0.9,
-        "1d": 0.11
+        "45d": -10.27,
+        "30d": 1.14,
+        "5d": -0.98,
+        "1d": 0.03
       },
       "graham": {
         "val": null,
@@ -44970,5 +44947,5 @@
       }
     }
   },
-  "tape_sha256": "c5133ac5ef7bc39341ceca402c006f59e0e48a4e3fc5ed19bf9d85ccb94cd645"
+  "tape_sha256": "eeb5e6ac4f5e2a51d64f6e33d33f5b462186f0819ce519fe2930e2a47d9b9ef9"
 }
