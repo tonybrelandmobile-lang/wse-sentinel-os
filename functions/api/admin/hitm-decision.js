@@ -11,13 +11,27 @@ function json(data, status = 200) {
   });
 }
 
+function getCookie(cookieHeader, name) {
+  const match = (cookieHeader || "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 function isAuthorizedAdmin(request, env) {
   const bypassKey = env.ADMIN_BYPASS_KEY;
   if (!bypassKey) return false;
   const headerKey = request.headers.get("x-admin-key");
-  const cookie = request.headers.get("cookie") || "";
-  const hasCookie = cookie.split(";").some((c) => c.trim() === `wse_admin_gate=${bypassKey}`);
-  return headerKey === bypassKey || hasCookie;
+  if (headerKey && timingSafeEqual(headerKey, bypassKey)) return true;
+  const adminCookie = getCookie(request.headers.get("Cookie") || "", "wse_admin_gate");
+  return Boolean(adminCookie && timingSafeEqual(adminCookie, bypassKey));
 }
 
 async function sbFetch(env, path, options = {}) {
