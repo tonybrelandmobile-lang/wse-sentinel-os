@@ -16120,10 +16120,13 @@
 
         ctx.save();
         if (!isMob) {
+          // Exact quadratic control point so the Celestial Arc intersects E115, APOPHIS & HALLEY'S dead-center
+          const arcCpX = 2 * sats[1].x - 0.5 * (sats[0].x + sats[2].x);
+          const arcCpY = 2 * sats[1].y - 0.5 * (sats[0].y + sats[2].y);
           ctx.strokeStyle = 'rgba(167, 139, 250, 0.28)'; ctx.lineWidth = 4.2; ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 12;
-          ctx.beginPath(); ctx.moveTo(sats[0].x, sats[0].y); ctx.quadraticCurveTo(sats[1].x + 26, sats[1].y, sats[2].x, sats[2].y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sats[0].x, sats[0].y); ctx.quadraticCurveTo(arcCpX, arcCpY, sats[2].x, sats[2].y); ctx.stroke();
           ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 0.025; ctx.strokeStyle = 'rgba(196, 181, 253, 0.85)'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(sats[0].x, sats[0].y); ctx.quadraticCurveTo(sats[1].x + 26, sats[1].y, sats[2].x, sats[2].y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sats[0].x, sats[0].y); ctx.quadraticCurveTo(arcCpX, arcCpY, sats[2].x, sats[2].y); ctx.stroke();
         } else {
           ctx.strokeStyle = 'rgba(196, 181, 253, 0.75)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]);
           ctx.beginPath(); ctx.moveTo(sats[1].x, sats[1].y + satR); ctx.lineTo(sats[2].x, sats[2].y - satR); ctx.stroke();
