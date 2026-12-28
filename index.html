@@ -15728,21 +15728,23 @@
       });
     })();
   </script>
-<!-- ==================== STAGE 8 (v4): DUAL AGENT CONNECTIONS ON TIER HOVER (HITM + TIER), SLOW/LIGHT SWIRL & PUBLIC AGENT INTRO ==================== -->
+<!-- ==================== STAGE 8 (v5): NON-INTERSECTING BLUE HITM + WHITE TIER WAVES, L0 DUAL PATHS & CROP CIRCLE ARC ==================== -->
   <script>
-    (function initWseFlip2UpgradeV4() {
+    (function initWseFlip2UpgradeV5() {
       'use strict';
 
-      // Public-facing Tier Agents ONLY
+      // Public-facing Tier & Gate labels (background agent names kept out of spiral)
       const TIER_AGENT_MAP = {
-        L1:      { name: 'BLUEBOOK', pill: '🤖 BLUEBOOK · L1' },
-        L2:      { name: 'GIMBAL',   pill: '🤖 GIMBAL · L2' },
-        L3:      { name: 'ROSWELL',  pill: '🤖 ROSWELL · L3' },
-        L4:      { name: 'NIMITZ',   pill: '🤖 NIMITZ · L4' },
-        APEX:    { name: 'VALIANT',  pill: '👑 VALIANT · APEX' },
-        E115:    { name: 'S-4',      pill: '🛸 S-4 · E115' },
-        APOPHIS: { name: 'KEYHOLE',  pill: '☄️ KEYHOLE · APOPHIS' },
-        HALLEY:  { name: 'GOFAST',   pill: '🌠 GOFAST · HALLEY' }
+        L0:       { name: 'L0 OCEAN',     pill: '🛡️ L0 OCEAN' },
+        GUARDIAN: { name: 'L0 SCREENING', pill: '🛡️ L0 SCREENING' },
+        L1:       { name: 'BLUEBOOK',     pill: '🤖 BLUEBOOK · L1' },
+        L2:       { name: 'GIMBAL',       pill: '🤖 GIMBAL · L2' },
+        L3:       { name: 'ROSWELL',      pill: '🤖 ROSWELL · L3' },
+        L4:       { name: 'NIMITZ',       pill: '🤖 NIMITZ · L4' },
+        APEX:     { name: 'VALIANT',      pill: '👑 VALIANT · APEX' },
+        E115:     { name: 'S-4',          pill: '🛸 S-4 · E115' },
+        APOPHIS:  { name: 'KEYHOLE',      pill: '☄️ KEYHOLE · APOPHIS' },
+        HALLEY:   { name: 'GOFAST',       pill: '🌠 GOFAST · HALLEY' }
       };
 
       // Roster Cards: OMNIS + 8 Tier Agents ONLY (no background agent cards)
@@ -15856,43 +15858,62 @@
         ctx.restore();
       }
 
-      // Helper to render one animated Agent conduit curve + pill
-      function drawAgentBeam(ctx, t, sx, sy, ex, ey, cp1x, cp1y, cp2x, cp2y, endCol, pillText, uPill, yPillOff, isMob) {
+      // Unified Agent conduit renderer: theme = 'blue' (HITM) | 'white' (Tier, matches Member Hub)
+      function drawAgentBeam(ctx, t, sx, sy, ex, ey, cp1x, cp1y, cp2x, cp2y, theme, pillText, uPill, yPillOff, isMob) {
+        const isBlue = theme === 'blue';
         ctx.save();
-        const grad = ctx.createLinearGradient(sx, sy, ex, ey);
-        grad.addColorStop(0, '#fb7185');
-        grad.addColorStop(0.55, '#f59e0b');
-        grad.addColorStop(1, endCol || '#facc15');
 
-        ctx.strokeStyle = 'rgba(251, 113, 133, 0.24)'; ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 13; ctx.lineWidth = 3.8;
+        // Outer soft glow beam
+        ctx.strokeStyle = isBlue ? 'rgba(56, 189, 248, 0.30)' : 'rgba(255, 255, 255, 0.28)';
+        ctx.shadowColor = isBlue ? '#38bdf8' : '#bae6fd';
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = isBlue ? 4.0 : 4.2;
         ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey); ctx.stroke();
 
-        ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 0.030; ctx.strokeStyle = grad; ctx.lineWidth = 1.85;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey); ctx.stroke(); ctx.setLineDash([]);
+        // Crisp animated dashed core
+        ctx.setLineDash(isBlue ? [6, 5] : [7, 6]);
+        ctx.lineDashOffset = -t * (isBlue ? 0.032 : 0.035);
+        ctx.strokeStyle = isBlue ? '#38bdf8' : '#ffffff';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey); ctx.stroke();
+        ctx.setLineDash([]);
 
+        // Traveling glowing orbs
         for (let k = 0; k < 3; k++) {
-          const u = ((t * 0.00050) + k * 0.333) % 1, mu = 1 - u;
+          const u = ((t * (isBlue ? 0.00050 : 0.00055)) + k * 0.333) % 1, mu = 1 - u;
           const bx = mu*mu*mu*sx + 3*mu*mu*u*cp1x + 3*mu*u*u*cp2x + u*u*u*ex;
           const by = mu*mu*mu*sy + 3*mu*mu*u*cp1y + 3*mu*u*u*cp2y + u*u*u*ey;
-          ctx.fillStyle = k === 0 ? '#fde047' : '#fda4af'; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 9;
-          ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = isBlue ? '#bae6fd' : '#ffffff';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(bx, by, isBlue ? 3.0 : 3.2, 0, Math.PI * 2); ctx.fill();
         }
 
-        ctx.fillStyle = '#fde047'; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(ex, ey, 3.8, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(ex, ey, 7.0 + Math.sin(t * 0.005) * 1.3, 0, Math.PI * 2); ctx.stroke();
+        // Endpoint pulse ring
+        ctx.fillStyle = isBlue ? '#38bdf8' : '#ffffff';
+        ctx.shadowColor = isBlue ? '#38bdf8' : '#bae6fd';
+        ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(ex, ey, 4.0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isBlue ? 'rgba(56, 189, 248, 0.85)' : 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(ex, ey, 7.2 + (isBlue ? Math.sin(t * 0.005) * 1.2 : 0), 0, Math.PI * 2); ctx.stroke();
 
+        // Floating pill label
         if (pillText) {
+          ctx.shadowBlur = 0;
           ctx.font = `800 ${isMob ? 6.6 : 7.5}px JetBrains Mono, monospace`;
           const pillW = Math.max(isMob ? 82 : 104, ctx.measureText(pillText).width + 14);
           const muM = 1 - uPill;
           const lblX = muM*muM*muM*sx + 3*muM*muM*uPill*cp1x + 3*muM*uPill*uPill*cp2x + uPill*uPill*uPill*ex;
           const lblY = muM*muM*muM*sy + 3*muM*muM*uPill*cp1y + 3*muM*uPill*uPill*cp2y + uPill*uPill*uPill*ey + yPillOff;
           roundRectPath(ctx, lblX - pillW / 2, lblY - 8, pillW, 16, 7);
-          ctx.fillStyle = 'rgba(24, 11, 24, 0.92)'; ctx.fill();
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.62)'; ctx.lineWidth = 1.1; ctx.stroke();
-          ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+          ctx.fillStyle = isBlue ? 'rgba(7, 24, 48, 0.94)' : 'rgba(10, 20, 40, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = isBlue ? 'rgba(56, 189, 248, 0.78)' : 'rgba(255, 255, 255, 0.62)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.fillStyle = isBlue ? '#bae6fd' : '#f8fafc';
+          ctx.textAlign = 'center';
           ctx.fillText(pillText, lblX, lblY + 2.8);
         }
         ctx.restore();
@@ -15904,7 +15925,7 @@
           const res = origToggleHeroFlip.apply(this, arguments);
           if (typeof STATE !== 'undefined' && STATE.heroFlip === 1) {
             const sub = document.getElementById('heroCanvasSub');
-            if (sub) sub.textContent = 'Hover any tier ring for live Hub + dual Agent links (HITM + Tier) · Click craft to Meet the Agents';
+            if (sub) sub.textContent = 'Hover any ring for live Hub + dual Agent links (Blue HITM + White Tier) · Click craft to Meet the Agents';
           }
           return res;
         };
@@ -16014,7 +16035,6 @@
           ctx.lineWidth = 1.15;
           ctx.stroke();
 
-          // Soft, slow bead drifting inward along each spiral arm
           const beadFrac = 1 - ((t * 0.000085 + arm * 0.2) % 1);
           const bAng = arm * ((Math.PI * 2) / armCount) + beadFrac * Math.PI * 2.4;
           const bRad = maxR * 0.14 + beadFrac * (maxR * 0.86);
@@ -16028,7 +16048,6 @@
         }
         ctx.restore();
 
-        // Spiral rings — clean labels, light opacity
         const rings = [
           { id: 'L0',       lbl: isMob ? 'L0 OCEAN · 25K+' : 'L0 OCEAN · 25,000+ UNIVERSE', r: maxR * 1.00, col: '#38bdf8', dash: [3, 5] },
           { id: 'GUARDIAN', lbl: isMob ? '🛡️ L0 GATE'      : '🛡️ L0 SCREENING GATE',        r: maxR * 0.88, col: '#34d399', dash: [7, 5] },
@@ -16040,10 +16059,6 @@
         ];
 
         const hitmR = maxR * 0.75;
-        const hitmRingAnchor = isMob
-          ? { x: cx - hitmR * 0.25, y: cy + hitmR * 0.96, col: '#eab308' }
-          : { x: cx + Math.cos(Math.PI * 0.70) * hitmR, y: cy + Math.sin(Math.PI * 0.70) * hitmR, col: '#eab308' };
-
         let selectedAnchor = null;
         let agentTierAnchor = null;
 
@@ -16053,11 +16068,11 @@
             selectedAnchor = isMob
               ? { x: cx - rg.r * 0.55, y: cy + rg.r * 0.835, col: rg.col, lbl: rg.lbl }
               : { x: cx - rg.r * 0.99, y: cy - rg.r * 0.14, col: rg.col, lbl: rg.lbl };
-            // Dual Agent connections fire ONLY when hovering a Tier ring (EXCEPT HITM)
+            // Dual Agent paths fire for L0, L0 Screening Gate, and all Tier rings (EXCEPT HITM)
             if (rg.id !== 'HITM' && TIER_AGENT_MAP[rg.id]) {
               agentTierAnchor = isMob
-                ? { x: cx + rg.r * 0.55, y: cy + rg.r * 0.835, col: rg.col, pill: TIER_AGENT_MAP[rg.id].pill }
-                : { x: cx + Math.cos(Math.PI * 0.84) * rg.r, y: cy + Math.sin(Math.PI * 0.84) * rg.r, col: rg.col, pill: TIER_AGENT_MAP[rg.id].pill };
+                ? { id: rg.id, x: cx + rg.r * 0.55, y: cy + rg.r * 0.835, pill: TIER_AGENT_MAP[rg.id].pill }
+                : { id: rg.id, x: cx + Math.cos(Math.PI * 0.84) * rg.r, y: cy + Math.sin(Math.PI * 0.84) * rg.r, pill: TIER_AGENT_MAP[rg.id].pill };
             }
           }
           ctx.save();
@@ -16089,8 +16104,8 @@
             ? { x: cx - ar * 0.45, y: cy + ar * 0.80, col: '#fde047', lbl: 'APEX' }
             : { x: cx - ar * 0.52, y: cy - ar * 0.08, col: '#fde047', lbl: 'APEX' };
           agentTierAnchor = isMob
-            ? { x: cx + ar * 0.45, y: cy + ar * 0.80, col: '#fde047', pill: TIER_AGENT_MAP.APEX.pill }
-            : { x: cx - ar * 0.82, y: cy + ar * 0.56, col: '#fde047', pill: TIER_AGENT_MAP.APEX.pill };
+            ? { id: 'APEX', x: cx + ar * 0.45, y: cy + ar * 0.80, pill: TIER_AGENT_MAP.APEX.pill }
+            : { id: 'APEX', x: cx - ar * 0.82, y: cy + ar * 0.56, pill: TIER_AGENT_MAP.APEX.pill };
         }
         ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = apexSel ? 20 : 10;
         ctx.fillStyle = 'rgba(250, 204, 21, 0.08)'; ctx.strokeStyle = apexSel ? '#ffffff' : '#fde047'; ctx.lineWidth = apexSel ? 2.6 : 1.8;
@@ -16099,7 +16114,7 @@
         ctx.fillStyle = '#fef08a'; ctx.font = `800 ${isMob ? 7.8 : 10.5}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('APEX', cx, cy + 4.5);
         ARCH_HIT_TARGETS.push({ id: 'APEX', type: 'circle', x: cx, y: cy, r: ar + 6 });
 
-        // 3. BRIGHT CELESTIAL TIERS & GLOWING ENERGY CONDUITS
+        // 3. BRIGHT CELESTIAL TIERS & EXACT CROP-CIRCLE INTERSECTING ARC
         const satR = isMob ? Math.min(27, W * 0.072) : 33;
         const sats = isMob
           ? [
@@ -16120,7 +16135,6 @@
 
         ctx.save();
         if (!isMob) {
-          // Exact quadratic control point so the Celestial Arc intersects E115, APOPHIS & HALLEY'S dead-center
           const arcCpX = 2 * sats[1].x - 0.5 * (sats[0].x + sats[2].x);
           const arcCpY = 2 * sats[1].y - 0.5 * (sats[0].y + sats[2].y);
           ctx.strokeStyle = 'rgba(167, 139, 250, 0.28)'; ctx.lineWidth = 4.2; ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 12;
@@ -16156,11 +16170,11 @@
           if (isSel) {
             selectedAnchor = isMob
               ? { x: s.x - satR * 0.4, y: s.y + satR * 0.9, col: s.col, lbl: s.lbl }
-              : { x: s.x - satR * 0.96, y: s.y - satR * 0.25, col: s.col, lbl: s.lbl };
+              : { x: s.x - satR * 0.96, y: s.y - satR * 0.28, col: s.col, lbl: s.lbl };
             if (TIER_AGENT_MAP[s.id]) {
               agentTierAnchor = isMob
-                ? { x: s.x + satR * 0.4, y: s.y + satR * 0.9, col: s.col, pill: TIER_AGENT_MAP[s.id].pill }
-                : { x: s.x - satR * 0.92, y: s.y + satR * 0.38, col: s.col, pill: TIER_AGENT_MAP[s.id].pill };
+                ? { id: s.id, x: s.x + satR * 0.4, y: s.y + satR * 0.9, pill: TIER_AGENT_MAP[s.id].pill }
+                : { id: s.id, x: s.x - satR * 0.92, y: s.y + satR * 0.36, pill: TIER_AGENT_MAP[s.id].pill };
             }
           }
           const wowHit = activeWaves.some(w => Math.abs(w.r - Math.hypot(s.x - rfOriginX, s.y - rfOriginY)) < 24);
@@ -16254,27 +16268,63 @@
           });
         }
 
-        // 5. DUAL CONNECTIONS FROM AGENTS BOX WHEN HOVERING ANY TIER RING (EXCEPT HITM):
-        //    (A) Connection 1 -> HITM Ring
-        //    (B) Connection 2 -> Hovered Tier Ring
+        // 5. DUAL NON-INTERSECTING WAVY CONNECTIONS FROM AGENTS (BLUE -> HITM, WHITE -> HOVERED TIER)
         if (agentTierAnchor) {
-          // (A) AGENTS -> HITM Ring (lower arc)
-          const hSx = agentAnchor.x, hSy = agentAnchor.y + (isMob ? 0 : 4);
-          const hEx = hitmRingAnchor.x, hEy = hitmRingAnchor.y;
-          const hCp1x = isMob ? hSx - 14 : hSx + (hEx - hSx) * 0.50;
-          const hCp1y = isMob ? hSy - (hSy - hEy) * 0.35 : hSy + 18;
-          const hCp2x = isMob ? hEx - 16 : hSx + (hEx - hSx) * 0.56;
-          const hCp2y = isMob ? hEy + (hSy - hEy) * 0.25 : hEy + 22;
-          drawAgentBeam(ctx, t, hSx, hSy, hEx, hEy, hCp1x, hCp1y, hCp2x, hCp2y, '#eab308', '🤖 AGENTS ↔ HITM', 0.48, 15, isMob);
+          const tgtId = agentTierAnchor.id;
+          const isHalley = tgtId === 'HALLEY';
+          const isApophis = tgtId === 'APOPHIS';
+          const isE115 = tgtId === 'E115';
 
-          // (B) AGENTS -> Hovered Tier Ring (upper arc)
-          const tSx = agentAnchor.x, tSy = agentAnchor.y - (isMob ? 0 : 4);
-          const tEx = agentTierAnchor.x, tEy = agentTierAnchor.y;
-          const tCp1x = isMob ? tSx + 12 : tSx + (tEx - tSx) * 0.46;
-          const tCp1y = isMob ? tSy - (tSy - tEy) * 0.52 : tSy - 20;
-          const tCp2x = isMob ? tEx + 16 : tSx + (tEx - tSx) * 0.52;
-          const tCp2y = isMob ? tEy + (tSy - tEy) * 0.35 : tEy - 6;
-          drawAgentBeam(ctx, t, tSx, tSy, tEx, tEy, tCp1x, tCp1y, tCp2x, tCp2y, agentTierAnchor.col, agentTierAnchor.pill, 0.40, -14, isMob);
+          if (isMob) {
+            const hEx = cx - hitmR * 0.28, hEy = cy + hitmR * 0.96;
+            drawAgentBeam(ctx, t, agentAnchor.x - 8, agentAnchor.y, hEx, hEy,
+              agentAnchor.x - 24, agentAnchor.y - 44, hEx - 18, hEy + 28,
+              'blue', '🤖 AGENTS ↔ HITM', 0.48, 14, true);
+            drawAgentBeam(ctx, t, agentAnchor.x + 8, agentAnchor.y, agentTierAnchor.x, agentTierAnchor.y,
+              agentAnchor.x + 24, agentAnchor.y - 54, agentTierAnchor.x + 18, agentTierAnchor.y + 30,
+              'white', agentTierAnchor.pill, 0.42, -14, true);
+          } else if (isHalley) {
+            // HALLEY'S is low-right: BLUE HITM arcs cleanly ABOVE, WHITE HALLEY flows cleanly BELOW (ZERO crossing)
+            const hSx = agentAnchor.x, hSy = agentAnchor.y - 6;
+            const hEx = cx + Math.cos(Math.PI * 0.78) * hitmR, hEy = cy + Math.sin(Math.PI * 0.78) * hitmR;
+            drawAgentBeam(ctx, t, hSx, hSy, hEx, hEy,
+              hSx + (hEx - hSx) * 0.42, hSy - 42, hSx + (hEx - hSx) * 0.58, hEy - 10,
+              'blue', '🤖 AGENTS ↔ HITM', 0.44, -15, false);
+
+            const tSx = agentAnchor.x, tSy = agentAnchor.y + 6;
+            const tEx = agentTierAnchor.x, tEy = agentTierAnchor.y;
+            drawAgentBeam(ctx, t, tSx, tSy, tEx, tEy,
+              tSx + (tEx - tSx) * 0.34, tSy + 28, tSx + (tEx - tSx) * 0.68, tEy + 26,
+              'white', agentTierAnchor.pill, 0.36, 16, false);
+          } else if (isApophis || isE115) {
+            // APOPHIS & E115: Wide vertical channel — WHITE S-wave curves gracefully ABOVE, BLUE HITM curves LOW below
+            const tSx = agentAnchor.x, tSy = agentAnchor.y - 6;
+            const tEx = agentTierAnchor.x, tEy = agentTierAnchor.y;
+            const liftUp = isE115 ? 92 : 66;
+            const dipEnd = isE115 ? 46 : 30;
+            drawAgentBeam(ctx, t, tSx, tSy, tEx, tEy,
+              tSx + (tEx - tSx) * 0.32, tSy - liftUp, tSx + (tEx - tSx) * 0.62, tEy + dipEnd,
+              'white', agentTierAnchor.pill, 0.34, -16, false);
+
+            const hSx = agentAnchor.x, hSy = agentAnchor.y + 6;
+            const hEx = cx + Math.cos(Math.PI * 0.63) * hitmR, hEy = cy + Math.sin(Math.PI * 0.63) * hitmR;
+            drawAgentBeam(ctx, t, hSx, hSy, hEx, hEy,
+              hSx + (hEx - hSx) * 0.46, hSy + 34, hSx + (hEx - hSx) * 0.64, hEy + 34,
+              'blue', '🤖 AGENTS ↔ HITM', 0.46, 16, false);
+          } else {
+            // EARTH RINGS & L0 / SCREENING GATE: WHITE Tier wave ABOVE, BLUE HITM wave BELOW (clean separation)
+            const tSx = agentAnchor.x, tSy = agentAnchor.y - 6;
+            const tEx = agentTierAnchor.x, tEy = agentTierAnchor.y;
+            drawAgentBeam(ctx, t, tSx, tSy, tEx, tEy,
+              tSx + (tEx - tSx) * 0.44, tSy - 40, tSx + (tEx - tSx) * 0.56, tEy - 10,
+              'white', agentTierAnchor.pill, 0.42, -15, false);
+
+            const hSx = agentAnchor.x, hSy = agentAnchor.y + 6;
+            const hEx = cx + Math.cos(Math.PI * 0.64) * hitmR, hEy = cy + Math.sin(Math.PI * 0.64) * hitmR;
+            drawAgentBeam(ctx, t, hSx, hSy, hEx, hEy,
+              hSx + (hEx - hSx) * 0.48, hSy + 30, hSx + (hEx - hSx) * 0.62, hEy + 28,
+              'blue', '🤖 AGENTS ↔ HITM', 0.46, 16, false);
+          }
         }
 
         // 6. PRIMARY CONNECTION: MEMBER HUB -> HOVERED / SELECTED TIER
