@@ -1,10 +1,11 @@
 // functions/api/health/modules.js
-// Server-side readiness probe for Lightning Round, Paper Trade (Arena Bowl), and Digital Twin.
+// Server-side readiness probe for Lightning Round, HITM Queue, and Paper Trade (Arena Bowl).
 
 const TABLES = {
   quotes: "playbook_tickers",
-  snapshots: "signal_snapshots",
   outcomes: "signal_outcomes",
+  lightningPicks: "lightning_picks",
+  screened: "recently_screened_tickers",
 };
 
 const MAX_INTRADAY_STALE_MIN = 20;
@@ -48,9 +49,10 @@ async function queryLatestTimestamp(env, table, col) {
       return {
         ok: false,
         status: res.status,
-        error: res.status === 404 || txt.includes("does not exist")
-          ? `Table "${table}" not found (run v5.1 SQL migration)`
-          : `Supabase HTTP ${res.status}`,
+        error:
+          res.status === 404 || txt.includes("does not exist")
+            ? `Table "${table}" not found (run v5.1 SQL migration)`
+            : `Supabase HTTP ${res.status}`,
       };
     }
 
@@ -64,6 +66,44 @@ async function queryLatestTimestamp(env, table, col) {
   }
 }
 
+async function probeTable(env, table) {
+  const secretKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!env.SUPABASE_URL || !secretKey) {
+    return { ok: false, missingEnv: true, error: "Missing SUPABASE_URL or service key" };
+  }
+
+  try {
+    const url = `${env.SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`;
+    const res = await fetch(url, {
+      headers: {
+        apikey: secretKey,
+        Authorization: `Bearer ${secretKey}`,
+        Prefer: "count=exact",
+      },
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      return {
+        ok: false,
+        status: res.status,
+        error:
+          res.status === 404 || txt.includes("does not exist")
+            ? `Table "${table}" not found`
+            : `Supabase HTTP ${res.status}`,
+      };
+    }
+
+    const contentRange = res.headers.get("content-range") || "";
+    const totalMatch = contentRange.match(/\/(\d+)$/);
+    const rows = await res.json();
+    const count = totalMatch ? parseInt(totalMatch[1], 10) : Array.isArray(rows) ? rows.length : 0;
+    return { ok: true, count };
+  } catch (err) {
+    return { ok: false, error: err?.message || "Supabase fetch failed" };
+  }
+}
+
 function ageMinutes(iso) {
   if (!iso) return Infinity;
   return Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
@@ -71,10 +111,11 @@ function ageMinutes(iso) {
 
 export async function onRequestGet({ env }) {
   const market = getEasternMarketState();
-  const [quotes, snapshots, outcomes] = await Promise.all([
+  const [quotes, outcomes, hitmQueue, repeatLock] = await Promise.all([
     queryLatestTimestamp(env, TABLES.quotes, "updated_at"),
-    queryLatestTimestamp(env, TABLES.snapshots, "captured_at"),
     queryLatestTimestamp(env, TABLES.outcomes, "last_graded_at"),
+    probeTable(env, TABLES.lightningPicks),
+    probeTable(env, TABLES.screened),
   ]);
 
   const staleLimitMin = market.isRegularHours
@@ -91,13 +132,6 @@ export async function onRequestGet({ env }) {
         ? `Stale quotes (${Math.round(quoteAge)}m old; last sync ${quotes.timestamp})`
         : `Fresh real print (${Math.round(quoteAge)}m ago)`;
 
-  const agentOk = Boolean(snapshots.ok && snapshots.timestamp);
-  const agentDetail = !snapshots.ok
-    ? snapshots.error
-    : !snapshots.timestamp
-      ? "0 L0-L4 signal snapshots logged yet"
-      : `Last snapshot captured ${snapshots.timestamp}`;
-
   const graderOk = Boolean(outcomes.ok && outcomes.timestamp);
   const graderDetail = !outcomes.ok
     ? outcomes.error
@@ -105,15 +139,25 @@ export async function onRequestGet({ env }) {
       ? "EOD grader cron has not stamped signal_outcomes yet"
       : `Last EOD grade ${outcomes.timestamp}`;
 
-  const dbOk = !quotes.missingEnv && (quotes.ok || snapshots.ok);
+  const hitmOk = Boolean(hitmQueue.ok);
+  const hitmDetail = hitmOk
+    ? `Live HITM queue active (${hitmQueue.count} row${hitmQueue.count === 1 ? "" : "s"})`
+    : hitmQueue.error;
+
+  const lockOk = Boolean(repeatLock.ok);
+  const lockDetail = lockOk
+    ? `30-day repeat lock active (${repeatLock.count} tracked)`
+    : repeatLock.error;
+
+  const dbOk = !hitmQueue.missingEnv && (hitmQueue.ok || quotes.ok);
   const dbDetail = dbOk
     ? "Supabase service link active"
-    : quotes.error || "Supabase unreachable";
+    : hitmQueue.error || quotes.error || "Supabase unreachable";
 
-  const lrReady = feedOk && agentOk && dbOk;
+  const lrReady = hitmOk && lockOk && dbOk;
   const ptReady = feedOk && graderOk && dbOk;
 
-  const resolveStatus = (allChecksPass) => {
+  const resolveMarketStatus = (allChecksPass) => {
     if (!allChecksPass) return "NOT_READY";
     return market.isRegularHours ? "READY" : "STANDBY";
   };
@@ -123,16 +167,16 @@ export async function onRequestGet({ env }) {
     market_open: market.isRegularHours,
     market_clock: market.label,
     lightning_round: {
-      status: resolveStatus(lrReady),
-      can_submit: lrReady && market.isRegularHours,
+      status: lrReady ? "READY" : "NOT_READY",
+      can_submit: lrReady, // 24/7 member submissions; swap to `lrReady && market.isRegularHours` to restrict to market hours
       checks: [
-        { id: "live_feed", label: "Live Quote Feed", ok: feedOk, detail: feedDetail },
-        { id: "agent_heartbeat", label: "Agent L0-L4 Heartbeat", ok: agentOk, detail: agentDetail },
+        { id: "hitm_queue", label: "HITM Admin Queue", ok: hitmOk, detail: hitmDetail },
+        { id: "repeat_lock", label: "30-Day Repeat Lock", ok: lockOk, detail: lockDetail },
         { id: "db_write", label: "Supabase Persistence", ok: dbOk, detail: dbDetail },
       ],
     },
     paper_trade: {
-      status: resolveStatus(ptReady),
+      status: resolveMarketStatus(ptReady),
       can_trade: ptReady && market.isRegularHours,
       checks: [
         { id: "live_quotes", label: "Live Quote Anchor", ok: feedOk, detail: feedDetail },
