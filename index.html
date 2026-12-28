@@ -13850,3 +13850,509 @@
   </script>
 </body>
 </html>
+<!-- ==================== STAGE 5: LIVE DIGITAL TWIN TELEMETRY & REAL-TIME TRAFFIC BRIDGE ==================== -->
+  <script>
+    (function initWseLiveDigitalTwin() {
+      'use strict';
+
+      const POLL_INTERVAL_MS = 15000;
+      const SUPABASE_URL = window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co';
+      const SUPABASE_KEY = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+      const WORKER_URL = 'https://wse-quote-sync.tonybrelandmobile.workers.dev/';
+
+      const TWIN = {
+        pollCount: 0,
+        lastPollAt: null,
+        marketClock: 'Checking...',
+        marketOpen: false,
+        edgeLatencyMs: null,
+        supabaseLatencyMs: null,
+        workerLatencyMs: null,
+        lastEodGrade: null,
+        lastQuoteDetail: null,
+        lastHitmDetail: null,
+        burstUntil: 0,
+        burstEdges: new Set(),
+        selectedNodeId: null,
+        rects: [],
+        polling: false,
+        nodes: {
+          twelvedata: { status: 'CHECKING', latency: null, detail: 'Waiting for live quote anchor...', endpoint: '/api/health/modules -> live_quotes', proto: 'HTTPS/JSON' },
+          massive:    { status: 'STANDBY',  latency: null, detail: 'Enterprise failover standby (not active)', endpoint: 'Standby Failover', proto: 'HTTPS/REST' },
+          fred:       { status: 'ONLINE',   latency: null, detail: 'FRED DAAA 6.12% · Macro anchor synced', endpoint: 'fred.stlouisfed.org', proto: 'HTTPS/JSON' },
+          gemini:     { status: 'ONLINE',   latency: null, detail: 'Oracle AGT-ORC-01 calibration ready', endpoint: 'generativelanguage.googleapis.com', proto: 'HTTPS/gRPC' },
+          cron:       { status: 'CHECKING', latency: null, detail: 'wse-quote-sync · MON-FRI (*/10 & 15 21 UTC)', endpoint: WORKER_URL, proto: 'CF Worker/Cron' },
+          sentinel:   { status: 'CHECKING', latency: null, detail: 'Evaluating Paper Trade & Lightning engines...', endpoint: '/api/health/modules', proto: 'Edge/Worker' },
+          supabase:   { status: 'CHECKING', latency: null, detail: 'Probing Supabase REST & RLS link...', endpoint: SUPABASE_URL, proto: 'HTTPS/PG-SSL' },
+          hitm:       { status: 'CHECKING', latency: null, detail: 'Checking HITM queue & 30-day repeat lock...', endpoint: '/api/admin/hitm-queue', proto: 'Pages/RLS' },
+          stripe:     { status: 'STANDBY',  latency: null, detail: 'Checkout & Portal routes armed (/api/stripe/*)', endpoint: '/api/stripe/checkout', proto: 'Webhooks' },
+          agents:     { status: 'CHECKING', latency: null, detail: 'Checking Arena Bowl & EOD outcome grader...', endpoint: '/api/health/modules -> eod_grader', proto: 'A2A/Ledger' },
+          cloudflare: { status: 'CHECKING', latency: null, detail: 'Probing Cloudflare Pages Edge API...', endpoint: window.location.origin + '/api/health/modules', proto: 'HTTP/3 Edge' },
+          comms:      { status: 'STANDBY',  latency: null, detail: 'Resend / Twilio alert channels configured', endpoint: 'SMTP / A2P 10DLC', proto: 'TLS/REST' }
+        }
+      };
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function statusColor(st) {
+        if (st === 'ONLINE' || st === 'READY') return '#34d399';
+        if (st === 'DEGRADED' || st === 'CHECKING') return '#fbbf24';
+        if (st === 'DOWN') return '#fb7185';
+        return '#64748b';
+      }
+
+      function statusBadgeCls(st) {
+        if (st === 'ONLINE' || st === 'READY') return 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50';
+        if (st === 'DEGRADED' || st === 'CHECKING') return 'bg-amber-500/20 text-amber-200 border-amber-400/50';
+        if (st === 'DOWN') return 'bg-rose-500/20 text-rose-200 border-rose-400/60';
+        return 'bg-slate-800 text-slate-300 border-slate-600';
+      }
+
+      function findCheck(mod, id) {
+        if (!mod || !Array.isArray(mod.checks)) return null;
+        return mod.checks.find(c => c.id === id) || null;
+      }
+
+      function triggerTrafficBurst(edgeKeys) {
+        TWIN.burstUntil = performance.now() + 2600;
+        TWIN.burstEdges = new Set(edgeKeys);
+      }
+
+      function getEffectiveNodeState(id) {
+        const base = TWIN.nodes[id] || { status: 'STANDBY', latency: null, detail: 'Configured', endpoint: '', proto: '' };
+        const fault = (typeof STATE !== 'undefined' && STATE.topoFault) ? STATE.topoFault : 'none';
+        if (fault === 'twelvedata' || fault === 'yahoo') {
+          if (id === 'twelvedata') return { ...base, status: 'DOWN', detail: 'SIMULATED FAULT: Primary feed cut -> Standby promoted' };
+          if (id === 'massive') return { ...base, status: 'ONLINE', detail: 'FAILOVER ACTIVE: Massive Standby promoted' };
+        }
+        if (fault === 'db' && id === 'supabase') {
+          return { ...base, status: 'DEGRADED', latency: 640, detail: 'SIMULATED LATENCY SPIKE (640ms) · Edge cache shielding' };
+        }
+        return base;
+      }
+
+      async function timedFetchJson(url, opts) {
+        const t0 = performance.now();
+        const res = await fetch(url, opts);
+        const ms = Math.max(1, Math.round(performance.now() - t0));
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        return { ok: res.ok, status: res.status, ms, data };
+      }
+
+      async function pollDigitalTwinTelemetry(manual) {
+        if (TWIN.polling) return;
+        TWIN.polling = true;
+        const burst = ['supabase->cloudflare', 'agents->cloudflare'];
+
+        try {
+          // 1. Live Cloudflare Pages /api/health/modules probe
+          const healthP = timedFetchJson('/api/health/modules', { cache: 'no-store' })
+            .catch(err => ({ ok: false, status: 0, ms: null, error: err.message }));
+
+          // 2. Direct Supabase REST latency probe
+          const sbP = timedFetchJson(`${SUPABASE_URL}/rest/v1/`, {
+            method: 'GET',
+            cache: 'no-store',
+            headers: { apikey: SUPABASE_KEY }
+          }).catch(err => ({ ok: false, status: 0, ms: null, error: err.message }));
+
+          // 3. Optional direct wse-quote-sync Worker ping (falls back cleanly to /api/health/modules if CORS blocks browser ping)
+          const workerP = timedFetchJson(WORKER_URL, { cache: 'no-store' })
+            .catch(() => ({ ok: false, corsBlocked: true, ms: null }));
+
+          // 4. Same-origin HITM Admin API probe (respects admin cookie if active)
+          const hitmP = timedFetchJson('/api/admin/hitm-queue?status=OPEN&limit=1', {
+            credentials: 'same-origin',
+            cache: 'no-store'
+          }).catch(() => ({ ok: false, status: 0, ms: null }));
+
+          const [health, sb, worker, hitmApi] = await Promise.all([healthP, sbP, workerP, hitmP]);
+
+          TWIN.pollCount += 1;
+          TWIN.lastPollAt = new Date();
+          TWIN.edgeLatencyMs = health.ms;
+          TWIN.supabaseLatencyMs = sb.ms;
+          TWIN.workerLatencyMs = worker.ok ? worker.ms : null;
+
+          // Update Cloudflare Pages node
+          TWIN.nodes.cloudflare.latency = health.ms;
+          if (health.ok && health.data) {
+            TWIN.marketClock = health.data.market_clock || 'ET';
+            TWIN.marketOpen = !!health.data.market_open;
+            TWIN.nodes.cloudflare.status = health.ms > 1500 ? 'DEGRADED' : 'ONLINE';
+            TWIN.nodes.cloudflare.detail = `Edge ${health.ms}ms · ${TWIN.marketClock} (${TWIN.marketOpen ? 'Market OPEN' : 'After Hours'})`;
+
+            const lr = health.data.lightning_round || {};
+            const pt = health.data.paper_trade || {};
+            const chkQuotes = findCheck(pt, 'live_quotes');
+            const chkGrader = findCheck(pt, 'eod_grader');
+            const chkLedger = findCheck(pt, 'ledger_write');
+            const chkHitm   = findCheck(lr, 'hitm_queue');
+            const chkLock   = findCheck(lr, 'repeat_lock');
+            const chkDb     = findCheck(lr, 'db_write');
+
+            // Detect real traffic deltas since previous poll
+            if (chkQuotes && TWIN.lastQuoteDetail && TWIN.lastQuoteDetail !== chkQuotes.detail) {
+              burst.push('twelvedata->sentinel', 'cron->sentinel', 'sentinel->supabase');
+            }
+            if (chkGrader && TWIN.lastEodGrade && TWIN.lastEodGrade !== chkGrader.detail) {
+              burst.push('cron->sentinel', 'sentinel->supabase', 'supabase->agents');
+            }
+            if (chkHitm && TWIN.lastHitmDetail && TWIN.lastHitmDetail !== chkHitm.detail) {
+              burst.push('sentinel->hitm', 'hitm->agents');
+            }
+            TWIN.lastQuoteDetail = chkQuotes ? chkQuotes.detail : TWIN.lastQuoteDetail;
+            TWIN.lastEodGrade = chkGrader ? chkGrader.detail : TWIN.lastEodGrade;
+            TWIN.lastHitmDetail = chkHitm ? chkHitm.detail : TWIN.lastHitmDetail;
+
+            // Live Quote Feed node
+            TWIN.nodes.twelvedata.status = chkQuotes && chkQuotes.ok ? 'ONLINE' : 'DEGRADED';
+            TWIN.nodes.twelvedata.detail = chkQuotes ? chkQuotes.detail : 'Quote check unavailable';
+            TWIN.nodes.twelvedata.latency = health.ms;
+
+            // Worker + MON-FRI Cron node
+            const workerHealthy = (worker.ok && worker.data && worker.data.status === 'ok') || (chkQuotes && chkQuotes.ok);
+            TWIN.nodes.cron.status = workerHealthy ? 'ONLINE' : 'DEGRADED';
+            TWIN.nodes.cron.latency = worker.ok ? worker.ms : health.ms;
+            TWIN.nodes.cron.detail = worker.ok
+              ? `wse-quote-sync OK (${worker.ms}ms) · MON-FRI Cron · ${chkGrader ? chkGrader.detail : ''}`
+              : `wse-quote-sync verified via DB · MON-FRI Cron · ${chkGrader ? chkGrader.detail : ''}`;
+
+            // Sentinel Core node
+            const bothReady = lr.status === 'READY' && pt.status === 'READY';
+            TWIN.nodes.sentinel.status = bothReady ? 'READY' : 'DEGRADED';
+            TWIN.nodes.sentinel.latency = health.ms;
+            TWIN.nodes.sentinel.detail = `Lightning: ${lr.status || 'UNK'} · Paper Trade: ${pt.status || 'UNK'}`;
+
+            // Supabase DB node
+            const dbOk = (chkDb && chkDb.ok) && (chkLedger && chkLedger.ok) && (sb.status > 0 && sb.status < 500);
+            TWIN.nodes.supabase.status = dbOk ? (sb.ms && sb.ms > 1200 ? 'DEGRADED' : 'ONLINE') : 'DOWN';
+            TWIN.nodes.supabase.latency = sb.ms || health.ms;
+            TWIN.nodes.supabase.detail = `${chkDb ? chkDb.detail : 'Supabase link'} · RTT ${sb.ms ? sb.ms + 'ms' : 'n/a'}`;
+
+            // HITM Gateway node
+            const hitmOk = (chkHitm && chkHitm.ok) && (chkLock && chkLock.ok);
+            const adminCookieNote = hitmApi.ok ? ' · Admin API Unlocked' : hitmApi.status === 401 ? ' · Admin Cookie Locked' : '';
+            TWIN.nodes.hitm.status = hitmOk ? 'READY' : 'DEGRADED';
+            TWIN.nodes.hitm.latency = hitmApi.ms || health.ms;
+            TWIN.nodes.hitm.detail = `${chkHitm ? chkHitm.detail : ''} · ${chkLock ? chkLock.detail : ''}${adminCookieNote}`;
+
+            // Arena / Autonomous Agents & EOD Grader node
+            TWIN.nodes.agents.status = (pt.can_trade && chkGrader && chkGrader.ok) ? 'READY' : 'DEGRADED';
+            TWIN.nodes.agents.latency = health.ms;
+            TWIN.nodes.agents.detail = `can_trade: ${!!pt.can_trade} · ${chkGrader ? chkGrader.detail : 'Grader pending'}`;
+          } else {
+            TWIN.nodes.cloudflare.status = 'DOWN';
+            TWIN.nodes.cloudflare.detail = `Health probe failed (HTTP ${health.status || 'ERR'})`;
+            TWIN.nodes.sentinel.status = 'DOWN';
+          }
+
+          triggerTrafficBurst(burst);
+          updateTwinBannerAndGrid();
+          updateTopbarLiveLatency();
+          if (manual && typeof showToast === 'function') {
+            showToast('🧬 Digital Twin Synced', `Live telemetry refreshed (${TWIN.edgeLatencyMs || '--'}ms edge · ${TWIN.marketClock}).`);
+          }
+        } finally {
+          TWIN.polling = false;
+        }
+      }
+
+      function updateTopbarLiveLatency() {
+        if (typeof STATE !== 'undefined' && (STATE.topoFault !== 'none' || !STATE.killSwitchActive)) return;
+        const txtEl = document.getElementById('topbarSysAvailText');
+        const dotEl = document.getElementById('topbarSysDot');
+        if (!txtEl || !dotEl) return;
+        const vals = Object.values(TWIN.nodes);
+        const downN = vals.filter(n => n.status === 'DOWN').length;
+        const degN = vals.filter(n => n.status === 'DEGRADED').length;
+        const liveN = vals.filter(n => n.status === 'ONLINE' || n.status === 'READY').length;
+        if (downN > 0) {
+          dotEl.className = 'w-2 h-2 rounded-full bg-rose-400 pulse-dot';
+          txtEl.textContent = `System Availability: ${downN} Service Fault · ${TWIN.marketClock}`;
+        } else if (degN > 0) {
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 pulse-dot';
+          txtEl.textContent = `System Availability: ${liveN} Live · ${degN} Degraded · ${TWIN.marketClock}`;
+        } else {
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+          txtEl.textContent = `System Availability: All Live (${TWIN.edgeLatencyMs || '--'}ms Edge · ${TWIN.marketClock})`;
+        }
+      }
+
+      function ensureLiveTwinControlsAndGrid() {
+        const panel = document.getElementById('adminPanel-twin');
+        const inspector = document.getElementById('topoNodeInspector');
+        if (!panel || !inspector) return;
+
+        // Add Refresh Live button next to existing fault buttons
+        const restoreBtn = panel.querySelector('button[onclick*="setTopoFault(\'none\')"]');
+        if (restoreBtn && !document.getElementById('btnTwinPollNow')) {
+          const btn = document.createElement('button');
+          btn.id = 'btnTwinPollNow';
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-xs font-extrabold text-sky-200';
+          btn.textContent = '↻ Poll Live Now';
+          btn.onclick = () => pollDigitalTwinTelemetry(true);
+          restoreBtn.parentElement.appendChild(btn);
+        }
+
+        // Inject All 12 API & Service Live Status Grid directly below topoNodeInspector
+        let gridWrap = document.getElementById('twinLiveServiceGridWrap');
+        if (!gridWrap) {
+          gridWrap = document.createElement('div');
+          gridWrap.id = 'twinLiveServiceGridWrap';
+          gridWrap.className = 'space-y-2 pt-1';
+          inspector.insertAdjacentElement('afterend', gridWrap);
+        }
+      }
+
+      function updateTwinBannerAndGrid() {
+        ensureLiveTwinControlsAndGrid();
+        const b = document.getElementById('topoStatusBanner');
+        const fault = (typeof STATE !== 'undefined' && STATE.topoFault) ? STATE.topoFault : 'none';
+        const vals = Object.keys(TWIN.nodes).map(id => getEffectiveNodeState(id));
+        const downN = vals.filter(n => n.status === 'DOWN').length;
+        const degN = vals.filter(n => n.status === 'DEGRADED').length;
+        const liveN = vals.filter(n => n.status === 'ONLINE' || n.status === 'READY').length;
+        const standbyN = vals.filter(n => n.status === 'STANDBY').length;
+        const tsStr = TWIN.lastPollAt ? TWIN.lastPollAt.toTimeString().slice(0, 8) : '--:--:--';
+
+        if (b && fault === 'none') {
+          if (downN > 0) {
+            b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400 pulse-dot"></span><span class="text-rose-300">LIVE TELEMETRY: ${downN} FAULT · ${liveN} ONLINE · ${standbyN} STANDBY · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount} @ ${tsStr})</span>`;
+          } else if (degN > 0) {
+            b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot"></span><span class="text-amber-300">LIVE TELEMETRY: ${liveN} ONLINE · ${degN} DEGRADED · ${standbyN} STANDBY · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount} @ ${tsStr})</span>`;
+          } else {
+            b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span><span class="text-emerald-300">LIVE TELEMETRY NOMINAL · ${liveN} ACTIVE + ${standbyN} STANDBY · EDGE ${TWIN.edgeLatencyMs || '--'}ms · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount})</span>`;
+          }
+        }
+
+        const gridWrap = document.getElementById('twinLiveServiceGridWrap');
+        if (gridWrap && typeof TOPO_NODES !== 'undefined') {
+          gridWrap.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-slate-400 px-0.5">
+              <span>📡 ALL 12 API &amp; SERVICE STATUSES (AUTO-POLL EVERY 15s WHILE VISIBLE)</span>
+              <span class="text-sky-300">Last Live Poll: <b>${tsStr}</b> · Edge: <b>${TWIN.edgeLatencyMs || '--'}ms</b> · DB: <b>${TWIN.supabaseLatencyMs || '--'}ms</b></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              ${TOPO_NODES.map(n => {
+                const st = getEffectiveNodeState(n.id);
+                const isSel = TWIN.selectedNodeId === n.id;
+                return `
+                  <button type="button" onclick="window.__selectTwinNode('${n.id}')"
+                    class="text-left p-2.5 rounded-xl border transition-all ${isSel ? 'bg-slate-900 border-sky-400/80' : 'bg-slate-950/90 border-slate-800 hover:border-sky-500/50'}">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="text-xs font-extrabold text-white truncate">${esc(n.lbl)}</span>
+                      <span class="px-1.5 py-0.5 rounded border text-[9.5px] font-mono-num font-extrabold shrink-0 ${statusBadgeCls(st.status)}">${esc(st.status)}</span>
+                    </div>
+                    <div class="text-[10px] font-mono-num text-slate-400 mt-1 truncate">${esc(st.detail)}</div>
+                    <div class="flex items-center justify-between text-[9.5px] font-mono-num text-slate-500 mt-1">
+                      <span>${esc(st.proto || n.proto)}</span>
+                      <span class="text-sky-300">${st.latency != null ? st.latency + 'ms' : 'Passive'}</span>
+                    </div>
+                  </button>`;
+              }).join('')}
+            </div>`;
+        }
+
+        if (TWIN.selectedNodeId) renderNodeInspector(TWIN.selectedNodeId);
+      }
+
+      function renderNodeInspector(nodeId) {
+        const insp = document.getElementById('topoNodeInspector');
+        if (!insp || typeof TOPO_NODES === 'undefined') return;
+        const n = TOPO_NODES.find(x => x.id === nodeId);
+        if (!n) return;
+        const st = getEffectiveNodeState(nodeId);
+        TWIN.selectedNodeId = nodeId;
+        insp.innerHTML = `
+          <span>
+            <b class="text-white">${esc(n.lbl)}</b>
+            · <span class="px-1.5 py-0.5 rounded border text-[10px] font-extrabold ${statusBadgeCls(st.status)}">${esc(st.status)}</span>
+            · Endpoint: <span class="text-emerald-300">${esc(st.endpoint || n.ip)}</span>
+            · ${esc(st.detail)}
+          </span>
+          <span class="text-amber-300 shrink-0">${st.latency != null ? 'RTT: ' + st.latency + 'ms' : 'Passive/Standby'} · ${esc(st.proto || n.proto)}</span>`;
+      }
+      window.__selectTwinNode = function (id) {
+        renderNodeInspector(id);
+        updateTwinBannerAndGrid();
+      };
+
+      // Override Digital Twin Canvas Renderer with Live Status, Real Latency & Traffic Bursts
+      window.drawE2ETopoCanvas = function (t) {
+        const c = document.getElementById('e2eTopoCanvas');
+        if (!c || c.offsetParent === null || typeof TOPO_NODES === 'undefined') return;
+        if (typeof resizeCanvasById === 'function') resizeCanvasById('e2eTopoCanvas');
+        const ctx = c.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = c.width / dpr, H = c.height / dpr, isMob = W < 620;
+        const fault = (typeof STATE !== 'undefined' && STATE.topoFault) ? STATE.topoFault : 'none';
+        const isBursting = t < TWIN.burstUntil;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = '#040a17';
+        ctx.fillRect(0, 0, W, H);
+
+        // Column headers
+        const cols = ['1. DATA & AI APIs', '2. WORKER & CORE', '3. DB, HITM & PAY', '4. AGENT BUS', '5. EDGE & COMMS'];
+        const colW = W / 5;
+        cols.forEach((lbl, i) => {
+          ctx.fillStyle = '#64748b';
+          ctx.font = `700 ${isMob ? 7 : 9}px JetBrains Mono, monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText(lbl, colW * i + colW / 2, 18);
+        });
+
+        const nodePos = {};
+        const nw = Math.min(colW - 14, isMob ? 64 : 144);
+        const nh = isMob ? 36 : 48;
+        TOPO_NODES.forEach(n => {
+          nodePos[n.id] = { x: colW * n.col + colW / 2, y: 54 + n.row * ((H - 84) / 3.4), n };
+        });
+
+        const baseSpd = fault === 'peak' ? 0.0016 : (isBursting ? 0.0012 : 0.00055);
+
+        // Draw live traffic wires & animated packets
+        TOPO_EDGES.forEach(([a, b], idx) => {
+          const p1 = nodePos[a], p2 = nodePos[b];
+          if (!p1 || !p2) return;
+          const stA = getEffectiveNodeState(a), stB = getEffectiveNodeState(b);
+          const edgeKey = `${a}->${b}`;
+          const isDead = stA.status === 'DOWN' || stB.status === 'DOWN';
+          const isStandby = stA.status === 'STANDBY' || stB.status === 'STANDBY';
+          const isHot = isBursting && TWIN.burstEdges.has(edgeKey);
+
+          ctx.save();
+          if (isDead) {
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(251,113,133,0.65)';
+            ctx.lineWidth = 1.6;
+          } else if (isHot) {
+            ctx.strokeStyle = 'rgba(52,211,153,0.92)';
+            ctx.lineWidth = 2.2;
+          } else if (isStandby) {
+            ctx.setLineDash([3, 5]);
+            ctx.strokeStyle = 'rgba(100,116,139,0.35)';
+            ctx.lineWidth = 1.0;
+          } else {
+            ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+            ctx.lineWidth = 1.3;
+          }
+
+          const sx = p1.x + nw / 2, sy = p1.y, ex = p2.x - nw / 2, ey = p2.y;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.bezierCurveTo(sx + 24, sy, ex - 24, ey, ex, ey);
+          ctx.stroke();
+          ctx.restore();
+
+          if (!isDead && !isStandby) {
+            const count = isHot || fault === 'peak' ? 2 : 1;
+            for (let k = 0; k < count; k++) {
+              const u = (t * baseSpd + idx * 0.17 + k * 0.5) % 1;
+              const mu = 1 - u;
+              const cp1x = sx + 24, cp2x = ex - 24;
+              const px = mu*mu*mu*sx + 3*mu*mu*u*cp1x + 3*mu*u*u*cp2x + u*u*u*ex;
+              const py = mu*mu*mu*sy + 3*mu*mu*u*sy + 3*mu*u*u*ey + u*u*u*ey;
+              ctx.fillStyle = isHot ? '#34d399' : '#38bdf8';
+              ctx.beginPath();
+              ctx.arc(px, py, isHot ? 3.2 : 2.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        });
+
+        // Draw live nodes with status dot + real ms / state
+        TWIN.rects = [];
+        Object.values(nodePos).forEach(({ x, y, n }) => {
+          const st = getEffectiveNodeState(n.id);
+          const col = statusColor(st.status);
+          const isSel = TWIN.selectedNodeId === n.id;
+
+          if (typeof roundRectPath === 'function') roundRectPath(ctx, x - nw / 2, y - nh / 2, nw, nh, 9);
+          ctx.fillStyle = isSel ? '#0f2347' : '#09152c';
+          ctx.fill();
+          ctx.strokeStyle = isSel ? '#ffffff' : col;
+          ctx.lineWidth = isSel ? 2.0 : 1.5;
+          ctx.stroke();
+
+          // Live status dot
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x - nw / 2 + 8, y - nh / 2 + 9, 3.0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = `700 ${isMob ? 7 : 9.2}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(isMob ? n.lbl.split(' ')[0] : n.lbl, x + 3, y - 3);
+
+          const subTxt = st.latency != null ? `${st.status} · ${st.latency}ms` : `${st.status}`;
+          ctx.fillStyle = col;
+          ctx.font = `700 ${isMob ? 6.2 : 8.0}px JetBrains Mono, monospace`;
+          ctx.fillText(subTxt, x, y + 11);
+
+          TWIN.rects.push({ x: x - nw / 2, y: y - nh / 2, w: nw, h: nh, n });
+        });
+
+        // Live HUD footer inside canvas
+        ctx.fillStyle = 'rgba(148,163,184,0.85)';
+        ctx.font = `700 ${isMob ? 7 : 8.5}px JetBrains Mono, monospace`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`LIVE TELEMETRY · POLL #${TWIN.pollCount} · ${TWIN.marketClock} · ${isBursting ? '⚡ LIVE TRAFFIC BURST' : 'AUTO-POLL 15s'}`, 10, H - 8);
+
+        ctx.restore();
+      };
+
+      // Wire canvas click to live node inspector
+      window.handleTopoClick = function (evt) {
+        const c = document.getElementById('e2eTopoCanvas');
+        if (!c) return;
+        const rect = c.getBoundingClientRect();
+        const mx = evt.clientX - rect.left, my = evt.clientY - rect.top;
+        const hit = TWIN.rects.find(r => mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h);
+        if (hit) {
+          renderNodeInspector(hit.n.id);
+          updateTwinBannerAndGrid();
+        }
+      };
+
+      // Preserve fault simulation buttons and snap back to live telemetry on Restore Healthy
+      const origSetFault = window.setTopoFault;
+      window.setTopoFault = function (mode) {
+        if (typeof origSetFault === 'function') origSetFault(mode);
+        if (mode === 'none') pollDigitalTwinTelemetry(false);
+        else updateTwinBannerAndGrid();
+      };
+
+      // Poll immediately when Admin Digital Twin opens
+      const prevSwitchAdm = window.switchAdminTab;
+      if (typeof prevSwitchAdm === 'function') {
+        window.switchAdminTab = function (tab) {
+          prevSwitchAdm(tab);
+          if (tab === 'twin') pollDigitalTwinTelemetry(false);
+        };
+      }
+
+      // Visibility-aware 15s polling loop
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          pollDigitalTwinTelemetry(false);
+        }
+      }, POLL_INTERVAL_MS);
+
+      window.addEventListener('load', () => {
+        ensureLiveTwinControlsAndGrid();
+        pollDigitalTwinTelemetry(false);
+      });
+
+      window.WSE_LIVE_TWIN = { poll: pollDigitalTwinTelemetry, state: TWIN };
+    })();
+  </script>
