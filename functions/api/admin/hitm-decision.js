@@ -1,5 +1,5 @@
 // functions/api/admin/hitm-decision.js
-// 2-Level HITM Decision Endpoint (L1 Screening -> L2 Admin Final Promotion)
+// 2-Level HITM Decision Endpoint (Schema-Aligned)
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
@@ -37,7 +37,7 @@ async function sbFetch(env, path, options = {}) {
   const text = await res.text();
   const body = text ? JSON.parse(text) : null;
   if (!res.ok) {
-    throw new Error(body?.message || `Supabase HTTP ${res.status}`);
+    throw new Error(body?.message || body?.details || `Supabase HTTP ${res.status}`);
   }
   return body;
 }
@@ -48,13 +48,15 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const { pick_id, level, decision, notes = "" } = await request.json();
-    const lvl = String(level || "").toUpperCase();
+    const { pick_id, level = "L1", decision, screened_by = "ADMIN" } = await request.json();
+    const lvl = String(level).toUpperCase();
     const act = String(decision || "").toUpperCase();
 
     if (!pick_id) return json({ ok: false, error: "pick_id is required" }, 400);
     if (!["L1", "L2"].includes(lvl)) return json({ ok: false, error: "level must be L1 or L2" }, 400);
-    if (!["APPROVE", "REJECT"].includes(act)) return json({ ok: false, error: "decision must be APPROVE or REJECT" }, 400);
+    if (!["APPROVE", "WATCH", "DECLINE", "REJECT", "SECURITY_FLAG"].includes(act)) {
+      return json({ ok: false, error: "decision must be APPROVE, WATCH, DECLINE, or SECURITY_FLAG" }, 400);
+    }
 
     const rows = await sbFetch(
       env,
@@ -64,32 +66,47 @@ export async function onRequestPost({ request, env }) {
     if (!pick) return json({ ok: false, error: "Pick not found" }, 404);
 
     let nextStatus = pick.status;
+    let pointsAwarded = Number(pick.points_awarded || 0);
     let l1Points = Number(pick.l1_points_awarded || 0);
     let pendingPoints = Number(pick.pending_points || 0);
     let pointsDelta = 0;
-    let ledgerReason = "";
+    let txType = null;
 
-    if (lvl === "L1") {
-      if (act === "APPROVE") {
-        pointsDelta = 25;
-        l1Points = 25;
-        pendingPoints = Math.max(0, pendingPoints - 25);
-        nextStatus = "PENDING_L2_ADMIN";
-        ledgerReason = `HITM L1 Approved (${pick.ticker})`;
-      } else {
-        nextStatus = "REJECTED_L1";
-        pendingPoints = 0;
+    if (act === "SECURITY_FLAG") {
+      nextStatus = "SECURITY_FLAG";
+      pendingPoints = 0;
+    } else if (act === "WATCH") {
+      nextStatus = "WATCH";
+      pointsDelta = 25;
+      pointsAwarded = Math.min(100, pointsAwarded + 25);
+      pendingPoints = 0;
+      txType = "WATCH";
+    } else if (act === "DECLINE" || act === "REJECT") {
+      nextStatus = "DECLINE";
+      pendingPoints = 0;
+      if (pointsAwarded >= 50) {
+        pointsDelta = -50;
+        pointsAwarded = Math.max(0, pointsAwarded - 50);
+        txType = "HITM_DECLINE_REVERSAL";
       }
-    } else if (lvl === "L2") {
-      if (act === "APPROVE") {
-        pointsDelta = pendingPoints > 0 ? pendingPoints : 25;
-        pendingPoints = 0;
-        nextStatus = "APPROVED_L2_PROMOTED";
-        ledgerReason = `HITM L2 Admin Promoted (${pick.ticker})`;
-      } else {
-        nextStatus = "REJECTED_L2";
-        pendingPoints = 0;
-      }
+    } else if (act === "APPROVE" && lvl === "L1") {
+      nextStatus = "HITM_RECOMMENDED";
+      pointsDelta = 25;
+      l1Points = 25;
+      pointsAwarded = 25;
+      pendingPoints = Math.max(0, pendingPoints - 25);
+      txType = "L1_HITM";
+    } else if (act === "APPROVE" && lvl === "L2") {
+      nextStatus = "HITM_RECOMMENDED";
+      pointsDelta = pendingPoints >= 50 ? 50 : 25;
+      pointsAwarded = Math.min(100, pointsAwarded + pointsDelta);
+      pendingPoints = 0;
+      txType = "L2_PROMOTE";
+    }
+
+    // Snap points_awarded to allowed CHECK values: 0, 25, 50, 100
+    if (![0, 25, 50, 100].includes(pointsAwarded)) {
+      pointsAwarded = pointsAwarded > 50 ? 100 : pointsAwarded > 25 ? 50 : pointsAwarded > 0 ? 25 : 0;
     }
 
     // 1. Update lightning_picks
@@ -98,39 +115,48 @@ export async function onRequestPost({ request, env }) {
       headers: { Prefer: "return=representation" },
       body: JSON.stringify({
         status: nextStatus,
+        points_awarded: pointsAwarded,
         l1_points_awarded: l1Points,
         pending_points: pendingPoints,
       }),
     });
 
-    // 2. Credit member_points_ledger when points are awarded
-    if (pointsDelta > 0) {
+    // 2. Credit or reverse member_points_ledger when delta is valid (-50, 25, 50)
+    if (txType && [-50, 25, 50].includes(pointsDelta)) {
+      const ledgerRow = {
+        pick_id: pick.id,
+        ticker: pick.ticker,
+        tx_type: txType,
+        points_delta: pointsDelta,
+      };
+      if (pick.user_id) ledgerRow.user_id = pick.user_id;
+
       await sbFetch(env, "member_points_ledger", {
         method: "POST",
-        body: JSON.stringify({
-          member_id: pick.member_id,
-          pick_id: pick.id,
-          points: pointsDelta,
-          reason: notes ? `${ledgerReason}: ${notes}` : ledgerReason,
-        }),
+        body: JSON.stringify(ledgerRow),
       });
     }
 
-    // 3. Log L1 rejections into recently_screened_tickers so repeat submissions route at 25 pts
-    if (lvl === "L1" && act === "REJECT") {
+    // 3. Log declines into recently_screened_tickers
+    if (act === "DECLINE" || act === "REJECT") {
       await sbFetch(env, "recently_screened_tickers", {
         method: "POST",
-        headers: { Prefer: "resolution=ignore-duplicates" },
-        body: JSON.stringify({ ticker: pick.ticker }),
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify({
+          ticker: pick.ticker,
+          disposition: `${lvl}_DECLINE`,
+          screened_by: String(screened_by),
+          screened_at: new Date().toISOString(),
+        }),
       }).catch(() => {});
     }
 
     return json({
       ok: true,
       pick: updated?.[0] || null,
-      points_awarded_now: pointsDelta,
+      ledger_tx: txType ? { tx_type: txType, points_delta: pointsDelta } : null,
     });
   } catch (err) {
     return json({ ok: false, error: err?.message || "HITM decision failed" }, 500);
   }
-}
+} 
