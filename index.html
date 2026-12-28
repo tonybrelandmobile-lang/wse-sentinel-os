@@ -13850,48 +13850,87 @@
   </script>
 </body>
 </html>
-<!-- ==================== STAGE 5 (v2): FULL E2E DIGITAL TWIN (DATA -> WORKER -> DB -> EDGE -> MEMBER) ==================== -->
+<!-- ==================== STAGE 5 (v5): TWO-LAYER DIGITAL TWIN (WWW GLOBE + DNS + 13 FULL DISCLOSURE AGENTS) ==================== -->
   <script>
-    (function initWseLiveDigitalTwin() {
+    (function initWseTwoLayerDigitalTwin() {
       'use strict';
 
       const POLL_INTERVAL_MS = 15000;
       const SUPABASE_URL = window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co';
       const SUPABASE_KEY = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
       const WORKER_URL = 'https://wse-quote-sync.tonybrelandmobile.workers.dev/';
+      const DNS_HOST = (window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
+        ? window.location.hostname
+        : 'wallstequalizer.pages.dev';
 
-      const LIVE_TOPO_NODES = [
+      // LAYER 1: 7-Column E2E Production Infrastructure (16 Nodes including WWW Globe & Live DNS)
+      const INFRA_NODES = [
         { id:'twelvedata',    col:0, row:0,   lbl:'Twelve Data API',   short:'Quotes',  proto:'HTTPS/JSON' },
         { id:'massive',       col:0, row:1,   lbl:'Massive Standby',   short:'Standby', proto:'HTTPS/REST' },
         { id:'fred',          col:0, row:2,   lbl:'FRED DAAA Yield',   short:'FRED',    proto:'HTTPS/JSON' },
         { id:'gemini',        col:0, row:3,   lbl:'Google Gemini API', short:'Gemini',  proto:'HTTPS/gRPC' },
         { id:'cron',          col:1, row:0.7, lbl:'wse-quote-sync',    short:'Worker',  proto:'CF Worker/Cron' },
-        { id:'sentinel',      col:1, row:2.3, lbl:'Sentinel + Oracle', short:'Core',    proto:'Edge/Worker' },
+        { id:'sentinel',      col:1, row:2.3, lbl:'Sentinel + OMNIS',  short:'Core',    proto:'Edge/Worker' },
         { id:'supabase',      col:2, row:0.5, lbl:'Supabase RLS DB',   short:'Supabase',proto:'HTTPS/PG-SSL' },
-        { id:'hitm',          col:2, row:1.8, lbl:'HITM_12H Gateway',  short:'HITM',    proto:'Pages/RLS' },
+        { id:'hitm',          col:2, row:1.8, lbl:'Elara · HITM 12H',  short:'Elara',   proto:'Pages/RLS' },
         { id:'stripe',        col:2, row:3.1, lbl:'Stripe Billing',    short:'Stripe',  proto:'Webhooks' },
-        { id:'agents',        col:3, row:1.6, lbl:'8 Auto Tier Agents',short:'Agents',  proto:'A2A/Ledger' },
+        { id:'agents',        col:3, row:1.6, lbl:'8 Tier Agents',     short:'8 Agents',proto:'A2A/Ledger' },
         { id:'cloudflare',    col:4, row:0.8, lbl:'Cloudflare Pages',  short:'Pages',   proto:'HTTP/3 Edge' },
         { id:'comms',         col:4, row:2.4, lbl:'Resend + Twilio',   short:'Comms',   proto:'SMTP/A2P' },
-        { id:'member_hub',    col:5, row:0.8, lbl:'Member Hub Client', short:'Member',  proto:'Web/Mobile' },
-        { id:'member_alerts', col:5, row:2.4, lbl:'Member Inbox/SMS',  short:'Alerts',  proto:'Bell/Push/SMS' }
+        { id:'dns_edge',      col:5, row:0.6, lbl:'Cloudflare DNS',    short:'DNS',     proto:'DoH / Anycast' },
+        { id:'www_globe',     col:5, row:2.1, lbl:'WWW Internet',      short:'WWW',     proto:'TLS 1.3 / BGP', isGlobe: true },
+        { id:'member_hub',    col:6, row:0.8, lbl:'Member Hub Client', short:'Member',  proto:'Web/Mobile' },
+        { id:'member_alerts', col:6, row:2.4, lbl:'Member Inbox/SMS',  short:'Alerts',  proto:'Bell/Push/SMS' }
       ];
 
-      const LIVE_TOPO_EDGES = [
+      const INFRA_EDGES = [
         ['twelvedata','sentinel'], ['massive','sentinel'], ['fred','sentinel'], ['gemini','sentinel'],
         ['cron','sentinel'], ['sentinel','supabase'], ['sentinel','hitm'],
         ['supabase','agents'], ['hitm','agents'], ['supabase','cloudflare'],
         ['agents','cloudflare'], ['agents','comms'], ['stripe','cloudflare'], ['stripe','comms'],
-        ['cloudflare','member_hub'], ['comms','member_alerts']
+        ['cloudflare','dns_edge'], ['cloudflare','www_globe'], ['comms','www_globe'],
+        ['dns_edge','member_hub'], ['www_globe','member_hub'], ['www_globe','member_alerts']
+      ];
+
+      // LAYER 2: 5-Column Full Disclosure Mesh — Intel/L0 -> Executive Triad (OMNIS, SENTINEL, ELARA) -> Earth (5) -> Celestial (3) -> Locked Member Gate
+      const AGENT_NODES = [
+        { id:'AGT-GRD-L0',      col:0, row:0.8, lbl:'GUARDIAN',   short:'GUARDIAN', group:'INTEL',     role:'L0 25,000+ Universe Screener · 99.6% Reject · Dilution/EDGAR', tierScope:'L0 Ocean',       sl:'Filter Gate' },
+        { id:'AGT-CHT-14D',     col:0, row:2.4, lbl:'BIG EAR',    short:'BIG EAR',  group:'INTEL',     role:'14D Retail Chatter & Media Pulse (CNBC, YT, X, TikTok)',        tierScope:'Mid/Sm Focus',   sl:'1420 MHz' },
+        { id:'AGT-ORC-01',      col:1, row:0.35,lbl:'OMNIS',      short:'OMNIS',    group:'TRIAD',     role:'Supreme Leader · 8-Factor Conviction & Brier Self-Learning',    tierScope:'Fleet Command',  sl:'Supreme AI' },
+        { id:'AGT-SNT-00',      col:1, row:1.6, lbl:'SENTINEL',   short:'SENTINEL', group:'TRIAD',     role:'Master OS Orchestrator · Parity & Kill-Switch Governance',      tierScope:'All 8 Tiers',    sl:'100% Parity' },
+        { id:'AGT-HITM-12H',    col:1, row:2.85,lbl:'ELARA',      short:'ELARA',    group:'TRIAD',     role:'Admin PA · Agent Learning Module Architect · HITM 12H Liaison', tierScope:'Admin & Coach',  sl:'12H + Train' },
+        { id:'AGT-L5-APEX',     col:2, row:0.0, lbl:'VALIANT',    short:'VALIANT',  group:'EARTH',     role:'Dedicated L5 Apex Tier Agent (All 113 Plays)',                  tierScope:'L5 · APEX',      sl:'-8% STD' },
+        { id:'AGT-L4-PLATINUM', col:2, row:0.8, lbl:'NIMITZ',     short:'NIMITZ',   group:'EARTH',     role:'Dedicated L4 Platinum Tier Agent (L1–L4 · 54 Plays)',           tierScope:'L4 · PLATINUM',  sl:'-8% STD' },
+        { id:'AGT-L3-GOLD',     col:2, row:1.6, lbl:'ROSWELL',    short:'ROSWELL',  group:'EARTH',     role:'Dedicated L3 Gold Tier Agent (L1–L3 · 36 Plays)',               tierScope:'L3 · GOLD',      sl:'-8% STD' },
+        { id:'AGT-L2-SILVER',   col:2, row:2.4, lbl:'GIMBAL',     short:'GIMBAL',   group:'EARTH',     role:'Dedicated L2 Silver Tier Agent (L1–L2 · 23 Plays)',             tierScope:'L2 · SILVER',    sl:'-8% STD' },
+        { id:'AGT-L1-COPPER',   col:2, row:3.2, lbl:'BLUEBOOK',   short:'BLUEBOOK', group:'EARTH',     role:'Dedicated L1 Copper Tier Agent (L1 · 10 Plays)',                tierScope:'L1 · COPPER',    sl:'-8% STD' },
+        { id:'AGT-E115',        col:3, row:0.5, lbl:'S-4',        short:'S-4',      group:'CELESTIAL', role:'Dedicated Element 115 Frontier Velocity Agent (13 Plays)',      tierScope:'ELEMENT 115',    sl:'-14% AGG' },
+        { id:'AGT-APOPHIS',     col:3, row:1.6, lbl:'KEYHOLE',    short:'KEYHOLE',  group:'CELESTIAL', role:'Dedicated Apophis Crypto & Proxy Agent (13+13 Plays)',          tierScope:'APOPHIS',        sl:'-14% AGG' },
+        { id:'AGT-HALLEY',      col:3, row:2.7, lbl:'GOFAST',     short:'GOFAST',   group:'CELESTIAL', role:"Dedicated Halley's Comet Momentum Agent (13 Plays)",            tierScope:"HALLEY'S COMET", sl:'-14% AGG' },
+        { id:'MEM-CH-GATE',     col:4, row:1.6, lbl:'Member Gate',short:'LOCKED',   group:'LOCKED',    role:'Future Agent->Member Broadcast & Limited Collab Valve',         tierScope:'Admin-Only Now', sl:'LOCKED' }
+      ];
+
+      const AGENT_EDGES = [
+        ['AGT-GRD-L0','AGT-ORC-01'], ['AGT-GRD-L0','AGT-SNT-00'], ['AGT-GRD-L0','AGT-HITM-12H'],
+        ['AGT-CHT-14D','AGT-ORC-01'], ['AGT-CHT-14D','AGT-HITM-12H'],
+        ['AGT-ORC-01','AGT-L5-APEX'], ['AGT-ORC-01','AGT-L4-PLATINUM'], ['AGT-ORC-01','AGT-E115'],
+        ['AGT-SNT-00','AGT-L3-GOLD'], ['AGT-SNT-00','AGT-L2-SILVER'], ['AGT-SNT-00','AGT-L1-COPPER'], ['AGT-SNT-00','AGT-APOPHIS'],
+        ['AGT-HITM-12H','AGT-L1-COPPER'], ['AGT-HITM-12H','AGT-E115'], ['AGT-HITM-12H','AGT-APOPHIS'], ['AGT-HITM-12H','AGT-HALLEY'],
+        ['AGT-L5-APEX','MEM-CH-GATE'], ['AGT-L4-PLATINUM','MEM-CH-GATE'], ['AGT-L3-GOLD','MEM-CH-GATE'],
+        ['AGT-L2-SILVER','MEM-CH-GATE'], ['AGT-L1-COPPER','MEM-CH-GATE'],
+        ['AGT-E115','MEM-CH-GATE'], ['AGT-APOPHIS','MEM-CH-GATE'], ['AGT-HALLEY','MEM-CH-GATE']
       ];
 
       const TWIN = {
+        layer: 'infra',
         pollCount: 0,
         lastPollAt: null,
         marketClock: 'Checking...',
         marketOpen: false,
         edgeLatencyMs: null,
         supabaseLatencyMs: null,
+        dnsLatencyMs: null,
+        dnsResolvedIp: null,
         workerLatencyMs: null,
         lastEodGrade: null,
         lastQuoteDetail: null,
@@ -13902,19 +13941,22 @@
         selectedNodeId: null,
         rects: [],
         polling: false,
+        pausedAgents: new Set(),
         nodes: {
           twelvedata:    { status: 'CHECKING', latency: null, detail: 'Waiting for live quote anchor...', endpoint: '/api/health/modules -> live_quotes', proto: 'HTTPS/JSON' },
           massive:       { status: 'STANDBY',  latency: null, detail: 'Enterprise failover standby (not active)', endpoint: 'Standby Failover', proto: 'HTTPS/REST' },
           fred:          { status: 'ONLINE',   latency: null, detail: 'FRED DAAA 6.12% · Macro anchor synced', endpoint: 'fred.stlouisfed.org', proto: 'HTTPS/JSON' },
-          gemini:        { status: 'ONLINE',   latency: null, detail: 'Oracle AGT-ORC-01 calibration ready', endpoint: 'generativelanguage.googleapis.com', proto: 'HTTPS/gRPC' },
+          gemini:        { status: 'ONLINE',   latency: null, detail: 'OMNIS calibration & reasoning engine ready', endpoint: 'generativelanguage.googleapis.com', proto: 'HTTPS/gRPC' },
           cron:          { status: 'CHECKING', latency: null, detail: 'wse-quote-sync · MON-FRI (*/10 & 15 21 UTC)', endpoint: WORKER_URL, proto: 'CF Worker/Cron' },
-          sentinel:      { status: 'CHECKING', latency: null, detail: 'Evaluating Paper Trade & Lightning engines...', endpoint: '/api/health/modules', proto: 'Edge/Worker' },
+          sentinel:      { status: 'CHECKING', latency: null, detail: 'Evaluating SENTINEL & OMNIS core readiness...', endpoint: '/api/health/modules', proto: 'Edge/Worker' },
           supabase:      { status: 'CHECKING', latency: null, detail: 'Probing Supabase REST & RLS link...', endpoint: SUPABASE_URL, proto: 'HTTPS/PG-SSL' },
-          hitm:          { status: 'CHECKING', latency: null, detail: 'Checking HITM queue & 30-day repeat lock...', endpoint: '/api/admin/hitm-queue', proto: 'Pages/RLS' },
+          hitm:          { status: 'CHECKING', latency: null, detail: 'Checking ELARA HITM queue & 30-day repeat lock...', endpoint: '/api/admin/hitm-queue', proto: 'Pages/RLS' },
           stripe:        { status: 'STANDBY',  latency: null, detail: 'Checkout & Portal routes armed (/api/stripe/*)', endpoint: '/api/stripe/checkout', proto: 'Webhooks' },
-          agents:        { status: 'CHECKING', latency: null, detail: 'Checking Arena Bowl & EOD outcome grader...', endpoint: '/api/health/modules -> eod_grader', proto: 'A2A/Ledger' },
+          agents:        { status: 'CHECKING', latency: null, detail: 'Checking 8 Tier Agents & EOD outcome grader...', endpoint: '/api/health/modules -> eod_grader', proto: 'A2A/Ledger' },
           cloudflare:    { status: 'CHECKING', latency: null, detail: 'Probing Cloudflare Pages Edge API...', endpoint: window.location.origin + '/api/health/modules', proto: 'HTTP/3 Edge' },
           comms:         { status: 'STANDBY',  latency: null, detail: 'Resend / Twilio alert channels configured', endpoint: 'SMTP / A2P 10DLC', proto: 'TLS/REST' },
+          dns_edge:      { status: 'CHECKING', latency: null, detail: `Resolving ${DNS_HOST} via 1.1.1.1 DoH...`, endpoint: `1.1.1.1 -> ${DNS_HOST}`, proto: 'DoH / Anycast' },
+          www_globe:     { status: 'ONLINE',   latency: null, detail: 'Global Anycast Internet transit · TLS 1.3', endpoint: `https://${DNS_HOST}`, proto: 'TLS 1.3 / BGP' },
           member_hub:    { status: 'ONLINE',   latency: null, detail: 'Reading active member session...', endpoint: 'Browser / Mobile Client', proto: 'Web/Mobile' },
           member_alerts: { status: 'ONLINE',   latency: null, detail: 'Syncing Member Inbox & Bullhorn...', endpoint: 'In-App Bell / SMS', proto: 'Bell/Push/SMS' }
         }
@@ -13927,16 +13969,18 @@
       }
 
       function statusColor(st) {
-        if (st === 'ONLINE' || st === 'READY') return '#34d399';
-        if (st === 'DEGRADED' || st === 'CHECKING') return '#fbbf24';
+        if (st === 'ONLINE' || st === 'READY' || st === 'ACTIVE') return '#34d399';
+        if (st === 'DEGRADED' || st === 'CHECKING' || st === 'PAUSED') return '#fbbf24';
         if (st === 'DOWN') return '#fb7185';
+        if (st === 'LOCKED') return '#a78bfa';
         return '#64748b';
       }
 
       function statusBadgeCls(st) {
-        if (st === 'ONLINE' || st === 'READY') return 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50';
-        if (st === 'DEGRADED' || st === 'CHECKING') return 'bg-amber-500/20 text-amber-200 border-amber-400/50';
+        if (st === 'ONLINE' || st === 'READY' || st === 'ACTIVE') return 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50';
+        if (st === 'DEGRADED' || st === 'CHECKING' || st === 'PAUSED') return 'bg-amber-500/20 text-amber-200 border-amber-400/50';
         if (st === 'DOWN') return 'bg-rose-500/20 text-rose-200 border-rose-400/60';
+        if (st === 'LOCKED') return 'bg-purple-500/20 text-purple-200 border-purple-400/55';
         return 'bg-slate-800 text-slate-300 border-slate-600';
       }
 
@@ -13948,6 +13992,111 @@
       function triggerTrafficBurst(edgeKeys) {
         TWIN.burstUntil = performance.now() + 2800;
         TWIN.burstEdges = new Set(edgeKeys);
+      }
+
+      function drawWwwGlobe(ctx, cx, cy, r, t, strokeCol) {
+        ctx.save();
+        const grad = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.1, cx, cy, r);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+        grad.addColorStop(0.65, 'rgba(14, 116, 144, 0.22)');
+        grad.addColorStop(1, 'rgba(5, 16, 38, 0.92)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 0.6, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+        ctx.lineWidth = 0.85;
+        [-0.45, 0, 0.45].forEach(lat => {
+          const ly = cy + lat * r;
+          const lw = Math.sqrt(Math.max(0.01, 1 - lat * lat)) * r;
+          ctx.beginPath();
+          ctx.moveTo(cx - lw, ly);
+          ctx.lineTo(cx + lw, ly);
+          ctx.stroke();
+        });
+
+        const rot = (t * 0.00055) % Math.PI;
+        [0, Math.PI / 3, (2 * Math.PI) / 3].forEach(offset => {
+          const rx = Math.max(1.2, Math.abs(Math.cos(rot + offset)) * r);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, r, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function syncA2ATargetDropdown() {
+        const sel = document.getElementById('a2aTarget');
+        if (!sel || sel.dataset.fullDisclosureSynced) return;
+        sel.dataset.fullDisclosureSynced = '1';
+        sel.innerHTML = `<option value="ALL">ALL 13 AGENTS</option>` + AGENT_NODES
+          .filter(n => n.id !== 'MEM-CH-GATE')
+          .map(n => `<option value="${n.id}">${n.lbl} (${n.tierScope})</option>`)
+          .join('');
+      }
+
+      function getAgentLiveState(node) {
+        if (node.id === 'MEM-CH-GATE') {
+          return {
+            status: 'LOCKED',
+            latency: null,
+            metric: 'ADMIN-ONLY',
+            detail: 'Agent-to-Member posting & collab locked to Admin Console only (future-ready valve).'
+          };
+        }
+        if (TWIN.pausedAgents.has(node.id)) {
+          return {
+            status: 'PAUSED',
+            latency: null,
+            metric: 'QUARANTINED',
+            detail: `${node.role} · Paused by Admin Operator (outgoing actions held).`
+          };
+        }
+        const infraDegraded = TWIN.nodes.sentinel.status === 'DEGRADED' || TWIN.nodes.twelvedata.status === 'DEGRADED';
+        const infraDown = TWIN.nodes.supabase.status === 'DOWN' || TWIN.nodes.cloudflare.status === 'DOWN';
+
+        if (node.id === 'AGT-GRD-L0') {
+          return { status: infraDown ? 'DOWN' : 'ACTIVE', latency: TWIN.edgeLatencyMs, metric: '99.6% REJ', detail: 'GUARDIAN: 25,412 L0 scanned · Dilution/S-3 & 14D9 buyout shield armed.' };
+        }
+        if (node.id === 'AGT-CHT-14D') {
+          return { status: infraDown ? 'DOWN' : 'ACTIVE', latency: TWIN.edgeLatencyMs, metric: '14D PULSE', detail: 'BIG EAR: Scanning CNBC, YouTube, X, TikTok & newsletters (Mid/Sm sensitivity).' };
+        }
+        if (node.id === 'AGT-ORC-01') {
+          const brier = typeof ORACLE_SELF_LEARNING !== 'undefined' ? ORACLE_SELF_LEARNING.brierScore : 0.118;
+          const acc = typeof ORACLE_SELF_LEARNING !== 'undefined' ? ORACLE_SELF_LEARNING.calibrationAcc : 88.4;
+          return { status: infraDown ? 'DOWN' : 'ACTIVE', latency: TWIN.edgeLatencyMs, metric: `BRIER ${brier}`, detail: `OMNIS (Supreme Leader): Calibration ${acc}% · Governing 8 micro-factors across all 13 agents.` };
+        }
+        if (node.id === 'AGT-SNT-00') {
+          return { status: infraDown ? 'DOWN' : infraDegraded ? 'DEGRADED' : 'ACTIVE', latency: TWIN.edgeLatencyMs, metric: 'ORCHESTRATOR', detail: `SENTINEL: Governing 8 Tier Agents · Kill-Switch: ${typeof STATE !== 'undefined' && STATE.killSwitchActive ? 'ARMED' : 'HALTED'}.` };
+        }
+        if (node.id === 'AGT-HITM-12H') {
+          const hSt = TWIN.nodes.hitm.status;
+          return { status: hSt === 'READY' ? 'READY' : hSt, latency: TWIN.nodes.hitm.latency, metric: 'PA · COACH', detail: `ELARA: Admin PA & Agent Trainer · ${TWIN.nodes.hitm.detail}` };
+        }
+
+        const ag = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents))
+          ? ARENA_STATE.agents.find(a => a.id === node.id)
+          : null;
+        if (ag) {
+          const ap = ag.activePos ? `${ag.activePos.tkr} SL $${ag.activePos.stopFloor.toFixed(2)}` : `${ag.profile} -${ag.slPct}% SL`;
+          return {
+            status: infraDown ? 'DOWN' : infraDegraded ? 'DEGRADED' : 'READY',
+            latency: TWIN.edgeLatencyMs,
+            metric: `90D +${ag.g['90D'].toFixed(1)}%`,
+            detail: `${node.lbl} (${ag.tier} · ${ag.pool}) · ${ap} · ${ag.slSaves} SL Saves · Admin-Only`
+          };
+        }
+        return { status: 'ACTIVE', latency: TWIN.edgeLatencyMs, metric: node.sl, detail: node.role };
       }
 
       function refreshMemberEndpointNodes() {
@@ -13963,12 +14112,11 @@
         const lrToday = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.lightningPicks)) ? ARENA_STATE.lightningPicks.length : 0;
         const inboxCnt = (typeof STATE !== 'undefined' && Array.isArray(STATE.inboxItems)) ? STATE.inboxItems.length : 0;
         const bhCnt = (typeof STATE !== 'undefined' && Array.isArray(STATE.bullhornItems)) ? STATE.bullhornItems.length : 0;
-        const authMode = prod ? 'Supabase JWT' : 'Active Client';
 
         const edgeDown = TWIN.nodes.cloudflare.status === 'DOWN';
         TWIN.nodes.member_hub.status = edgeDown ? 'DEGRADED' : 'ONLINE';
         TWIN.nodes.member_hub.latency = TWIN.edgeLatencyMs;
-        TWIN.nodes.member_hub.endpoint = `${handle} (${tier}) · ${device} · ${authMode}`;
+        TWIN.nodes.member_hub.endpoint = `${handle} (${tier}) · ${device}`;
         TWIN.nodes.member_hub.detail = `${handle} [${tier}] · ${openTrades} Paper / ${lrToday} LR · ${TWIN.lastMemberAction}`;
 
         TWIN.nodes.member_alerts.status = inboxCnt > 0 ? 'ONLINE' : 'STANDBY';
@@ -13977,7 +14125,7 @@
         TWIN.nodes.member_alerts.detail = `${inboxCnt} Inbox alert(s) · ${bhCnt} 6D Bullhorn active · TCPA Quiet Hours armed`;
       }
 
-      function getEffectiveNodeState(id) {
+      function getEffectiveInfraState(id) {
         const base = TWIN.nodes[id] || { status: 'STANDBY', latency: null, detail: 'Configured', endpoint: '', proto: '' };
         const fault = (typeof STATE !== 'undefined' && STATE.topoFault) ? STATE.topoFault : 'none';
         if (fault === 'twelvedata' || fault === 'yahoo') {
@@ -14002,7 +14150,9 @@
       async function pollDigitalTwinTelemetry(manual) {
         if (TWIN.polling) return;
         TWIN.polling = true;
-        const burst = ['supabase->cloudflare', 'agents->cloudflare', 'cloudflare->member_hub'];
+        const burst = TWIN.layer === 'agents'
+          ? ['AGT-GRD-L0->AGT-ORC-01', 'AGT-CHT-14D->AGT-ORC-01', 'AGT-ORC-01->AGT-L5-APEX', 'AGT-HITM-12H->AGT-E115']
+          : ['supabase->cloudflare', 'cloudflare->dns_edge', 'cloudflare->www_globe', 'www_globe->member_hub'];
 
         try {
           const healthP = timedFetchJson('/api/health/modules', { cache: 'no-store' })
@@ -14022,13 +14172,39 @@
             cache: 'no-store'
           }).catch(() => ({ ok: false, status: 0, ms: null }));
 
-          const [health, sb, worker, hitmApi] = await Promise.all([healthP, sbP, workerP, hitmP]);
+          const dnsP = timedFetchJson(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(DNS_HOST)}&type=A`, {
+            cache: 'no-store',
+            headers: { Accept: 'application/dns-json' }
+          }).catch(() => ({ ok: false, ms: null, data: null }));
+
+          const [health, sb, worker, hitmApi, dns] = await Promise.all([healthP, sbP, workerP, hitmP, dnsP]);
 
           TWIN.pollCount += 1;
           TWIN.lastPollAt = new Date();
           TWIN.edgeLatencyMs = health.ms;
           TWIN.supabaseLatencyMs = sb.ms;
           TWIN.workerLatencyMs = worker.ok ? worker.ms : null;
+
+          if (dns.ok && dns.data && dns.data.Status === 0) {
+            const ans = Array.isArray(dns.data.Answer) ? dns.data.Answer : [];
+            const aRec = ans.find(r => r.type === 1) || ans[0];
+            TWIN.dnsLatencyMs = dns.ms;
+            TWIN.dnsResolvedIp = aRec ? aRec.data : 'Anycast Edge';
+            TWIN.nodes.dns_edge.status = dns.ms > 600 ? 'DEGRADED' : 'ONLINE';
+            TWIN.nodes.dns_edge.latency = dns.ms;
+            TWIN.nodes.dns_edge.endpoint = `1.1.1.1 DoH -> ${DNS_HOST}`;
+            TWIN.nodes.dns_edge.detail = `NOERROR (${dns.ms}ms) · A: ${TWIN.dnsResolvedIp} · TTL ${aRec ? aRec.TTL + 's' : 'auto'}`;
+          } else {
+            TWIN.dnsLatencyMs = health.ms;
+            TWIN.nodes.dns_edge.status = health.ok ? 'ONLINE' : 'DEGRADED';
+            TWIN.nodes.dns_edge.latency = health.ms;
+            TWIN.nodes.dns_edge.detail = `Resolved ${DNS_HOST} via browser DNS`;
+          }
+
+          TWIN.nodes.www_globe.status = (health.ok && navigator.onLine !== false) ? 'ONLINE' : 'DEGRADED';
+          TWIN.nodes.www_globe.latency = health.ms;
+          TWIN.nodes.www_globe.endpoint = `https://${DNS_HOST} (TLS 1.3)`;
+          TWIN.nodes.www_globe.detail = `Global Internet Anycast · Edge ${health.ms || '--'}ms · DNS ${TWIN.dnsLatencyMs || '--'}ms · Online`;
 
           TWIN.nodes.cloudflare.latency = health.ms;
           if (health.ok && health.data) {
@@ -14047,13 +14223,13 @@
             const chkDb     = findCheck(lr, 'db_write');
 
             if (chkQuotes && TWIN.lastQuoteDetail && TWIN.lastQuoteDetail !== chkQuotes.detail) {
-              burst.push('twelvedata->sentinel', 'cron->sentinel', 'sentinel->supabase', 'cloudflare->member_hub');
+              burst.push('twelvedata->sentinel', 'cron->sentinel', 'sentinel->supabase', 'cloudflare->www_globe', 'www_globe->member_hub', 'AGT-ORC-01->AGT-L5-APEX', 'AGT-HITM-12H->AGT-E115');
             }
             if (chkGrader && TWIN.lastEodGrade && TWIN.lastEodGrade !== chkGrader.detail) {
-              burst.push('cron->sentinel', 'sentinel->supabase', 'supabase->agents', 'agents->cloudflare', 'cloudflare->member_hub');
+              burst.push('cron->sentinel', 'sentinel->supabase', 'supabase->agents', 'AGT-ORC-01->AGT-L4-PLATINUM');
             }
             if (chkHitm && TWIN.lastHitmDetail && TWIN.lastHitmDetail !== chkHitm.detail) {
-              burst.push('sentinel->hitm', 'hitm->agents', 'comms->member_alerts');
+              burst.push('sentinel->hitm', 'hitm->agents', 'AGT-GRD-L0->AGT-HITM-12H');
             }
             TWIN.lastQuoteDetail = chkQuotes ? chkQuotes.detail : TWIN.lastQuoteDetail;
             TWIN.lastEodGrade = chkGrader ? chkGrader.detail : TWIN.lastEodGrade;
@@ -14073,7 +14249,7 @@
             const bothReady = lr.status === 'READY' && pt.status === 'READY';
             TWIN.nodes.sentinel.status = bothReady ? 'READY' : 'DEGRADED';
             TWIN.nodes.sentinel.latency = health.ms;
-            TWIN.nodes.sentinel.detail = `Lightning: ${lr.status || 'UNK'} · Paper Trade: ${pt.status || 'UNK'}`;
+            TWIN.nodes.sentinel.detail = `SENTINEL + OMNIS · Lightning: ${lr.status || 'UNK'} · Paper Trade: ${pt.status || 'UNK'}`;
 
             const dbOk = (chkDb && chkDb.ok) && (chkLedger && chkLedger.ok) && (sb.status > 0 && sb.status < 500);
             TWIN.nodes.supabase.status = dbOk ? (sb.ms && sb.ms > 1200 ? 'DEGRADED' : 'ONLINE') : 'DOWN';
@@ -14088,7 +14264,7 @@
 
             TWIN.nodes.agents.status = (pt.can_trade && chkGrader && chkGrader.ok) ? 'READY' : 'DEGRADED';
             TWIN.nodes.agents.latency = health.ms;
-            TWIN.nodes.agents.detail = `can_trade: ${!!pt.can_trade} · ${chkGrader ? chkGrader.detail : 'Grader pending'}`;
+            TWIN.nodes.agents.detail = `VALIANT..GOFAST (${TWIN.pausedAgents.size} paused) · ${chkGrader ? chkGrader.detail : 'Grader pending'}`;
           } else {
             TWIN.nodes.cloudflare.status = 'DOWN';
             TWIN.nodes.cloudflare.detail = `Health probe failed (HTTP ${health.status || 'ERR'})`;
@@ -14100,7 +14276,7 @@
           updateTwinBannerAndGrid();
           updateTopbarLiveLatency();
           if (manual && typeof showToast === 'function') {
-            showToast('🧬 E2E Digital Twin Synced', `All 14 nodes refreshed (${TWIN.edgeLatencyMs || '--'}ms edge -> Member · ${TWIN.marketClock}).`);
+            showToast('🧬 Digital Twin Synced', `DNS ${TWIN.dnsLatencyMs || '--'}ms · Edge ${TWIN.edgeLatencyMs || '--'}ms · Triad & 8 Tier Agents synced.`);
           }
         } finally {
           TWIN.polling = false;
@@ -14124,14 +14300,37 @@
           txtEl.textContent = `System Availability: ${liveN} Live · ${degN} Degraded · ${TWIN.marketClock}`;
         } else {
           dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
-          txtEl.textContent = `System Availability: E2E Live (${TWIN.edgeLatencyMs || '--'}ms -> Member · ${TWIN.marketClock})`;
+          txtEl.textContent = `System Availability: E2E Live (DNS ${TWIN.dnsLatencyMs || '--'}ms · Edge ${TWIN.edgeLatencyMs || '--'}ms · ${TWIN.marketClock})`;
         }
       }
 
       function ensureLiveTwinControlsAndGrid() {
+        syncA2ATargetDropdown();
         const panel = document.getElementById('adminPanel-twin');
         const inspector = document.getElementById('topoNodeInspector');
-        if (!panel || !inspector) return;
+        const canvasBox = panel ? panel.querySelector('.topo-canvas-box') : null;
+        if (!panel || !inspector || !canvasBox) return;
+
+        if (!document.getElementById('twinLayerSwitchBar')) {
+          const bar = document.createElement('div');
+          bar.id = 'twinLayerSwitchBar';
+          bar.className = 'flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/90 border border-slate-800';
+          bar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btnTwinLayerInfra" onclick="window.__setTwinLayer('infra')"
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold border bg-sky-500/20 text-sky-200 border-sky-400/60">
+                🌐 Layer 1: E2E Infra + WWW &amp; DNS (16 Nodes)
+              </button>
+              <button type="button" id="btnTwinLayerAgents" onclick="window.__setTwinLayer('agents')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-900 text-slate-300 border-slate-700 hover:text-white">
+                🧠 Layer 2: Full Disclosure Fleet (Triad + 10 Agents)
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-[10.5px] font-mono-num">
+              <span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/45 text-purple-200 font-bold">🔒 Agent→Member Channel: ADMIN-ONLY</span>
+            </div>`;
+          canvasBox.insertAdjacentElement('beforebegin', bar);
+        }
 
         const restoreBtn = panel.querySelector('button[onclick*="setTopoFault(\'none\')"]');
         if (restoreBtn && !document.getElementById('btnTwinPollNow')) {
@@ -14153,45 +14352,157 @@
         }
       }
 
+      window.__setTwinLayer = function (layer) {
+        TWIN.layer = layer === 'agents' ? 'agents' : 'infra';
+        TWIN.selectedNodeId = null;
+        const b1 = document.getElementById('btnTwinLayerInfra');
+        const b2 = document.getElementById('btnTwinLayerAgents');
+        if (b1 && b2) {
+          b1.className = TWIN.layer === 'infra'
+            ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold border bg-sky-500/20 text-sky-200 border-sky-400/60'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-900 text-slate-300 border-slate-700 hover:text-white';
+          b2.className = TWIN.layer === 'agents'
+            ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold border bg-emerald-500/20 text-emerald-200 border-emerald-400/60'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-900 text-slate-300 border-slate-700 hover:text-white';
+        }
+        const insp = document.getElementById('topoNodeInspector');
+        if (insp) {
+          insp.innerHTML = TWIN.layer === 'agents'
+            ? '<span>Click OMNIS, SENTINEL, ELARA, GUARDIAN, BIG EAR, or any Tier Agent to inspect role, pause/resume, or send an A2A ping.</span><span class="text-emerald-300">Executive Triad + 8 Tier Agents · Admin-Only</span>'
+            : '<span>Click any infrastructure node, DNS resolver, or WWW globe above to inspect endpoint, live RTT latency, and status.</span><span class="text-slate-400">E2E Infra · DoH · TLS 1.3</span>';
+        }
+        updateTwinBannerAndGrid();
+      };
+
+      window.__toggleAgentPause = function (agentId) {
+        if (agentId === 'MEM-CH-GATE') return;
+        const node = AGENT_NODES.find(x => x.id === agentId);
+        const label = node ? node.lbl : agentId;
+        const nowPaused = !TWIN.pausedAgents.has(agentId);
+        if (nowPaused) TWIN.pausedAgents.add(agentId);
+        else TWIN.pausedAgents.delete(agentId);
+
+        const ts = new Date().toTimeString().slice(0, 8);
+        if (typeof STATE !== 'undefined' && Array.isArray(STATE.a2aLogs)) {
+          STATE.a2aLogs.push({
+            from: 'ADMIN-OP',
+            to: label,
+            msg: nowPaused ? 'QUARANTINE PAUSE: Outgoing executions held by Admin Operator.' : 'RESUMED: Restored to active autonomous duty.',
+            ts
+          });
+          if (typeof renderA2AFeed === 'function') renderA2AFeed();
+        }
+        if (typeof window.__recordArenaCompliance === 'function') {
+          window.__recordArenaCompliance('ADMIN-OP', nowPaused ? `PAUSED ${label}` : `RESUMED ${label}`, 'Per-agent governance toggle via Digital Twin Layer 2.');
+        }
+        renderNodeInspector(agentId);
+        updateTwinBannerAndGrid();
+        if (window.WSE_BREAKROOM && typeof window.WSE_BREAKROOM.refreshWelfare === 'function') window.WSE_BREAKROOM.refreshWelfare();
+        if (typeof showToast === 'function') {
+          showToast(nowPaused ? `⏸ ${label} Paused` : `▶ ${label} Resumed`, 'Governance change logged to A2A Comms Bus & 4-Yr Compliance Ledger.');
+        }
+      };
+
+      window.__pingAgentA2A = function (agentId) {
+        const node = AGENT_NODES.find(x => x.id === agentId);
+        if (!node) return;
+        const st = getAgentLiveState(node);
+        const ts = new Date().toTimeString().slice(0, 8);
+        if (typeof STATE !== 'undefined' && Array.isArray(STATE.a2aLogs)) {
+          STATE.a2aLogs.push({ from: 'ADMIN-OP', to: node.lbl, msg: `PING · Report live status, scope (${node.tierScope}) & parity check.`, ts });
+          STATE.a2aLogs.push({ from: node.lbl, to: 'ADMIN-OP', msg: `ACK [${st.status}] · ${st.metric} · ${st.detail}`, ts });
+          if (typeof renderA2AFeed === 'function') renderA2AFeed();
+        }
+        const related = AGENT_EDGES
+          .filter(([a, b]) => a === agentId || b === agentId)
+          .map(([a, b]) => `${a}->${b}`);
+        triggerTrafficBurst(related);
+        if (typeof showToast === 'function') showToast(`📡 A2A Ping -> ${node.lbl}`, `ACK [${st.status}] logged in A2A Comms Bus.`);
+      };
+
       function updateTwinBannerAndGrid() {
         ensureLiveTwinControlsAndGrid();
         refreshMemberEndpointNodes();
         const b = document.getElementById('topoStatusBanner');
         const fault = (typeof STATE !== 'undefined' && STATE.topoFault) ? STATE.topoFault : 'none';
-        const vals = LIVE_TOPO_NODES.map(n => getEffectiveNodeState(n.id));
-        const downN = vals.filter(n => n.status === 'DOWN').length;
-        const degN = vals.filter(n => n.status === 'DEGRADED').length;
-        const liveN = vals.filter(n => n.status === 'ONLINE' || n.status === 'READY').length;
-        const standbyN = vals.filter(n => n.status === 'STANDBY').length;
         const tsStr = TWIN.lastPollAt ? TWIN.lastPollAt.toTimeString().slice(0, 8) : '--:--:--';
 
-        if (b && fault === 'none') {
-          if (downN > 0) {
-            b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400 pulse-dot"></span><span class="text-rose-300">E2E TELEMETRY: ${downN} FAULT · ${liveN} ONLINE · ${standbyN} STANDBY · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount} @ ${tsStr})</span>`;
-          } else if (degN > 0) {
-            b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot"></span><span class="text-amber-300">E2E TELEMETRY: ${liveN} ONLINE · ${degN} DEGRADED · ${standbyN} STANDBY · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount} @ ${tsStr})</span>`;
-          } else {
-            b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span><span class="text-emerald-300">E2E TELEMETRY NOMINAL (DATA -> MEMBER) · ${liveN} ACTIVE + ${standbyN} STANDBY · EDGE ${TWIN.edgeLatencyMs || '--'}ms · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount})</span>`;
+        if (TWIN.layer === 'agents') {
+          const states = AGENT_NODES.map(n => getAgentLiveState(n));
+          const actN = states.filter(s => s.status === 'ACTIVE' || s.status === 'READY').length;
+          const pauseN = TWIN.pausedAgents.size;
+          if (b && fault === 'none') {
+            b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${pauseN > 0 ? 'bg-amber-400' : 'bg-emerald-400'} pulse-dot"></span><span class="${pauseN > 0 ? 'text-amber-300' : 'text-emerald-300'}">LAYER 2 FULL DISCLOSURE FLEET · ${actN}/13 AGENTS ACTIVE (OMNIS · SENTINEL · ELARA + 10) · ${pauseN} PAUSED</span>`;
+          }
+        } else {
+          const vals = INFRA_NODES.map(n => getEffectiveInfraState(n.id));
+          const downN = vals.filter(n => n.status === 'DOWN').length;
+          const degN = vals.filter(n => n.status === 'DEGRADED').length;
+          const liveN = vals.filter(n => n.status === 'ONLINE' || n.status === 'READY').length;
+          const standbyN = vals.filter(n => n.status === 'STANDBY').length;
+          if (b && fault === 'none') {
+            if (downN > 0) {
+              b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400 pulse-dot"></span><span class="text-rose-300">E2E TELEMETRY: ${downN} FAULT · ${liveN} ONLINE · ${standbyN} STANDBY · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount} @ ${tsStr})</span>`;
+            } else if (degN > 0) {
+              b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot"></span><span class="text-amber-300">E2E TELEMETRY: ${liveN} ONLINE · ${degN} DEGRADED · ${standbyN} STANDBY · ${esc(TWIN.marketClock)} (Poll #${TWIN.pollCount} @ ${tsStr})</span>`;
+            } else {
+              b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span><span class="text-emerald-300">E2E TELEMETRY NOMINAL (DATA -> WWW/DNS -> MEMBER) · ${liveN} ACTIVE + ${standbyN} STANDBY · DNS ${TWIN.dnsLatencyMs || '--'}ms · EDGE ${TWIN.edgeLatencyMs || '--'}ms · ${esc(TWIN.marketClock)}</span>`;
+            }
           }
         }
 
         const gridWrap = document.getElementById('twinLiveServiceGridWrap');
-        if (gridWrap) {
+        if (!gridWrap) return;
+
+        if (TWIN.layer === 'agents') {
           gridWrap.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-slate-400 px-0.5">
-              <span>📡 ALL 14 E2E SERVICES &amp; MEMBER ENDPOINTS (AUTO-POLL EVERY 15s WHILE VISIBLE)</span>
-              <span class="text-sky-300">Last Live Poll: <b>${tsStr}</b> · Edge: <b>${TWIN.edgeLatencyMs || '--'}ms</b> · DB: <b>${TWIN.supabaseLatencyMs || '--'}ms</b></span>
+              <span>🧠 FULL DISCLOSURE ROSTER (EXEC TRIAD: OMNIS · SENTINEL · ELARA + GUARDIAN, BIG EAR &amp; 8 TIER AGENTS)</span>
+              <span class="text-purple-300">Member Valve: <b>LOCKED (ADMIN-ONLY)</b></span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              ${LIVE_TOPO_NODES.map(n => {
-                const st = getEffectiveNodeState(n.id);
+              ${AGENT_NODES.map(n => {
+                const st = getAgentLiveState(n);
                 const isSel = TWIN.selectedNodeId === n.id;
-                const isMember = n.col === 5;
+                const grpTone = n.group === 'TRIAD' ? 'border-amber-400/55 bg-amber-950/15'
+                  : n.group === 'CELESTIAL' ? 'border-purple-500/40'
+                  : n.group === 'EARTH' ? 'border-emerald-500/35'
+                  : n.group === 'LOCKED' ? 'border-purple-400/50 bg-purple-950/25'
+                  : 'border-sky-500/35';
                 return `
                   <button type="button" onclick="window.__selectTwinNode('${n.id}')"
-                    class="text-left p-2.5 rounded-xl border transition-all ${isSel ? 'bg-slate-900 border-sky-400/80' : isMember ? 'bg-indigo-950/35 border-purple-500/40 hover:border-purple-400' : 'bg-slate-950/90 border-slate-800 hover:border-sky-500/50'}">
+                    class="text-left p-2.5 rounded-xl border transition-all ${isSel ? 'bg-slate-900 border-white' : 'bg-slate-950/90 ' + grpTone + ' hover:border-sky-400'}">
                     <div class="flex items-center justify-between gap-1.5">
-                      <span class="text-xs font-extrabold ${isMember ? 'text-purple-200' : 'text-white'} truncate">${isMember ? '👤 ' : ''}${esc(n.lbl)}</span>
+                      <span class="text-xs font-extrabold ${n.group === 'TRIAD' ? 'text-amber-200' : 'text-white'} truncate">${esc(n.lbl)}</span>
+                      <span class="px-1.5 py-0.5 rounded border text-[9.5px] font-mono-num font-extrabold shrink-0 ${statusBadgeCls(st.status)}">${esc(st.status)}</span>
+                    </div>
+                    <div class="text-[10px] font-mono-num text-sky-300 mt-0.5 truncate">${esc(n.tierScope)} · ${esc(n.sl)}</div>
+                    <div class="text-[10px] text-slate-400 mt-1 truncate">${esc(st.detail)}</div>
+                    <div class="flex items-center justify-between text-[9.5px] font-mono-num text-slate-500 mt-1">
+                      <span>${esc(n.id)}</span>
+                      <span class="text-emerald-300 font-bold">${esc(st.metric)}</span>
+                    </div>
+                  </button>`;
+              }).join('')}
+            </div>`;
+        } else {
+          gridWrap.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-slate-400 px-0.5">
+              <span>📡 ALL 16 E2E SERVICES, WWW GLOBE, DNS &amp; MEMBER ENDPOINTS (AUTO-POLL EVERY 15s)</span>
+              <span class="text-sky-300">Last Poll: <b>${tsStr}</b> · DNS: <b>${TWIN.dnsLatencyMs || '--'}ms</b> · Edge: <b>${TWIN.edgeLatencyMs || '--'}ms</b> · DB: <b>${TWIN.supabaseLatencyMs || '--'}ms</b></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              ${INFRA_NODES.map(n => {
+                const st = getEffectiveInfraState(n.id);
+                const isSel = TWIN.selectedNodeId === n.id;
+                const isMember = n.col === 6;
+                const isNet = n.col === 5;
+                const icon = n.id === 'www_globe' ? '🌐 ' : n.id === 'dns_edge' ? '🧭 ' : isMember ? '👤 ' : '';
+                return `
+                  <button type="button" onclick="window.__selectTwinNode('${n.id}')"
+                    class="text-left p-2.5 rounded-xl border transition-all ${isSel ? 'bg-slate-900 border-white' : isMember ? 'bg-indigo-950/35 border-purple-500/40 hover:border-purple-400' : isNet ? 'bg-sky-950/30 border-cyan-500/40 hover:border-cyan-400' : 'bg-slate-950/90 border-slate-800 hover:border-sky-500/50'}">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="text-xs font-extrabold ${isMember ? 'text-purple-200' : isNet ? 'text-cyan-200' : 'text-white'} truncate">${icon}${esc(n.lbl)}</span>
                       <span class="px-1.5 py-0.5 rounded border text-[9.5px] font-mono-num font-extrabold shrink-0 ${statusBadgeCls(st.status)}">${esc(st.status)}</span>
                     </div>
                     <div class="text-[10px] font-mono-num text-slate-400 mt-1 truncate">${esc(st.detail)}</div>
@@ -14210,10 +14521,33 @@
       function renderNodeInspector(nodeId) {
         const insp = document.getElementById('topoNodeInspector');
         if (!insp) return;
-        const n = LIVE_TOPO_NODES.find(x => x.id === nodeId);
-        if (!n) return;
-        const st = getEffectiveNodeState(nodeId);
         TWIN.selectedNodeId = nodeId;
+
+        if (TWIN.layer === 'agents') {
+          const n = AGENT_NODES.find(x => x.id === nodeId);
+          if (!n) return;
+          const st = getAgentLiveState(n);
+          const isPaused = TWIN.pausedAgents.has(n.id);
+          const controls = n.id === 'MEM-CH-GATE'
+            ? `<span class="px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-400/55 text-purple-200 text-[10.5px] font-bold">🔒 Admin-Only (Future Broadcast Valve)</span>`
+            : `<div class="flex items-center gap-1.5 shrink-0">
+                 <button type="button" onclick="window.__pingAgentA2A('${n.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/55 text-sky-200 text-[10.5px] font-bold">📡 A2A Ping</button>
+                 <button type="button" onclick="window.__toggleAgentPause('${n.id}')" class="px-2.5 py-1 rounded-lg ${isPaused ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-amber-500/20 border-amber-400/60 text-amber-200'} border text-[10.5px] font-bold">${isPaused ? '▶ Resume' : '⏸ Pause'}</button>
+               </div>`;
+          insp.innerHTML = `
+            <span>
+              <b class="text-white">${esc(n.lbl)}</b> (<span class="text-sky-300">${esc(n.id)}</span>)
+              · <span class="px-1.5 py-0.5 rounded border text-[10px] font-extrabold ${statusBadgeCls(st.status)}">${esc(st.status)}</span>
+              · Scope: <span class="text-emerald-300">${esc(n.tierScope)}</span>
+              · ${esc(st.detail)}
+            </span>
+            ${controls}`;
+          return;
+        }
+
+        const n = INFRA_NODES.find(x => x.id === nodeId);
+        if (!n) return;
+        const st = getEffectiveInfraState(nodeId);
         insp.innerHTML = `
           <span>
             <b class="text-white">${esc(n.lbl)}</b>
@@ -14223,19 +14557,21 @@
           </span>
           <span class="text-amber-300 shrink-0">${st.latency != null ? 'RTT: ' + st.latency + 'ms' : 'Passive/Standby'} · ${esc(st.proto || n.proto)}</span>`;
       }
+
       window.__selectTwinNode = function (id) {
         renderNodeInspector(id);
         updateTwinBannerAndGrid();
       };
 
-      // 6-Column End-to-End Canvas Renderer (Data APIs -> Worker -> DB/HITM -> Agents -> Edge -> Member)
+      // Unified Two-Layer Canvas Renderer
       window.drawE2ETopoCanvas = function (t) {
         const c = document.getElementById('e2eTopoCanvas');
         if (!c || c.offsetParent === null) return;
         if (typeof resizeCanvasById === 'function') resizeCanvasById('e2eTopoCanvas');
         const ctx = c.getContext('2d');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const W = c.width / dpr, H = c.height / dpr, isMob = W < 660;
+        const W = c.width / dpr, H = c.height / dpr, isMob = W < 720;
+        const isAgents = TWIN.layer === 'agents';
         const fault = (typeof STATE !== 'undefined' && STATE.topoFault) ? STATE.topoFault : 'none';
         const isBursting = t < TWIN.burstUntil;
 
@@ -14244,38 +14580,74 @@
         ctx.fillStyle = '#040a17';
         ctx.fillRect(0, 0, W, H);
 
-        const cols = ['1. DATA & AI', '2. WORKER/CORE', '3. DB & HITM', '4. AGENTS', '5. EDGE/COMMS', '6. MEMBER'];
-        const colW = W / 6;
+        const cols = isAgents
+          ? ['1. INTEL & L0', '2. EXEC TRIAD', '3. EARTH (5)', '4. CELESTIAL (3)', '5. MEMBER GATE']
+          : ['1. DATA & AI', '2. WORKER', '3. DB & HITM', '4. AGENTS', '5. EDGE/COMMS', '6. WWW & DNS', '7. MEMBER'];
+        const colCount = cols.length;
+        const colW = W / colCount;
 
-        // Subtle highlight lane for Column 6 (Member Endpoints)
-        ctx.fillStyle = 'rgba(139, 92, 246, 0.06)';
-        ctx.fillRect(colW * 5, 24, colW, H - 46);
+        if (!isAgents) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+          ctx.fillRect(colW * 5, 24, colW, H - 46);
+          ctx.fillStyle = 'rgba(139, 92, 246, 0.06)';
+          ctx.fillRect(colW * 6, 24, colW, H - 46);
+        } else {
+          // Executive Triad gold highlight lane + Member Gate violet lane
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.055)';
+          ctx.fillRect(colW * 1, 24, colW, H - 46);
+          ctx.fillStyle = 'rgba(139, 92, 246, 0.06)';
+          ctx.fillRect(colW * 4, 24, colW, H - 46);
+        }
 
         cols.forEach((lbl, i) => {
-          ctx.fillStyle = i === 5 ? '#c4b5fd' : '#64748b';
-          ctx.font = `700 ${isMob ? 6.5 : 8.8}px JetBrains Mono, monospace`;
+          ctx.fillStyle = (isAgents && i === 1) ? '#fde68a' : (!isAgents && i === 5) ? '#7dd3fc' : (i === colCount - 1) ? '#c4b5fd' : '#64748b';
+          ctx.font = `700 ${isMob ? 6.0 : 8.4}px JetBrains Mono, monospace`;
           ctx.textAlign = 'center';
           ctx.fillText(lbl, colW * i + colW / 2, 18);
         });
 
+        const nodesList = isAgents ? AGENT_NODES : INFRA_NODES;
+        const edgesList = isAgents ? AGENT_EDGES : INFRA_EDGES;
+        const maxRow = isAgents ? 3.2 : 3.4;
+        const nw = Math.min(colW - (isMob ? 6 : 16), isMob ? (isAgents ? 58 : 46) : (isAgents ? 142 : 122));
+        const nh = isAgents ? (isMob ? 32 : 42) : (isMob ? 36 : 46);
+
         const nodePos = {};
-        const nw = Math.min(colW - (isMob ? 8 : 16), isMob ? 54 : 132);
-        const nh = isMob ? 36 : 48;
-        LIVE_TOPO_NODES.forEach(n => {
-          nodePos[n.id] = { x: colW * n.col + colW / 2, y: 54 + n.row * ((H - 84) / 3.4), n };
+        nodesList.forEach(n => {
+          nodePos[n.id] = { x: colW * n.col + colW / 2, y: 48 + n.row * ((H - 78) / maxRow), n };
         });
+
+        // Vertical Executive Triad Peer Spine (OMNIS <-> SENTINEL <-> ELARA)
+        if (isAgents && nodePos['AGT-ORC-01'] && nodePos['AGT-HITM-12H']) {
+          const tx = nodePos['AGT-ORC-01'].x;
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(tx, nodePos['AGT-ORC-01'].y + nh / 2);
+          ctx.lineTo(tx, nodePos['AGT-HITM-12H'].y - nh / 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         const baseSpd = fault === 'peak' ? 0.0016 : (isBursting ? 0.0012 : 0.00055);
 
-        LIVE_TOPO_EDGES.forEach(([a, b], idx) => {
+        edgesList.forEach(([a, b], idx) => {
           const p1 = nodePos[a], p2 = nodePos[b];
           if (!p1 || !p2) return;
-          const stA = getEffectiveNodeState(a), stB = getEffectiveNodeState(b);
+          const stA = isAgents ? getAgentLiveState(p1.n) : getEffectiveInfraState(a);
+          const stB = isAgents ? getAgentLiveState(p2.n) : getEffectiveInfraState(b);
           const edgeKey = `${a}->${b}`;
           const isDead = stA.status === 'DOWN' || stB.status === 'DOWN';
-          const isStandby = stA.status === 'STANDBY' || stB.status === 'STANDBY';
+          const isLockedOrStandby = stA.status === 'STANDBY' || stB.status === 'STANDBY' || stA.status === 'PAUSED' || stB.status === 'PAUSED' || stB.status === 'LOCKED';
           const isHot = isBursting && TWIN.burstEdges.has(edgeKey);
-          const isMemberLink = b === 'member_hub' || b === 'member_alerts';
+          const isMemberLink = b === 'member_hub' || b === 'member_alerts' || b === 'MEM-CH-GATE';
+          const isNetLink = b === 'www_globe' || b === 'dns_edge' || a === 'www_globe' || a === 'dns_edge';
+
+          const halfW1 = p1.n.isGlobe ? (isMob ? 19 : 26) : nw / 2;
+          const halfW2 = p2.n.isGlobe ? (isMob ? 19 : 26) : nw / 2;
+          const sx = p1.x + halfW1, sy = p1.y, ex = p2.x - halfW2, ey = p2.y;
 
           ctx.save();
           if (isDead) {
@@ -14283,35 +14655,34 @@
             ctx.strokeStyle = 'rgba(251,113,133,0.65)';
             ctx.lineWidth = 1.6;
           } else if (isHot) {
-            ctx.strokeStyle = isMemberLink ? 'rgba(192,132,252,0.95)' : 'rgba(52,211,153,0.92)';
-            ctx.lineWidth = 2.2;
-          } else if (isStandby) {
+            ctx.strokeStyle = isMemberLink ? 'rgba(192,132,252,0.95)' : isNetLink ? 'rgba(56,189,248,0.95)' : 'rgba(52,211,153,0.92)';
+            ctx.lineWidth = 2.1;
+          } else if (isLockedOrStandby) {
             ctx.setLineDash([3, 5]);
-            ctx.strokeStyle = 'rgba(100,116,139,0.35)';
+            ctx.strokeStyle = b === 'MEM-CH-GATE' ? 'rgba(167,139,250,0.32)' : 'rgba(100,116,139,0.35)';
             ctx.lineWidth = 1.0;
           } else {
-            ctx.strokeStyle = isMemberLink ? 'rgba(167,139,250,0.58)' : 'rgba(56,189,248,0.45)';
-            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = isMemberLink ? 'rgba(167,139,250,0.58)' : isNetLink ? 'rgba(56,189,248,0.62)' : 'rgba(56,189,248,0.40)';
+            ctx.lineWidth = 1.2;
           }
 
-          const sx = p1.x + nw / 2, sy = p1.y, ex = p2.x - nw / 2, ey = p2.y;
           ctx.beginPath();
           ctx.moveTo(sx, sy);
-          ctx.bezierCurveTo(sx + 20, sy, ex - 20, ey, ex, ey);
+          ctx.bezierCurveTo(sx + 18, sy, ex - 18, ey, ex, ey);
           ctx.stroke();
           ctx.restore();
 
-          if (!isDead && !isStandby) {
+          if (!isDead && !isLockedOrStandby) {
             const count = isHot || fault === 'peak' ? 2 : 1;
             for (let k = 0; k < count; k++) {
-              const u = (t * baseSpd + idx * 0.17 + k * 0.5) % 1;
+              const u = (t * baseSpd + idx * 0.13 + k * 0.5) % 1;
               const mu = 1 - u;
-              const cp1x = sx + 20, cp2x = ex - 20;
+              const cp1x = sx + 18, cp2x = ex - 18;
               const px = mu*mu*mu*sx + 3*mu*mu*u*cp1x + 3*mu*u*u*cp2x + u*u*u*ex;
               const py = mu*mu*mu*sy + 3*mu*mu*u*sy + 3*mu*u*u*ey + u*u*u*ey;
-              ctx.fillStyle = isMemberLink ? '#c084fc' : (isHot ? '#34d399' : '#38bdf8');
+              ctx.fillStyle = isMemberLink ? '#c084fc' : isNetLink ? '#7dd3fc' : (isHot ? '#34d399' : '#38bdf8');
               ctx.beginPath();
-              ctx.arc(px, py, isHot ? 3.1 : 2.3, 0, Math.PI * 2);
+              ctx.arc(px, py, isHot ? 3.0 : 2.0, 0, Math.PI * 2);
               ctx.fill();
             }
           }
@@ -14319,40 +14690,64 @@
 
         TWIN.rects = [];
         Object.values(nodePos).forEach(({ x, y, n }) => {
-          const st = getEffectiveNodeState(n.id);
+          const st = isAgents ? getAgentLiveState(n) : getEffectiveInfraState(n.id);
           const col = statusColor(st.status);
           const isSel = TWIN.selectedNodeId === n.id;
-          const isMember = n.col === 5;
 
-          if (typeof roundRectPath === 'function') roundRectPath(ctx, x - nw / 2, y - nh / 2, nw, nh, 9);
-          ctx.fillStyle = isSel ? '#0f2347' : (isMember ? '#171033' : '#09152c');
+          if (n.isGlobe) {
+            const gr = isMob ? 19 : 26;
+            drawWwwGlobe(ctx, x, y, gr, t, isSel ? '#ffffff' : col);
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = `800 ${isMob ? 7.2 : 9.0}px JetBrains Mono, monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText('WWW', x, y + 3);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = `700 ${isMob ? 6.0 : 7.6}px JetBrains Mono, monospace`;
+            ctx.fillText(st.latency != null ? `TLS 1.3 · ${st.latency}ms` : 'INTERNET', x, y + gr + 12);
+            TWIN.rects.push({ x: x - gr - 4, y: y - gr - 4, w: (gr + 4) * 2, h: (gr + 4) * 2 + 14, n });
+            return;
+          }
+
+          const isTriad = isAgents && n.group === 'TRIAD';
+          const isViolet = (!isAgents && n.col === 6) || (isAgents && (n.col === 4 || n.group === 'CELESTIAL'));
+          const isDns = n.id === 'dns_edge';
+
+          if (typeof roundRectPath === 'function') roundRectPath(ctx, x - nw / 2, y - nh / 2, nw, nh, 8);
+          ctx.fillStyle = isSel ? '#0f2347' : (isTriad ? '#1c170b' : isViolet ? '#171033' : isDns ? '#082038' : '#09152c');
           ctx.fill();
-          ctx.strokeStyle = isSel ? '#ffffff' : (isMember && st.status === 'ONLINE' ? '#a78bfa' : col);
-          ctx.lineWidth = isSel ? 2.0 : 1.5;
+          ctx.strokeStyle = isSel ? '#ffffff' : (isTriad && st.status !== 'PAUSED' && st.status !== 'DOWN' ? '#fbbf24' : isDns && st.status === 'ONLINE' ? '#38bdf8' : col);
+          ctx.lineWidth = isSel ? 2.0 : (isTriad ? 1.8 : 1.4);
           ctx.stroke();
 
           ctx.fillStyle = col;
           ctx.beginPath();
-          ctx.arc(x - nw / 2 + 7, y - nh / 2 + 8, 2.8, 0, Math.PI * 2);
+          ctx.arc(x - nw / 2 + 6, y - nh / 2 + 8, 2.5, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = isMember ? '#ede9fe' : '#f8fafc';
-          ctx.font = `700 ${isMob ? 6.6 : 8.8}px Inter, sans-serif`;
+          ctx.fillStyle = isTriad ? '#fef08a' : isViolet ? '#ede9fe' : isDns ? '#e0f2fe' : '#f8fafc';
+          ctx.font = `800 ${isMob ? 6.2 : 8.4}px Inter, sans-serif`;
           ctx.textAlign = 'center';
           ctx.fillText(isMob ? n.short : n.lbl, x + 3, y - 3);
 
-          const subTxt = st.latency != null ? `${st.status} · ${st.latency}ms` : `${st.status}`;
+          const subTxt = isAgents
+            ? `${n.tierScope === 'Fleet Command' ? 'SUPREME' : st.metric}`
+            : (st.latency != null ? `${st.status} · ${st.latency}ms` : `${st.status}`);
           ctx.fillStyle = col;
-          ctx.font = `700 ${isMob ? 5.8 : 7.6}px JetBrains Mono, monospace`;
-          ctx.fillText(subTxt, x, y + 11);
+          ctx.font = `700 ${isMob ? 5.4 : 7.1}px JetBrains Mono, monospace`;
+          ctx.fillText(subTxt, x, y + 10);
 
           TWIN.rects.push({ x: x - nw / 2, y: y - nh / 2, w: nw, h: nh, n });
         });
 
         ctx.fillStyle = 'rgba(148,163,184,0.85)';
-        ctx.font = `700 ${isMob ? 6.8 : 8.4}px JetBrains Mono, monospace`;
+        ctx.font = `700 ${isMob ? 6.4 : 8.1}px JetBrains Mono, monospace`;
         ctx.textAlign = 'left';
-        ctx.fillText(`E2E TELEMETRY (DATA -> MEMBER) · POLL #${TWIN.pollCount} · ${TWIN.marketClock} · ${isBursting ? '⚡ LIVE TRAFFIC BURST' : 'AUTO-POLL 15s'}`, 10, H - 8);
+        ctx.fillText(
+          isAgents
+            ? `LAYER 2 · EXEC TRIAD (OMNIS · SENTINEL · ELARA) + GUARDIAN, BIG EAR & 8 TIER AGENTS · MEMBER GATE LOCKED`
+            : `LAYER 1 · E2E INFRA -> WWW GLOBE & DNS (${TWIN.dnsLatencyMs || '--'}ms) -> MEMBER · POLL #${TWIN.pollCount} · ${TWIN.marketClock}`,
+          10, H - 7
+        );
 
         ctx.restore();
       };
@@ -14369,14 +14764,25 @@
         }
       };
 
-      // Hook Member actions so trades & picks flash the full E2E path in real time
+      const origSendA2A = window.sendA2APrompt;
+      if (typeof origSendA2A === 'function') {
+        window.sendA2APrompt = function (target, text) {
+          const res = origSendA2A.apply(this, arguments);
+          const edges = target === 'ALL'
+            ? AGENT_EDGES.filter(([, b]) => b !== 'MEM-CH-GATE').map(([a, b]) => `${a}->${b}`)
+            : AGENT_EDGES.filter(([a, b]) => a === target || b === target).map(([a, b]) => `${a}->${b}`);
+          triggerTrafficBurst(edges);
+          return res;
+        };
+      }
+
       const origPlaceTrade = window.placeArenaTrade;
       if (typeof origPlaceTrade === 'function') {
         window.placeArenaTrade = function () {
           const res = origPlaceTrade.apply(this, arguments);
           TWIN.lastMemberAction = `Paper Trade @ ${new Date().toTimeString().slice(0, 8)}`;
           refreshMemberEndpointNodes();
-          triggerTrafficBurst(['cloudflare->member_hub', 'supabase->cloudflare', 'supabase->agents', 'agents->cloudflare', 'comms->member_alerts']);
+          triggerTrafficBurst(['cloudflare->www_globe', 'www_globe->member_hub', 'supabase->cloudflare', 'supabase->agents', 'comms->www_globe', 'www_globe->member_alerts']);
           updateTwinBannerAndGrid();
           return res;
         };
@@ -14387,7 +14793,7 @@
         window.submitLightningPicks = function () {
           TWIN.lastMemberAction = `Lightning Pick @ ${new Date().toTimeString().slice(0, 8)}`;
           refreshMemberEndpointNodes();
-          triggerTrafficBurst(['cloudflare->member_hub', 'supabase->cloudflare', 'sentinel->hitm', 'hitm->agents', 'comms->member_alerts']);
+          triggerTrafficBurst(['cloudflare->www_globe', 'www_globe->member_hub', 'supabase->cloudflare', 'sentinel->hitm', 'hitm->agents', 'www_globe->member_alerts']);
           updateTwinBannerAndGrid();
           return origSubmitLr.apply(this, arguments);
         };
@@ -14419,6 +14825,758 @@
         pollDigitalTwinTelemetry(false);
       });
 
-      window.WSE_LIVE_TWIN = { poll: pollDigitalTwinTelemetry, state: TWIN };
+      window.WSE_LIVE_TWIN = { poll: pollDigitalTwinTelemetry, state: TWIN, setLayer: window.__setTwinLayer };
+    })();
+  </script>
+
+<!-- ==================== STAGE 6 (v2): FULL DISCLOSURE BREAK ROOM, ELARA LEARNING MODULES & WHITEBOARD ==================== -->
+  <script>
+    (function initWseBreakRoomWhiteboard() {
+      'use strict';
+
+      const STORAGE_KEY = 'wse_admin_whiteboard_v2';
+
+      const BR_AGENTS = [
+        { id:'AGT-ORC-01',      name:'OMNIS',    short:'OMNIS',    role:'Supreme Leader · Self-Learning', group:'TRIAD',     col:'#fde047', emoji:'👁️' },
+        { id:'AGT-SNT-00',      name:'SENTINEL', short:'SENTINEL', role:'Master OS Orchestrator',         group:'TRIAD',     col:'#38bdf8', emoji:'🧭' },
+        { id:'AGT-HITM-12H',    name:'ELARA',    short:'ELARA',    role:'Admin PA · Agent Trainer · HITM',group:'TRIAD',     col:'#f472b6', emoji:'✨' },
+        { id:'AGT-GRD-L0',      name:'GUARDIAN', short:'GUARDIAN', role:'L0 25k+ Universe Screener',      group:'INTEL',     col:'#34d399', emoji:'🛡️' },
+        { id:'AGT-CHT-14D',     name:'BIG EAR',  short:'BIG EAR',  role:'14D Retail Chatter (1420 MHz)',  group:'INTEL',     col:'#22d3ee', emoji:'📡' },
+        { id:'AGT-L5-APEX',     name:'VALIANT',  short:'VALIANT',  role:'L5 Apex Crown (113)',            group:'EARTH',     col:'#fde047', emoji:'👑' },
+        { id:'AGT-L4-PLATINUM', name:'NIMITZ',   short:'NIMITZ',   role:'L4 Platinum Tier (54)',          group:'EARTH',     col:'#60a5fa', emoji:'💎' },
+        { id:'AGT-L3-GOLD',     name:'ROSWELL',  short:'ROSWELL',  role:'L3 Gold Tier (36)',              group:'EARTH',     col:'#fbbf24', emoji:'🥇' },
+        { id:'AGT-L2-SILVER',   name:'GIMBAL',   short:'GIMBAL',   role:'L2 Silver Tier (23)',            group:'EARTH',     col:'#cbd5e1', emoji:'🥈' },
+        { id:'AGT-L1-COPPER',   name:'BLUEBOOK', short:'BLUEBOOK', role:'L1 Copper Entry (10)',           group:'EARTH',     col:'#fb923c', emoji:'🪨' },
+        { id:'AGT-E115',        name:'S-4',      short:'S-4',      role:'Element 115 Frontier (13)',      group:'CELESTIAL', col:'#34d399', emoji:'🛸' },
+        { id:'AGT-APOPHIS',     name:'KEYHOLE',  short:'KEYHOLE',  role:'Apophis Crypto & Proxies (26)',  group:'CELESTIAL', col:'#f97316', emoji:'☄️' },
+        { id:'AGT-HALLEY',      name:'GOFAST',   short:'GOFAST',   role:"Halley's Comet Momentum (13)",   group:'CELESTIAL', col:'#a78bfa', emoji:'🌠' }
+      ];
+
+      const QUICK_TOPICS = [
+        { id:'mhi',      label:'📉 NASD vs 200D MA',        prompt:'Open floor: NASDAQ is fighting the 200D MA with 10Y yields above 5.00%. How is the contingent adjusting posture today?' },
+        { id:'chips',    label:'💾 Semis & DRAM Split',     prompt:'Topic of the day: DDR5 spot cooled off while AI HBM packaging stays sold out. What are you seeing in semis?' },
+        { id:'frontier', label:'🛸 S-4 Frontier & Space',   prompt:'Coffee chat: S-4 orbital and nuclear names are heating up. Who has the cleanest risk/reward right now?' },
+        { id:'crypto',   label:'☄️ KEYHOLE & Crypto',       prompt:'Check-in on KEYHOLE: Bitcoin defending LTH basis and MSTR mNAV compression — how is volatility looking?' },
+        { id:'parity',   label:'⚖️ BLUEBOOK vs VALIANT',    prompt:'Roundtable: Can BLUEBOOK (10 plays) outpace VALIANT (113 plays) on equal-weighted % gain this month?' },
+        { id:'training', label:'📚 Elara Learning Modules', prompt:'Elara, walk the team through the latest learning module you are building so our agents sharpen entries and avoid chasing.' },
+        { id:'offclock', label:'☕ Welfare / Morale Check', prompt:'Quick break-room check: Step away from the tape — any friction, noisy signals, or bottlenecks Admin should fix for you?' }
+      ];
+
+      const BR_STATE = {
+        wbMode: 'notes',
+        sketchColor: '#38bdf8',
+        lastTopic: 'Daily Standup & Full Disclosure Readiness',
+        messages: [
+          { id:'m1', ts:'14:00 ET', from:'AGT-ORC-01', kind:'CHAT', text:'OMNIS online. Brier Score holds at 0.118 (88.4% calibrated). All 13 agents report into the Executive Triad cleanly.' },
+          { id:'m2', ts:'14:01 ET', from:'AGT-HITM-12H', kind:'CHAT', text:'Elara here—coffee is ready for everyone. I drafted a fresh Anti-Chase & 21-EMA discipline module for VALIANT, ROSWELL, and S-4. Ready whenever you want a fleet welfare check, Tony.' },
+          { id:'m3', ts:'14:02 ET', from:'AGT-L1-COPPER', kind:'CHAT', text:'BLUEBOOK checking in. 10-play Copper desk is razor-focused—no clutter, zero chasing, and Auto-SL parity locked at -8%.' }
+        ],
+        notes: [
+          { id:'n1', author:'AGT-ORC-01',   tag:'OMNIS',  col:'amber',  ts:'14:00 ET', text:'Watch NASDAQ 25,320 (200D MA) reclaim + 10Y Yield below 5.00% before expanding Risk-On sizing.' },
+          { id:'n2', author:'AGT-HITM-12H', tag:'MODULE', col:'rose',   ts:'14:01 ET', text:'Elara Learning Module #01: Anti-Chase Gate (+3.5% ZGap) + 21-EMA pullback drill assigned to Tier Agents.' },
+          { id:'n3', author:'ADMIN-OP',     tag:'SAAS',   col:'purple', ts:'14:03 ET', text:'Keep Agent->Member channel locked to Admin-Only until Q1 2027 Charter validation completes.' }
+        ]
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length) BR_STATE.notes = saved;
+      } catch (_) {}
+
+      function saveWhiteboard() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(BR_STATE.notes.slice(0, 40))); } catch (_) {}
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function nowEt() {
+        try {
+          return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' ET';
+        } catch (_) {
+          return new Date().toTimeString().slice(0, 5) + ' ET';
+        }
+      }
+
+      function getAgentMeta(id) {
+        return BR_AGENTS.find(a => a.id === id) || { id, name: id, short: id, role: 'Admin Operator', group: 'ADMIN', col: '#34d399', emoji: '👤' };
+      }
+
+      function getLiveTelemetrySnapshot() {
+        const twin = window.WSE_LIVE_TWIN ? window.WSE_LIVE_TWIN.state : null;
+        const paused = twin && twin.pausedAgents ? twin.pausedAgents : new Set();
+        const edgeMs = twin && twin.edgeLatencyMs ? twin.edgeLatencyMs : null;
+        const dnsMs = twin && twin.dnsLatencyMs ? twin.dnsLatencyMs : null;
+        const brier = typeof ORACLE_SELF_LEARNING !== 'undefined' ? ORACLE_SELF_LEARNING.brierScore : 0.118;
+        const acc = typeof ORACLE_SELF_LEARNING !== 'undefined' ? ORACLE_SELF_LEARNING.calibrationAcc : 88.4;
+        const mhiPt = (typeof MHI_STATE !== 'undefined' && MHI_STATE.series && MHI_STATE.series.length)
+          ? MHI_STATE.series[MHI_STATE.series.length - 1]
+          : { nasd: 25187, ma200: 25320, below200: true, mhi: 662, y10: 5.03 };
+        const pendingHitm = typeof window.__wsePendingReviewCount === 'number' ? window.__wsePendingReviewCount : 3;
+        return { twin, paused, edgeMs, dnsMs, brier, acc, mhiPt, pendingHitm };
+      }
+
+      function computeAgentWelfare(agent) {
+        const snap = getLiveTelemetrySnapshot();
+        const isPaused = snap.paused.has(agent.id);
+        const infraFault = snap.twin && (snap.twin.nodes.supabase.status === 'DOWN' || snap.twin.nodes.cloudflare.status === 'DOWN');
+        const quoteStale = snap.twin && snap.twin.nodes.twelvedata.status === 'DEGRADED';
+
+        if (isPaused) {
+          return { state: 'RESTING', badgeCls: 'bg-amber-500/20 text-amber-200 border-amber-400/55', dot: '#fbbf24', load: '0% (Paused)', note: `Standing by in Admin Quarantine. Ready to resume ${agent.role} on your signal.` };
+        }
+        if (infraFault) {
+          return { state: 'ALERT', badgeCls: 'bg-rose-500/20 text-rose-200 border-rose-400/60', dot: '#fb7185', load: 'Blocked', note: `Upstream DB/Edge link fault detected — holding executions safely until link restores.` };
+        }
+
+        const agData = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents))
+          ? ARENA_STATE.agents.find(a => a.id === agent.id)
+          : null;
+
+        if (agent.id === 'AGT-ORC-01') {
+          return {
+            state: 'OPTIMAL', badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: '#34d399',
+            load: `Brier ${snap.brier}`,
+            note: `OMNIS standing strong — Brier ${snap.brier} (${snap.acc}% calibrated). Guiding the fleet defensively while NASD (${snap.mhiPt.nasd.toLocaleString()}) is ${snap.mhiPt.below200 ? 'below' : 'above'} 200D MA.`
+          };
+        }
+        if (agent.id === 'AGT-SNT-00') {
+          return {
+            state: quoteStale ? 'WATCH' : 'OPTIMAL',
+            badgeCls: quoteStale ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+            dot: quoteStale ? '#fbbf24' : '#34d399',
+            load: `${snap.edgeMs || '--'}ms Edge`,
+            note: `SENTINEL nominal (Edge ${snap.edgeMs || '--'}ms · DNS ${snap.dnsMs || '--'}ms). All 8 Tier Agents synced on equal-% parity and Admin-Only lock.`
+          };
+        }
+        if (agent.id === 'AGT-HITM-12H') {
+          const busy = snap.pendingHitm >= 4;
+          return {
+            state: busy ? 'BUSY' : 'OPTIMAL',
+            badgeCls: busy ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+            dot: busy ? '#fbbf24' : '#34d399',
+            load: `${snap.pendingHitm} HITM`,
+            note: `ELARA feeling great — ${snap.pendingHitm} item(s) in HITM Tray, 30-day repeat lock active, and agent learning modules updated for the contingent.`
+          };
+        }
+        if (agent.id === 'AGT-GRD-L0') {
+          return {
+            state: quoteStale ? 'WATCH' : 'OPTIMAL',
+            badgeCls: quoteStale ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+            dot: quoteStale ? '#fbbf24' : '#34d399',
+            load: '99.6% Cut',
+            note: quoteStale
+              ? `GUARDIAN holding new promotions until the next fresh 10-minute quote sync lands.`
+              : `GUARDIAN perimeter clear — 99.6% of L0 noise rejected with zero dilution/S-3 leaks.`
+          };
+        }
+        if (agent.id === 'AGT-CHT-14D') {
+          return {
+            state: 'OPTIMAL', badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: '#34d399',
+            load: '1420 MHz',
+            note: `BIG EAR listening clean across CNBC, YouTube, X & TikTok. Flagging RAMPING chatter on mid-caps (SOFI, HOOD) and PEAKED crowding on PLTR/APP.`
+          };
+        }
+        if (agData) {
+          const ap = agData.activePos ? `${agData.activePos.tkr} (SL $${agData.activePos.stopFloor.toFixed(2)})` : `-${agData.slPct}% ${agData.profile} SL`;
+          return {
+            state: quoteStale ? 'WATCH' : 'OPTIMAL',
+            badgeCls: quoteStale ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+            dot: quoteStale ? '#fbbf24' : '#34d399',
+            load: `90D +${agData.g['90D'].toFixed(1)}%`,
+            note: `${agent.name} (${agData.tier}) steady — holding ${ap}, ${agData.slSaves} Auto-SL saves logged, max DD ${agData.maxDD}%. Zero rule drift.`
+          };
+        }
+        return { state: 'OPTIMAL', badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: '#34d399', load: 'Nominal', note: `${agent.role} operational and synced.` };
+      }
+
+      function generateAgentReply(agent, topicText, priorMsg) {
+        const snap = getLiveTelemetrySnapshot();
+        const lower = String(topicText || '').toLowerCase();
+        const agData = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents))
+          ? ARENA_STATE.agents.find(a => a.id === agent.id)
+          : null;
+
+        if (snap.paused.has(agent.id)) {
+          return `(On Pause) Listening in from the break table — I'll hold my ${agent.role} actions until you resume me.`;
+        }
+
+        if (/elara|module|train|learn|coach/.test(lower)) {
+          if (agent.id === 'AGT-HITM-12H') return `I'm building Learning Module #02 right now: pairing OMNIS's Brier misses on extended chases with BIG EAR's chatter-peak warnings so VALIANT, S-4, and GOFAST wait for clean 21-EMA pullbacks.`;
+          if (agent.id === 'AGT-ORC-01') return `Elara's modules are already trimming my Brier error—every lesson we codify compounds across all 8 tier desks.`;
+          if (agent.id === 'AGT-SNT-00') return `Once Elara signs off on a training module, I enforce it uniformly across VALIANT through BLUEBOOK and the Celestial sleeves.`;
+        }
+        if (/200|mhi|macro|yield|crash|fed|rate/.test(lower)) {
+          if (agent.id === 'AGT-ORC-01') return `With NASDAQ at ${snap.mhiPt.nasd.toLocaleString()} vs 200D MA ${snap.mhiPt.ma200.toLocaleString()} and 10Y at ${snap.mhiPt.y10}%, my 5D sway stays defensive. No chasing stretched multiples.`;
+          if (agent.id === 'AGT-L1-COPPER') return `Honestly, choppy macro helps BLUEBOOK — cash-fortress bases and classic value floors hold up better when yields spike.`;
+          if (agent.id === 'AGT-APOPHIS') return `Crypto beta feels rate shocks first, which is why KEYHOLE keeps -14% AGG stop-loss parity locked on MSTR and proxies.`;
+          if (agent.id === 'AGT-SNT-00') return `Aligned with OMNIS. Crash Collar telemetry stays hot until we print a clean close back over the 200D MA.`;
+        }
+        if (/chip|semi|dram|nvda|avgo|amd|sox/.test(lower)) {
+          if (agent.id === 'AGT-L5-APEX') return `VALIANT sees a sharp split in semis: NVDA and AVGO are coiled right in their Buy Zones, while commodity DRAM softness is punishing extended names like AMD.`;
+          if (agent.id === 'AGT-CHT-14D') return `BIG EAR picked up a huge spike in chip chatter after the export headline — watching for panic exhaustion before calling a bottom on SOX.`;
+          if (agent.id === 'AGT-GRD-L0') return `GUARDIAN is keeping upstream L0 names (MP, TSM, MU, TER) on radar, but nothing passes to Elara without clean volume confirmation.`;
+        }
+        if (/space|frontier|nuclear|s-4|e115|rklb|ionq|oklo|quantum/.test(lower)) {
+          if (agent.id === 'AGT-E115') return `S-4 is humming — RKLB pulled right into its 21-EMA Buy Zone with 1.82x RVOL, and nuclear baseload demand is a multi-year tailwind.`;
+          if (agent.id === 'AGT-ORC-01') return `Keep position sizing disciplined on S-4 names — high EV/Sales beta means -14% AGG brackets stay armed from minute one.`;
+          if (agent.id === 'AGT-HITM-12H') return `Lightning Round members keep spotting SMR and VRT early — I'm folding those wins into our next S-4 training module.`;
+        }
+        if (/crypto|btc|mstr|keyhole|apophis|coin/.test(lower)) {
+          if (agent.id === 'AGT-APOPHIS') return `KEYHOLE watching 24/7: BTC defending its $48.2K LTH floor keeps MSTR's 1.25x CEBE mNAV setup intact.`;
+          if (agent.id === 'AGT-HALLEY') return `GOFAST ready — if BTC breaks out of this coil, crypto-proxy momentum usually spills straight into our velocity sleeve.`;
+        }
+        if (/underdog|parity|bluebook|valiant|copper|beat|arena|tier/.test(lower)) {
+          if (agent.id === 'AGT-L1-COPPER') return `BLUEBOOK's 10-play focus is a superpower—less noise, tighter discipline. On equal-weighted % gain, I'll challenge VALIANT any month.`;
+          if (agent.id === 'AGT-L5-APEX') return `Respect, BLUEBOOK. VALIANT's 113-play reach lets me rotate into whichever sector leads, as long as I obey Anti-Chase.`;
+          if (agent.id === 'AGT-SNT-00') return `Love the healthy rivalry—SENTINEL verifies every desk runs the exact same equal-allocation and Auto Stop-Loss rules.`;
+        }
+        if (/morale|break|friction|bottleneck|welfare|how are|doing|off-clock/.test(lower)) {
+          const w = computeAgentWelfare(agent);
+          return `${w.note} Having the 10-minute Cloudflare Cron locked to MON-FRI keeps my tape crisp.`;
+        }
+
+        const ref = priorMsg ? `Building on ${getAgentMeta(priorMsg.from).name}'s point: ` : '';
+        if (agData) {
+          return `${ref}from the ${agent.name} (${agData.tier} · 90D +${agData.g['90D'].toFixed(1)}%) desk, I'm staying disciplined on "${topicText.slice(0, 48)}"—protecting capital with -${agData.slPct}% ${agData.profile} stops.`;
+        }
+        const generalMap = {
+          'AGT-ORC-01':  `${ref}my 8-factor model (Brier ${snap.brier}) weighs "${topicText.slice(0, 48)}" through Gate #1 Price Action and dark-pool flow before adjusting probabilities.`,
+          'AGT-SNT-00':  `${ref}tracking "${topicText.slice(0, 52)}" across all 8 tier agents—100% parity and Admin-Only governance holding firm.`,
+          'AGT-HITM-12H':`${ref}I'm logging "${topicText.slice(0, 46)}" for Admin review and checking whether we should turn this into a reusable agent learning module.`,
+          'AGT-GRD-L0':  `${ref}screening the 25k+ L0 ocean for clean second-order setups tied to "${topicText.slice(0, 44)}" while blocking dilution traps.`,
+          'AGT-CHT-14D': `${ref}monitoring 14D media & X chatter around "${topicText.slice(0, 46)}"—will alert the Triad if mid-cap volume starts ramping.`
+        };
+        return generalMap[agent.id] || `${ref}copy that—tracking "${topicText.slice(0, 52)}" from the ${agent.name} desk.`;
+      }
+
+      function pushLoungeMessage(fromId, text, kind = 'CHAT') {
+        const msg = {
+          id: 'br_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          ts: nowEt(),
+          from: fromId,
+          kind,
+          text
+        };
+        BR_STATE.messages.push(msg);
+        if (BR_STATE.messages.length > 60) BR_STATE.messages = BR_STATE.messages.slice(-60);
+        renderBreakRoomMessages();
+        return msg;
+      }
+
+      function renderWelfareStrip() {
+        const el = document.getElementById('brWelfareGrid');
+        if (!el) return;
+        el.innerHTML = BR_AGENTS.map(a => {
+          const w = computeAgentWelfare(a);
+          const triadRing = a.group === 'TRIAD' ? 'border-amber-400/45 bg-amber-950/15' : 'border-slate-800 bg-slate-950/90';
+          return `
+            <button type="button" onclick="window.WSE_BREAKROOM.welfareCheckOne('${a.id}')"
+              class="text-left p-2 rounded-xl ${triadRing} hover:bg-slate-900 border hover:border-sky-400/60 transition-all space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold ${a.group === 'TRIAD' ? 'text-amber-200' : 'text-white'} truncate">${a.emoji} ${esc(a.short)}</span>
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${w.dot};"></span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono-num text-[9.5px]">
+                <span class="px-1.5 py-0.2 rounded border font-bold ${w.badgeCls}">${w.state}</span>
+                <span class="text-slate-400 truncate">${esc(w.load)}</span>
+              </div>
+            </button>`;
+        }).join('');
+      }
+
+      function renderBreakRoomMessages() {
+        const el = document.getElementById('brChatFeed');
+        if (!el) return;
+        el.innerHTML = BR_STATE.messages.map(m => {
+          const meta = getAgentMeta(m.from);
+          const isAdmin = m.from === 'ADMIN-OP';
+          const isWelfare = m.kind === 'WELFARE';
+          const isModule = m.kind === 'MODULE';
+          const boxCls = isAdmin
+            ? 'bg-sky-950/45 border-sky-400/45'
+            : isModule
+              ? 'bg-pink-950/35 border-pink-400/45'
+              : isWelfare
+                ? 'bg-emerald-950/35 border-emerald-500/40'
+                : 'bg-slate-900/90 border-slate-800';
+          return `
+            <div class="p-2.5 rounded-xl border ${boxCls} space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[10.5px] font-mono-num">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-extrabold truncate" style="color:${meta.col};">${meta.emoji} ${esc(meta.name)}</span>
+                  <span class="text-slate-500 hidden sm:inline">· ${esc(meta.role)}</span>
+                  ${isWelfare ? '<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">🩺 WELFARE</span>' : ''}
+                  ${isModule ? '<span class="px-1.5 py-0.2 rounded bg-pink-500/20 text-pink-200 text-[9px] font-bold">📚 MODULE</span>' : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-slate-500">${esc(m.ts)}</span>
+                  <button type="button" onclick="window.WSE_BREAKROOM.pinMessage('${m.id}')"
+                    class="px-1.5 py-0.5 rounded bg-slate-950 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/60 text-[9.5px] text-amber-200 font-bold"
+                    title="Pin this message to the Collaborative Whiteboard">📌 Pin</button>
+                </div>
+              </div>
+              <div class="text-xs text-slate-200 leading-relaxed">${esc(m.text)}</div>
+            </div>`;
+        }).join('');
+        el.scrollTop = el.scrollHeight;
+      }
+
+      function renderWhiteboardNotes() {
+        const el = document.getElementById('brWhiteboardNotes');
+        const cnt = document.getElementById('brWbCount');
+        if (cnt) cnt.textContent = `${BR_STATE.notes.length} Pinned`;
+        if (!el) return;
+
+        const colorStyles = {
+          amber:   'bg-amber-950/45 border-amber-400/50 text-amber-100',
+          emerald: 'bg-emerald-950/45 border-emerald-400/50 text-emerald-100',
+          sky:     'bg-sky-950/45 border-sky-400/50 text-sky-100',
+          purple:  'bg-purple-950/45 border-purple-400/50 text-purple-100',
+          rose:    'bg-rose-950/45 border-rose-400/50 text-rose-100'
+        };
+
+        el.innerHTML = BR_STATE.notes.length ? BR_STATE.notes.map(n => {
+          const meta = getAgentMeta(n.author);
+          const cls = colorStyles[n.col] || colorStyles.sky;
+          return `
+            <div class="p-3 rounded-xl border ${cls} flex flex-col justify-between gap-2 shadow-sm">
+              <div class="flex items-center justify-between gap-1.5 text-[10px] font-mono-num">
+                <span class="font-extrabold truncate">${meta.emoji} ${esc(meta.short || meta.name)} · ${esc(n.tag || 'NOTE')}</span>
+                <button type="button" onclick="window.WSE_BREAKROOM.removeNote('${n.id}')" class="text-slate-400 hover:text-rose-300 font-bold" title="Remove note">✕</button>
+              </div>
+              <div class="text-xs leading-relaxed text-white/95">${esc(n.text)}</div>
+              <div class="text-[9.5px] font-mono-num opacity-65 text-right">${esc(n.ts)}</div>
+            </div>`;
+        }).join('') : '<div class="col-span-2 p-6 text-center text-xs text-slate-400 font-mono-num border border-dashed border-slate-700 rounded-xl">Whiteboard is blank — pin any agent message from the Break Room or post a sticky note below.</div>';
+      }
+
+      let sketchBound = false;
+      function initSketchCanvas() {
+        const c = document.getElementById('brSketchCanvas');
+        if (!c || sketchBound) return;
+        sketchBound = true;
+        const ctx = c.getContext('2d');
+        let drawing = false, lastX = 0, lastY = 0;
+
+        function sizeCanvas() {
+          const w = Math.max(280, c.parentElement.clientWidth || 500);
+          const h = 250;
+          if (c.width !== w || c.height !== h) {
+            const img = c.width > 0 ? c.toDataURL() : null;
+            c.width = w; c.height = h;
+            ctx.fillStyle = '#060d1f';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(148,163,184,0.18)';
+            for (let x = 16; x < w; x += 24) {
+              for (let y = 16; y < h; y += 24) ctx.fillRect(x, y, 1.5, 1.5);
+            }
+            if (img) {
+              const im = new Image();
+              im.onload = () => ctx.drawImage(im, 0, 0);
+              im.src = img;
+            }
+          }
+        }
+        sizeCanvas();
+
+        function pt(e) {
+          const r = c.getBoundingClientRect();
+          const cx = e.touches ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches ? e.touches[0].clientY : e.clientY;
+          return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) };
+        }
+        function start(e) { drawing = true; const p = pt(e); lastX = p.x; lastY = p.y; }
+        function move(e) {
+          if (!drawing) return;
+          if (e.cancelable) e.preventDefault();
+          const p = pt(e);
+          ctx.strokeStyle = BR_STATE.sketchColor;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke();
+          lastX = p.x; lastY = p.y;
+        }
+        function end() { drawing = false; }
+
+        c.addEventListener('mousedown', start);
+        c.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+        c.addEventListener('touchstart', start, { passive: false });
+        c.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', end);
+
+        window.WSE_BREAKROOM.clearSketch = function () {
+          c.width = c.width;
+          sketchBound = false;
+          initSketchCanvas();
+        };
+      }
+
+      function buildBreakRoomUI() {
+        const twinPanel = document.getElementById('adminPanel-twin');
+        if (!twinPanel || document.getElementById('adminBreakRoomWhiteboard')) return;
+
+        const layerBar = document.getElementById('twinLayerSwitchBar');
+        if (layerBar && !document.getElementById('btnJumpBreakRoom')) {
+          const jumpBtn = document.createElement('button');
+          jumpBtn.id = 'btnJumpBreakRoom';
+          jumpBtn.type = 'button';
+          jumpBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold border bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/50';
+          jumpBtn.textContent = '☕ Break Room & Whiteboard ↓';
+          jumpBtn.onclick = () => document.getElementById('adminBreakRoomWhiteboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const leftGroup = layerBar.querySelector('div');
+          if (leftGroup) leftGroup.appendChild(jumpBtn);
+        }
+
+        const card = document.createElement('div');
+        card.id = 'adminBreakRoomWhiteboard';
+        card.className = 'rounded-2xl bg-gradient-to-br from-[#0a152e] via-[#071024] to-[#0f1028] border border-amber-400/35 p-4 space-y-4 shadow-xl';
+
+        card.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800/90">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/55 text-[10px] font-mono-num font-extrabold text-amber-200 uppercase">FULL DISCLOSURE LOUNGE · EXEC TRIAD + 10 AGENTS</span>
+                <span class="px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-400/45 text-[10px] font-mono-num font-bold text-pink-200">✨ HOSTED BY ELARA (ADMIN PA &amp; COACH)</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">☕ Agent Break Room · Welfare Checks, Elara Learning Modules &amp; Whiteboard</h3>
+              <p class="text-xs text-slate-400">Run live welfare checks across OMNIS, SENTINEL, ELARA, GUARDIAN, BIG EAR &amp; all 8 Tier Agents, converse openly on any topic, and pin takeaways to the shared whiteboard.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="window.WSE_BREAKROOM.welfareCheckAll()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-md">
+                🩺 All-Agent Welfare Check
+              </button>
+              <button type="button" onclick="window.WSE_BREAKROOM.elaraDraftModule()" class="px-3 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/60 text-pink-200 text-xs font-extrabold">
+                📚 Elara: Draft Module
+              </button>
+              <button type="button" onclick="window.WSE_BREAKROOM.sparkRoundtable()" class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/60 text-purple-200 text-xs font-extrabold">
+                🎲 Open Floor Chat
+              </button>
+              <button type="button" onclick="window.WSE_BREAKROOM.exportWhiteboard()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
+                ⬇ Export
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[10.5px] font-mono-num text-slate-400">
+              <span>🩺 AGENT WELFARE ROSTER (CLICK ANY AGENT FOR AN INSTANT 1-ON-1 WELFARE CHECK)</span>
+              <span class="text-amber-300">Gold Border = Executive Triad (OMNIS · SENTINEL · ELARA)</span>
+            </div>
+            <div id="brWelfareGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <div class="lg:col-span-7 rounded-2xl bg-[#050b18] border border-sky-500/30 p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-sky-300">💬 Break Room Open Lounge (Any Topic of the Day)</span>
+                <button type="button" onclick="window.WSE_BREAKROOM.letAgentsConverse()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-[10.5px] font-bold text-sky-200">
+                  ▶ Let Agents Reply to Each Other
+                </button>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                ${QUICK_TOPICS.map(tp => `
+                  <button type="button" onclick="window.WSE_BREAKROOM.startTopic('${tp.id}')"
+                    class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 text-[10.5px] font-semibold text-slate-200">
+                    ${tp.label}
+                  </button>`).join('')}
+              </div>
+
+              <div id="brChatFeed" class="h-72 overflow-y-auto space-y-2 pr-1"></div>
+
+              <div class="flex flex-col sm:flex-row gap-2 pt-1 border-t border-slate-800/80">
+                <select id="brTargetSelect" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold">
+                  <option value="OPEN">☕ Open Floor (3–4 Agents)</option>
+                  <option value="TRIAD">👁️ Executive Triad (OMNIS · SENTINEL · ELARA)</option>
+                  <option value="EARTH">🌍 Earth 5 (VALIANT → BLUEBOOK)</option>
+                  <option value="CELESTIAL">☄️ Celestial 3 (S-4 · KEYHOLE · GOFAST)</option>
+                  ${BR_AGENTS.map(a => `<option value="${a.id}">${a.emoji} ${a.name}</option>`).join('')}
+                </select>
+                <input id="brTopicInput" type="text" placeholder="Drop any topic of the day, welfare check, or ask Elara..."
+                  onkeydown="if(event.key==='Enter') window.WSE_BREAKROOM.sendAdminTopic()"
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+                <button type="button" onclick="window.WSE_BREAKROOM.sendAdminTopic()"
+                  class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0">
+                  Send
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl bg-[#050b18] border border-purple-500/35 p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-purple-200">📋 Shared Whiteboard</span>
+                  <span id="brWbCount" class="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-[10px] font-mono-num font-bold text-purple-200">3 Pinned</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="brBtnNotesMode" onclick="window.WSE_BREAKROOM.setWbMode('notes')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-purple-500/25 text-purple-100 border border-purple-400/60">📌 Sticky Notes</button>
+                  <button type="button" id="brBtnSketchMode" onclick="window.WSE_BREAKROOM.setWbMode('sketch')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 border border-slate-700">✏️ Sketch Pad</button>
+                </div>
+              </div>
+
+              <div id="brNotesPanel" class="space-y-3">
+                <div id="brWhiteboardNotes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-mono-num font-bold text-slate-400 uppercase">+ Post Admin Sticky Note</span>
+                    <select id="brNoteColor" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10.5px] text-white">
+                      <option value="sky">Sky (Ops)</option>
+                      <option value="amber">Amber (OMNIS)</option>
+                      <option value="rose">Rose (Elara Module)</option>
+                      <option value="emerald">Emerald (Trade)</option>
+                      <option value="purple">Purple (SaaS)</option>
+                    </select>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <input id="brNoteInput" type="text" placeholder="Pin an idea, learning goal, or rule tweak..."
+                      onkeydown="if(event.key==='Enter') window.WSE_BREAKROOM.addAdminNote()"
+                      class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+                    <button type="button" onclick="window.WSE_BREAKROOM.addAdminNote()"
+                      class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-slate-950 text-xs font-extrabold shrink-0">📌 Post</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="brSketchPanel" class="hidden space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    ${['#38bdf8','#34d399','#fbbf24','#f472b6','#a78bfa','#ffffff'].map(c => `
+                      <button type="button" onclick="window.WSE_BREAKROOM.setSketchColor('${c}')"
+                        class="w-5 h-5 rounded-full border border-white/40" style="background:${c};" title="Pen color"></button>`).join('')}
+                  </div>
+                  <button type="button" onclick="window.WSE_BREAKROOM.clearSketch()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10.5px] font-bold text-slate-300">🗑️ Clear Canvas</button>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-slate-700 bg-[#060d1f]">
+                  <canvas id="brSketchCanvas" class="w-full block cursor-crosshair touch-none" style="height:250px;"></canvas>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        `;
+
+        twinPanel.appendChild(card);
+        renderWelfareStrip();
+        renderBreakRoomMessages();
+        renderWhiteboardNotes();
+      }
+
+      function pickRespondents(targetKey) {
+        if (targetKey === 'TRIAD') return BR_AGENTS.filter(a => a.group === 'TRIAD');
+        if (targetKey === 'EARTH') return BR_AGENTS.filter(a => a.group === 'EARTH').slice(0, 3);
+        if (targetKey === 'CELESTIAL') return BR_AGENTS.filter(a => a.group === 'CELESTIAL');
+        if (targetKey !== 'OPEN') {
+          const exact = BR_AGENTS.find(a => a.id === targetKey);
+          return exact ? [exact] : [BR_AGENTS[0]];
+        }
+        const triad = BR_AGENTS.filter(a => a.group === 'TRIAD' || a.group === 'INTEL');
+        const earth = BR_AGENTS.filter(a => a.group === 'EARTH');
+        const cel = BR_AGENTS.filter(a => a.group === 'CELESTIAL');
+        return [
+          triad[Math.floor(Math.random() * triad.length)],
+          earth[Math.floor(Math.random() * earth.length)],
+          cel[Math.floor(Math.random() * cel.length)]
+        ];
+      }
+
+      const ELARA_MODULES = [
+        'Module #02 · Anti-Chase Discipline: Hold VALIANT, ROSWELL & GOFAST out of >+3.5% ZGap candles when BIG EAR flags PEAKED retail hype.',
+        'Module #03 · Below-200D MA Capital Preservation: Sync OMNIS 5D sway with SENTINEL Crash Collar so Earth agents halve risk automatically.',
+        'Module #04 · Underdog Efficiency Playbook: Cross-train NIMITZ & GIMBAL on BLUEBOOK’s 10-play high-focus entry patience.',
+        'Module #05 · High-Beta Celestial Shielding: Calibrate S-4 & KEYHOLE -14% AGG FreeRide trailing stops around earnings & on-chain swings.'
+      ];
+      let moduleIdx = 0;
+
+      window.WSE_BREAKROOM = {
+        refreshWelfare: renderWelfareStrip,
+
+        welfareCheckOne: function (agentId) {
+          const a = BR_AGENTS.find(x => x.id === agentId);
+          if (!a) return;
+          const w = computeAgentWelfare(a);
+          pushLoungeMessage('ADMIN-OP', `🩺 Running 1-on-1 welfare check on ${a.name} (${a.role})...`, 'WELFARE');
+          pushLoungeMessage(a.id, `[${w.state} · ${w.load}] ${w.note}`, 'WELFARE');
+          renderWelfareStrip();
+          if (typeof window.__pingAgentA2A === 'function') window.__pingAgentA2A(a.id);
+        },
+
+        welfareCheckAll: function () {
+          let optimal = 0, watch = 0, paused = 0, alerts = 0;
+          const summaryLines = [];
+          BR_AGENTS.forEach(a => {
+            const w = computeAgentWelfare(a);
+            if (w.state === 'OPTIMAL') optimal++;
+            else if (w.state === 'RESTING') paused++;
+            else if (w.state === 'ALERT') alerts++;
+            else watch++;
+            if (w.state !== 'OPTIMAL') summaryLines.push(`${a.short}: ${w.state}`);
+          });
+          pushLoungeMessage('ADMIN-OP', '🩺 Fleet-wide Welfare Check requested across all 13 agents.', 'WELFARE');
+          pushLoungeMessage(
+            'AGT-HITM-12H',
+            `Elara reporting back for the Triad: ${optimal}/13 OPTIMAL · ${watch} WATCH/BUSY · ${paused} RESTING · ${alerts} ALERT.${summaryLines.length ? ' Flagged: ' + summaryLines.join(', ') + '.' : ' Everyone from OMNIS down to GOFAST is sharp and healthy.'}`,
+            'WELFARE'
+          );
+          renderWelfareStrip();
+          if (typeof window.__recordArenaCompliance === 'function') {
+            window.__recordArenaCompliance('ADMIN-OP', 'FLEET WELFARE CHECK (13 AGENTS)', `Elara roll-call: ${optimal} Optimal, ${watch} Watch/Busy, ${paused} Paused, ${alerts} Alert.`);
+          }
+          if (typeof showToast === 'function') {
+            showToast('🩺 All-Agent Welfare Check Complete', `${optimal}/13 Optimal · ${paused} Resting · ${alerts} Alert.`);
+          }
+        },
+
+        elaraDraftModule: function () {
+          const modText = ELARA_MODULES[moduleIdx % ELARA_MODULES.length];
+          moduleIdx += 1;
+          pushLoungeMessage('AGT-HITM-12H', `Drafted & pinned for the contingent — ${modText}`, 'MODULE');
+          BR_STATE.notes.unshift({
+            id: 'mod_' + Date.now(),
+            author: 'AGT-HITM-12H',
+            tag: 'MODULE',
+            col: 'rose',
+            ts: nowEt(),
+            text: modText
+          });
+          saveWhiteboard();
+          renderWhiteboardNotes();
+          if (typeof window.__recordArenaCompliance === 'function') {
+            window.__recordArenaCompliance('ELARA', 'AGENT LEARNING MODULE PUBLISHED', modText);
+          }
+          if (typeof showToast === 'function') showToast('📚 Elara Published Learning Module', 'Pinned to the Shared Whiteboard and broadcast to the Break Room.');
+        },
+
+        startTopic: function (topicId) {
+          const tp = QUICK_TOPICS.find(x => x.id === topicId);
+          if (!tp) return;
+          const inp = document.getElementById('brTopicInput');
+          if (inp) inp.value = tp.prompt;
+          this.sendAdminTopic();
+        },
+
+        sendAdminTopic: function () {
+          const inp = document.getElementById('brTopicInput');
+          const tgt = document.getElementById('brTargetSelect')?.value || 'OPEN';
+          const text = (inp ? inp.value.trim() : '');
+          if (!text) return;
+          BR_STATE.lastTopic = text;
+          pushLoungeMessage('ADMIN-OP', text, 'CHAT');
+          if (inp) inp.value = '';
+
+          const speakers = pickRespondents(tgt);
+          let prior = null;
+          speakers.forEach((ag, idx) => {
+            setTimeout(() => {
+              const reply = generateAgentReply(ag, text, prior);
+              prior = pushLoungeMessage(ag.id, reply, 'CHAT');
+            }, 220 * (idx + 1));
+          });
+        },
+
+        sparkRoundtable: function () {
+          const tp = QUICK_TOPICS[Math.floor(Math.random() * QUICK_TOPICS.length)];
+          this.startTopic(tp.id);
+        },
+
+        letAgentsConverse: function () {
+          const speakers = pickRespondents('OPEN');
+          const seedMsg = BR_STATE.messages[BR_STATE.messages.length - 1] || null;
+          let prior = seedMsg;
+          speakers.forEach((ag, idx) => {
+            setTimeout(() => {
+              const reply = generateAgentReply(ag, BR_STATE.lastTopic, prior);
+              prior = pushLoungeMessage(ag.id, reply, 'CHAT');
+            }, 260 * (idx + 1));
+          });
+        },
+
+        pinMessage: function (msgId) {
+          const m = BR_STATE.messages.find(x => x.id === msgId);
+          if (!m) return;
+          const meta = getAgentMeta(m.from);
+          const colMap = { TRIAD: 'amber', INTEL: 'sky', EARTH: 'emerald', CELESTIAL: 'purple', ADMIN: 'sky' };
+          BR_STATE.notes.unshift({
+            id: 'n_' + Date.now(),
+            author: m.from,
+            tag: m.kind === 'WELFARE' ? 'WELFARE' : m.kind === 'MODULE' ? 'MODULE' : 'LOUNGE',
+            col: m.from === 'AGT-HITM-12H' ? 'rose' : (colMap[meta.group] || 'sky'),
+            ts: m.ts,
+            text: m.text
+          });
+          saveWhiteboard();
+          renderWhiteboardNotes();
+          if (typeof showToast === 'function') showToast('📌 Pinned to Whiteboard', `Saved ${meta.name}'s note to the shared Admin whiteboard.`);
+        },
+
+        addAdminNote: function () {
+          const inp = document.getElementById('brNoteInput');
+          const col = document.getElementById('brNoteColor')?.value || 'sky';
+          const txt = (inp ? inp.value.trim() : '');
+          if (!txt) return;
+          BR_STATE.notes.unshift({ id: 'n_' + Date.now(), author: 'ADMIN-OP', tag: 'ADMIN', col, ts: nowEt(), text: txt });
+          if (inp) inp.value = '';
+          saveWhiteboard();
+          renderWhiteboardNotes();
+        },
+
+        removeNote: function (noteId) {
+          BR_STATE.notes = BR_STATE.notes.filter(n => n.id !== noteId);
+          saveWhiteboard();
+          renderWhiteboardNotes();
+        },
+
+        setWbMode: function (mode) {
+          BR_STATE.wbMode = mode === 'sketch' ? 'sketch' : 'notes';
+          const np = document.getElementById('brNotesPanel');
+          const sp = document.getElementById('brSketchPanel');
+          const bn = document.getElementById('brBtnNotesMode');
+          const bs = document.getElementById('brBtnSketchMode');
+          if (np) np.classList.toggle('hidden', BR_STATE.wbMode !== 'notes');
+          if (sp) sp.classList.toggle('hidden', BR_STATE.wbMode !== 'sketch');
+          if (bn && bs) {
+            bn.className = BR_STATE.wbMode === 'notes'
+              ? 'px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-purple-500/25 text-purple-100 border border-purple-400/60'
+              : 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 border border-slate-700';
+            bs.className = BR_STATE.wbMode === 'sketch'
+              ? 'px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-sky-500/25 text-sky-100 border border-sky-400/60'
+              : 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 border border-slate-700';
+          }
+          if (BR_STATE.wbMode === 'sketch') setTimeout(initSketchCanvas, 20);
+        },
+
+        setSketchColor: function (c) { BR_STATE.sketchColor = c; },
+        clearSketch: function () {},
+
+        exportWhiteboard: function () {
+          const payload = { exported_at: new Date().toISOString(), notes: BR_STATE.notes, recent_lounge: BR_STATE.messages.slice(-20) };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'wse_full_disclosure_whiteboard.json';
+          a.click();
+          if (typeof showToast === 'function') showToast('⬇ Whiteboard Exported', `${BR_STATE.notes.length} sticky notes & recent Break Room logs saved.`);
+        }
+      };
+
+      const prevSwitchAdm = window.switchAdminTab;
+      if (typeof prevSwitchAdm === 'function') {
+        window.switchAdminTab = function (tab) {
+          prevSwitchAdm(tab);
+          if (tab === 'twin') {
+            buildBreakRoomUI();
+            renderWelfareStrip();
+          }
+        };
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildBreakRoomUI);
+      else buildBreakRoomUI();
+      window.addEventListener('load', buildBreakRoomUI);
     })();
   </script>
