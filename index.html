@@ -15580,3 +15580,150 @@
       window.addEventListener('load', buildBreakRoomUI);
     })();
   </script>
+<!-- ==================== STAGE 7: GLOBAL ORACLE -> OMNIS REBRAND & UI POLISH GUARD ==================== -->
+  <script>
+    (function initWseOmnisRebrandSweep() {
+      'use strict';
+
+      function replaceOmnisText(str, replaceCoreIds) {
+        if (!str || typeof str !== 'string') return str;
+        let out = str
+          .replace(/\bOracle\s*\(?AGT-ORC-01\)?/gi, 'OMNIS')
+          .replace(/\bOracle\s+AI\b/gi, 'OMNIS')
+          .replace(/\bOracle\b(?!\s+Network)/g, 'OMNIS')
+          .replace(/\bORACLE\b(?!\s+NETWORK)/g, 'OMNIS');
+
+        if (replaceCoreIds) {
+          out = out
+            .replace(/\bAGT-ORC-01\b/g, 'OMNIS')
+            .replace(/\bAGT-SNT-00\b/g, 'SENTINEL')
+            .replace(/\bAGT-GRD-L0\b/g, 'GUARDIAN')
+            .replace(/\bAGT-CHT-14D\b/g, 'BIG EAR')
+            .replace(/\bAGT-HITM-12H\b/g, 'ELARA');
+        }
+        return out;
+      }
+
+      const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA']);
+      const ATTRS_TO_CLEAN = ['data-tip-title', 'data-tip-body', 'title', 'placeholder', 'aria-label'];
+
+      function isInsideTwinTechCard(node) {
+        const el = node.nodeType === 1 ? node : node.parentElement;
+        return !!(el && el.closest && el.closest('#twinLiveServiceGridWrap, #topoNodeInspector'));
+      }
+
+      function sweepNode(root) {
+        if (!root) return;
+
+        // 1. Clean element attributes (tooltips, placeholders, titles)
+        if (root.nodeType === 1) {
+          if (SKIP_TAGS.has(root.tagName)) return;
+          const keepIds = isInsideTwinTechCard(root);
+          ATTRS_TO_CLEAN.forEach(attr => {
+            if (root.hasAttribute && root.hasAttribute(attr)) {
+              const cur = root.getAttribute(attr);
+              const next = replaceOmnisText(cur, !keepIds);
+              if (next !== cur) root.setAttribute(attr, next);
+            }
+          });
+          if (root.querySelectorAll) {
+            root.querySelectorAll('[data-tip-title],[data-tip-body],[title],[placeholder]').forEach(el => {
+              const elKeepIds = isInsideTwinTechCard(el);
+              ATTRS_TO_CLEAN.forEach(attr => {
+                if (el.hasAttribute(attr)) {
+                  const cur = el.getAttribute(attr);
+                  const next = replaceOmnisText(cur, !elKeepIds);
+                  if (next !== cur) el.setAttribute(attr, next);
+                }
+              });
+            });
+          }
+        }
+
+        // 2. Clean visible text nodes safely
+        const walker = document.createTreeWalker(
+          root.nodeType === 3 ? root.parentNode : root,
+          NodeFilter.SHOW_TEXT,
+          {
+            acceptNode(n) {
+              const p = n.parentNode;
+              if (!p || SKIP_TAGS.has(p.nodeName)) return NodeFilter.FILTER_REJECT;
+              return /oracle|AGT-(ORC-01|SNT-00|GRD-L0|CHT-14D|HITM-12H)/i.test(n.nodeValue)
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_SKIP;
+            }
+          }
+        );
+
+        let textNode;
+        while ((textNode = walker.nextNode())) {
+          const keepIds = isInsideTwinTechCard(textNode);
+          const next = replaceOmnisText(textNode.nodeValue, !keepIds);
+          if (next !== textNode.nodeValue) textNode.nodeValue = next;
+        }
+      }
+
+      function applyTwinPolish() {
+        // Update static Layer 1 subtitle from GitHub Actions -> wse-quote-sync
+        const twinPanel = document.getElementById('adminPanel-twin');
+        if (twinPanel) {
+          const sub = twinPanel.querySelector('p');
+          if (sub && sub.textContent.includes('GitHub Actions')) {
+            sub.textContent = '2026 Production Stack Topology: Twelve Data / FRED / Gemini → wse-quote-sync / Sentinel + OMNIS → Supabase / Elara HITM / Stripe → 8 Tier Agents → Cloudflare Pages, WWW/DNS & Member Endpoints.';
+          }
+        }
+
+        // Ensure Break Room jump button attaches to Layer Switcher bar after Stage 5 creates it
+        const layerBar = document.getElementById('twinLayerSwitchBar');
+        const brCard = document.getElementById('adminBreakRoomWhiteboard');
+        if (layerBar && brCard && !document.getElementById('btnJumpBreakRoom')) {
+          const jumpBtn = document.createElement('button');
+          jumpBtn.id = 'btnJumpBreakRoom';
+          jumpBtn.type = 'button';
+          jumpBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold border bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/50';
+          jumpBtn.textContent = '☕ Break Room & Whiteboard ↓';
+          jumpBtn.onclick = () => brCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const leftGroup = layerBar.querySelector('div');
+          if (leftGroup) leftGroup.appendChild(jumpBtn);
+        }
+      }
+
+      // Wrap showToast so dynamic notifications also display OMNIS
+      const origToast = window.showToast;
+      if (typeof origToast === 'function') {
+        window.showToast = function (title, body) {
+          return origToast(replaceOmnisText(title, true), replaceOmnisText(body, true));
+        };
+      }
+
+      // Observe dynamic renders (Flip Cards, MHI, Probability Analysis, Admin Study Lab, Modals)
+      let observer = null;
+      function startSweep() {
+        sweepNode(document.body);
+        applyTwinPolish();
+
+        if (!observer) {
+          observer = new MutationObserver(mutations => {
+            for (const m of mutations) {
+              if (m.type === 'childList' && m.addedNodes.length) {
+                m.addedNodes.forEach(n => sweepNode(n));
+              } else if (m.type === 'characterData' && m.target) {
+                const keepIds = isInsideTwinTechCard(m.target);
+                const next = replaceOmnisText(m.target.nodeValue, !keepIds);
+                if (next !== m.target.nodeValue) m.target.nodeValue = next;
+              }
+            }
+            applyTwinPolish();
+          });
+          observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSweep);
+      else startSweep();
+      window.addEventListener('load', () => {
+        sweepNode(document.body);
+        applyTwinPolish();
+      });
+    })();
+  </script>
