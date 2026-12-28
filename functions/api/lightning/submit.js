@@ -55,8 +55,8 @@ export async function onRequestPost({ request, env }) {
     const rawInput = String(payload.raw_input || payload.rationale || payload.ticker || "").trim().slice(0, 500);
     const ticker = String(payload.ticker || "").trim().toUpperCase().replace(/[^A-Z0-9.-]/g, "");
 
-    if (!userId && !memberHandle) {
-      return json({ ok: false, error: "user_id (UUID) or member_handle is required" }, 400);
+   if (!userId) {
+      return json({ ok: false, error: "Valid user_id (UUID) is required" }, 400);
     }
     if (!ticker || ticker.length > 8) {
       return json({ ok: false, error: "Valid ticker is required" }, 400);
