@@ -1,8 +1,9 @@
-// functions/api/lightning/submit.js
-// Lightning Round 3-State / 2-Level HITM Submission Endpoint
+ // functions/api/lightning/submit.js
+// Lightning Round 3-State / 2-Level HITM Submission Endpoint (Schema-Aligned)
 
 const DAILY_LIMIT = 3;
 const REPEAT_LOCK_DAYS = 30;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
@@ -14,14 +15,13 @@ function json(data, status = 200) {
   });
 }
 
-function getEasternDayStartIso(now = new Date()) {
-  const etDate = new Intl.DateTimeFormat("en-CA", {
+function getEasternDateString(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
-  return new Date(`${etDate}T00:00:00-05:00`).toISOString();
 }
 
 async function sbFetch(env, path, options = {}) {
@@ -41,7 +41,7 @@ async function sbFetch(env, path, options = {}) {
   const text = await res.text();
   const body = text ? JSON.parse(text) : null;
   if (!res.ok) {
-    throw new Error(body?.message || `Supabase HTTP ${res.status}`);
+    throw new Error(body?.message || body?.details || `Supabase HTTP ${res.status}`);
   }
   return body;
 }
@@ -49,18 +49,28 @@ async function sbFetch(env, path, options = {}) {
 export async function onRequestPost({ request, env }) {
   try {
     const payload = await request.json();
-    const memberId = String(payload.member_id || "").trim();
+    const rawUserId = String(payload.user_id || "").trim();
+    const userId = UUID_RE.test(rawUserId) ? rawUserId : null;
+    const memberHandle = String(payload.member_handle || payload.member_id || "").trim();
+    const rawInput = String(payload.raw_input || payload.rationale || payload.ticker || "").trim().slice(0, 500);
     const ticker = String(payload.ticker || "").trim().toUpperCase().replace(/[^A-Z0-9.-]/g, "");
-    const rationale = String(payload.rationale || "").trim().slice(0, 500);
 
-    if (!memberId) return json({ ok: false, error: "member_id is required" }, 400);
-    if (!ticker || ticker.length > 8) return json({ ok: false, error: "Valid ticker is required" }, 400);
+    if (!userId && !memberHandle) {
+      return json({ ok: false, error: "user_id (UUID) or member_handle is required" }, 400);
+    }
+    if (!ticker || ticker.length > 8) {
+      return json({ ok: false, error: "Valid ticker is required" }, 400);
+    }
+
+    const ownerFilter = userId
+      ? `user_id=eq.${encodeURIComponent(userId)}`
+      : `member_handle=eq.${encodeURIComponent(memberHandle)}`;
 
     // 1. Enforce 3 daily picks per member (ET calendar day)
-    const dayStart = getEasternDayStartIso();
+    const pickDateEt = getEasternDateString();
     const todaysPicks = await sbFetch(
       env,
-      `lightning_picks?select=id&member_id=eq.${encodeURIComponent(memberId)}&created_at=gte.${encodeURIComponent(dayStart)}`
+      `lightning_picks?select=id&${ownerFilter}&pick_date_et=eq.${encodeURIComponent(pickDateEt)}`
     );
     if (todaysPicks.length >= DAILY_LIMIT) {
       return json({ ok: false, error: `Daily limit reached (${DAILY_LIMIT} picks per day)` }, 429);
@@ -70,51 +80,59 @@ export async function onRequestPost({ request, env }) {
     const lockCutoff = new Date(Date.now() - REPEAT_LOCK_DAYS * 86400000).toISOString();
     const recentSame = await sbFetch(
       env,
-      `lightning_picks?select=id,created_at&member_id=eq.${encodeURIComponent(memberId)}&ticker=eq.${encodeURIComponent(ticker)}&created_at=gte.${encodeURIComponent(lockCutoff)}&limit=1`
+      `lightning_picks?select=id,created_at&${ownerFilter}&ticker=eq.${encodeURIComponent(ticker)}&created_at=gte.${encodeURIComponent(lockCutoff)}&limit=1`
     );
     if (recentSame.length > 0) {
+      const lockedUntil = new Date(new Date(recentSame[0].created_at).getTime() + REPEAT_LOCK_DAYS * 86400000).toISOString();
       return json({
         ok: false,
         error: `${ticker} is under 30-day repeat lock for this member`,
-        locked_until: new Date(new Date(recentSame[0].created_at).getTime() + REPEAT_LOCK_DAYS * 86400000).toISOString(),
+        locked_until: lockedUntil,
       }, 409);
     }
 
-    // 3. Evaluate 3-State Routing (Playbook Active -> Recently Screened -> Net-New HITM)
+    // 3. Evaluate 3-State Routing (Active Playbook -> Recently Screened -> Net-New HITM)
     const [activePlay, recentlyScreened] = await Promise.all([
       sbFetch(env, `playbook_tickers?select=ticker&ticker=eq.${encodeURIComponent(ticker)}&limit=1`),
-      sbFetch(env, `recently_screened_tickers?select=ticker&ticker=eq.${encodeURIComponent(ticker)}&limit=1`),
+      sbFetch(env, `recently_screened_tickers?select=ticker,disposition&ticker=eq.${encodeURIComponent(ticker)}&limit=1`),
     ]);
 
-    let status = "PENDING_L1_HITM";
+    const lockUntilDate = new Date(Date.now() + REPEAT_LOCK_DAYS * 86400000).toISOString().slice(0, 10);
+    let status = "HITM_PENDING";
     let routingState = "NET_NEW_DISCOVERY";
-    let l1PointsAwarded = 0;
     let pendingPoints = 50;
+    let lockInfo = `30-day repeat lock until ${lockUntilDate}`;
 
     if (activePlay.length > 0) {
-      status = "REJECTED_ACTIVE_PLAYBOOK";
+      status = "DECLINE";
       routingState = "ALREADY_ON_PLAYBOOK";
-      l1PointsAwarded = 0;
       pendingPoints = 0;
+      lockInfo = `Auto-declined: active on Playbook (locked until ${lockUntilDate})`;
     } else if (recentlyScreened.length > 0) {
-      status = "PENDING_L1_HITM";
+      status = "HITM_PENDING";
       routingState = "RECENTLY_SCREENED";
-      l1PointsAwarded = 0;
       pendingPoints = 25;
+      lockInfo = `Recently screened (${recentlyScreened[0].disposition || "prior review"}); locked until ${lockUntilDate}`;
     }
 
     // 4. Persist pick in lightning_picks
+    const row = {
+      member_handle: memberHandle || "member",
+      ticker,
+      raw_input: rawInput,
+      pick_date_et: pickDateEt,
+      status,
+      points_awarded: 0,
+      l1_points_awarded: 0,
+      pending_points: pendingPoints,
+      lock_info: lockInfo,
+    };
+    if (userId) row.user_id = userId;
+
     const inserted = await sbFetch(env, "lightning_picks", {
       method: "POST",
       headers: { Prefer: "return=representation" },
-      body: JSON.stringify({
-        member_id: memberId,
-        ticker,
-        rationale,
-        status,
-        l1_points_awarded: l1PointsAwarded,
-        pending_points: pendingPoints,
-      }),
+      body: JSON.stringify(row),
     });
 
     return json({
