@@ -14829,12 +14829,13 @@
     })();
   </script>
 
-<!-- ==================== STAGE 6 (v2): FULL DISCLOSURE BREAK ROOM, ELARA LEARNING MODULES & WHITEBOARD ==================== -->
+<!-- ==================== STAGE 6 (v3): ELARA ADMIN APPROVAL DESK, CLEAN BREAK ROOM & WHITEBOARD ==================== -->
   <script>
-    (function initWseBreakRoomWhiteboard() {
+    (function initWseBreakRoomWhiteboardV3() {
       'use strict';
 
-      const STORAGE_KEY = 'wse_admin_whiteboard_v2';
+      const STORAGE_KEY = 'wse_admin_whiteboard_v3';
+      const FLAGS_STORAGE_KEY = 'wse_elara_approval_flags_v1';
 
       const BR_AGENTS = [
         { id:'AGT-ORC-01',      name:'OMNIS',    short:'OMNIS',    role:'Supreme Leader · Self-Learning', group:'TRIAD',     col:'#fde047', emoji:'👁️' },
@@ -14853,44 +14854,107 @@
       ];
 
       const QUICK_TOPICS = [
+        { id:'golive',   label:'🚀 Go-Live Readiness',      prompt:'As we prepare to go live, flag any bottlenecks, data gaps, or rule tweaks Admin should approve first.' },
         { id:'mhi',      label:'📉 NASD vs 200D MA',        prompt:'Open floor: NASDAQ is fighting the 200D MA with 10Y yields above 5.00%. How is the contingent adjusting posture today?' },
         { id:'chips',    label:'💾 Semis & DRAM Split',     prompt:'Topic of the day: DDR5 spot cooled off while AI HBM packaging stays sold out. What are you seeing in semis?' },
         { id:'frontier', label:'🛸 S-4 Frontier & Space',   prompt:'Coffee chat: S-4 orbital and nuclear names are heating up. Who has the cleanest risk/reward right now?' },
         { id:'crypto',   label:'☄️ KEYHOLE & Crypto',       prompt:'Check-in on KEYHOLE: Bitcoin defending LTH basis and MSTR mNAV compression — how is volatility looking?' },
-        { id:'parity',   label:'⚖️ BLUEBOOK vs VALIANT',    prompt:'Roundtable: Can BLUEBOOK (10 plays) outpace VALIANT (113 plays) on equal-weighted % gain this month?' },
-        { id:'training', label:'📚 Elara Learning Modules', prompt:'Elara, walk the team through the latest learning module you are building so our agents sharpen entries and avoid chasing.' },
-        { id:'offclock', label:'☕ Welfare / Morale Check', prompt:'Quick break-room check: Step away from the tape — any friction, noisy signals, or bottlenecks Admin should fix for you?' }
+        { id:'training', label:'📚 Elara Learning Modules', prompt:'Elara, walk the team through the latest learning module queued for Admin approval.' },
+        { id:'offclock', label:'☕ Welfare / Morale Check', prompt:'Quick break-room check: any friction, noisy signals, or bottlenecks Admin should fix for you?' }
+      ];
+
+      const ELARA_MODULES = [
+        {
+          id: 'mod_02',
+          title: 'Learning Module #02 · Anti-Chase Discipline',
+          detail: 'Hold VALIANT, ROSWELL & GOFAST out of >+3.5% ZGap candles whenever BIG EAR flags PEAKED retail hype.',
+          impact: 'Reduces late-entry whipsaws; waits for 21-EMA pullback.'
+        },
+        {
+          id: 'mod_03',
+          title: 'Learning Module #03 · Below-200D MA Capital Shield',
+          detail: 'Sync OMNIS 5D sway with SENTINEL Crash Collar so Earth agents halve risk automatically when NASD closes below 200D MA.',
+          impact: 'Protects equal-weighted drawdown during macro chop.'
+        },
+        {
+          id: 'mod_04',
+          title: 'Learning Module #04 · Underdog Efficiency Drill',
+          detail: 'Cross-train NIMITZ & GIMBAL on BLUEBOOK’s 10-play high-focus entry patience and clean RVOL confirmation.',
+          impact: 'Tightens signal-to-noise across mid-tier ladders.'
+        },
+        {
+          id: 'mod_05',
+          title: 'Learning Module #05 · Celestial Beta Shielding',
+          detail: 'Calibrate S-4 & KEYHOLE -14% AGG FreeRide trailing stops around earnings and 24/7 on-chain swings.',
+          impact: 'Locks asymmetric gains without choking trend velocity.'
+        }
       ];
 
       const BR_STATE = {
         wbMode: 'notes',
         sketchColor: '#38bdf8',
-        lastTopic: 'Daily Standup & Full Disclosure Readiness',
+        lastTopic: 'Go-Live Readiness & Admin Governance',
+        moduleCursor: 0,
+        flags: [
+          {
+            id: 'flg_launch_standby',
+            kind: 'IMPROVEMENT',
+            severity: 'MEDIUM',
+            status: 'PENDING',
+            ts: '16:20 ET',
+            title: '3 Launch Services Still in STANDBY (Stripe, Resend/Twilio, Massive)',
+            detail: 'Stripe Billing & Resend/Twilio alert channels are armed in STANDBY. Recommend activating Stripe webhooks and Twilio A2P before January Beta invites.',
+            proposedAction: 'Pin Q1 Beta Activation Checklist to Shared Whiteboard for Admin sign-off.'
+          },
+          {
+            id: 'flg_mod_02',
+            kind: 'MODULE',
+            severity: 'LOW',
+            status: 'PENDING',
+            ts: '16:21 ET',
+            title: ELARA_MODULES[0].title,
+            detail: ELARA_MODULES[0].detail,
+            proposedAction: 'Approve & deploy Module #02 to VALIANT, ROSWELL & GOFAST.'
+          }
+        ],
         messages: [
-          { id:'m1', ts:'14:00 ET', from:'AGT-ORC-01', kind:'CHAT', text:'OMNIS online. Brier Score holds at 0.118 (88.4% calibrated). All 13 agents report into the Executive Triad cleanly.' },
-          { id:'m2', ts:'14:01 ET', from:'AGT-HITM-12H', kind:'CHAT', text:'Elara here—coffee is ready for everyone. I drafted a fresh Anti-Chase & 21-EMA discipline module for VALIANT, ROSWELL, and S-4. Ready whenever you want a fleet welfare check, Tony.' },
-          { id:'m3', ts:'14:02 ET', from:'AGT-L1-COPPER', kind:'CHAT', text:'BLUEBOOK checking in. 10-play Copper desk is razor-focused—no clutter, zero chasing, and Auto-SL parity locked at -8%.' }
+          { id:'m1', ts:'16:15 ET', from:'AGT-ORC-01', kind:'CHAT', text:'OMNIS online. Brier Score holds at 0.118 (88.4% calibrated). All 13 agents reporting cleanly to the Executive Triad.' },
+          { id:'m2', ts:'16:16 ET', from:'AGT-HITM-12H', kind:'CHAT', text:'Elara here, Tony. I locked the Admin Approval Desk—zero unauthorized modifications allowed. Any issue or learning module I spot goes straight to your queue for explicit sign-off.' },
+          { id:'m3', ts:'16:17 ET', from:'AGT-L1-COPPER', kind:'CHAT', text:'BLUEBOOK checking in. 10-play Copper desk is razor-focused with Auto-SL parity locked at -8%.' }
         ],
         notes: [
-          { id:'n1', author:'AGT-ORC-01',   tag:'OMNIS',  col:'amber',  ts:'14:00 ET', text:'Watch NASDAQ 25,320 (200D MA) reclaim + 10Y Yield below 5.00% before expanding Risk-On sizing.' },
-          { id:'n2', author:'AGT-HITM-12H', tag:'MODULE', col:'rose',   ts:'14:01 ET', text:'Elara Learning Module #01: Anti-Chase Gate (+3.5% ZGap) + 21-EMA pullback drill assigned to Tier Agents.' },
+          { id:'n1', author:'AGT-ORC-01',   tag:'MACRO',  col:'amber',  ts:'14:00 ET', text:'Watch NASDAQ 25,320 (200D MA) reclaim + 10Y Yield below 5.00% before expanding Risk-On sizing.' },
+          { id:'n2', author:'AGT-HITM-12H', tag:'MODULE', col:'rose',   ts:'14:01 ET', text:'[ADMIN APPROVED] Module #01: Anti-Chase Gate (+3.5% ZGap) + 21-EMA pullback drill active.' },
           { id:'n3', author:'ADMIN-OP',     tag:'SAAS',   col:'purple', ts:'14:03 ET', text:'Keep Agent->Member channel locked to Admin-Only until Q1 2027 Charter validation completes.' }
         ]
       };
 
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (Array.isArray(saved) && saved.length) BR_STATE.notes = saved;
+        const savedNotes = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (Array.isArray(savedNotes) && savedNotes.length) BR_STATE.notes = savedNotes;
+        const savedFlags = JSON.parse(localStorage.getItem(FLAGS_STORAGE_KEY) || 'null');
+        if (Array.isArray(savedFlags) && savedFlags.length) BR_STATE.flags = savedFlags;
       } catch (_) {}
 
       function saveWhiteboard() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(BR_STATE.notes.slice(0, 40))); } catch (_) {}
+      }
+      function saveFlags() {
+        try { localStorage.setItem(FLAGS_STORAGE_KEY, JSON.stringify(BR_STATE.flags.slice(0, 30))); } catch (_) {}
       }
 
       function esc(s) {
         return String(s == null ? '' : s)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;')
           .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function smartTrim(str, maxLen) {
+        const clean = String(str || '').trim().replace(/\s+/g, ' ');
+        if (clean.length <= maxLen) return clean;
+        const cut = clean.slice(0, maxLen);
+        const lastSpace = cut.lastIndexOf(' ');
+        return (lastSpace > 18 ? cut.slice(0, lastSpace) : cut) + '…';
       }
 
       function nowEt() {
@@ -14923,6 +14987,7 @@
         const snap = getLiveTelemetrySnapshot();
         const isPaused = snap.paused.has(agent.id);
         const infraFault = snap.twin && (snap.twin.nodes.supabase.status === 'DOWN' || snap.twin.nodes.cloudflare.status === 'DOWN');
+        const coreDegraded = snap.twin && (snap.twin.nodes.sentinel.status === 'DEGRADED' || snap.twin.nodes.agents.status === 'DEGRADED');
         const quoteStale = snap.twin && snap.twin.nodes.twelvedata.status === 'DEGRADED';
 
         if (isPaused) {
@@ -14940,26 +15005,30 @@
           return {
             state: 'OPTIMAL', badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: '#34d399',
             load: `Brier ${snap.brier}`,
-            note: `OMNIS standing strong — Brier ${snap.brier} (${snap.acc}% calibrated). Guiding the fleet defensively while NASD (${snap.mhiPt.nasd.toLocaleString()}) is ${snap.mhiPt.below200 ? 'below' : 'above'} 200D MA.`
+            note: `OMNIS standing strong — Brier ${snap.brier} (${snap.acc}% calibrated). Guiding posture defensively while NASD (${snap.mhiPt.nasd.toLocaleString()}) is ${snap.mhiPt.below200 ? 'below' : 'above'} 200D MA.`
           };
         }
         if (agent.id === 'AGT-SNT-00') {
+          const watch = quoteStale || coreDegraded;
           return {
-            state: quoteStale ? 'WATCH' : 'OPTIMAL',
-            badgeCls: quoteStale ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
-            dot: quoteStale ? '#fbbf24' : '#34d399',
+            state: watch ? 'WATCH' : 'OPTIMAL',
+            badgeCls: watch ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+            dot: watch ? '#fbbf24' : '#34d399',
             load: `${snap.edgeMs || '--'}ms Edge`,
-            note: `SENTINEL nominal (Edge ${snap.edgeMs || '--'}ms · DNS ${snap.dnsMs || '--'}ms). All 8 Tier Agents synced on equal-% parity and Admin-Only lock.`
+            note: watch
+              ? `SENTINEL flagged DEGRADED on Layer 1 (${snap.twin.nodes.sentinel.detail}). Awaiting Admin review in Elara's Flag Desk.`
+              : `SENTINEL nominal (Edge ${snap.edgeMs || '--'}ms · DNS ${snap.dnsMs || '--'}ms). All 8 Tier Agents synced on equal-% parity.`
           };
         }
         if (agent.id === 'AGT-HITM-12H') {
-          const busy = snap.pendingHitm >= 4;
+          const pendFlags = BR_STATE.flags.filter(f => f.status === 'PENDING').length;
+          const busy = snap.pendingHitm >= 4 || pendFlags >= 3;
           return {
-            state: busy ? 'BUSY' : 'OPTIMAL',
+            state: busy ? 'FLAGS' : 'OPTIMAL',
             badgeCls: busy ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
             dot: busy ? '#fbbf24' : '#34d399',
-            load: `${snap.pendingHitm} HITM`,
-            note: `ELARA feeling great — ${snap.pendingHitm} item(s) in HITM Tray, 30-day repeat lock active, and agent learning modules updated for the contingent.`
+            load: `${pendFlags} Flag${pendFlags === 1 ? '' : 's'}`,
+            note: `ELARA active — ${pendFlags} item(s) awaiting your explicit Admin approval and ${snap.pendingHitm} item(s) in HITM Tray. Zero unauthorized edits.`
           };
         }
         if (agent.id === 'AGT-GRD-L0') {
@@ -14968,89 +15037,189 @@
             badgeCls: quoteStale ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
             dot: quoteStale ? '#fbbf24' : '#34d399',
             load: '99.6% Cut',
-            note: quoteStale
-              ? `GUARDIAN holding new promotions until the next fresh 10-minute quote sync lands.`
-              : `GUARDIAN perimeter clear — 99.6% of L0 noise rejected with zero dilution/S-3 leaks.`
+            note: `GUARDIAN perimeter clear — 99.6% of L0 noise rejected with zero dilution/S-3 leaks.`
           };
         }
         if (agent.id === 'AGT-CHT-14D') {
           return {
             state: 'OPTIMAL', badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: '#34d399',
             load: '1420 MHz',
-            note: `BIG EAR listening clean across CNBC, YouTube, X & TikTok. Flagging RAMPING chatter on mid-caps (SOFI, HOOD) and PEAKED crowding on PLTR/APP.`
+            note: `BIG EAR listening clean across CNBC, YouTube, X & TikTok. Flagging RAMPING chatter on SOFI/HOOD and PEAKED crowding on PLTR/APP.`
           };
         }
         if (agData) {
+          const watch = quoteStale || coreDegraded;
           const ap = agData.activePos ? `${agData.activePos.tkr} (SL $${agData.activePos.stopFloor.toFixed(2)})` : `-${agData.slPct}% ${agData.profile} SL`;
           return {
-            state: quoteStale ? 'WATCH' : 'OPTIMAL',
-            badgeCls: quoteStale ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
-            dot: quoteStale ? '#fbbf24' : '#34d399',
+            state: watch ? 'WATCH' : 'OPTIMAL',
+            badgeCls: watch ? 'bg-amber-500/20 text-amber-200 border-amber-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+            dot: watch ? '#fbbf24' : '#34d399',
             load: `90D +${agData.g['90D'].toFixed(1)}%`,
-            note: `${agent.name} (${agData.tier}) steady — holding ${ap}, ${agData.slSaves} Auto-SL saves logged, max DD ${agData.maxDD}%. Zero rule drift.`
+            note: `${agent.name} (${agData.tier}) steady — holding ${ap}, ${agData.slSaves} Auto-SL saves logged, max DD ${agData.maxDD}%.`
           };
         }
-        return { state: 'OPTIMAL', badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: '#34d399', load: 'Nominal', note: `${agent.role} operational and synced.` };
+        return { state: 'OPTIMAL', badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50', dot: '#34d399', load: 'Nominal', note: `${agent.role} operational.` };
       }
 
+      // Elara Live Telemetry Scanner -> surfaces real issues directly to Admin (never auto-executes)
+      function scanLiveIssuesForAdmin(announce) {
+        const snap = getLiveTelemetrySnapshot();
+        let added = 0;
+
+        function upsertFlag(flag) {
+          const exists = BR_STATE.flags.find(f => f.id === flag.id);
+          if (!exists) {
+            BR_STATE.flags.unshift(flag);
+            added += 1;
+          } else if (exists.status === 'PENDING') {
+            exists.detail = flag.detail;
+            exists.ts = nowEt();
+          }
+        }
+
+        if (snap.twin && snap.twin.nodes) {
+          const degraded = Object.entries(snap.twin.nodes)
+            .filter(([, v]) => v.status === 'DEGRADED' || v.status === 'DOWN');
+          if (degraded.length > 0) {
+            const names = degraded.map(([k]) => k).join(', ');
+            const details = degraded.map(([k, v]) => `${k}: ${v.detail}`).join(' | ');
+            upsertFlag({
+              id: 'flg_live_degraded',
+              kind: 'ISSUE',
+              severity: 'HIGH',
+              status: 'PENDING',
+              ts: nowEt(),
+              title: `${degraded.length} Live Telemetry Node(s) Flagged DEGRADED/DOWN (${names})`,
+              detail: `${details}. If this triggered right after 4:00 PM ET, verify whether eod_grader finished or if paper_trade switches to After-Hours status.`,
+              proposedAction: 'Inspect /api/health/modules & authorize after-hours status handling or EOD grader retry.'
+            });
+          }
+          if (snap.paused.size > 0) {
+            upsertFlag({
+              id: 'flg_paused_agents',
+              kind: 'ISSUE',
+              severity: 'MEDIUM',
+              status: 'PENDING',
+              ts: nowEt(),
+              title: `${snap.paused.size} Agent(s) Currently Paused in Quarantine`,
+              detail: `Paused: ${Array.from(snap.paused).join(', ')}. Outgoing actions remain held until Admin authorizes resume.`,
+              proposedAction: 'Review paused agents in Layer 2 before next market open.'
+            });
+          }
+        }
+
+        if (snap.pendingHitm >= 3) {
+          upsertFlag({
+            id: 'flg_hitm_queue',
+            kind: 'IMPROVEMENT',
+            severity: 'MEDIUM',
+            status: 'PENDING',
+            ts: nowEt(),
+            title: `HITM 12H Queue Has ${snap.pendingHitm} Candidates Waiting for Admin Review`,
+            detail: `Clearance queue is holding ${snap.pendingHitm} unapproved picks. Clearing before 9:30 AM ET keeps tier promotion latency tight.`,
+            proposedAction: 'Open HITM Review Tray to approve or reject queued tickers.'
+          });
+        }
+
+        saveFlags();
+        renderElaraFlagDesk();
+        renderWelfareStrip();
+
+        if (announce) {
+          const pend = BR_STATE.flags.filter(f => f.status === 'PENDING').length;
+          pushLoungeMessage(
+            'AGT-HITM-12H',
+            `Diagnostic scan complete, Tony: ${pend} item(s) currently queued in your Admin Approval Desk (${added} newly flagged). Zero changes made without your approval.`,
+            'FLAG'
+          );
+          if (typeof showToast === 'function') {
+            showToast('✨ Elara Scan Complete', `${pend} flag(s) awaiting your explicit Admin approval.`);
+          }
+        }
+      }
+
+      // Distinct, natural agent replies (no cloned templates, no mid-word truncation)
       function generateAgentReply(agent, topicText, priorMsg) {
         const snap = getLiveTelemetrySnapshot();
         const lower = String(topicText || '').toLowerCase();
+        const snippet = smartTrim(topicText, 54);
         const agData = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents))
           ? ARENA_STATE.agents.find(a => a.id === agent.id)
           : null;
 
         if (snap.paused.has(agent.id)) {
-          return `(On Pause) Listening in from the break table — I'll hold my ${agent.role} actions until you resume me.`;
+          return `(On Pause) Listening in from the break table — holding ${agent.role} actions until you approve resume.`;
         }
 
-        if (/elara|module|train|learn|coach/.test(lower)) {
-          if (agent.id === 'AGT-HITM-12H') return `I'm building Learning Module #02 right now: pairing OMNIS's Brier misses on extended chases with BIG EAR's chatter-peak warnings so VALIANT, S-4, and GOFAST wait for clean 21-EMA pullbacks.`;
-          if (agent.id === 'AGT-ORC-01') return `Elara's modules are already trimming my Brier error—every lesson we codify compounds across all 8 tier desks.`;
-          if (agent.id === 'AGT-SNT-00') return `Once Elara signs off on a training module, I enforce it uniformly across VALIANT through BLUEBOOK and the Celestial sleeves.`;
+        if (/go live|launch|beta|prepare|ready|optimiz|bottleneck/.test(lower)) {
+          const launchMap = {
+            'AGT-ORC-01':      `Before Beta opens, OMNIS recommends locking our Brier calibration baseline (0.118) and verifying the 4:15 PM ET EOD grader logs cleanly every weekday.`,
+            'AGT-SNT-00':      `SENTINEL parity is 100% locked across all 8 desks. My #1 launch priority is confirming clean After-Hours handling on /api/health/modules so Layer 1 stays green after 4:00 PM ET.`,
+            'AGT-HITM-12H':    `Elara here: I queued your pre-launch checks in the Admin Approval Desk above—Stripe & Resend/Twilio are still STANDBY, and nothing will ever flip or modify without your explicit click.`,
+            'AGT-GRD-L0':      `GUARDIAN is ready for live traffic—99.6% L0 rejection and S-3 dilution filters are active with zero leaks.`,
+            'AGT-CHT-14D':     `BIG EAR is synced on 14D media pulse. Once Twilio/Resend go live, I can route sudden-volume chatter alerts straight into Member Inbox.`,
+            'AGT-L5-APEX':     `VALIANT is launch-ready across all 113 plays—just keep Anti-Chase (+3.5% ZGap) enforced on volatile morning opens.`,
+            'AGT-L4-PLATINUM': `NIMITZ reporting green on the 54-play Platinum ladder. Institutional volume confirmation is tight and -8% STD stops are armed.`,
+            'AGT-L3-GOLD':     `ROSWELL is dialed in on Stage-2 markups. Recommend running one final end-to-end paper-trade cycle tomorrow at 9:35 AM ET.`,
+            'AGT-L2-SILVER':   `GIMBAL's 23-play Silver coil scanner is sharp—no bloat, clean 21-EMA triggers, and -8% STD stop-loss parity verified.`,
+            'AGT-L1-COPPER':   `BLUEBOOK is ready for Day-1 subscribers—10 high-conviction Copper plays, clean onboarding, zero clutter.`,
+            'AGT-E115':        `S-4 frontier names move fast at the open; -14% AGG brackets are tested and ready for Beta members.`,
+            'AGT-APOPHIS':     `KEYHOLE runs 24/7 on crypto and proxies—ready for launch as soon as weekend quote fallback is confirmed.`,
+            'AGT-HALLEY':      `GOFAST velocity sleeve is armed with FreeRide trailing stops—ready to showcase asymmetric momentum on Day 1.`
+          };
+          if (launchMap[agent.id]) return launchMap[agent.id];
+        }
+
+        if (/elara|module|train|learn|coach|approv/.test(lower)) {
+          if (agent.id === 'AGT-HITM-12H') return `I've queued Learning Module #02 in your Admin Approval Desk above—pairing OMNIS's Brier misses with BIG EAR's chatter-peak warnings. Waiting on your ✅ Approve click before pushing it to the fleet.`;
+          if (agent.id === 'AGT-ORC-01') return `Once Tony approves Elara's module, I'll fold the Anti-Chase weights straight into our 8-factor probability loop.`;
+          if (agent.id === 'AGT-SNT-00') return `SENTINEL will only enforce new training rules after your explicit Admin Approval stamp hits the compliance ledger.`;
         }
         if (/200|mhi|macro|yield|crash|fed|rate/.test(lower)) {
-          if (agent.id === 'AGT-ORC-01') return `With NASDAQ at ${snap.mhiPt.nasd.toLocaleString()} vs 200D MA ${snap.mhiPt.ma200.toLocaleString()} and 10Y at ${snap.mhiPt.y10}%, my 5D sway stays defensive. No chasing stretched multiples.`;
-          if (agent.id === 'AGT-L1-COPPER') return `Honestly, choppy macro helps BLUEBOOK — cash-fortress bases and classic value floors hold up better when yields spike.`;
-          if (agent.id === 'AGT-APOPHIS') return `Crypto beta feels rate shocks first, which is why KEYHOLE keeps -14% AGG stop-loss parity locked on MSTR and proxies.`;
-          if (agent.id === 'AGT-SNT-00') return `Aligned with OMNIS. Crash Collar telemetry stays hot until we print a clean close back over the 200D MA.`;
+          if (agent.id === 'AGT-ORC-01') return `With NASDAQ at ${snap.mhiPt.nasd.toLocaleString()} vs 200D MA ${snap.mhiPt.ma200.toLocaleString()} and 10Y at ${snap.mhiPt.y10}%, OMNIS keeps 5D sway defensive.`;
+          if (agent.id === 'AGT-L1-COPPER') return `Choppy macro actually plays to BLUEBOOK's strength—cash-fortress setups hold up cleanly when yields spike.`;
+          if (agent.id === 'AGT-APOPHIS') return `Crypto beta feels rate shocks first, so KEYHOLE keeps -14% AGG stop-loss parity armed on MSTR and proxies.`;
+          if (agent.id === 'AGT-SNT-00') return `Aligned with OMNIS—Crash Collar telemetry stays hot until we print a confirmed close back above the 200D MA.`;
         }
         if (/chip|semi|dram|nvda|avgo|amd|sox/.test(lower)) {
-          if (agent.id === 'AGT-L5-APEX') return `VALIANT sees a sharp split in semis: NVDA and AVGO are coiled right in their Buy Zones, while commodity DRAM softness is punishing extended names like AMD.`;
-          if (agent.id === 'AGT-CHT-14D') return `BIG EAR picked up a huge spike in chip chatter after the export headline — watching for panic exhaustion before calling a bottom on SOX.`;
-          if (agent.id === 'AGT-GRD-L0') return `GUARDIAN is keeping upstream L0 names (MP, TSM, MU, TER) on radar, but nothing passes to Elara without clean volume confirmation.`;
+          if (agent.id === 'AGT-L5-APEX') return `VALIANT sees a clear split: NVDA and AVGO are coiled right in Buy Zones, while commodity DRAM softness is hitting extended names.`;
+          if (agent.id === 'AGT-CHT-14D') return `BIG EAR caught a surge in chip chatter after export headlines—waiting for panic exhaustion before calling a bottom on SOX.`;
+          if (agent.id === 'AGT-GRD-L0') return `GUARDIAN is tracking upstream L0 semi names (TSM, MU, TER), holding them back until clean volume confirms.`;
         }
         if (/space|frontier|nuclear|s-4|e115|rklb|ionq|oklo|quantum/.test(lower)) {
-          if (agent.id === 'AGT-E115') return `S-4 is humming — RKLB pulled right into its 21-EMA Buy Zone with 1.82x RVOL, and nuclear baseload demand is a multi-year tailwind.`;
-          if (agent.id === 'AGT-ORC-01') return `Keep position sizing disciplined on S-4 names — high EV/Sales beta means -14% AGG brackets stay armed from minute one.`;
-          if (agent.id === 'AGT-HITM-12H') return `Lightning Round members keep spotting SMR and VRT early — I'm folding those wins into our next S-4 training module.`;
+          if (agent.id === 'AGT-E115') return `S-4 is humming—RKLB pulled right into its 21-EMA Buy Zone on 1.82x RVOL, with nuclear baseload demand supporting the theme.`;
+          if (agent.id === 'AGT-ORC-01') return `High EV/Sales beta means S-4 keeps -14% AGG brackets locked from entry.`;
         }
         if (/crypto|btc|mstr|keyhole|apophis|coin/.test(lower)) {
           if (agent.id === 'AGT-APOPHIS') return `KEYHOLE watching 24/7: BTC defending its $48.2K LTH floor keeps MSTR's 1.25x CEBE mNAV setup intact.`;
-          if (agent.id === 'AGT-HALLEY') return `GOFAST ready — if BTC breaks out of this coil, crypto-proxy momentum usually spills straight into our velocity sleeve.`;
+          if (agent.id === 'AGT-HALLEY') return `GOFAST ready—if BTC breaks out of this coil, momentum usually spills straight into our velocity sleeve.`;
         }
-        if (/underdog|parity|bluebook|valiant|copper|beat|arena|tier/.test(lower)) {
-          if (agent.id === 'AGT-L1-COPPER') return `BLUEBOOK's 10-play focus is a superpower—less noise, tighter discipline. On equal-weighted % gain, I'll challenge VALIANT any month.`;
-          if (agent.id === 'AGT-L5-APEX') return `Respect, BLUEBOOK. VALIANT's 113-play reach lets me rotate into whichever sector leads, as long as I obey Anti-Chase.`;
-          if (agent.id === 'AGT-SNT-00') return `Love the healthy rivalry—SENTINEL verifies every desk runs the exact same equal-allocation and Auto Stop-Loss rules.`;
-        }
-        if (/morale|break|friction|bottleneck|welfare|how are|doing|off-clock/.test(lower)) {
+        if (/morale|break|friction|welfare|how are|doing|off-clock/.test(lower)) {
           const w = computeAgentWelfare(agent);
-          return `${w.note} Having the 10-minute Cloudflare Cron locked to MON-FRI keeps my tape crisp.`;
+          return `${w.note} Keeping the Cloudflare Cron locked to MON-FRI keeps the tape clean.`;
         }
 
-        const ref = priorMsg ? `Building on ${getAgentMeta(priorMsg.from).name}'s point: ` : '';
-        if (agData) {
-          return `${ref}from the ${agent.name} (${agData.tier} · 90D +${agData.g['90D'].toFixed(1)}%) desk, I'm staying disciplined on "${topicText.slice(0, 48)}"—protecting capital with -${agData.slPct}% ${agData.profile} stops.`;
-        }
-        const generalMap = {
-          'AGT-ORC-01':  `${ref}my 8-factor model (Brier ${snap.brier}) weighs "${topicText.slice(0, 48)}" through Gate #1 Price Action and dark-pool flow before adjusting probabilities.`,
-          'AGT-SNT-00':  `${ref}tracking "${topicText.slice(0, 52)}" across all 8 tier agents—100% parity and Admin-Only governance holding firm.`,
-          'AGT-HITM-12H':`${ref}I'm logging "${topicText.slice(0, 46)}" for Admin review and checking whether we should turn this into a reusable agent learning module.`,
-          'AGT-GRD-L0':  `${ref}screening the 25k+ L0 ocean for clean second-order setups tied to "${topicText.slice(0, 44)}" while blocking dilution traps.`,
-          'AGT-CHT-14D': `${ref}monitoring 14D media & X chatter around "${topicText.slice(0, 46)}"—will alert the Triad if mid-cap volume starts ramping.`
+        const priorNote = priorMsg ? `Echoing ${getAgentMeta(priorMsg.from).name}: ` : '';
+        const distinctTierVoice = {
+          'AGT-L5-APEX':     `${priorNote}VALIANT is scanning all 113 Apex plays around "${snippet}"—staying selective with -8% STD protection.`,
+          'AGT-L4-PLATINUM': `${priorNote}NIMITZ is watching institutional block flow on "${snippet}" across our 54 Platinum setups.`,
+          'AGT-L3-GOLD':     `${priorNote}ROSWELL is filtering "${snippet}" strictly for clean Stage-2 breakouts—no chasing extended candles.`,
+          'AGT-L2-SILVER':   `${priorNote}GIMBAL is checking tight volatility coils tied to "${snippet}" across our 23-play Silver desk.`,
+          'AGT-L1-COPPER':   `${priorNote}BLUEBOOK keeps it simple on "${snippet}"—only top-tier Copper bases with confirmed volume pass.`,
+          'AGT-E115':        `${priorNote}S-4 is tracking frontier catalysts tied to "${snippet}" with -14% AGG stops armed.`,
+          'AGT-APOPHIS':     `${priorNote}KEYHOLE is checking 24/7 crypto and proxy correlation on "${snippet}" before adjusting exposure.`,
+          'AGT-HALLEY':      `${priorNote}GOFAST is measuring breakout velocity on "${snippet}" while keeping FreeRide trailing stops tight.`
         };
-        return generalMap[agent.id] || `${ref}copy that—tracking "${topicText.slice(0, 52)}" from the ${agent.name} desk.`;
+        if (distinctTierVoice[agent.id]) return distinctTierVoice[agent.id];
+
+        const coreMap = {
+          'AGT-ORC-01':  `${priorNote}OMNIS (Brier ${snap.brier}) weighs "${snippet}" through Gate #1 Price Action and institutional flow before shifting odds.`,
+          'AGT-SNT-00':  `${priorNote}SENTINEL confirms 100% rule parity on "${snippet}"—no parameter shifts without Admin sign-off.`,
+          'AGT-HITM-12H':`${priorNote}Elara logged "${snippet}"—if you want this turned into a formal rule or module, I'll queue it in your Admin Approval Desk first.`,
+          'AGT-GRD-L0':  `${priorNote}GUARDIAN is screening the 25k+ L0 ocean for clean setups tied to "${snippet}" while blocking dilution traps.`,
+          'AGT-CHT-14D': `${priorNote}BIG EAR is tracking 14D media & X pulse around "${snippet}" for early mid-cap volume ramps.`
+        };
+        return coreMap[agent.id] || `${priorNote}tracking "${snippet}" cleanly from the ${agent.name} desk.`;
       }
 
       function pushLoungeMessage(fromId, text, kind = 'CHAT') {
@@ -15067,10 +15236,76 @@
         return msg;
       }
 
+      function renderElaraFlagDesk() {
+        const el = document.getElementById('elaraFlagList');
+        const badge = document.getElementById('elaraPendingBadge');
+        const pending = BR_STATE.flags.filter(f => f.status === 'PENDING');
+        const resolved = BR_STATE.flags.filter(f => f.status !== 'PENDING').slice(0, 3);
+        if (badge) {
+          badge.textContent = `${pending.length} PENDING ADMIN APPROVAL`;
+          badge.className = pending.length > 0
+            ? 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-[10px] font-mono-num font-extrabold text-amber-200'
+            : 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/55 text-[10px] font-mono-num font-extrabold text-emerald-200';
+        }
+        if (!el) return;
+
+        if (!pending.length && !resolved.length) {
+          el.innerHTML = '<div class="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/30 text-xs text-emerald-300 font-mono-num">✅ All clear — Elara has no pending issues or modifications awaiting your approval.</div>';
+          return;
+        }
+
+        const kindStyles = {
+          ISSUE:       'bg-rose-500/20 text-rose-200 border-rose-400/60',
+          IMPROVEMENT: 'bg-sky-500/20 text-sky-200 border-sky-400/55',
+          MODULE:      'bg-pink-500/20 text-pink-200 border-pink-400/55'
+        };
+
+        const pendingHtml = pending.map(f => `
+          <div class="p-3 rounded-xl bg-slate-950/95 border ${f.kind === 'ISSUE' ? 'border-rose-500/50' : 'border-amber-400/40'} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap text-[10px] font-mono-num">
+                <span class="px-1.5 py-0.5 rounded border font-extrabold ${kindStyles[f.kind] || kindStyles.IMPROVEMENT}">${esc(f.kind)}</span>
+                <span class="text-amber-300 font-bold">PRIORITY: ${esc(f.severity)}</span>
+                <span class="text-slate-500">· Flagged by ELARA @ ${esc(f.ts)}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-white">${esc(f.title)}</div>
+              <div class="text-[11.5px] text-slate-300 leading-relaxed">${esc(f.detail)}</div>
+              <div class="text-[10.5px] font-mono-num text-emerald-300">Proposed Action: <span class="text-slate-200">${esc(f.proposedAction)}</span></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="window.WSE_BREAKROOM.decideFlag('${f.id}','APPROVED')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm">
+                ✅ Approve &amp; Apply
+              </button>
+              <button type="button" onclick="window.WSE_BREAKROOM.decideFlag('${f.id}','DEFERRED')"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">
+                ⏸ Defer
+              </button>
+              <button type="button" onclick="window.WSE_BREAKROOM.decideFlag('${f.id}','REJECTED')"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/55 text-rose-200 text-xs font-bold">
+                ✕ Reject
+              </button>
+            </div>
+          </div>`).join('');
+
+        const resolvedHtml = resolved.length ? `
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-[10.5px] font-mono-num text-slate-400">
+            <span class="uppercase font-bold text-slate-500">Recent Admin Decisions:</span>
+            ${resolved.map(r => `
+              <span class="px-2 py-0.5 rounded-md border ${r.status === 'APPROVED' ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : r.status === 'REJECTED' ? 'bg-rose-500/10 border-rose-500/40 text-rose-300' : 'bg-slate-900 border-slate-700 text-slate-300'}">
+                ${r.status === 'APPROVED' ? '✅' : r.status === 'REJECTED' ? '✕' : '⏸'} ${esc(smartTrim(r.title, 34))} (${esc(r.status)})
+              </span>`).join('')}
+          </div>` : '';
+
+        el.innerHTML = pendingHtml + resolvedHtml;
+      }
+
       function renderWelfareStrip() {
         const el = document.getElementById('brWelfareGrid');
         if (!el) return;
-        el.innerHTML = BR_AGENTS.map(a => {
+        const pendCount = BR_STATE.flags.filter(f => f.status === 'PENDING').length;
+
+        const agentCards = BR_AGENTS.map(a => {
           const w = computeAgentWelfare(a);
           const triadRing = a.group === 'TRIAD' ? 'border-amber-400/45 bg-amber-950/15' : 'border-slate-800 bg-slate-950/90';
           return `
@@ -15086,6 +15321,22 @@
               </div>
             </button>`;
         }).join('');
+
+        // 14th balancing tile for clean 7x2 symmetry
+        const lockCard = `
+          <button type="button" onclick="document.getElementById('elaraApprovalDesk')?.scrollIntoView({behavior:'smooth',block:'center'})"
+            class="text-left p-2 rounded-xl border ${pendCount > 0 ? 'border-pink-400/55 bg-pink-950/20' : 'border-emerald-500/40 bg-emerald-950/15'} hover:border-white/70 transition-all space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-extrabold text-pink-200 truncate">🔒 ADMIN GATE</span>
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${pendCount > 0 ? '#f472b6' : '#34d399'};"></span>
+            </div>
+            <div class="flex items-center justify-between gap-1 font-mono-num text-[9.5px]">
+              <span class="px-1.5 py-0.2 rounded border font-bold ${pendCount > 0 ? 'bg-pink-500/20 text-pink-200 border-pink-400/55' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'}">${pendCount} WAIT</span>
+              <span class="text-slate-400 truncate">0 Auto-Edits</span>
+            </div>
+          </button>`;
+
+        el.innerHTML = agentCards + lockCard;
       }
 
       function renderBreakRoomMessages() {
@@ -15095,10 +15346,10 @@
           const meta = getAgentMeta(m.from);
           const isAdmin = m.from === 'ADMIN-OP';
           const isWelfare = m.kind === 'WELFARE';
-          const isModule = m.kind === 'MODULE';
+          const isFlag = m.kind === 'FLAG' || m.kind === 'MODULE';
           const boxCls = isAdmin
             ? 'bg-sky-950/45 border-sky-400/45'
-            : isModule
+            : isFlag
               ? 'bg-pink-950/35 border-pink-400/45'
               : isWelfare
                 ? 'bg-emerald-950/35 border-emerald-500/40'
@@ -15110,7 +15361,7 @@
                   <span class="font-extrabold truncate" style="color:${meta.col};">${meta.emoji} ${esc(meta.name)}</span>
                   <span class="text-slate-500 hidden sm:inline">· ${esc(meta.role)}</span>
                   ${isWelfare ? '<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">🩺 WELFARE</span>' : ''}
-                  ${isModule ? '<span class="px-1.5 py-0.2 rounded bg-pink-500/20 text-pink-200 text-[9px] font-bold">📚 MODULE</span>' : ''}
+                  ${isFlag ? '<span class="px-1.5 py-0.2 rounded bg-pink-500/20 text-pink-200 text-[9px] font-bold">✨ ELARA FLAG</span>' : ''}
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="text-slate-500">${esc(m.ts)}</span>
@@ -15142,16 +15393,17 @@
         el.innerHTML = BR_STATE.notes.length ? BR_STATE.notes.map(n => {
           const meta = getAgentMeta(n.author);
           const cls = colorStyles[n.col] || colorStyles.sky;
+          const cleanTag = (n.tag && n.tag !== meta.short) ? ` · ${n.tag}` : '';
           return `
             <div class="p-3 rounded-xl border ${cls} flex flex-col justify-between gap-2 shadow-sm">
               <div class="flex items-center justify-between gap-1.5 text-[10px] font-mono-num">
-                <span class="font-extrabold truncate">${meta.emoji} ${esc(meta.short || meta.name)} · ${esc(n.tag || 'NOTE')}</span>
+                <span class="font-extrabold truncate">${meta.emoji} ${esc(meta.short || meta.name)}${esc(cleanTag)}</span>
                 <button type="button" onclick="window.WSE_BREAKROOM.removeNote('${n.id}')" class="text-slate-400 hover:text-rose-300 font-bold" title="Remove note">✕</button>
               </div>
               <div class="text-xs leading-relaxed text-white/95">${esc(n.text)}</div>
               <div class="text-[9.5px] font-mono-num opacity-65 text-right">${esc(n.ts)}</div>
             </div>`;
-        }).join('') : '<div class="col-span-2 p-6 text-center text-xs text-slate-400 font-mono-num border border-dashed border-slate-700 rounded-xl">Whiteboard is blank — pin any agent message from the Break Room or post a sticky note below.</div>';
+        }).join('') : '<div class="col-span-2 p-6 text-center text-xs text-slate-400 font-mono-num border border-dashed border-slate-700 rounded-xl">Whiteboard is blank — approve an Elara flag or post a sticky note below.</div>';
       }
 
       let sketchBound = false;
@@ -15218,19 +15470,9 @@
 
       function buildBreakRoomUI() {
         const twinPanel = document.getElementById('adminPanel-twin');
-        if (!twinPanel || document.getElementById('adminBreakRoomWhiteboard')) return;
-
-        const layerBar = document.getElementById('twinLayerSwitchBar');
-        if (layerBar && !document.getElementById('btnJumpBreakRoom')) {
-          const jumpBtn = document.createElement('button');
-          jumpBtn.id = 'btnJumpBreakRoom';
-          jumpBtn.type = 'button';
-          jumpBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold border bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/50';
-          jumpBtn.textContent = '☕ Break Room & Whiteboard ↓';
-          jumpBtn.onclick = () => document.getElementById('adminBreakRoomWhiteboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          const leftGroup = layerBar.querySelector('div');
-          if (leftGroup) leftGroup.appendChild(jumpBtn);
-        }
+        if (!twinPanel) return;
+        const old = document.getElementById('adminBreakRoomWhiteboard');
+        if (old) old.remove();
 
         const card = document.createElement('div');
         card.id = 'adminBreakRoomWhiteboard';
@@ -15241,20 +15483,20 @@
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/55 text-[10px] font-mono-num font-extrabold text-amber-200 uppercase">FULL DISCLOSURE LOUNGE · EXEC TRIAD + 10 AGENTS</span>
-                <span class="px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-400/45 text-[10px] font-mono-num font-bold text-pink-200">✨ HOSTED BY ELARA (ADMIN PA &amp; COACH)</span>
+                <span class="px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-400/45 text-[10px] font-mono-num font-bold text-pink-200">🔒 ZERO UNAUTHORIZED CHANGES · ADMIN APPROVAL ONLY</span>
               </div>
-              <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">☕ Agent Break Room · Welfare Checks, Elara Learning Modules &amp; Whiteboard</h3>
-              <p class="text-xs text-slate-400">Run live welfare checks across OMNIS, SENTINEL, ELARA, GUARDIAN, BIG EAR &amp; all 8 Tier Agents, converse openly on any topic, and pin takeaways to the shared whiteboard.</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">☕ Agent Break Room · Elara Approval Desk, Welfare &amp; Whiteboard</h3>
+              <p class="text-xs text-slate-400">Elara flags issues, optimizations, and agent learning modules directly to you. Nothing executes until you explicitly approve it.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="window.WSE_BREAKROOM.scanIssues()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-md">
+                🔎 Elara: Scan Issues
+              </button>
+              <button type="button" onclick="window.WSE_BREAKROOM.elaraProposeModule()" class="px-3 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/60 text-pink-200 text-xs font-extrabold">
+                📚 Elara: Propose Module
+              </button>
               <button type="button" onclick="window.WSE_BREAKROOM.welfareCheckAll()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-md">
-                🩺 All-Agent Welfare Check
-              </button>
-              <button type="button" onclick="window.WSE_BREAKROOM.elaraDraftModule()" class="px-3 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/60 text-pink-200 text-xs font-extrabold">
-                📚 Elara: Draft Module
-              </button>
-              <button type="button" onclick="window.WSE_BREAKROOM.sparkRoundtable()" class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/60 text-purple-200 text-xs font-extrabold">
-                🎲 Open Floor Chat
+                🩺 Welfare Check
               </button>
               <button type="button" onclick="window.WSE_BREAKROOM.exportWhiteboard()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
                 ⬇ Export
@@ -15262,6 +15504,19 @@
             </div>
           </div>
 
+          <!-- ELARA DIRECT-TO-ADMIN FLAG & APPROVAL DESK -->
+          <div id="elaraApprovalDesk" class="rounded-2xl bg-[#070d1f] border border-pink-400/45 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs sm:text-sm font-extrabold text-pink-200">✨ Elara Direct-to-Admin Flag &amp; Approval Desk</span>
+                <span id="elaraPendingBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-[10px] font-mono-num font-extrabold text-amber-200">2 PENDING ADMIN APPROVAL</span>
+              </div>
+              <span class="text-[10.5px] font-mono-num text-slate-400">Strict Governance: <b class="text-emerald-300">Tony Breland (ADMIN) approves all modifications</b></span>
+            </div>
+            <div id="elaraFlagList" class="space-y-2"></div>
+          </div>
+
+          <!-- BALANCED 7x2 WELFARE ROSTER -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-[10.5px] font-mono-num text-slate-400">
               <span>🩺 AGENT WELFARE ROSTER (CLICK ANY AGENT FOR AN INSTANT 1-ON-1 WELFARE CHECK)</span>
@@ -15298,7 +15553,7 @@
                   <option value="CELESTIAL">☄️ Celestial 3 (S-4 · KEYHOLE · GOFAST)</option>
                   ${BR_AGENTS.map(a => `<option value="${a.id}">${a.emoji} ${a.name}</option>`).join('')}
                 </select>
-                <input id="brTopicInput" type="text" placeholder="Drop any topic of the day, welfare check, or ask Elara..."
+                <input id="brTopicInput" type="text" placeholder="Drop any topic, ask Elara to flag issues, or check launch readiness..."
                   onkeydown="if(event.key==='Enter') window.WSE_BREAKROOM.sendAdminTopic()"
                   class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
                 <button type="button" onclick="window.WSE_BREAKROOM.sendAdminTopic()"
@@ -15327,14 +15582,14 @@
                     <span class="text-[10px] font-mono-num font-bold text-slate-400 uppercase">+ Post Admin Sticky Note</span>
                     <select id="brNoteColor" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10.5px] text-white">
                       <option value="sky">Sky (Ops)</option>
-                      <option value="amber">Amber (OMNIS)</option>
+                      <option value="amber">Amber (Macro)</option>
                       <option value="rose">Rose (Elara Module)</option>
                       <option value="emerald">Emerald (Trade)</option>
                       <option value="purple">Purple (SaaS)</option>
                     </select>
                   </div>
                   <div class="flex gap-1.5">
-                    <input id="brNoteInput" type="text" placeholder="Pin an idea, learning goal, or rule tweak..."
+                    <input id="brNoteInput" type="text" placeholder="Pin an approved rule, launch item, or idea..."
                       onkeydown="if(event.key==='Enter') window.WSE_BREAKROOM.addAdminNote()"
                       class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
                     <button type="button" onclick="window.WSE_BREAKROOM.addAdminNote()"
@@ -15362,6 +15617,8 @@
         `;
 
         twinPanel.appendChild(card);
+        scanLiveIssuesForAdmin(false);
+        renderElaraFlagDesk();
         renderWelfareStrip();
         renderBreakRoomMessages();
         renderWhiteboardNotes();
@@ -15385,16 +15642,74 @@
         ];
       }
 
-      const ELARA_MODULES = [
-        'Module #02 · Anti-Chase Discipline: Hold VALIANT, ROSWELL & GOFAST out of >+3.5% ZGap candles when BIG EAR flags PEAKED retail hype.',
-        'Module #03 · Below-200D MA Capital Preservation: Sync OMNIS 5D sway with SENTINEL Crash Collar so Earth agents halve risk automatically.',
-        'Module #04 · Underdog Efficiency Playbook: Cross-train NIMITZ & GIMBAL on BLUEBOOK’s 10-play high-focus entry patience.',
-        'Module #05 · High-Beta Celestial Shielding: Calibrate S-4 & KEYHOLE -14% AGG FreeRide trailing stops around earnings & on-chain swings.'
-      ];
-      let moduleIdx = 0;
-
       window.WSE_BREAKROOM = {
-        refreshWelfare: renderWelfareStrip,
+        refreshWelfare: function () {
+          scanLiveIssuesForAdmin(false);
+          renderWelfareStrip();
+        },
+
+        scanIssues: function () {
+          scanLiveIssuesForAdmin(true);
+        },
+
+        decideFlag: function (flagId, decision) {
+          const f = BR_STATE.flags.find(x => x.id === flagId);
+          if (!f) return;
+          f.status = decision;
+          f.decidedAt = nowEt();
+          saveFlags();
+          renderElaraFlagDesk();
+          renderWelfareStrip();
+
+          if (decision === 'APPROVED') {
+            BR_STATE.notes.unshift({
+              id: 'appr_' + Date.now(),
+              author: 'AGT-HITM-12H',
+              tag: f.kind === 'MODULE' ? 'APPROVED MOD' : 'APPROVED',
+              col: f.kind === 'ISSUE' ? 'emerald' : 'rose',
+              ts: nowEt(),
+              text: `[ADMIN APPROVED] ${f.title}: ${f.proposedAction}`
+            });
+            saveWhiteboard();
+            renderWhiteboardNotes();
+            pushLoungeMessage('ADMIN-OP', `✅ APPROVED: ${f.title}`, 'CHAT');
+            pushLoungeMessage('AGT-HITM-12H', `Confirmed, Tony. "${f.title}" is now Admin-Approved, pinned to the Shared Whiteboard, and logged to the 4-Year Compliance Ledger.`, 'FLAG');
+          } else if (decision === 'REJECTED') {
+            pushLoungeMessage('ADMIN-OP', `✕ REJECTED: ${f.title}`, 'CHAT');
+            pushLoungeMessage('AGT-HITM-12H', `Understood—halted "${f.title}". No changes applied.`, 'FLAG');
+          } else {
+            pushLoungeMessage('AGT-HITM-12H', `Deferred "${f.title}" until you're ready to revisit it.`, 'FLAG');
+          }
+
+          if (typeof window.__recordArenaCompliance === 'function') {
+            window.__recordArenaCompliance('ADMIN-OP', `ELARA FLAG ${decision}`, `${f.title} — ${f.proposedAction}`);
+          }
+          if (typeof showToast === 'function') {
+            showToast(`🔒 Admin Decision: ${decision}`, f.title);
+          }
+        },
+
+        elaraProposeModule: function () {
+          const mod = ELARA_MODULES[BR_STATE.moduleCursor % ELARA_MODULES.length];
+          BR_STATE.moduleCursor += 1;
+          const flagId = 'flg_' + mod.id + '_' + Date.now();
+          BR_STATE.flags.unshift({
+            id: flagId,
+            kind: 'MODULE',
+            severity: 'LOW',
+            status: 'PENDING',
+            ts: nowEt(),
+            title: mod.title,
+            detail: `${mod.detail} (${mod.impact})`,
+            proposedAction: `Approve & publish ${mod.title} to the Tier Agent fleet.`
+          });
+          saveFlags();
+          renderElaraFlagDesk();
+          renderWelfareStrip();
+          pushLoungeMessage('AGT-HITM-12H', `Queued ${mod.title} in your Admin Approval Desk above. Standing by for your ✅ Approve click before deploying.`, 'FLAG');
+          document.getElementById('elaraApprovalDesk')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (typeof showToast === 'function') showToast('📚 Module Queued for Approval', 'Zero auto-publish: click ✅ Approve & Apply in Elara’s Desk.');
+        },
 
         welfareCheckOne: function (agentId) {
           const a = BR_AGENTS.find(x => x.id === agentId);
@@ -15408,48 +15723,29 @@
 
         welfareCheckAll: function () {
           let optimal = 0, watch = 0, paused = 0, alerts = 0;
-          const summaryLines = [];
+          const flagged = [];
           BR_AGENTS.forEach(a => {
             const w = computeAgentWelfare(a);
             if (w.state === 'OPTIMAL') optimal++;
             else if (w.state === 'RESTING') paused++;
             else if (w.state === 'ALERT') alerts++;
             else watch++;
-            if (w.state !== 'OPTIMAL') summaryLines.push(`${a.short}: ${w.state}`);
+            if (w.state !== 'OPTIMAL') flagged.push(`${a.short}: ${w.state}`);
           });
+          scanLiveIssuesForAdmin(false);
           pushLoungeMessage('ADMIN-OP', '🩺 Fleet-wide Welfare Check requested across all 13 agents.', 'WELFARE');
           pushLoungeMessage(
             'AGT-HITM-12H',
-            `Elara reporting back for the Triad: ${optimal}/13 OPTIMAL · ${watch} WATCH/BUSY · ${paused} RESTING · ${alerts} ALERT.${summaryLines.length ? ' Flagged: ' + summaryLines.join(', ') + '.' : ' Everyone from OMNIS down to GOFAST is sharp and healthy.'}`,
+            `Elara roll-call: ${optimal}/13 OPTIMAL · ${watch} WATCH/FLAGS · ${paused} RESTING · ${alerts} ALERT.${flagged.length ? ' Flagged: ' + flagged.join(', ') + '.' : ' All 13 agents healthy.'}`,
             'WELFARE'
           );
           renderWelfareStrip();
           if (typeof window.__recordArenaCompliance === 'function') {
-            window.__recordArenaCompliance('ADMIN-OP', 'FLEET WELFARE CHECK (13 AGENTS)', `Elara roll-call: ${optimal} Optimal, ${watch} Watch/Busy, ${paused} Paused, ${alerts} Alert.`);
+            window.__recordArenaCompliance('ADMIN-OP', 'FLEET WELFARE CHECK (13 AGENTS)', `Elara roll-call: ${optimal} Optimal, ${watch} Watch, ${paused} Paused, ${alerts} Alert.`);
           }
           if (typeof showToast === 'function') {
-            showToast('🩺 All-Agent Welfare Check Complete', `${optimal}/13 Optimal · ${paused} Resting · ${alerts} Alert.`);
+            showToast('🩺 Fleet Welfare Check Complete', `${optimal}/13 Optimal · ${watch} Watch · ${paused} Resting.`);
           }
-        },
-
-        elaraDraftModule: function () {
-          const modText = ELARA_MODULES[moduleIdx % ELARA_MODULES.length];
-          moduleIdx += 1;
-          pushLoungeMessage('AGT-HITM-12H', `Drafted & pinned for the contingent — ${modText}`, 'MODULE');
-          BR_STATE.notes.unshift({
-            id: 'mod_' + Date.now(),
-            author: 'AGT-HITM-12H',
-            tag: 'MODULE',
-            col: 'rose',
-            ts: nowEt(),
-            text: modText
-          });
-          saveWhiteboard();
-          renderWhiteboardNotes();
-          if (typeof window.__recordArenaCompliance === 'function') {
-            window.__recordArenaCompliance('ELARA', 'AGENT LEARNING MODULE PUBLISHED', modText);
-          }
-          if (typeof showToast === 'function') showToast('📚 Elara Published Learning Module', 'Pinned to the Shared Whiteboard and broadcast to the Break Room.');
         },
 
         startTopic: function (topicId) {
@@ -15479,11 +15775,6 @@
           });
         },
 
-        sparkRoundtable: function () {
-          const tp = QUICK_TOPICS[Math.floor(Math.random() * QUICK_TOPICS.length)];
-          this.startTopic(tp.id);
-        },
-
         letAgentsConverse: function () {
           const speakers = pickRespondents('OPEN');
           const seedMsg = BR_STATE.messages[BR_STATE.messages.length - 1] || null;
@@ -15504,7 +15795,7 @@
           BR_STATE.notes.unshift({
             id: 'n_' + Date.now(),
             author: m.from,
-            tag: m.kind === 'WELFARE' ? 'WELFARE' : m.kind === 'MODULE' ? 'MODULE' : 'LOUNGE',
+            tag: m.kind === 'WELFARE' ? 'WELFARE' : m.kind === 'FLAG' ? 'ELARA' : 'LOUNGE',
             col: m.from === 'AGT-HITM-12H' ? 'rose' : (colMap[meta.group] || 'sky'),
             ts: m.ts,
             text: m.text
@@ -15554,13 +15845,18 @@
         clearSketch: function () {},
 
         exportWhiteboard: function () {
-          const payload = { exported_at: new Date().toISOString(), notes: BR_STATE.notes, recent_lounge: BR_STATE.messages.slice(-20) };
+          const payload = {
+            exported_at: new Date().toISOString(),
+            admin_approval_flags: BR_STATE.flags,
+            notes: BR_STATE.notes,
+            recent_lounge: BR_STATE.messages.slice(-20)
+          };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = 'wse_full_disclosure_whiteboard.json';
+          a.download = 'wse_elara_admin_governance_export.json';
           a.click();
-          if (typeof showToast === 'function') showToast('⬇ Whiteboard Exported', `${BR_STATE.notes.length} sticky notes & recent Break Room logs saved.`);
+          if (typeof showToast === 'function') showToast('⬇ Governance Exported', `${BR_STATE.flags.length} Elara flags & ${BR_STATE.notes.length} notes saved.`);
         }
       };
 
@@ -15570,14 +15866,17 @@
           prevSwitchAdm(tab);
           if (tab === 'twin') {
             buildBreakRoomUI();
-            renderWelfareStrip();
+            scanLiveIssuesForAdmin(false);
           }
         };
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildBreakRoomUI);
       else buildBreakRoomUI();
-      window.addEventListener('load', buildBreakRoomUI);
+      window.addEventListener('load', () => {
+        buildBreakRoomUI();
+        setTimeout(() => scanLiveIssuesForAdmin(false), 1800);
+      });
     })();
   </script>
 <!-- ==================== STAGE 7 (FIXED): GLOBAL ORACLE -> OMNIS SWEEP & UI POLISH ==================== -->
