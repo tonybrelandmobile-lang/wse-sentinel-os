@@ -15580,7 +15580,7 @@
       window.addEventListener('load', buildBreakRoomUI);
     })();
   </script>
-<!-- ==================== STAGE 7: GLOBAL ORACLE -> OMNIS REBRAND & UI POLISH GUARD ==================== -->
+<!-- ==================== STAGE 7 (FIXED): GLOBAL ORACLE -> OMNIS SWEEP & UI POLISH ==================== -->
   <script>
     (function initWseOmnisRebrandSweep() {
       'use strict';
@@ -15608,47 +15608,55 @@
       const ATTRS_TO_CLEAN = ['data-tip-title', 'data-tip-body', 'title', 'placeholder', 'aria-label'];
 
       function isInsideTwinTechCard(node) {
-        const el = node.nodeType === 1 ? node : node.parentElement;
+        const el = node && node.nodeType === 1 ? node : (node && node.parentElement);
         return !!(el && el.closest && el.closest('#twinLiveServiceGridWrap, #topoNodeInspector'));
       }
 
       function sweepNode(root) {
-        if (!root) return;
+        if (!root || typeof root.nodeType !== 'number') return;
 
-        // 1. Clean element attributes (tooltips, placeholders, titles)
+        // Handle Text nodes directly (avoids null parentNode crash in createTreeWalker)
+        if (root.nodeType === 3) {
+          if (root.parentNode && SKIP_TAGS.has(root.parentNode.nodeName)) return;
+          if (!/oracle|AGT-(ORC-01|SNT-00|GRD-L0|CHT-14D|HITM-12H)/i.test(root.nodeValue || '')) return;
+          const next = replaceOmnisText(root.nodeValue, !isInsideTwinTechCard(root));
+          if (next !== root.nodeValue) root.nodeValue = next;
+          return;
+        }
+
+        // Only walk Element (1), Document (9), or DocumentFragment (11)
+        if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+        if (root.nodeType === 1 && SKIP_TAGS.has(root.tagName)) return;
+
         if (root.nodeType === 1) {
-          if (SKIP_TAGS.has(root.tagName)) return;
           const keepIds = isInsideTwinTechCard(root);
           ATTRS_TO_CLEAN.forEach(attr => {
-            if (root.hasAttribute && root.hasAttribute(attr)) {
+            if (root.hasAttribute(attr)) {
               const cur = root.getAttribute(attr);
               const next = replaceOmnisText(cur, !keepIds);
               if (next !== cur) root.setAttribute(attr, next);
             }
           });
-          if (root.querySelectorAll) {
-            root.querySelectorAll('[data-tip-title],[data-tip-body],[title],[placeholder]').forEach(el => {
-              const elKeepIds = isInsideTwinTechCard(el);
-              ATTRS_TO_CLEAN.forEach(attr => {
-                if (el.hasAttribute(attr)) {
-                  const cur = el.getAttribute(attr);
-                  const next = replaceOmnisText(cur, !elKeepIds);
-                  if (next !== cur) el.setAttribute(attr, next);
-                }
-              });
+          root.querySelectorAll('[data-tip-title],[data-tip-body],[title],[placeholder]').forEach(el => {
+            const elKeepIds = isInsideTwinTechCard(el);
+            ATTRS_TO_CLEAN.forEach(attr => {
+              if (el.hasAttribute(attr)) {
+                const cur = el.getAttribute(attr);
+                const next = replaceOmnisText(cur, !elKeepIds);
+                if (next !== cur) el.setAttribute(attr, next);
+              }
             });
-          }
+          });
         }
 
-        // 2. Clean visible text nodes safely
         const walker = document.createTreeWalker(
-          root.nodeType === 3 ? root.parentNode : root,
+          root,
           NodeFilter.SHOW_TEXT,
           {
             acceptNode(n) {
               const p = n.parentNode;
               if (!p || SKIP_TAGS.has(p.nodeName)) return NodeFilter.FILTER_REJECT;
-              return /oracle|AGT-(ORC-01|SNT-00|GRD-L0|CHT-14D|HITM-12H)/i.test(n.nodeValue)
+              return /oracle|AGT-(ORC-01|SNT-00|GRD-L0|CHT-14D|HITM-12H)/i.test(n.nodeValue || '')
                 ? NodeFilter.FILTER_ACCEPT
                 : NodeFilter.FILTER_SKIP;
             }
@@ -15657,14 +15665,12 @@
 
         let textNode;
         while ((textNode = walker.nextNode())) {
-          const keepIds = isInsideTwinTechCard(textNode);
-          const next = replaceOmnisText(textNode.nodeValue, !keepIds);
+          const next = replaceOmnisText(textNode.nodeValue, !isInsideTwinTechCard(textNode));
           if (next !== textNode.nodeValue) textNode.nodeValue = next;
         }
       }
 
       function applyTwinPolish() {
-        // Update static Layer 1 subtitle from GitHub Actions -> wse-quote-sync
         const twinPanel = document.getElementById('adminPanel-twin');
         if (twinPanel) {
           const sub = twinPanel.querySelector('p');
@@ -15673,7 +15679,6 @@
           }
         }
 
-        // Ensure Break Room jump button attaches to Layer Switcher bar after Stage 5 creates it
         const layerBar = document.getElementById('twinLayerSwitchBar');
         const brCard = document.getElementById('adminBreakRoomWhiteboard');
         if (layerBar && brCard && !document.getElementById('btnJumpBreakRoom')) {
@@ -15688,7 +15693,6 @@
         }
       }
 
-      // Wrap showToast so dynamic notifications also display OMNIS
       const origToast = window.showToast;
       if (typeof origToast === 'function') {
         window.showToast = function (title, body) {
@@ -15696,7 +15700,6 @@
         };
       }
 
-      // Observe dynamic renders (Flip Cards, MHI, Probability Analysis, Admin Study Lab, Modals)
       let observer = null;
       function startSweep() {
         sweepNode(document.body);
@@ -15708,9 +15711,7 @@
               if (m.type === 'childList' && m.addedNodes.length) {
                 m.addedNodes.forEach(n => sweepNode(n));
               } else if (m.type === 'characterData' && m.target) {
-                const keepIds = isInsideTwinTechCard(m.target);
-                const next = replaceOmnisText(m.target.nodeValue, !keepIds);
-                if (next !== m.target.nodeValue) m.target.nodeValue = next;
+                sweepNode(m.target);
               }
             }
             applyTwinPolish();
@@ -15725,5 +15726,694 @@
         sweepNode(document.body);
         applyTwinPolish();
       });
+    })();
+  </script>
+<!-- ==================== STAGE 8 (v3): CLEAN SPIRAL RING + MEET THE AGENTS (OMNIS + 8 TIERS ONLY, GUARDIAN & BIG EAR IN FRAMEWORK) ==================== -->
+  <script>
+    (function initWseFlip2UpgradeV3() {
+      'use strict';
+
+      // Public-facing Tier Agents ONLY
+      const TIER_AGENT_MAP = {
+        L1:      { name: 'BLUEBOOK', pill: '🤖 BLUEBOOK · L1' },
+        L2:      { name: 'GIMBAL',   pill: '🤖 GIMBAL · L2' },
+        L3:      { name: 'ROSWELL',  pill: '🤖 ROSWELL · L3' },
+        L4:      { name: 'NIMITZ',   pill: '🤖 NIMITZ · L4' },
+        APEX:    { name: 'VALIANT',  pill: '👑 VALIANT · APEX' },
+        E115:    { name: 'S-4',      pill: '🛸 S-4 · E115' },
+        APOPHIS: { name: 'KEYHOLE',  pill: '☄️ KEYHOLE · APOPHIS' },
+        HALLEY:  { name: 'GOFAST',   pill: '🌠 GOFAST · HALLEY' }
+      };
+
+      // Roster Cards: OMNIS + 8 Tier Agents ONLY (no background agent cards)
+      const PUBLIC_AGENT_GROUPS = [
+        {
+          title: 'OMNIS · MKT Probability Analyzer',
+          tone: 'amber',
+          cols: 'grid-cols-1',
+          agents: [
+            { name:'OMNIS', emoji:'👁️', tier:'MKT Probability Analyzer', archId:'MHI', role:'Flagship Market Probability Analyzer — scoring multi-horizon market sway, peer cohort probabilities, and conviction across every tier.' }
+          ]
+        },
+        {
+          title: 'Earth | Mineral Tier Agents (5)',
+          tone: 'emerald',
+          cols: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+          agents: [
+            { name:'VALIANT',  emoji:'👑', tier:'L5 · APEX',     archId:'APEX', role:'Dedicated specialist for the 7-seat Apex Velocity Crown.' },
+            { name:'NIMITZ',   emoji:'💎', tier:'L4 · PLATINUM', archId:'L4',   role:'Dedicated specialist for the L4 Platinum institutional ladder.' },
+            { name:'ROSWELL',  emoji:'🥇', tier:'L3 · GOLD',     archId:'L3',   role:'Dedicated specialist for the L3 Gold markup stack.' },
+            { name:'GIMBAL',   emoji:'🥈', tier:'L2 · SILVER',   archId:'L2',   role:'Dedicated specialist for the L2 Silver expansion tier.' },
+            { name:'BLUEBOOK', emoji:'🪨', tier:'L1 · COPPER',   archId:'L1',   role:'Dedicated specialist for the L1 Copper foundational ladder.' }
+          ]
+        },
+        {
+          title: 'Celestial Velocity Tier Agents (3)',
+          tone: 'purple',
+          cols: 'grid-cols-1 sm:grid-cols-3',
+          agents: [
+            { name:'S-4',     emoji:'🛸', tier:'ELEMENT 115',    archId:'E115',    role:'Dedicated specialist for Element 115 frontier leaders.' },
+            { name:'KEYHOLE', emoji:'☄️', tier:'APOPHIS',        archId:'APOPHIS', role:'Dedicated specialist for Apophis 24/7 crypto & proxy equities.' },
+            { name:'GOFAST',  emoji:'🌠', tier:"HALLEY'S COMET", archId:'HALLEY',  role:"Dedicated specialist for Halley's Comet asymmetric momentum." }
+          ]
+        }
+      ];
+
+      if (typeof ARCH_LORE !== 'undefined') {
+        // Remove Guardian agent reference from the L0 Gate ring hover lore
+        ARCH_LORE.GUARDIAN = {
+          badge: '🛡️ L0 SCREENING GATE',
+          title: 'L0 Screening & Qualification Gate',
+          desc: 'Filters the 25,000+ L0 universe down to institutional-grade setups—blocking 99.6% of market noise, S-3 dilution traps, and buyouts before human audit.',
+          calloutLabel: 'RING PURPOSE:',
+          callout: 'Only verified, high-conviction candidates pass through the L0 Screening Gate toward the Member Tiers.'
+        };
+        ARCH_LORE.ALIEN_CRAFT = {
+          badge: '🛸 FULL DISCLOSURE SCOUT',
+          title: 'Meet OMNIS & The 8 Tier Agents',
+          desc: 'OMNIS (MKT Probability Analyzer) alongside our 8 dedicated Tier Agents: VALIANT, NIMITZ, ROSWELL, GIMBAL, BLUEBOOK, S-4, KEYHOLE, and GOFAST. Click the craft to expand the Meet the Agents framework below.',
+          calloutLabel: 'CLICK CRAFT TO EXPAND:',
+          callout: 'Supported behind the framework by Guardian and Big Ear signal scouting—click to view your Tier Agent roster.'
+        };
+      }
+
+      const CRAFT_STATE = { angle: 0.45, lastT: 0, hovered: false };
+
+      function drawAlienCraft(ctx, x, y, t, isHovered, isMob) {
+        const sc = isMob ? 0.85 : 1.05;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(sc, sc);
+        ctx.rotate(Math.sin(t * 0.0022) * 0.08);
+
+        const beamH = isHovered ? 24 : 15;
+        const beamG = ctx.createLinearGradient(0, 4, 0, 4 + beamH);
+        beamG.addColorStop(0, isHovered ? 'rgba(52, 211, 153, 0.60)' : 'rgba(56, 189, 248, 0.30)');
+        beamG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = beamG;
+        ctx.beginPath();
+        ctx.moveTo(-6, 4); ctx.lineTo(6, 4); ctx.lineTo(13, 4 + beamH); ctx.lineTo(-13, 4 + beamH);
+        ctx.closePath(); ctx.fill();
+
+        ctx.shadowColor = isHovered ? '#34d399' : '#38bdf8';
+        ctx.shadowBlur = isHovered ? 18 : 10;
+
+        const domeG = ctx.createRadialGradient(-2, -6, 1, 0, -4, 9);
+        domeG.addColorStop(0, '#e0f2fe');
+        domeG.addColorStop(0.55, '#38bdf8');
+        domeG.addColorStop(1, '#0284c7');
+        ctx.fillStyle = domeG;
+        ctx.beginPath(); ctx.arc(0, -3.5, 7.2, Math.PI, 0); ctx.closePath(); ctx.fill();
+
+        const hullG = ctx.createLinearGradient(-15, -2, 15, 5);
+        hullG.addColorStop(0, '#94a3b8');
+        hullG.addColorStop(0.5, '#f8fafc');
+        hullG.addColorStop(1, '#64748b');
+        ctx.fillStyle = hullG;
+        ctx.strokeStyle = isHovered ? '#6ee7b7' : '#bae6fd';
+        ctx.lineWidth = isHovered ? 1.5 : 1.0;
+        ctx.beginPath(); ctx.ellipse(0, 0.5, 14.5, 4.6, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        const pulse = 0.55 + 0.45 * Math.sin(t * 0.008);
+        [-9, -3, 3, 9].forEach((lx, i) => {
+          ctx.fillStyle = (i % 2 === 0)
+            ? `rgba(52, 211, 153, ${pulse.toFixed(2)})`
+            : `rgba(250, 204, 21, ${(1.1 - pulse * 0.45).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(lx, 0.8, 1.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        if (isHovered) {
+          ctx.font = '800 7.8px JetBrains Mono, monospace';
+          const lbl = '🛸 MEET THE AGENTS';
+          const tw = ctx.measureText(lbl).width + 10;
+          roundRectPath(ctx, -tw / 2, -23, tw, 13, 6);
+          ctx.fillStyle = 'rgba(5, 13, 30, 0.94)'; ctx.fill();
+          ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.1; ctx.stroke();
+          ctx.fillStyle = '#6ee7b7'; ctx.textAlign = 'center';
+          ctx.fillText(lbl, 0, -13.8);
+        }
+        ctx.restore();
+      }
+
+      const origToggleHeroFlip = window.toggleHeroFlip;
+      if (typeof origToggleHeroFlip === 'function') {
+        window.toggleHeroFlip = function () {
+          const res = origToggleHeroFlip.apply(this, arguments);
+          if (typeof STATE !== 'undefined' && STATE.heroFlip === 1) {
+            const sub = document.getElementById('heroCanvasSub');
+            if (sub) sub.textContent = 'Hover any tier or the orbiting craft to inspect · Click craft to Meet the Agents';
+          }
+          return res;
+        };
+      }
+
+      // Upgraded Flip #2 Canvas Renderer
+      window.drawArchCanvas = function (t) {
+        const c = document.getElementById('archCanvas');
+        if (!c || c.offsetParent === null) return;
+        resizeCanvasById('archCanvas');
+        const ctx = c.getContext('2d');
+        const dpr = parseFloat(c.dataset.renderDpr) || Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+        const W = c.width / dpr, H = c.height / dpr, isMob = W < 620;
+        const cam = HERO_VIEW.arch;
+
+        ARCH_HIT_TARGETS = [];
+        ctx.save(); ctx.scale(dpr, dpr);
+        ctx.translate(cam.tx, cam.ty); ctx.scale(cam.scale, cam.scale);
+        ctx.fillStyle = '#040814'; ctx.fillRect(0, 0, W, H);
+        STARS_F1.forEach(s => {
+          const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0012 + s.p));
+          ctx.fillStyle = `rgba(203,213,225,${a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r * 0.85, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // 1. WOW! SIGNAL BADGE & VIVID NEON RF SHOCKWAVES
+        const wowX = isMob ? 10 : 18, wowY = isMob ? 8 : 14;
+        const wowTitle = '⚡ WOW! SIGNAL (6EQUJ5) · 1420 MHz';
+        const wowSub = STATE.activeBreakingHeadline
+          ? STATE.activeBreakingHeadline.slice(0, isMob ? 42 : 46) + (STATE.activeBreakingHeadline.length > (isMob ? 42 : 46) ? '…' : '')
+          : 'MASS MEDIA BLITZ: TV · SOCIAL · NEWS · EARNINGS';
+        const badgeW = isMob ? (W - 20) : 292, badgeH = isMob ? 34 : 42;
+        const isWowBroadcasting = STATE.wowBroadcastUntil && t < STATE.wowBroadcastUntil;
+        ctx.save();
+        ctx.shadowColor = '#f472b6';
+        ctx.shadowBlur = isWowBroadcasting ? 22 + Math.sin(t * 0.015) * 6 : 10;
+        roundRectPath(ctx, wowX, wowY, badgeW, badgeH, 10);
+        ctx.fillStyle = isWowBroadcasting ? 'rgba(104, 14, 78, 0.96)' : 'rgba(54, 12, 48, 0.90)'; ctx.fill();
+        ctx.strokeStyle = isWowBroadcasting ? '#fbcfe8' : '#f472b6'; ctx.lineWidth = isWowBroadcasting ? 2.2 : 1.6; ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#fdf2f8'; ctx.font = `800 ${isMob ? 8.6 : 10}px JetBrains Mono, monospace`; ctx.textAlign = 'left'; ctx.fillText(wowTitle, wowX + 10, wowY + (isMob ? 13.5 : 17));
+        ctx.fillStyle = '#f9a8d4'; ctx.font = `700 ${isMob ? 7.0 : 8.2}px JetBrains Mono, monospace`; ctx.fillText(wowSub, wowX + 10, wowY + (isMob ? 25.5 : 31));
+        drawInfoDot(ctx, wowX + badgeW - 12, wowY + 12, isMob ? 5.5 : 7, '#60a5fa');
+        ARCH_HIT_TARGETS.push({ id: 'WOW', type: 'rect', x: wowX, y: wowY, w: badgeW, h: badgeH });
+
+        const rfOriginX = wowX + badgeW * (isMob ? 0.5 : 0.45), rfOriginY = wowY + badgeH, maxDiag = Math.hypot(W, H) * 1.1;
+        const activeWaves = [];
+        [0, maxDiag * 0.55].forEach(offset => {
+          const r = ((t * 0.075 + offset) % (maxDiag * 1.1));
+          if (r > 14) activeWaves.push({ r, manual: false });
+        });
+        STATE.wowPulses = STATE.wowPulses.filter(p => {
+          const rad = Math.max(0, t - p.born) * 0.24;
+          if (rad < maxDiag) { activeWaves.push({ r: rad, manual: true }); return true; }
+          return false;
+        });
+        activeWaves.forEach(w => {
+          const safeR = Math.max(1, w.r), fade = Math.max(0.14, 1 - safeR / maxDiag);
+          ctx.save();
+          ctx.shadowColor = w.manual ? '#f472b6' : '#e879f9';
+          ctx.shadowBlur = w.manual ? 18 : 11;
+          ctx.strokeStyle = w.manual
+            ? `rgba(244, 114, 182, ${(0.95 * fade).toFixed(2)})`
+            : `rgba(232, 121, 249, ${(0.62 * fade).toFixed(2)})`;
+          ctx.lineWidth = w.manual ? 3.5 : 2.3;
+          ctx.beginPath();
+          ctx.arc(rfOriginX, rfOriginY, safeR, isMob ? 0.08 : -0.15, isMob ? Math.PI - 0.08 : Math.PI * 0.62);
+          ctx.stroke();
+
+          if (safeR > 26) {
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = w.manual
+              ? `rgba(251, 207, 232, ${(0.52 * fade).toFixed(2)})`
+              : `rgba(192, 132, 252, ${(0.34 * fade).toFixed(2)})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(rfOriginX, rfOriginY, safeR - 10, isMob ? 0.08 : -0.15, isMob ? Math.PI - 0.08 : Math.PI * 0.62);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 2. VISIBLE ROTATING SPIRALING CROP CIRCLES
+        const cx = isMob ? W * 0.50 : W * 0.51;
+        const cy = isMob ? H * 0.40 : H * 0.54;
+        const maxR = isMob ? Math.min(W * 0.34, H * 0.235) : Math.min(W * 0.245, H * 0.39);
+        const spiralRot = t * 0.00052;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(spiralRot);
+        const armCount = 5;
+        for (let arm = 0; arm < armCount; arm++) {
+          ctx.beginPath();
+          for (let step = 0; step <= 70; step++) {
+            const frac = step / 70;
+            const ang = arm * ((Math.PI * 2) / armCount) + frac * Math.PI * 2.5;
+            const rad = maxR * 0.14 + frac * (maxR * 0.86);
+            const sx = Math.cos(ang) * rad, sy = Math.sin(ang) * rad;
+            if (step === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          const sg = ctx.createRadialGradient(0, 0, maxR * 0.12, 0, 0, maxR);
+          sg.addColorStop(0, 'rgba(250, 204, 21, 0.58)');
+          sg.addColorStop(0.5, 'rgba(45, 212, 191, 0.48)');
+          sg.addColorStop(1, 'rgba(56, 189, 248, 0.32)');
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          const beadFrac = 1 - ((t * 0.00024 + arm * 0.2) % 1);
+          const bAng = arm * ((Math.PI * 2) / armCount) + beadFrac * Math.PI * 2.5;
+          const bRad = maxR * 0.14 + beadFrac * (maxR * 0.86);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.arc(Math.cos(bAng) * bRad, Math.sin(bAng) * bRad, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+
+        // Spiral rings — ZERO Guardian Agent text on ring
+        const rings = [
+          { id: 'L0',       lbl: isMob ? 'L0 OCEAN · 25K+' : 'L0 OCEAN · 25,000+ UNIVERSE', r: maxR * 1.00, col: '#38bdf8', dash: [3, 5] },
+          { id: 'GUARDIAN', lbl: isMob ? '🛡️ L0 GATE'      : '🛡️ L0 SCREENING GATE',        r: maxR * 0.88, col: '#34d399', dash: [7, 5] },
+          { id: 'HITM',     lbl: isMob ? 'HITM (12H AUDIT)' : 'HITM GATEWAY (12H AUDIT)',    r: maxR * 0.75, col: '#eab308', dash: [5, 5] },
+          { id: 'L1',       lbl: 'L1 COPPER',   r: maxR * 0.62, col: '#f97316', dash: [] },
+          { id: 'L2',       lbl: 'L2 SILVER',   r: maxR * 0.50, col: '#cbd5e1', dash: [] },
+          { id: 'L3',       lbl: 'L3 GOLD',     r: maxR * 0.37, col: '#facc15', dash: [] },
+          { id: 'L4',       lbl: isMob ? 'L4 PLAT' : 'L4 PLATINUM', r: maxR * 0.25, col: '#60a5fa', dash: [] }
+        ];
+
+        let selectedAnchor = null;
+        let agentTargetAnchor = null;
+
+        rings.forEach((rg, idx) => {
+          const isSel = STATE.archSelectedId === rg.id;
+          if (isSel) {
+            selectedAnchor = isMob
+              ? { x: cx - rg.r * 0.55, y: cy + rg.r * 0.835, col: rg.col, lbl: rg.lbl }
+              : { x: cx - rg.r * 0.99, y: cy - rg.r * 0.14, col: rg.col, lbl: rg.lbl };
+            // Second connection from AGENTS goes ONLY to Member Tiers (zero connection to HITM/L0)
+            if (TIER_AGENT_MAP[rg.id]) {
+              agentTargetAnchor = isMob
+                ? { x: cx + rg.r * 0.55, y: cy + rg.r * 0.835, col: rg.col, pill: TIER_AGENT_MAP[rg.id].pill }
+                : { x: cx + Math.cos(Math.PI * 0.78) * rg.r, y: cy + Math.sin(Math.PI * 0.78) * rg.r, col: rg.col, pill: TIER_AGENT_MAP[rg.id].pill };
+            }
+          }
+          ctx.save();
+          if (rg.dash.length) { ctx.setLineDash(rg.dash); ctx.lineDashOffset = (idx % 2 === 0 ? -1 : 1) * t * 0.018; }
+          if (isSel) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 18; }
+          ctx.strokeStyle = isSel ? '#ffffff' : rg.col; ctx.globalAlpha = isSel ? 1.0 : 0.68; ctx.lineWidth = isSel ? 3.0 : 1.4;
+          ctx.beginPath(); ctx.arc(cx, cy, Math.max(1, rg.r), 0, Math.PI * 2); ctx.stroke();
+
+          const orbAng = spiralRot * (1.25 + idx * 0.22) * (idx % 2 === 0 ? 1 : -1) + idx * 1.45;
+          ctx.setLineDash([]); ctx.globalAlpha = 0.95; ctx.fillStyle = isSel ? '#ffffff' : rg.col;
+          ctx.beginPath(); ctx.arc(cx + Math.cos(orbAng) * rg.r, cy + Math.sin(orbAng) * rg.r, isSel ? 3.2 : 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          const labelY = cy - rg.r + (isMob ? 2 : 3);
+          ctx.font = `${isSel ? 800 : 700} ${isMob ? 6.6 : 9.2}px JetBrains Mono, monospace`;
+          if (isSel) {
+            const tw = ctx.measureText(rg.lbl).width + 14, th = isMob ? 12.5 : 16;
+            roundRectPath(ctx, cx - tw / 2, labelY - th + 3, tw, th, 8);
+            ctx.fillStyle = 'rgba(7, 16, 36, 0.96)'; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+          }
+          ctx.fillStyle = isSel ? '#ffffff' : (idx === 0 ? '#bae6fd' : idx === 1 ? '#6ee7b7' : idx === 2 ? '#fde047' : 'rgba(226,232,240,0.9)');
+          ctx.textAlign = 'center'; ctx.fillText(rg.lbl, cx, labelY);
+          ARCH_HIT_TARGETS.push({ id: rg.id, type: 'ring', x: cx, y: cy, r: rg.r });
+        });
+
+        const apexSel = STATE.archSelectedId === 'APEX', ar = maxR * 0.145;
+        if (apexSel) {
+          selectedAnchor = isMob
+            ? { x: cx - ar * 0.45, y: cy + ar * 0.80, col: '#fde047', lbl: 'APEX' }
+            : { x: cx - ar * 0.52, y: cy - ar * 0.08, col: '#fde047', lbl: 'APEX' };
+          agentTargetAnchor = isMob
+            ? { x: cx + ar * 0.45, y: cy + ar * 0.80, col: '#fde047', pill: TIER_AGENT_MAP.APEX.pill }
+            : { x: cx - ar * 0.78, y: cy + ar * 0.68, col: '#fde047', pill: TIER_AGENT_MAP.APEX.pill };
+        }
+        ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = apexSel ? 20 : 10;
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.08)'; ctx.strokeStyle = apexSel ? '#ffffff' : '#fde047'; ctx.lineWidth = apexSel ? 2.6 : 1.9;
+        ctx.beginPath(); ctx.moveTo(cx, cy - ar); ctx.lineTo(cx + ar * 0.96, cy + ar * 0.78); ctx.lineTo(cx - ar * 0.96, cy + ar * 0.78); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#fef08a'; ctx.font = `800 ${isMob ? 7.8 : 10.5}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('APEX', cx, cy + 4.5);
+        ARCH_HIT_TARGETS.push({ id: 'APEX', type: 'circle', x: cx, y: cy, r: ar + 6 });
+
+        // 3. BRIGHT CELESTIAL TIERS & GLOWING ENERGY CONDUITS
+        const satR = isMob ? Math.min(27, W * 0.072) : 33;
+        const sats = isMob
+          ? [
+              { id: 'E115',    lbl: '🛸 E115',    sub: '13 Tkrs', x: Math.max(satR + 8, W * 0.13),     y: H * 0.175, col: '#34d399' },
+              { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13',   x: Math.min(W - satR - 8, W * 0.87), y: H * 0.175, col: '#fb923c' },
+              { id: 'HALLEY',  lbl: '🌠 HALLEY',  sub: '13 Tkrs', x: Math.min(W - satR - 8, W * 0.87), y: H * 0.585, col: '#a78bfa' }
+            ]
+          : [
+              { id: 'E115',    lbl: '🛸 ELEMENT 115', sub: '13 Tkrs',      x: W * 0.78, y: H * 0.21, col: '#34d399' },
+              { id: 'APOPHIS', lbl: '☄️ APOPHIS',     sub: '13+13 Crypto', x: W * 0.86, y: H * 0.52, col: '#fb923c' },
+              { id: 'HALLEY',  lbl: "🌠 HALLEY'S",    sub: '13 Tkrs',      x: W * 0.78, y: H * 0.81, col: '#a78bfa' }
+            ];
+
+        if (!isMob) {
+          ctx.fillStyle = 'rgba(196, 181, 253, 0.88)'; ctx.font = '800 8.8px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('CELESTIAL VELOCITY ARC', sats[0].x, sats[0].y - satR - 10);
+        }
+
+        ctx.save();
+        if (!isMob) {
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.28)'; ctx.lineWidth = 4.2; ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.moveTo(sats[0].x, sats[0].y); ctx.quadraticCurveTo(sats[1].x + 26, sats[1].y, sats[2].x, sats[2].y); ctx.stroke();
+          ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 0.025; ctx.strokeStyle = 'rgba(196, 181, 253, 0.85)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(sats[0].x, sats[0].y); ctx.quadraticCurveTo(sats[1].x + 26, sats[1].y, sats[2].x, sats[2].y); ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(196, 181, 253, 0.75)'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(sats[1].x, sats[1].y + satR); ctx.lineTo(sats[2].x, sats[2].y - satR); ctx.stroke();
+        }
+        ctx.restore();
+
+        sats.forEach((s, idx) => {
+          const ang = Math.atan2(s.y - cy, s.x - cx);
+          const x1 = cx + Math.cos(ang) * maxR, y1 = cy + Math.sin(ang) * maxR;
+          const x2 = s.x - Math.cos(ang) * satR, y2 = s.y - Math.sin(ang) * satR;
+
+          ctx.save();
+          ctx.strokeStyle = s.col + '55'; ctx.shadowColor = s.col; ctx.shadowBlur = 12; ctx.lineWidth = 4.0;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.setLineDash([6, 4]); ctx.lineDashOffset = -t * 0.03; ctx.strokeStyle = s.col; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.setLineDash([]);
+          const u = ((t * 0.00055) + idx * 0.33) % 1;
+          const ox = x1 + (x2 - x1) * u, oy = y1 + (y2 - y1) * u;
+          ctx.fillStyle = '#ffffff'; ctx.shadowColor = s.col; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(ox, oy, 3.0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        sats.forEach(s => {
+          const isSel = STATE.archSelectedId === s.id;
+          if (isSel) {
+            selectedAnchor = isMob
+              ? { x: s.x - satR * 0.4, y: s.y + satR * 0.9, col: s.col, lbl: s.lbl }
+              : { x: s.x - satR * 0.96, y: s.y - satR * 0.25, col: s.col, lbl: s.lbl };
+            if (TIER_AGENT_MAP[s.id]) {
+              agentTargetAnchor = isMob
+                ? { x: s.x + satR * 0.4, y: s.y + satR * 0.9, col: s.col, pill: TIER_AGENT_MAP[s.id].pill }
+                : { x: s.x - satR * 0.92, y: s.y + satR * 0.38, col: s.col, pill: TIER_AGENT_MAP[s.id].pill };
+            }
+          }
+          const wowHit = activeWaves.some(w => Math.abs(w.r - Math.hypot(s.x - rfOriginX, s.y - rfOriginY)) < 24);
+          ctx.save(); ctx.fillStyle = '#071022'; ctx.beginPath(); ctx.arc(s.x, s.y, satR, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowColor = wowHit ? '#f472b6' : s.col; ctx.shadowBlur = (isSel || wowHit) ? 20 : 12;
+          ctx.strokeStyle = wowHit ? '#f9a8d4' : (isSel ? '#ffffff' : s.col); ctx.lineWidth = (isSel || wowHit) ? 2.6 : 1.8;
+          ctx.beginPath(); ctx.arc(s.x, s.y, satR, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          ctx.fillStyle = '#f8fafc'; ctx.font = `800 ${isMob ? 7.0 : 8.4}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.fillText(s.lbl, s.x, s.y - 1);
+          ctx.fillStyle = s.col; ctx.font = `600 ${isMob ? 6.4 : 7.8}px JetBrains Mono, monospace`; ctx.fillText(s.sub, s.x, s.y + 10);
+          drawInfoDot(ctx, s.x + satR * 0.68, s.y - satR * 0.68, isMob ? 5.2 : 6.5, '#60a5fa');
+          ARCH_HIT_TARGETS.push({ id: s.id, type: 'circle', x: s.x, y: s.y, r: satR + 6 });
+        });
+
+        // 4. LEFT SERVICES DOCK (HUB -> AGENTS)
+        const leftServices = [
+          { id: 'HUB',      lbl: isMob ? '🧭 HUB' : '🧭 MEMBER HUB',    col: '#94a3b8', primary: true },
+          { id: 'BULLHORN', lbl: '📣 BULLHORN',                         col: '#f472b6' },
+          { id: 'NEWS',     lbl: '📰 NEWS',                             col: '#38bdf8' },
+          { id: 'MHI',      lbl: '🏛️ MHI',                              col: '#eab308' },
+          { id: 'ARENA',    lbl: isMob ? '🏟️ ARENA' : '🏟️ ARENA BOWL', col: '#a78bfa' },
+          { id: 'AGENTS',   lbl: '🤖 AGENTS',                           col: '#fb7185' }
+        ];
+
+        let hubAnchor = { x: 0, y: 0 };
+        let agentAnchor = { x: 0, y: 0 };
+
+        if (isMob) {
+          const padX = 12, gapX = 8, gapY = 8;
+          const tileW = (W - padX * 2 - gapX * 2) / 3, tileH = 29, dockY = H * 0.75;
+          ctx.fillStyle = 'rgba(148,163,184,0.78)'; ctx.font = '700 7.6px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('MEMBER HUB & SERVICES (TAP TO EXPLORE)', W * 0.5, dockY - 8);
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(padX + tileW * 0.5, dockY + tileH + gapY * 0.5); ctx.lineTo(W - padX - tileW * 0.5, dockY + tileH + gapY * 0.5); ctx.stroke();
+          ctx.restore();
+
+          leftServices.forEach((svc, idx) => {
+            const colIdx = idx % 3, rowIdx = Math.floor(idx / 3);
+            const sx = padX + colIdx * (tileW + gapX), sy = dockY + rowIdx * (tileH + gapY);
+            const midX = sx + tileW * 0.5, midY = sy + tileH * 0.5, isSel = STATE.archSelectedId === svc.id;
+            if (svc.primary) hubAnchor = { x: midX, y: sy };
+            if (svc.id === 'AGENTS') agentAnchor = { x: midX, y: sy };
+
+            if (svc.id !== 'HUB' && svc.id !== 'AGENTS') {
+              ctx.save(); if (isSel) { ctx.shadowColor = svc.col; ctx.shadowBlur = 12; }
+              roundRectPath(ctx, sx, sy, tileW, tileH, 9);
+              ctx.fillStyle = 'rgba(9, 16, 35, 0.92)'; ctx.fill();
+              ctx.strokeStyle = isSel ? '#ffffff' : svc.col; ctx.lineWidth = isSel ? 1.8 : 1.2; ctx.stroke(); ctx.restore();
+            } else {
+              ctx.save(); roundRectPath(ctx, sx, sy, tileW, tileH, 9);
+              ctx.fillStyle = svc.primary ? 'rgba(14, 34, 66, 0.72)' : 'rgba(42, 14, 30, 0.72)'; ctx.fill(); ctx.restore();
+            }
+            ctx.fillStyle = (svc.primary || svc.id === 'AGENTS' || isSel) ? '#ffffff' : '#e2e8f0';
+            ctx.font = `${(svc.primary || svc.id === 'AGENTS') ? 800 : 700} 8.4px Inter, sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText(svc.lbl, midX, midY + 3);
+            drawInfoDot(ctx, sx + tileW - 4, sy + 4, 4.8, '#38bdf8');
+            ARCH_HIT_TARGETS.push({ id: svc.id, type: 'rect', x: sx, y: sy, w: tileW, h: tileH });
+          });
+        } else {
+          const stackX = 34, spineX = stackX - 13, pillW = 138, pillH = 28;
+          const hubTopY = H * 0.23, rowStep = (H * 0.88 - hubTopY) / 5;
+          ctx.fillStyle = 'rgba(148,163,184,0.72)'; ctx.font = '700 8.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('MEMBER HUB & SERVICES', stackX + pillW * 0.5, hubTopY - 10);
+
+          const firstCy = hubTopY + pillH / 2, lastCy = hubTopY + 5 * rowStep + pillH / 2;
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(spineX, firstCy); ctx.lineTo(spineX, lastCy); ctx.stroke(); ctx.setLineDash([]);
+          const spY = lastCy - ((t * 0.00045) % 1) * (lastCy - firstCy);
+          ctx.fillStyle = '#6ee7b7'; ctx.shadowColor = '#34d399'; ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.arc(spineX, spY, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+          hubAnchor = { x: stackX + pillW, y: firstCy };
+          agentAnchor = { x: stackX + pillW, y: lastCy };
+          leftServices.forEach((svc, idx) => {
+            const sy = hubTopY + idx * rowStep, midY = sy + pillH / 2, isSel = STATE.archSelectedId === svc.id;
+            if (svc.primary) hubAnchor = { x: stackX + pillW, y: midY };
+            if (svc.id === 'AGENTS') agentAnchor = { x: stackX + pillW, y: midY };
+            ctx.save(); ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(spineX, midY); ctx.lineTo(stackX, midY); ctx.stroke();
+            ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(spineX, midY, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+            ctx.save();
+            if (svc.primary || svc.id === 'AGENTS' || isSel) { ctx.shadowColor = svc.primary ? '#38bdf8' : svc.col; ctx.shadowBlur = 14; }
+            roundRectPath(ctx, stackX, sy, pillW, pillH, 10);
+            ctx.fillStyle = svc.primary ? 'rgba(13, 28, 52, 0.96)' : 'rgba(9, 16, 35, 0.92)'; ctx.fill();
+            ctx.strokeStyle = isSel ? '#ffffff' : (svc.primary ? '#cbd5e1' : svc.col); ctx.lineWidth = (svc.primary || svc.id === 'AGENTS' || isSel) ? 1.9 : 1.3; ctx.stroke(); ctx.restore();
+
+            ctx.fillStyle = (svc.primary || svc.id === 'AGENTS' || isSel) ? '#ffffff' : '#e2e8f0'; ctx.font = `${svc.primary ? 800 : 700} 9.4px Inter, sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText(svc.lbl, stackX + pillW * 0.48, midY + 3.2);
+            drawInfoDot(ctx, stackX + pillW - 2, sy + 2, 6.5, '#38bdf8');
+            ARCH_HIT_TARGETS.push({ id: svc.id, type: 'rect', x: stackX, y: sy, w: pillW, h: pillH });
+          });
+        }
+
+        // 5. SECOND CONNECTION: DYNAMIC AGENT -> HOVERED TIER (ONLY MEMBER TIERS, ZERO HITM LINK)
+        if (agentTargetAnchor) {
+          const agSx = agentAnchor.x, agSy = agentAnchor.y;
+          const agEx = agentTargetAnchor.x, agEy = agentTargetAnchor.y;
+          const agCp1x = isMob ? agSx : agSx + (agEx - agSx) * 0.50;
+          const agCp1y = isMob ? agSy - (agSy - agEy) * 0.50 : agSy;
+          const agCp2x = isMob ? agEx + 18 : agSx + (agEx - agSx) * 0.54;
+          const agCp2y = isMob ? agEy + (agSy - agEy) * 0.35 : agEy + 14;
+
+          ctx.save();
+          const agGrad = ctx.createLinearGradient(agSx, agSy, agEx, agEy);
+          agGrad.addColorStop(0, '#fb7185');
+          agGrad.addColorStop(0.55, '#f59e0b');
+          agGrad.addColorStop(1, agentTargetAnchor.col || '#facc15');
+
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.26)'; ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 14; ctx.lineWidth = 4.0;
+          ctx.beginPath(); ctx.moveTo(agSx, agSy); ctx.bezierCurveTo(agCp1x, agCp1y, agCp2x, agCp2y, agEx, agEy); ctx.stroke();
+
+          ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 0.032; ctx.strokeStyle = agGrad; ctx.lineWidth = 1.9;
+          ctx.beginPath(); ctx.moveTo(agSx, agSy); ctx.bezierCurveTo(agCp1x, agCp1y, agCp2x, agCp2y, agEx, agEy); ctx.stroke(); ctx.setLineDash([]);
+
+          for (let k = 0; k < 3; k++) {
+            const u = ((t * 0.00052) + k * 0.333) % 1, mu = 1 - u;
+            const bx = mu*mu*mu*agSx + 3*mu*mu*u*agCp1x + 3*mu*u*u*agCp2x + u*u*u*agEx;
+            const by = mu*mu*mu*agSy + 3*mu*mu*u*agCp1y + 3*mu*u*u*agCp2y + u*u*u*agEy;
+            ctx.fillStyle = k === 0 ? '#fde047' : '#fda4af'; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 9;
+            ctx.beginPath(); ctx.arc(bx, by, 2.9, 0, Math.PI * 2); ctx.fill();
+          }
+
+          ctx.fillStyle = '#fde047'; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(agEx, agEy, 4.0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(agEx, agEy, 7.2 + Math.sin(t * 0.005) * 1.4, 0, Math.PI * 2); ctx.stroke();
+
+          const pillText = agentTargetAnchor.pill || '🤖 TIER AGENT';
+          ctx.font = `800 ${isMob ? 6.8 : 7.6}px JetBrains Mono, monospace`;
+          const pillW = Math.max(isMob ? 84 : 108, ctx.measureText(pillText).width + 14);
+          const uMid = 0.42, muM = 1 - uMid;
+          const lblX = muM*muM*muM*agSx + 3*muM*muM*uMid*agCp1x + 3*muM*uMid*uMid*agCp2x + uMid*uMid*uMid*agEx;
+          const lblY = muM*muM*muM*agSy + 3*muM*muM*uMid*agCp1y + 3*muM*uMid*uMid*agCp2y + uMid*uMid*uMid*agEy + 14;
+          roundRectPath(ctx, lblX - pillW / 2, lblY - 8, pillW, 16, 7);
+          ctx.fillStyle = 'rgba(28, 12, 24, 0.92)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.62)'; ctx.lineWidth = 1.1; ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+          ctx.fillText(pillText, lblX, lblY + 2.8);
+          ctx.restore();
+        }
+
+        // 6. PRIMARY CONNECTION: MEMBER HUB -> HOVERED / SELECTED TIER
+        if (selectedAnchor) {
+          const sx = hubAnchor.x, sy = hubAnchor.y, ex = selectedAnchor.x, ey = selectedAnchor.y;
+          const cp1x = isMob ? sx : sx + (ex - sx) * 0.52;
+          const cp1y = isMob ? sy - (sy - ey) * 0.45 : sy;
+          const cp2x = isMob ? ex : sx + (ex - sx) * 0.48;
+          const cp2y = isMob ? ey + (sy - ey) * 0.35 : ey;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'; ctx.shadowColor = '#bae6fd'; ctx.shadowBlur = 16; ctx.lineWidth = 4.2;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey); ctx.stroke();
+          ctx.setLineDash([7, 6]); ctx.lineDashOffset = -t * 0.035; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey); ctx.stroke(); ctx.setLineDash([]);
+          for (let k = 0; k < 3; k++) {
+            const u = ((t * 0.00055) + k * 0.333) % 1, mu = 1 - u;
+            const bx = mu*mu*mu*sx + 3*mu*mu*u*cp1x + 3*mu*u*u*cp2x + u*u*u*ex;
+            const by = mu*mu*mu*sy + 3*mu*mu*u*cp1y + 3*mu*u*u*cp2y + u*u*u*ey;
+            ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, ey, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. SLOW-MOVING SMALL ALIEN CRAFT (PAUSES ON HOVER, CLICK TO EXPAND MEET THE AGENTS)
+        const dt = CRAFT_STATE.lastT ? Math.min(80, Math.max(0, t - CRAFT_STATE.lastT)) : 16;
+        CRAFT_STATE.lastT = t;
+        const isCraftHovered = STATE.archSelectedId === 'ALIEN_CRAFT';
+        CRAFT_STATE.hovered = isCraftHovered;
+        if (!isCraftHovered && !STATE.simPaused) {
+          CRAFT_STATE.angle += dt * 0.00018;
+        }
+        const orbitRx = maxR * (isMob ? 1.12 : 1.18);
+        const orbitRy = maxR * (isMob ? 0.92 : 0.96);
+        const craftX = cx + Math.cos(CRAFT_STATE.angle) * orbitRx;
+        const craftY = cy + Math.sin(CRAFT_STATE.angle) * orbitRy * 0.85;
+        drawAlienCraft(ctx, craftX, craftY, t, isCraftHovered, isMob);
+        ARCH_HIT_TARGETS.push({ id: 'ALIEN_CRAFT', type: 'circle', x: craftX, y: craftY, r: isMob ? 20 : 24 });
+
+        ctx.restore();
+      };
+
+      const origArchPointer = window.handleArchPointer;
+      if (typeof origArchPointer === 'function') {
+        window.handleArchPointer = function (evt, isClick) {
+          if (isClick) {
+            const c = document.getElementById('archCanvas');
+            if (c && c.dataset.suppressTap !== '1') {
+              const rect = c.getBoundingClientRect();
+              const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+              const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+              const cam = HERO_VIEW.arch;
+              const mx = (clientX - rect.left - cam.tx) / cam.scale;
+              const my = (clientY - rect.top - cam.ty) / cam.scale;
+
+              const craftHit = ARCH_HIT_TARGETS.find(tg => tg.id === 'ALIEN_CRAFT' && Math.hypot(mx - tg.x, my - tg.y) <= tg.r);
+              const agtHit = ARCH_HIT_TARGETS.find(tg => tg.id === 'AGENTS' && mx >= tg.x && mx <= tg.x + tg.w && my >= tg.y && my <= tg.y + tg.h);
+              if (craftHit || agtHit) {
+                window.WSE_MEET_AGENTS.toggle(true);
+                document.getElementById('meetAgentsBox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+              }
+            }
+          }
+          return origArchPointer.apply(this, arguments);
+        };
+      }
+
+      // Build "Meet the Agents" Box: OMNIS + 8 Tier Agents ONLY in the list; Guardian & Big Ear mentioned in framework intro
+      function buildMeetAgentsBox() {
+        const flip2 = document.getElementById('flip2Wrap');
+        if (!flip2) return;
+        const old = document.getElementById('meetAgentsBox');
+        if (old) old.remove();
+
+        const toneMap = {
+          amber:   { wrap: 'border-amber-400/50 bg-amber-950/20',     head: 'text-amber-300',   pill: 'bg-amber-500/20 text-amber-200 border-amber-400/50' },
+          emerald: { wrap: 'border-emerald-400/40 bg-emerald-950/15', head: 'text-emerald-300', pill: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50' },
+          purple:  { wrap: 'border-purple-400/45 bg-purple-950/20',   head: 'text-purple-300',  pill: 'bg-purple-500/20 text-purple-200 border-purple-400/50' }
+        };
+
+        const sectionsHtml = PUBLIC_AGENT_GROUPS.map(g => {
+          const tm = toneMap[g.tone] || toneMap.emerald;
+          return `
+            <div class="space-y-2">
+              <div class="text-[10.5px] font-mono-num font-extrabold uppercase tracking-wider ${tm.head}">${g.title}</div>
+              <div class="grid ${g.cols} gap-2">
+                ${g.agents.map(a => `
+                  <button type="button" onclick="window.WSE_MEET_AGENTS.focusOnCanvas('${a.archId}', '${a.name}')"
+                    class="text-left p-3 rounded-xl border ${tm.wrap} hover:border-white/70 transition-all space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs sm:text-sm font-black text-white">${a.emoji} ${a.name}</span>
+                      <span class="px-2 py-0.5 rounded-md border text-[9.5px] font-mono-num font-bold shrink-0 ${tm.pill}">${a.tier}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${a.role}</p>
+                  </button>`).join('')}
+              </div>
+            </div>`;
+        }).join('');
+
+        const box = document.createElement('div');
+        box.id = 'meetAgentsBox';
+        box.className = 'rounded-2xl bg-gradient-to-br from-[#0b1734] via-[#071024] to-[#130d28] border border-amber-400/40 shadow-lg overflow-hidden';
+
+        box.innerHTML = `
+          <button type="button" id="meetAgentsToggleBtn" onclick="window.WSE_MEET_AGENTS.toggle()"
+            class="w-full p-4 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-slate-900/40 transition-colors">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/55 text-[10px] font-mono-num font-extrabold text-amber-200 uppercase">🛸 TIER AGENT INTRO</span>
+                <span class="text-[10.5px] font-mono-num text-emerald-300 font-bold">OMNIS MKT Probability Analyzer + 8 Dedicated Tier Agents</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">🤖 Meet the Agents — OMNIS &amp; Your 8 Tier Specialists</h3>
+              <div class="flex flex-wrap gap-1.5 pt-0.5 text-[10px] font-mono-num text-slate-300">
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200">👁️ OMNIS</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-200">VALIANT · NIMITZ · ROSWELL · GIMBAL · BLUEBOOK</span>
+                <span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/40 text-purple-200">S-4 · KEYHOLE · GOFAST</span>
+              </div>
+            </div>
+            <span id="meetAgentsChevron" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0 shadow-md">
+              Meet the Agents ▾
+            </span>
+          </button>
+
+          <div id="meetAgentsBody" class="hidden px-4 pb-4 pt-2 border-t border-slate-800/90 space-y-4">
+            <div class="text-[11.5px] text-slate-300 leading-relaxed">
+              Backed by our <b class="text-emerald-300">Guardian</b> universe-screening and <b class="text-cyan-300">Big Ear</b> signal-listening framework, every member tier is paired with its own dedicated autonomous specialist running identical equal-allocation and Auto Stop-Loss rules—guided by <b class="text-amber-200">OMNIS (MKT Probability Analyzer)</b>. Click any card below to highlight its tier on the Crop Circle above.
+            </div>
+            ${sectionsHtml}
+          </div>`;
+
+        flip2.appendChild(box);
+      }
+
+      window.WSE_MEET_AGENTS = {
+        expanded: false,
+        toggle: function (forceOpen) {
+          const body = document.getElementById('meetAgentsBody');
+          const chev = document.getElementById('meetAgentsChevron');
+          if (!body || !chev) return;
+          this.expanded = typeof forceOpen === 'boolean' ? forceOpen : !this.expanded;
+          body.classList.toggle('hidden', !this.expanded);
+          chev.textContent = this.expanded ? 'Collapse Intro ▴' : 'Meet the Agents ▾';
+          chev.className = this.expanded
+            ? 'px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-extrabold shrink-0'
+            : 'px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0 shadow-md';
+        },
+        focusOnCanvas: function (archId, agentName) {
+          if (typeof STATE !== 'undefined') {
+            STATE.archPinnedId = archId;
+            STATE.archSelectedId = archId;
+            if (typeof updateArchLore === 'function') updateArchLore(archId);
+          }
+          document.getElementById('archCanvasBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof showToast === 'function') {
+            showToast(`🤖 ${agentName}`, `Highlighted ${agentName} on the Spiraling Crop Circle.`);
+          }
+        }
+      };
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildMeetAgentsBox);
+      else buildMeetAgentsBox();
+      window.addEventListener('load', buildMeetAgentsBox);
     })();
   </script>
