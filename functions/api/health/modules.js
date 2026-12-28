@@ -1,4 +1,4 @@
- // functions/api/health/modules.js
+// functions/api/health/modules.js
 // Server-side readiness probe for Lightning Round, Paper Trade (Arena Bowl), and Digital Twin.
 
 const TABLES = {
@@ -149,4 +149,4 @@ export async function onRequestGet({ env }) {
       "Cache-Control": "no-store, max-age=0",
     },
   });
-}
+} 
