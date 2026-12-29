@@ -1,11 +1,10 @@
 /* Wall St Equalizer — Canonical 113-Seat Pyramid, Tier Entitlement & EZ ON/OFF Parity Engine */
 (function () {
-  // Capture native EZ-ON templates synchronously before any async hydrator mutates TICKERS
   var nativeEzOnSeeds = (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && TICKERS.length) ? TICKERS.slice() : null;
   var nativeEzOffSeeds = null;
 
-  // 1. Compact Canonical 113-Seat Pyramid (61 Mineral #1-#61 + 52 Celestial)
-  // Columns: tier|rank|tkr|name|action|price|rvol|zgap|rgap|roiMid|sector|moveDir|movedAt|originTier|originRank|originPrice|siren
+  // 1. Canonical 113-Seat Pyramid (61 Mineral #1-#61 + 52 Celestial)
+  // Format: tier|rank|tkr|name|action|price|rvol|zgap|rgap|roiMid|sector|moveDir|movedAt|originTier|originRank|originPrice|siren
   var RAW_113 = [
     'L5|1|AVGO|Broadcom Inc.|STRIKE|391.05|3.8|6.1|11.0|17.5|Semiconductors & AI Networking|||L5|1|391.05|0',
     'L5|2|COHR|Coherent Corp.|STRIKE|293.34|1.2|6.6|12.0|17.5|Optical Networking & Photonics|||L5|2|293.34|0',
@@ -123,21 +122,21 @@
   ];
 
   var TIER_TABS = [
-    { key: 'ALL',       label: 'ALL (113)',      short: 'ALL',         badge: 'ALL PYRAMID',     level: 99 },
-    { key: 'L5',        label: '🗻 L5 Apex',     short: 'L5',          badge: '🗻 L5 APEX',      level: 5  },
-    { key: 'L4',        label: '💎 L4 Platinum', short: 'L4',          badge: '💎 L4 PLATINUM',  level: 4  },
-    { key: 'L3',        label: '🥇 L3 Gold',     short: 'L3',          badge: '🥇 L3 GOLD',      level: 3  },
-    { key: 'L2',        label: '🥈 L2 Silver',   short: 'L2',          badge: '🥈 L2 SILVER',    level: 2  },
-    { key: 'L1',        label: '🥉 L1 Copper',   short: 'L1',          badge: '🥉 L1 COPPER',    level: 1  },
-    { key: 'E115',      label: '🛸 E115',        short: 'E115',        badge: '🛸 E115',         level: 0  },
-    { key: 'HALLEY',    label: "🌠 Halley's",    short: 'HALLEY',      badge: "🌠 HALLEY'S",     level: 0  },
-    { key: 'APO_COINS', label: '☄️ APO Coins',   short: 'APO COINS',   badge: '☄️ APO COINS',    level: 0  },
-    { key: 'APO_TKRS',  label: '☄️ APO Tickers', short: 'APO TICKERS', badge: '☄️ APO TICKERS',  level: 0  }
+    { key: 'ALL', label: 'ALL (113)', short: 'ALL', badge: 'ALL PYRAMID', level: 99 },
+    { key: 'L5', label: '🗻 L5 Apex', short: 'L5', badge: '🗻 L5 APEX', level: 5 },
+    { key: 'L4', label: '💎 L4 Platinum', short: 'L4', badge: '💎 L4 PLATINUM', level: 4 },
+    { key: 'L3', label: '🥇 L3 Gold', short: 'L3', badge: '🥇 L3 GOLD', level: 3 },
+    { key: 'L2', label: '🥈 L2 Silver', short: 'L2', badge: '🥈 L2 SILVER', level: 2 },
+    { key: 'L1', label: '🥉 L1 Copper', short: 'L1', badge: '🥉 L1 COPPER', level: 1 },
+    { key: 'E115', label: '🛸 E115', short: 'E115', badge: '🛸 E115', level: 0 },
+    { key: 'HALLEY', label: "🌠 Halley's", short: 'HALLEY', badge: "🌠 HALLEY'S", level: 0 },
+    { key: 'APO_COINS', label: '☄️ APO Coins', short: 'APO COINS', badge: '☄️ APO COINS', level: 0 },
+    { key: 'APO_TKRS', label: '☄️ APO Tickers', short: 'APO TICKERS', badge: '☄️ APO TICKERS', level: 0 }
   ];
-  var TIER_META_MAP = Object.fromEntries(TIER_TABS.map(function (t) { return [t.key, t]; }));
-  var MINERAL_ORDER = { L1: 1, L2: 2, L3: 3, L4: 4, L5: 5 };
-
+  var TIER_META = Object.fromEntries(TIER_TABS.map(t => [t.key, t]));
+  var MIN_ORD = { L1: 1, L2: 2, L3: 3, L4: 4, L5: 5 };
   var ALL_KEYS = ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APO_COINS','APO_TKRS'];
+
   var ACCOUNT_MAP = {
     'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',            badge: 'L5 • APEX',           allowed: ALL_KEYS,                 defaultTab: 'L5',        isAdmin: false, status: 'active' },
     'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',          badge: 'ADMIN • APEX',        allowed: ALL_KEYS,                 defaultTab: 'L5',        isAdmin: true,  status: 'active' },
@@ -156,254 +155,167 @@
   };
 
   var DB_TIER_MAP = {
-    apex:       { badge: 'L5 • APEX',           allowed: ALL_KEYS,                                 defaultTab: 'L5' },
-    l5:         { badge: 'L5 • APEX',           allowed: ALL_KEYS,                                 defaultTab: 'L5' },
-    platinum:   { badge: 'L4 • PLATINUM',       allowed: ['L4','L3','L2','L1'],                    defaultTab: 'L4' },
-    l4:         { badge: 'L4 • PLATINUM',       allowed: ['L4','L3','L2','L1'],                    defaultTab: 'L4' },
-    gold:       { badge: 'L3 • GOLD',           allowed: ['L3','L2','L1'],                         defaultTab: 'L3' },
-    l3:         { badge: 'L3 • GOLD',           allowed: ['L3','L2','L1'],                         defaultTab: 'L3' },
-    silver:     { badge: 'L2 • SILVER',         allowed: ['L2','L1'],                              defaultTab: 'L2' },
-    l2:         { badge: 'L2 • SILVER',         allowed: ['L2','L1'],                              defaultTab: 'L2' },
-    copper:     { badge: 'L1 • COPPER',         allowed: ['L1'],                                   defaultTab: 'L1' },
-    l1:         { badge: 'L1 • COPPER',         allowed: ['L1'],                                   defaultTab: 'L1' },
-    e115:       { badge: 'E115 • CELESTIAL',    allowed: ['E115'],                                 defaultTab: 'E115' },
-    halley:     { badge: 'HALLEY • CELESTIAL',  allowed: ['HALLEY'],                               defaultTab: 'HALLEY' },
-    apophis:    { badge: 'APOPHIS • CELESTIAL', allowed: ['APO_COINS','APO_TKRS'],                 defaultTab: 'APO_COINS' },
-    pie_bundle: { badge: 'CELESTIAL SUITE',     allowed: ['E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'E115' }
+    apex: { badge: 'L5 • APEX', allowed: ALL_KEYS, defaultTab: 'L5' }, l5: { badge: 'L5 • APEX', allowed: ALL_KEYS, defaultTab: 'L5' },
+    platinum: { badge: 'L4 • PLATINUM', allowed: ['L4','L3','L2','L1'], defaultTab: 'L4' }, l4: { badge: 'L4 • PLATINUM', allowed: ['L4','L3','L2','L1'], defaultTab: 'L4' },
+    gold: { badge: 'L3 • GOLD', allowed: ['L3','L2','L1'], defaultTab: 'L3' }, l3: { badge: 'L3 • GOLD', allowed: ['L3','L2','L1'], defaultTab: 'L3' },
+    silver: { badge: 'L2 • SILVER', allowed: ['L2','L1'], defaultTab: 'L2' }, l2: { badge: 'L2 • SILVER', allowed: ['L2','L1'], defaultTab: 'L2' },
+    copper: { badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1' }, l1: { badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1' },
+    e115: { badge: 'E115 • CELESTIAL', allowed: ['E115'], defaultTab: 'E115' },
+    halley: { badge: 'HALLEY • CELESTIAL', allowed: ['HALLEY'], defaultTab: 'HALLEY' },
+    apophis: { badge: 'APOPHIS • CELESTIAL', allowed: ['APO_COINS','APO_TKRS'], defaultTab: 'APO_COINS' },
+    pie_bundle: { badge: 'CELESTIAL SUITE', allowed: ['E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'E115' }
   };
 
-  var IDLE_ARROW_MAX_TRADING_DAYS = 4;
-  var WOW_REVOKED_STORAGE_KEY = 'wse_wow_revoked_v1';
-  var activeTierTab = 'L1';
-  var lastAppliedProfileKey = '__INIT__';
-  var capturedAuthEmail = '';
-  var capturedDbProfile = null;
-  var canonical113 = [];
-  var isInSync = false;
-  var rafDecoratePending = false;
+  var WOW_KEY = 'wse_wow_revoked_v1', activeTierTab = 'L1', lastProfileKey = '__INIT__';
+  var capturedEmail = '', capturedDbProf = null, canonical113 = [], isInSync = false, rafPending = false;
 
   if (typeof window.fetch === 'function' && !window.__WSE_AUTH_FETCH_HOOKED__) {
     window.__WSE_AUTH_FETCH_HOOKED__ = true;
     var origFetch = window.fetch;
     window.fetch = function () {
-      var args = arguments;
-      var url = String((args[0] && args[0].url) || args[0] || '');
-      if (url.indexOf('/auth/v1/logout') !== -1) {
-        capturedAuthEmail = '';
-        capturedDbProfile = null;
+      var url = String((arguments[0] && arguments[0].url) || arguments[0] || '');
+      if (url.includes('/auth/v1/logout')) {
+        capturedEmail = ''; capturedDbProf = null;
         try { localStorage.removeItem('wse_last_email'); } catch (_) {}
-        setTimeout(function () { syncAllViews(true); }, 40);
+        setTimeout(() => syncAllViews(true), 40);
       }
-      var p = origFetch.apply(this, args);
-      if (url.indexOf('/auth/v1/token') !== -1 || url.indexOf('/auth/v1/user') !== -1 || url.indexOf('/auth/v1/verify') !== -1) {
-        p.then(function (r) { return r.clone().json(); }).then(function (d) {
-          var em = (d && d.user && d.user.email) || (d && d.email) || (d && d.session && d.session.user && d.session.user.email);
-          if (em && typeof em === 'string' && em.indexOf('@') !== -1) {
-            capturedAuthEmail = em.trim().toLowerCase();
-            try { localStorage.setItem('wse_last_email', capturedAuthEmail); } catch (_) {}
-            setTimeout(function () { syncAllViews(true); }, 40);
+      var p = origFetch.apply(this, arguments);
+      if (url.includes('/auth/v1/token') || url.includes('/auth/v1/user') || url.includes('/auth/v1/verify')) {
+        p.then(r => r.clone().json()).then(d => {
+          var em = d?.user?.email || d?.email || d?.session?.user?.email;
+          if (em && typeof em === 'string' && em.includes('@')) {
+            capturedEmail = em.trim().toLowerCase();
+            try { localStorage.setItem('wse_last_email', capturedEmail); } catch (_) {}
+            setTimeout(() => syncAllViews(true), 40);
           }
-        }).catch(function () {});
-      } else if (url.indexOf('/rest/v1/profiles') !== -1) {
-        p.then(function (r) { return r.clone().json(); }).then(function (d) {
+        }).catch(() => {});
+      } else if (url.includes('/rest/v1/profiles')) {
+        p.then(r => r.clone().json()).then(d => {
           var row = Array.isArray(d) ? d[0] : d;
           if (row && typeof row === 'object') {
-            capturedDbProfile = row;
-            if (row.email && String(row.email).indexOf('@') !== -1) capturedAuthEmail = String(row.email).trim().toLowerCase();
-            setTimeout(function () { syncAllViews(true); }, 40);
+            capturedDbProf = row;
+            if (row.email && String(row.email).includes('@')) capturedEmail = String(row.email).trim().toLowerCase();
+            setTimeout(() => syncAllViews(true), 40);
           }
-        }).catch(function () {});
+        }).catch(() => {});
       }
       return p;
     };
   }
 
-  function loadRevokedSet() {
-    try { return new Set(JSON.parse(localStorage.getItem(WOW_REVOKED_STORAGE_KEY) || '[]')); }
-    catch (_) { return new Set(); }
-  }
-  function saveRevokedSet(set) {
-    try { localStorage.setItem(WOW_REVOKED_STORAGE_KEY, JSON.stringify(Array.from(set))); }
-    catch (_) {}
-  }
-
-  function tradingDaysSince(isoDateStr) {
-    if (!isoDateStr) return 999;
-    var start = new Date(isoDateStr + (isoDateStr.length === 10 ? 'T16:00:00-05:00' : ''));
-    if (isNaN(start.getTime())) return 999;
-    var now = new Date();
-    if (now <= start) return 0;
-    if (now.getTime() - start.getTime() > 15 * 86400000) return 999;
-    var days = 0, cur = new Date(start), end = new Date(now);
-    cur.setHours(0, 0, 0, 0); end.setHours(0, 0, 0, 0);
-    while (cur < end) {
-      cur.setDate(cur.getDate() + 1);
-      var dow = cur.getDay();
-      if (dow !== 0 && dow !== 6) days++;
-    }
-    return days;
-  }
+  function loadRevoked() { try { return new Set(JSON.parse(localStorage.getItem(WOW_KEY) || '[]')); } catch (_) { return new Set(); } }
+  function saveRevoked(s) { try { localStorage.setItem(WOW_KEY, JSON.stringify(Array.from(s))); } catch (_) {} }
 
   function getSlotArrow(seat) {
     if (!seat.moveDir || !seat.movedAt) return '';
-    if (tradingDaysSince(seat.movedAt) > IDLE_ARROW_MAX_TRADING_DAYS) return '';
-    return seat.moveDir === 'UP' ? '⤴️' : (seat.moveDir === 'DOWN' ? '⤵️' : '');
+    var start = new Date(seat.movedAt + (seat.movedAt.length === 10 ? 'T16:00:00-05:00' : '')), now = new Date();
+    if (isNaN(start.getTime()) || now.getTime() - start.getTime() > 15 * 86400000) return '';
+    var days = 0, cur = new Date(start), end = new Date(now);
+    cur.setHours(0,0,0,0); end.setHours(0,0,0,0);
+    while (cur < end) { cur.setDate(cur.getDate() + 1); if (cur.getDay() !== 0 && cur.getDay() !== 6) days++; }
+    return days > 4 ? '' : (seat.moveDir === 'UP' ? '⤴️' : (seat.moveDir === 'DOWN' ? '⤵️' : ''));
   }
 
   function initCanonical113() {
-    var revoked = loadRevokedSet();
-    var mutated = false;
-    canonical113 = RAW_113.map(function (line, idx) {
+    var rev = loadRevoked(), mut = false;
+    canonical113 = RAW_113.map((line, idx) => {
       var p = line.split('|');
-      var obj = {
-        tier: p[0], rank: Number(p[1]), tkr: p[2], name: p[3], action: p[4],
-        price: Number(p[5]), rvol: Number(p[6]), zgap: Number(p[7]), rgap: Number(p[8]), roiMid: Number(p[9]),
-        sector: p[10], moveDir: p[11] || null, movedAt: p[12] || null,
-        originTier: p[13], originRank: Number(p[14]), originPrice: Number(p[15]), siren: p[16] === '1',
-        bullhornDays: (idx % 5) + 1, chg: 0.15, wowRevoked: revoked.has(p[2])
+      var o = {
+        tier: p[0], rank: +p[1], tkr: p[2], name: p[3], action: p[4], price: +p[5], rvol: +p[6],
+        zgap: +p[7], rgap: +p[8], roiMid: +p[9], sector: p[10], moveDir: p[11] || null, movedAt: p[12] || null,
+        originTier: p[13], originRank: +p[14], originPrice: +p[15], siren: p[16] === '1',
+        bullhornDays: (idx % 5) + 1, chg: 0.15, wowRevoked: rev.has(p[2])
       };
-      if (MINERAL_ORDER[obj.tier] && obj.originRank && obj.rank > obj.originRank && !obj.wowRevoked) {
-        obj.wowRevoked = true;
-        revoked.add(obj.tkr);
-        mutated = true;
-      }
-      return obj;
+      if (MIN_ORD[o.tier] && o.originRank && o.rank > o.originRank && !o.wowRevoked) { o.wowRevoked = true; rev.add(o.tkr); mut = true; }
+      return o;
     });
-    if (mutated) saveRevokedSet(revoked);
+    if (mut) saveRevoked(rev);
     window.WSE_CANONICAL_113 = canonical113;
-  }
-
-  function scanStorageForEmail(store) {
-    if (!store) return '';
-    try {
-      for (var i = 0; i < store.length; i++) {
-        var k = store.key(i);
-        if (!k || k === WOW_REVOKED_STORAGE_KEY || k === 'wse_last_email' || k.indexOf('consent') !== -1) continue;
-        var raw = store.getItem(k);
-        if (!raw || raw.indexOf('@') === -1 || raw[0] !== '{') continue;
-        try {
-          var parsed = JSON.parse(raw);
-          var em = (parsed && parsed.user && parsed.user.email) ||
-                   (parsed && parsed.currentSession && parsed.currentSession.user && parsed.currentSession.user.email) ||
-                   (parsed && parsed.session && parsed.session.user && parsed.session.user.email) ||
-                   (parsed && parsed.data && parsed.data.session && parsed.data.session.user && parsed.data.session.user.email) ||
-                   (parsed && parsed.email);
-          if (em && typeof em === 'string' && em.indexOf('@') !== -1) return em.trim().toLowerCase();
-        } catch (_) {}
-      }
-    } catch (_) {}
-    return '';
   }
 
   function detectLoggedInEmail() {
     var ps = window.WSE_PROD_SESSION;
-    var prodEmail = (ps && ps.session && ps.session.user && ps.session.user.email) ||
-                    (ps && ps.user && ps.user.email) ||
-                    (ps && ps.profile && ps.profile.email);
-    if (prodEmail) return String(prodEmail).trim().toLowerCase();
-    var fromLs = scanStorageForEmail(window.localStorage);
-    if (fromLs) return fromLs;
-    var fromSs = scanStorageForEmail(window.sessionStorage);
-    if (fromSs) return fromSs;
-    if (capturedAuthEmail) return capturedAuthEmail;
-    try { return (localStorage.getItem('wse_last_email') || '').trim().toLowerCase(); }
-    catch (_) { return ''; }
+    var prod = ps?.session?.user?.email || ps?.user?.email || ps?.profile?.email;
+    if (prod) return String(prod).trim().toLowerCase();
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          var d = JSON.parse(localStorage.getItem(k) || '{}');
+          var em = d?.user?.email || d?.currentSession?.user?.email || d?.session?.user?.email;
+          if (em) return String(em).trim().toLowerCase();
+        }
+      }
+    } catch (_) {}
+    if (typeof STATE !== 'undefined') {
+      var stEm = STATE.userEmail || STATE.authEmail || STATE.currentUser?.email;
+      if (stEm && String(stEm).includes('@')) return String(stEm).trim().toLowerCase();
+    }
+    if (capturedEmail) return capturedEmail;
+    try { return (localStorage.getItem('wse_last_email') || '').trim().toLowerCase(); } catch (_) { return ''; }
   }
 
   function getActiveProfile() {
-    var email = detectLoggedInEmail();
-    var dbProf = (window.WSE_PROD_SESSION && window.WSE_PROD_SESSION.profile) || capturedDbProfile || null;
-
+    var email = detectLoggedInEmail(), dbProf = window.WSE_PROD_SESSION?.profile || capturedDbProf || null;
     if (email && ACCOUNT_MAP[email]) {
-      var mapped = ACCOUNT_MAP[email];
-      var brokenMapped = mapped.status === 'canceled' || mapped.allowed.length === 0;
-      return Object.assign({}, mapped, { email: email, isBroken: brokenMapped });
+      var m = ACCOUNT_MAP[email];
+      return Object.assign({}, m, { email, isBroken: m.status === 'canceled' || m.allowed.length === 0 });
     }
     if (email) {
-      var dbTierKey = String((dbProf && (dbProf.tier || dbProf.subscription_tier)) || '').trim().toLowerCase();
-      var dbRole = String((dbProf && dbProf.role) || '').trim().toLowerCase();
-      var isAdmin = dbRole === 'admin' || dbRole === 'cfo' || dbRole === 'operator';
-      var tierSpec = isAdmin ? DB_TIER_MAP.apex : (DB_TIER_MAP[dbTierKey] || DB_TIER_MAP.copper);
-      var liveStatus = String((dbProf && dbProf.subscription_status) || 'active').toLowerCase();
-      var isBroken = !isAdmin && ['canceled', 'unpaid', 'incomplete_expired', 'suspended'].indexOf(liveStatus) !== -1;
+      var tk = String(dbProf?.tier || dbProf?.subscription_tier || '').trim().toLowerCase();
+      var role = String(dbProf?.role || '').trim().toLowerCase();
+      var isAdmin = role === 'admin' || role === 'cfo' || role === 'operator';
+      var spec = isAdmin ? DB_TIER_MAP.apex : (DB_TIER_MAP[tk] || DB_TIER_MAP.copper);
+      var st = String(dbProf?.subscription_status || 'active').toLowerCase();
+      var isBroken = !isAdmin && ['canceled','unpaid','incomplete_expired','suspended'].includes(st);
       return {
-        email: email,
-        name: (dbProf && (dbProf.display_name || dbProf.full_name)) || email.split('@')[0],
-        badge: isBroken ? 'BILLING HOLD' : (isAdmin ? 'ADMIN • APEX' : tierSpec.badge),
-        allowed: isBroken ? [] : tierSpec.allowed,
-        defaultTab: isBroken ? 'NONE' : tierSpec.defaultTab,
-        isAdmin: isAdmin,
-        isBroken: isBroken
+        email, name: dbProf?.display_name || dbProf?.full_name || email.split('@')[0],
+        badge: isBroken ? 'BILLING HOLD' : (isAdmin ? 'ADMIN • APEX' : spec.badge),
+        allowed: isBroken ? [] : spec.allowed, defaultTab: isBroken ? 'NONE' : spec.defaultTab, isAdmin, isBroken
       };
     }
-    return {
-      email: '__preview__',
-      name: 'Preview Session',
-      badge: 'BETA PREVIEW',
-      allowed: ALL_KEYS,
-      defaultTab: 'L5',
-      isAdmin: false,
-      isBroken: false
-    };
+    return { email: '__preview__', name: 'Preview Session', badge: 'BETA PREVIEW', allowed: ALL_KEYS, defaultTab: 'L5', isAdmin: false, isBroken: false };
   }
 
   function getApex13Seats() {
-    var core7 = canonical113.filter(function (s) { return s.tier === 'L5'; }).sort(function (a, b) { return a.rank - b.rank; });
-    var mhiScore = (typeof STATE !== 'undefined' && Number(STATE.mhiScore)) || 657;
+    var core7 = canonical113.filter(s => s.tier === 'L5').sort((a, b) => a.rank - b.rank);
+    var mhi = (typeof STATE !== 'undefined' && Number(STATE.mhiScore)) || 657;
     var y10 = (typeof MACRO !== 'undefined' && Number(MACRO.yield10Y)) || 4.42;
-    var picks = (mhiScore < 600 || y10 >= 5.0)
-      ? ['VST', 'GNRC', 'ATI', 'TDY', 'MA', 'TRGP']
-      : (mhiScore < 700 ? ['VST', 'GNRC', 'AXGN', 'ATI', 'NUE', 'TDY'] : ['NET', 'SPCX', 'VST', 'GNRC', 'AXGN', 'PANW']);
-    var dynamic6 = picks.map(function (sym) {
-      var found = canonical113.find(function (s) { return s.tkr === sym; });
-      return found ? Object.assign({}, found, { isApexDynamicPick: true }) : null;
-    }).filter(Boolean);
-    return core7.concat(dynamic6);
+    var picks = (mhi < 600 || y10 >= 5.0) ? ['VST','GNRC','ATI','TDY','MA','TRGP']
+      : (mhi < 700 ? ['VST','GNRC','AXGN','ATI','NUE','TDY'] : ['NET','SPCX','VST','GNRC','AXGN','PANW']);
+    return core7.concat(picks.map(sym => canonical113.find(s => s.tkr === sym)).filter(Boolean).map(s => Object.assign({}, s, { isApexDynamicPick: true })));
   }
 
-  function getEntitledSeatsForTab(profile, tabKey) {
-    if (!profile || profile.isBroken) return [];
-    var allowed = new Set(profile.allowed);
-    var effectiveTab = allowed.has(tabKey) ? tabKey : profile.defaultTab;
-    if (!effectiveTab || effectiveTab === 'NONE' || !allowed.has(effectiveTab)) return [];
-    if (effectiveTab === 'ALL') return canonical113.slice();
-    if (effectiveTab === 'L5') return getApex13Seats();
-    return canonical113.filter(function (s) { return s.tier === effectiveTab; }).sort(function (a, b) { return a.rank - b.rank; });
+  function getEntitledSeatsForTab(prof, tab) {
+    if (!prof || prof.isBroken) return [];
+    var eff = prof.allowed.includes(tab) ? tab : prof.defaultTab;
+    if (!eff || eff === 'NONE' || !prof.allowed.includes(eff)) return [];
+    if (eff === 'ALL') return canonical113.slice();
+    if (eff === 'L5') return getApex13Seats();
+    return canonical113.filter(s => s.tier === eff).sort((a, b) => a.rank - b.rank);
   }
 
-  function getAllEntitledSeats(profile) {
-    if (!profile || profile.isBroken) return [];
-    var allowed = new Set(profile.allowed);
-    if (allowed.has('ALL')) return canonical113.slice();
-    return canonical113.filter(function (s) { return allowed.has(s.tier); });
+  function getAllEntitledSeats(prof) {
+    if (!prof || prof.isBroken) return [];
+    return prof.allowed.includes('ALL') ? canonical113.slice() : canonical113.filter(s => prof.allowed.includes(s.tier));
   }
 
   function toEzOnTicker(seat) {
-    if (!nativeEzOnSeeds && typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && TICKERS.length) {
-      nativeEzOnSeeds = TICKERS.slice();
-    }
-    var seeds = nativeEzOnSeeds || [];
-    var exact = seeds.find(function (t) { return String(t.tkr || '').toUpperCase() === seat.tkr; });
-    var nativeTierKey = (seat.tier === 'APO_COINS' || seat.tier === 'APO_TKRS') ? 'APOPHIS' : seat.tier;
-    var tpl = exact;
-    if (!tpl) {
-      if (seat.action === 'STRIKE') {
-        tpl = seeds.find(function (t) { return typeof getTimingSpec === 'function' && getTimingSpec(t) && getTimingSpec(t).code === 'RIGHT_TIME_BUY'; }) || seeds[0];
-      } else {
-        tpl = seeds.find(function (t) { return typeof getTimingSpec === 'function' && getTimingSpec(t) && getTimingSpec(t).code !== 'RIGHT_TIME_BUY'; }) || seeds[seeds.length - 1] || seeds[0];
-      }
-    }
+    if (!nativeEzOnSeeds && typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && TICKERS.length) nativeEzOnSeeds = TICKERS.slice();
+    var seeds = nativeEzOnSeeds || [], exact = seeds.find(t => String(t.tkr || '').toUpperCase() === seat.tkr);
+    var tpl = exact || (seat.action === 'STRIKE'
+      ? (seeds.find(t => typeof getTimingSpec === 'function' && getTimingSpec(t)?.code === 'RIGHT_TIME_BUY') || seeds[0])
+      : (seeds.find(t => typeof getTimingSpec === 'function' && getTimingSpec(t)?.code !== 'RIGHT_TIME_BUY') || seeds[seeds.length - 1] || seeds[0]));
     var base = Object.assign({ pb: 4.2, omnis: 78, roi90d: seat.roiMid }, tpl || {}, {
-      tkr: seat.tkr, name: seat.name, tier: nativeTierKey, wseTier: seat.tier, rank: seat.rank,
-      sector: seat.sector, price: seat.price,
-      chg: typeof seat.chg === 'number' ? seat.chg : ((exact && exact.chg) || 0.15),
+      tkr: seat.tkr, name: seat.name, tier: (seat.tier === 'APO_COINS' || seat.tier === 'APO_TKRS') ? 'APOPHIS' : seat.tier,
+      wseTier: seat.tier, rank: seat.rank, sector: seat.sector, price: seat.price,
+      chg: typeof seat.chg === 'number' ? seat.chg : (exact?.chg ?? 0.15),
       zgap: seat.zgap, rgap: seat.rgap, rvol: seat.rvol, isApexDynamicPick: !!seat.isApexDynamicPick
     });
     if (!exact) {
-      var omnisVal = seat.action === 'STRIKE' ? Math.min(95, Math.round(78 + seat.roiMid * 0.7))
-        : (seat.action === '1-5D' ? Math.min(88, Math.round(74 + seat.roiMid * 0.5)) : Math.round(70 + seat.roiMid * 0.35));
-      if ('omnis' in base) base.omnis = omnisVal;
-      if ('omnisScore' in base) base.omnisScore = omnisVal;
+      var om = seat.action === 'STRIKE' ? Math.min(95, Math.round(78 + seat.roiMid * 0.7)) : Math.round(72 + seat.roiMid * 0.45);
+      if ('omnis' in base) base.omnis = om;
+      if ('omnisScore' in base) base.omnisScore = om;
       if ('roi90d' in base) base.roi90d = seat.roiMid;
       if ('upside90d' in base) base.upside90d = seat.roiMid;
     }
@@ -412,339 +324,297 @@
   }
 
   function toEzOffRow(seat, idx) {
-    var bridge = window.__WSE_EZ_OFF_BRIDGE__;
-    if (!nativeEzOffSeeds && bridge && bridge.seedRoster && bridge.seedRoster.length) {
-      nativeEzOffSeeds = bridge.seedRoster.slice();
-    }
-    var seeds = nativeEzOffSeeds || [];
-    var exact = seeds.find(function (r) { return String(r.tkr || '').toUpperCase() === seat.tkr; });
-    var sleeveMap = { L5: 'EARTH', L4: 'EARTH', L3: 'EARTH', L2: 'EARTH', L1: 'EARTH', E115: 'E115', HALLEY: 'HAL', APO_COINS: 'APO_TOK', APO_TKRS: 'APO_EQ' };
-    var targetSleeve = sleeveMap[seat.tier] || 'EARTH';
-    var tpl = exact || seeds.find(function (r) { return r.sleeve === targetSleeve; }) || seeds[0] || {};
-    var fmtAct = '[' + String(seat.action || 'HOLD').replace(/^\[|\]$/g, '') + ']';
+    var br = window.__WSE_EZ_OFF_BRIDGE__;
+    if (!nativeEzOffSeeds && br?.seedRoster?.length) nativeEzOffSeeds = br.seedRoster.slice();
+    var seeds = nativeEzOffSeeds || [], exact = seeds.find(r => String(r.tkr || '').toUpperCase() === seat.tkr);
+    var sm = { L5:'EARTH', L4:'EARTH', L3:'EARTH', L2:'EARTH', L1:'EARTH', E115:'E115', HALLEY:'HAL', APO_COINS:'APO_TOK', APO_TKRS:'APO_EQ' };
+    var sl = sm[seat.tier] || 'EARTH', tpl = exact || seeds.find(r => r.sleeve === sl) || seeds[0] || {};
     var row = Object.assign({}, tpl, {
-      pyramidIdx: idx, rank: seat.rank, tkr: seat.tkr, name: seat.name, sleeve: targetSleeve, wseTier: seat.tier,
-      action: fmtAct, price: seat.price, zgap: seat.zgap, rgap: seat.rgap, rvol: seat.rvol,
-      graham: (exact && exact.graham) || tpl.graham || 'A-',
-      optMkt: seat.optMkt || (exact && exact.optMkt) || tpl.optMkt || '±4.5% | BULL | 64%',
-      hist: (exact && exact.hist) || tpl.hist || '+12D',
-      sector: seat.sector, bullhornDays: (exact && exact.bullhornDays) || seat.bullhornDays || 1,
+      pyramidIdx: idx, rank: seat.rank, tkr: seat.tkr, name: seat.name, sleeve: sl, wseTier: seat.tier,
+      action: '[' + String(seat.action || 'HOLD').replace(/^\[|\]$/g, '') + ']',
+      price: seat.price, zgap: seat.zgap, rgap: seat.rgap, rvol: seat.rvol,
+      graham: exact?.graham || tpl.graham || 'A-', optMkt: seat.optMkt || exact?.optMkt || tpl.optMkt || '±4.5% | BULL | 64%',
+      hist: exact?.hist || tpl.hist || '+12D', sector: seat.sector, bullhornDays: exact?.bullhornDays || seat.bullhornDays || 1,
       isApexDynamicPick: !!seat.isApexDynamicPick
     });
-    if (Array.isArray(seat.icons) && seat.icons.length) row.icons = seat.icons;
-    else if (!Array.isArray(row.icons)) row.icons = [];
-    if (seat.siren && row.icons.indexOf('🚨') === -1) row.icons = row.icons.concat(['🚨']);
+    row.icons = Array.isArray(seat.icons) && seat.icons.length ? seat.icons : (Array.isArray(row.icons) ? row.icons : []);
+    if (seat.siren && !row.icons.includes('🚨')) row.icons = row.icons.concat(['🚨']);
     if (seat.retailChatter) row.retailChatter = seat.retailChatter;
     return row;
   }
 
-  function decorateRenderedTables(activeSeats, profile) {
-    if (!profile) return;
-    var seatByTkr = Object.fromEntries(activeSeats.map(function (s) { return [s.tkr, s]; }));
-    var arrowTip = function (s) {
-      return 'Slot Movement Indicator: Seat shift from Tier Agent re-rank or HITM shuffle (' + s.movedAt + '). Auto-clears after 4 idle trading days. Not correlated to price or signal.';
-    };
+  function decorateRenderedTables(activeSeats, prof) {
+    if (!prof) return;
+    var byTkr = Object.fromEntries(activeSeats.map(s => [s.tkr, s]));
+    var lockMsg = '<tr data-wse-locked-row="1"><td colspan="8" class="px-4 py-8 text-center text-amber-300 text-xs font-bold">🔒 Subscription Inactive or Past Grace Window — Re-enroll or update billing to unlock live Sentinel OS Pyramid tiers.</td></tr>';
+    var tip = s => 'Slot Movement Indicator: Seat shift from Tier Agent re-rank or HITM shuffle (' + s.movedAt + '). Auto-clears after 4 idle trading days. Not correlated to price or signal.';
 
-    var ezOnTbody = document.getElementById('playbookTbody');
-    if (ezOnTbody) {
-      if (profile.isBroken && !activeSeats.length) {
-        if (!ezOnTbody.querySelector('[data-wse-locked-row="1"]')) {
-          ezOnTbody.innerHTML = '<tr data-wse-locked-row="1"><td colspan="8" class="px-4 py-8 text-center text-amber-300 text-xs font-bold">🔒 Subscription Inactive or Past Grace Window — Re-enroll or update billing to unlock live Sentinel OS Pyramid tiers.</td></tr>';
-        }
+    var onTb = document.getElementById('playbookTbody');
+    if (onTb) {
+      if (prof.isBroken && !activeSeats.length) {
+        if (!onTb.querySelector('[data-wse-locked-row="1"]')) onTb.innerHTML = lockMsg;
       } else {
-        ezOnTbody.querySelectorAll('tr').forEach(function (tr) {
-          var firstTd = tr.querySelector('td');
-          if (!firstTd) return;
-          var leafEls = Array.from(firstTd.querySelectorAll('span, div, strong, b')).filter(function (el) { return el.children.length === 0; });
-          var tkrEl = leafEls.find(function (el) { return seatByTkr[el.textContent.trim().toUpperCase()]; });
-          if (!tkrEl) return;
-          var seat = seatByTkr[tkrEl.textContent.trim().toUpperCase()];
-          var tierPill = leafEls.find(function (el) { return el !== tkrEl && /^(L[1-5]|E115|HALLEY|APOPHIS|APO\s)/i.test(el.textContent.trim()); });
-          if (tierPill) tierPill.textContent = seat.isApexDynamicPick ? (seat.tier + ' • AGT-L5') : ((TIER_META_MAP[seat.tier] && TIER_META_MAP[seat.tier].short) || seat.tier);
-
-          firstTd.querySelectorAll('.wse-tkr-rank, .wse-slot-arrow').forEach(function (n) { n.remove(); });
-          var arrow = getSlotArrow(seat);
-          if (arrow) {
-            var aSpan = document.createElement('span');
-            aSpan.className = 'wse-slot-arrow text-[11px] ml-1 cursor-help';
-            aSpan.textContent = arrow;
-            aSpan.title = arrowTip(seat);
-            tkrEl.insertAdjacentElement('afterend', aSpan);
-          }
-          var rSpan = document.createElement('span');
-          rSpan.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400';
-          rSpan.textContent = '💲' + seat.rank;
-          tkrEl.insertAdjacentElement('afterend', rSpan);
+        onTb.querySelectorAll('tr').forEach(tr => {
+          var td = tr.querySelector('td'); if (!td) return;
+          var leaves = Array.from(td.querySelectorAll('span,div,strong,b')).filter(e => e.children.length === 0);
+          var tkrEl = leaves.find(e => byTkr[e.textContent.trim().toUpperCase()]); if (!tkrEl) return;
+          var seat = byTkr[tkrEl.textContent.trim().toUpperCase()];
+          var pill = leaves.find(e => e !== tkrEl && /^(L[1-5]|E115|HALLEY|APOPHIS|APO\s)/i.test(e.textContent.trim()));
+          if (pill) pill.textContent = seat.isApexDynamicPick ? (seat.tier + ' • AGT-L5') : (TIER_META[seat.tier]?.short || seat.tier);
+          td.querySelectorAll('.wse-tkr-rank,.wse-slot-arrow').forEach(n => n.remove());
+          var arr = getSlotArrow(seat);
+          if (arr) { var a = document.createElement('span'); a.className = 'wse-slot-arrow text-[11px] ml-1 cursor-help'; a.textContent = arr; a.title = tip(seat); tkrEl.insertAdjacentElement('afterend', a); }
+          var r = document.createElement('span'); r.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400'; r.textContent = '💲' + seat.rank; tkrEl.insertAdjacentElement('afterend', r);
         });
       }
     }
 
-    var ezOffTbody = document.getElementById('ezOffTableBody');
-    if (ezOffTbody) {
-      if (profile.isBroken && !activeSeats.length) {
-        if (!ezOffTbody.querySelector('[data-wse-locked-row="1"]')) {
-          ezOffTbody.innerHTML = '<tr data-wse-locked-row="1"><td colspan="8" class="px-4 py-8 text-center text-amber-300 text-xs font-bold">🔒 Subscription Inactive or Past Grace Window — Re-enroll or update billing to unlock live Sentinel OS Pyramid tiers.</td></tr>';
-        }
+    var offTb = document.getElementById('ezOffTableBody');
+    if (offTb) {
+      if (prof.isBroken && !activeSeats.length) {
+        if (!offTb.querySelector('[data-wse-locked-row="1"]')) offTb.innerHTML = lockMsg;
       } else {
-        ezOffTbody.querySelectorAll('tr').forEach(function (tr) {
-          var firstTd = tr.querySelector('td');
-          if (!firstTd) return;
-          tr.style.display = '';
-          firstTd.style.display = '';
-          var sym = (tr.getAttribute('data-row-tkr') || '').trim().toUpperCase();
-          var seat = seatByTkr[sym];
-          if (!seat) return;
-
-          var l1 = firstTd.querySelector('.cell-l1');
+        offTb.querySelectorAll('tr').forEach(tr => {
+          var td = tr.querySelector('td'); if (!td) return;
+          tr.style.display = ''; td.style.display = '';
+          var seat = byTkr[(tr.getAttribute('data-row-tkr') || '').trim().toUpperCase()]; if (!seat) return;
+          var l1 = td.querySelector('.cell-l1');
           if (l1) {
-            Array.from(l1.children).forEach(function (ch) {
-              if (ch.tagName === 'SPAN' && /^#\d+$/.test(ch.textContent.trim())) ch.style.display = 'none';
-            });
-            l1.querySelectorAll('.wse-tkr-rank, .wse-slot-arrow').forEach(function (n) { n.remove(); });
-            Array.from(l1.childNodes).forEach(function (node) {
-              if (node.nodeType === 3 && node.nodeValue.toUpperCase().indexOf(seat.tkr) !== -1) node.nodeValue = seat.tkr;
-            });
-            var flipBtn = l1.querySelector('button');
-            if (flipBtn) flipBtn.style.marginLeft = '6px';
-            var rSpan = document.createElement('span');
-            rSpan.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400';
-            rSpan.textContent = '💲' + seat.rank;
-            if (flipBtn) l1.insertBefore(rSpan, flipBtn); else l1.appendChild(rSpan);
-
-            var arrow = getSlotArrow(seat);
-            if (arrow) {
-              var aSpan = document.createElement('span');
-              aSpan.className = 'wse-slot-arrow text-[11px] ml-1 cursor-help';
-              aSpan.textContent = arrow;
-              aSpan.title = arrowTip(seat);
-              if (flipBtn) l1.insertBefore(aSpan, flipBtn); else l1.appendChild(aSpan);
-            }
+            Array.from(l1.children).forEach(c => { if (c.tagName === 'SPAN' && /^#\d+$/.test(c.textContent.trim())) c.style.display = 'none'; });
+            l1.querySelectorAll('.wse-tkr-rank,.wse-slot-arrow').forEach(n => n.remove());
+            Array.from(l1.childNodes).forEach(n => { if (n.nodeType === 3 && n.nodeValue.toUpperCase().includes(seat.tkr)) n.nodeValue = seat.tkr; });
+            var btn = l1.querySelector('button'); if (btn) btn.style.marginLeft = '6px';
+            var r = document.createElement('span'); r.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400'; r.textContent = '💲' + seat.rank;
+            if (btn) l1.insertBefore(r, btn); else l1.appendChild(r);
+            var arr = getSlotArrow(seat);
+            if (arr) { var a = document.createElement('span'); a.className = 'wse-slot-arrow text-[11px] ml-1 cursor-help'; a.textContent = arr; a.title = tip(seat); if (btn) l1.insertBefore(a, btn); else l1.appendChild(a); }
           }
-          var l2 = firstTd.querySelector('.cell-l2');
-          if (l2) {
-            var baseBadge = (TIER_META_MAP[seat.tier] && TIER_META_MAP[seat.tier].badge) || seat.tier;
-            l2.textContent = seat.isApexDynamicPick ? (baseBadge + ' · AGT-L5') : baseBadge;
-          }
+          var l2 = td.querySelector('.cell-l2');
+          if (l2) { var b = TIER_META[seat.tier]?.badge || seat.tier; l2.textContent = seat.isApexDynamicPick ? (b + ' · AGT-L5') : b; }
         });
       }
     }
-    renderMineralWowList(profile);
+    renderMineralWowList(prof);
   }
 
-  function scheduleDecoratePass() {
-    if (rafDecoratePending) return;
-    rafDecoratePending = true;
-    requestAnimationFrame(function () {
-      rafDecoratePending = false;
-      var profile = getActiveProfile();
-      decorateRenderedTables(getEntitledSeatsForTab(profile, activeTierTab), profile);
-    });
-  }
-
-  function renderMineralWowList(profile) {
-    var panel = document.getElementById('wseMineralWowListPanel');
-    var isMineralTab = ['L1', 'L2', 'L3', 'L4'].indexOf(activeTierTab) !== -1;
-    var ezOnHost = document.getElementById('ezOnTableSection') || (document.getElementById('playbookTbody') && document.getElementById('playbookTbody').closest('section, div.rounded-2xl, div'));
-    var host = (typeof STATE !== 'undefined' && !STATE.ezMode) ? document.getElementById('wseEzOffTableModule') : ezOnHost;
-
-    if (!panel && host) {
-      panel = document.createElement('div');
-      panel.id = 'wseMineralWowListPanel';
-      panel.className = 'mt-4 rounded-2xl border border-emerald-500/30 bg-slate-950/90 p-4 shadow-lg';
-    }
+  function renderMineralWowList(prof) {
+    var panel = document.getElementById('wseMineralWowListPanel'), isMin = ['L1','L2','L3','L4'].includes(activeTierTab);
+    var host = (typeof STATE !== 'undefined' && !STATE.ezMode) ? document.getElementById('wseEzOffTableModule')
+      : (document.getElementById('ezOnTableSection') || document.getElementById('playbookTbody')?.closest('section,div.rounded-2xl,div'));
+    if (!panel && host) { panel = document.createElement('div'); panel.id = 'wseMineralWowListPanel'; panel.className = 'mt-4 rounded-2xl border border-emerald-500/30 bg-slate-950/90 p-4 shadow-lg'; }
     if (!panel) return;
     if (host && panel.parentElement !== host) host.appendChild(panel);
-    if (!isMineralTab || !profile || profile.isBroken) { panel.style.display = 'none'; return; }
+    if (!isMin || !prof || prof.isBroken) { panel.style.display = 'none'; return; }
 
-    var originLevel = MINERAL_ORDER[activeTierTab] || 1;
-    var allowed = new Set(profile.allowed);
-    var wowJumpers = canonical113.filter(function (s) {
-      return s.originTier === activeTierTab && !s.wowRevoked && (MINERAL_ORDER[s.tier] || 0) > originLevel && s.rank < s.originRank;
-    }).sort(function (a, b) { return a.rank - b.rank; });
-
-    var tierLabel = (TIER_META_MAP[activeTierTab] && TIER_META_MAP[activeTierTab].badge) || activeTierTab;
+    var origLvl = MIN_ORD[activeTierTab] || 1, tLbl = TIER_META[activeTierTab]?.badge || activeTierTab;
+    var wow = canonical113.filter(s => s.originTier === activeTierTab && !s.wowRevoked && (MIN_ORD[s.tier] || 0) > origLvl && s.rank < s.originRank).sort((a, b) => a.rank - b.rank);
     panel.style.display = 'block';
-    panel.innerHTML =
-      '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/90">' +
-        '<div><div class="text-xs sm:text-sm font-extrabold text-emerald-300 tracking-wide">🏆 ' + tierLabel + ' WOW LIST — ORIGIN PLAYS THAT TIER-JUMPED UP THE PYRAMID (' + wowJumpers.length + ')</div>' +
-        '<div class="text-[11px] text-slate-400 mt-0.5">Plays that originally landed in ' + tierLabel + ' and climbed into higher Mineral tiers. Permanently removed if a play ever falls below its original landing rank.</div></div>' +
-        '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">📬 Monthly Tier Digest Owned by AGT-ASSIST</span>' +
-      '</div>' +
-      (wowJumpers.length === 0
-        ? '<div class="py-4 text-xs text-slate-400">No active upward tier-jumpers from ' + tierLabel + ' right now — AGT-' + activeTierTab + ' is monitoring incumbents for next graduation.</div>'
-        : '<div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs"><thead><tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">' +
-          '<th class="py-2 pr-3">TKR💲RANK</th><th class="py-2 px-3">ASCENT CLASS</th><th class="py-2 px-3">ORIGIN SEAT</th><th class="py-2 px-3">CURRENT TIER &amp; VAULT</th><th class="py-2 px-3">SINCE ORIGIN</th><th class="py-2 pl-3">LIVE SIGNAL ACCESS</th></tr></thead><tbody class="divide-y divide-slate-800/60">' +
-          wowJumpers.map(function (s) {
-            var delta = s.originRank - s.rank;
-            var tierDiff = (MINERAL_ORDER[s.tier] || 0) - originLevel;
-            var tag = (delta >= 15 || tierDiff >= 2) ? '🚀 ROCKET' : (delta >= 5 ? '🪜 LADDER JUMPER' : '🫧 BUBBLE-UP');
-            var cls = (delta >= 15 || tierDiff >= 2) ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : (delta >= 5 ? 'bg-sky-500/20 text-sky-300 border-sky-400/50' : 'bg-amber-500/20 text-amber-300 border-amber-400/50');
-            var pct = s.originPrice > 0 ? (((s.price - s.originPrice) / s.originPrice) * 100).toFixed(1) : '0.0';
-            var canSee = allowed.has('ALL') || allowed.has(s.tier);
-            var destLabel = (TIER_META_MAP[s.tier] && TIER_META_MAP[s.tier].badge) || s.tier;
-            return '<tr class="hover:bg-slate-900/60">' +
-              '<td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">' + s.tkr + '<span class="text-emerald-400 font-mono-num font-extrabold">💲' + s.rank + '</span><span class="ml-1">⤴️</span><div class="text-[10px] font-normal text-slate-400">' + s.name + '</div></td>' +
-              '<td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ' + cls + '">' + tag + '</span></td>' +
-              '<td class="py-2.5 px-3 text-slate-300 font-mono-num whitespace-nowrap">' + tierLabel + ' · #' + s.originRank + '</td>' +
-              '<td class="py-2.5 px-3 whitespace-nowrap"><span class="font-bold text-sky-300">' + destLabel + '</span><span class="text-emerald-400 font-mono-num font-bold ml-1">(+' + delta + ' seats)</span></td>' +
-              '<td class="py-2.5 px-3 font-mono-num font-bold whitespace-nowrap ' + (Number(pct) >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">$' + s.price.toFixed(2) + ' (' + (Number(pct) >= 0 ? '+' : '') + pct + '%)</td>' +
-              '<td class="py-2.5 pl-3 whitespace-nowrap">' + (canSee
-                ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">[' + s.action + '] · +' + s.roiMid + '% 90D</span>'
-                : '<span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 text-[10px] font-semibold">🔒 Upgrade to ' + destLabel + ' for Live Signal</span>') + '</td></tr>';
-          }).join('') + '</tbody></table></div>');
+    panel.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/90"><div><div class="text-xs sm:text-sm font-extrabold text-emerald-300 tracking-wide">🏆 ' + tLbl + ' WOW LIST — ORIGIN PLAYS THAT TIER-JUMPED UP THE PYRAMID (' + wow.length + ')</div><div class="text-[11px] text-slate-400 mt-0.5">Plays that originally landed in ' + tLbl + ' and climbed higher. Permanently removed if a play ever falls below its original landing rank.</div></div><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">📬 Monthly Tier Digest Owned by AGT-ASSIST</span></div>' +
+      (!wow.length ? '<div class="py-4 text-xs text-slate-400">No active upward tier-jumpers from ' + tLbl + ' right now — AGT-' + activeTierTab + ' is monitoring incumbents.</div>'
+      : '<div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs"><thead><tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800"><th class="py-2 pr-3">TKR💲RANK</th><th class="py-2 px-3">ASCENT CLASS</th><th class="py-2 px-3">ORIGIN SEAT</th><th class="py-2 px-3">CURRENT TIER &amp; VAULT</th><th class="py-2 px-3">SINCE ORIGIN</th><th class="py-2 pl-3">LIVE SIGNAL ACCESS</th></tr></thead><tbody class="divide-y divide-slate-800/60">' +
+        wow.map(s => {
+          var d = s.originRank - s.rank, td = (MIN_ORD[s.tier] || 0) - origLvl, dst = TIER_META[s.tier]?.badge || s.tier;
+          var tag = (d >= 15 || td >= 2) ? ['🚀 ROCKET','bg-emerald-500/20 text-emerald-300 border-emerald-400/50'] : (d >= 5 ? ['🪜 LADDER JUMPER','bg-sky-500/20 text-sky-300 border-sky-400/50'] : ['🫧 BUBBLE-UP','bg-amber-500/20 text-amber-300 border-amber-400/50']);
+          var pct = s.originPrice > 0 ? (((s.price - s.originPrice) / s.originPrice) * 100).toFixed(1) : '0.0';
+          var ok = prof.allowed.includes('ALL') || prof.allowed.includes(s.tier);
+          return '<tr class="hover:bg-slate-900/60"><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">' + s.tkr + '<span class="text-emerald-400 font-mono-num font-extrabold">💲' + s.rank + '</span><span class="ml-1">⤴️</span><div class="text-[10px] font-normal text-slate-400">' + s.name + '</div></td><td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ' + tag[1] + '">' + tag[0] + '</span></td><td class="py-2.5 px-3 text-slate-300 font-mono-num whitespace-nowrap">' + tLbl + ' · #' + s.originRank + '</td><td class="py-2.5 px-3 whitespace-nowrap"><span class="font-bold text-sky-300">' + dst + '</span><span class="text-emerald-400 font-mono-num font-bold ml-1">(+' + d + ' seats)</span></td><td class="py-2.5 px-3 font-mono-num font-bold whitespace-nowrap ' + (+pct >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">$' + s.price.toFixed(2) + ' (' + (+pct >= 0 ? '+' : '') + pct + '%)</td><td class="py-2.5 pl-3 whitespace-nowrap">' + (ok ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">[' + s.action + '] · +' + s.roiMid + '% 90D</span>' : '<span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 text-[10px] font-semibold">🔒 Upgrade to ' + dst + ' for Live Signal</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div>');
   }
 
   function renderUnifiedTierBars() {
-    var profile = getActiveProfile();
-    var allowed = new Set(profile.allowed);
-    var ezOnBar = document.getElementById('tierFilterBar');
-    if (ezOnBar) {
-      ezOnBar.innerHTML = TIER_TABS.map(function (t) {
-        var ok = allowed.has(t.key), isAct = activeTierTab === t.key;
-        var cls = isAct
-          ? 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border bg-sky-500/20 text-sky-200 border-sky-400/60'
-          : 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white';
-        return '<button type="button" data-wse-tier="' + t.key + '" ' + (ok ? '' : 'disabled') + ' class="' + cls + '" style="opacity:' + (ok ? '1' : '0.25') + ';pointer-events:' + (ok ? 'auto' : 'none') + ';" title="' + (ok ? 'View ' + t.label : 'Locked — ' + profile.badge + ' does not include ' + t.short) + '">' + t.short + '</button>';
+    var prof = getActiveProfile(), allowed = new Set(prof.allowed);
+    var onBar = document.getElementById('tierFilterBar');
+    if (onBar) {
+      onBar.innerHTML = TIER_TABS.map(t => {
+        var ok = allowed.has(t.key), act = activeTierTab === t.key;
+        var cls = act ? 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border bg-sky-500/20 text-sky-200 border-sky-400/60' : 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white';
+        return '<button type="button" data-wse-tier="' + t.key + '" ' + (ok ? '' : 'disabled') + ' class="' + cls + '" style="opacity:' + (ok ? '1' : '0.25') + ';pointer-events:' + (ok ? 'auto' : 'none') + ';" title="' + (ok ? 'View ' + t.label : 'Locked — ' + prof.badge + ' does not include ' + t.short) + '">' + t.short + '</button>';
       }).join('');
-      ezOnBar.querySelectorAll('[data-wse-tier]').forEach(function (btn) {
-        btn.addEventListener('click', function () { selectUnifiedTier(btn.getAttribute('data-wse-tier')); });
-      });
+      onBar.querySelectorAll('[data-wse-tier]').forEach(b => b.addEventListener('click', () => { if (prof.allowed.includes(b.dataset.wseTier)) { activeTierTab = b.dataset.wseTier; syncAllViews(false); } }));
     }
-    var ezOffBar = document.getElementById('sleeveFilterBar');
-    if (ezOffBar) {
-      ezOffBar.innerHTML = TIER_TABS.map(function (t) {
-        var ok = allowed.has(t.key), isAct = activeTierTab === t.key;
-        return '<button type="button" data-wse-tier="' + t.key + '" ' + (ok ? '' : 'disabled') + ' class="story-chip ' + (isAct ? 'is-active' : '') + '" style="opacity:' + (ok ? '1' : '0.25') + ';pointer-events:' + (ok ? 'auto' : 'none') + ';" title="' + (ok ? 'View ' + t.label : 'Locked — ' + profile.badge + ' does not include ' + t.short) + '">' + t.label + '</button>';
+    var offBar = document.getElementById('sleeveFilterBar');
+    if (offBar) {
+      offBar.innerHTML = TIER_TABS.map(t => {
+        var ok = allowed.has(t.key), act = activeTierTab === t.key;
+        return '<button type="button" data-wse-tier="' + t.key + '" ' + (ok ? '' : 'disabled') + ' class="story-chip ' + (act ? 'is-active' : '') + '" style="opacity:' + (ok ? '1' : '0.25') + ';pointer-events:' + (ok ? 'auto' : 'none') + ';" title="' + (ok ? 'View ' + t.label : 'Locked — ' + prof.badge + ' does not include ' + t.short) + '">' + t.label + '</button>';
       }).join('');
-      ezOffBar.querySelectorAll('[data-wse-tier]').forEach(function (btn) {
-        btn.addEventListener('click', function () { selectUnifiedTier(btn.getAttribute('data-wse-tier')); });
-      });
+      offBar.querySelectorAll('[data-wse-tier]').forEach(b => b.addEventListener('click', () => { if (prof.allowed.includes(b.dataset.wseTier)) { activeTierTab = b.dataset.wseTier; syncAllViews(false); } }));
     }
   }
+  window.__WSE_RENDER_SLEEVE_BAR__ = renderUnifiedTierBars;
 
-  window.__WSE_RENDER_SLEEVE_BAR__ = function () { renderUnifiedTierBars(); };
-
-  function selectUnifiedTier(tierKey) {
-    var profile = getActiveProfile();
-    if (profile.allowed.indexOf(tierKey) === -1) return;
-    activeTierTab = tierKey;
-    syncAllViews(false);
-  }
-
-  function syncNewsAndBullhornScope(profile) {
-    if (typeof STATE === 'undefined' || !profile) return;
+  function syncNewsScope(prof) {
+    if (typeof STATE === 'undefined' || !prof) return;
     if (!window.__WSE_MASTER_NEWS__ && Array.isArray(STATE.newsWireItems) && STATE.newsWireItems.length) window.__WSE_MASTER_NEWS__ = STATE.newsWireItems.slice();
     if (!window.__WSE_MASTER_BULLHORN__ && Array.isArray(STATE.bullhornItems) && STATE.bullhornItems.length) window.__WSE_MASTER_BULLHORN__ = STATE.bullhornItems.slice();
-
-    var isApophisOnly = profile.allowed.indexOf('APO_COINS') !== -1 && profile.allowed.indexOf('ALL') === -1;
-    var cryptoRegex = /\b(BTC|ETH|SOL|LINK|SUI|HYPE|ZEC|TRX|AAVE|XRP|LTC|BNB|PAXG|MSTR|IREN|RIOT|GLXY|BMNR|VCX|CRYPTO|BITCOIN|ETHEREUM|TOKEN|MNAV|TREASURY|ETF)\b/i;
-    if (isApophisOnly) {
-      var matchedNews = (window.__WSE_MASTER_NEWS__ || []).filter(function (n) { return cryptoRegex.test(JSON.stringify(n)); });
-      STATE.newsWireItems = matchedNews.length ? matchedNews : [
-        { id: 'apo-n1', cat: 'APOPHIS CRYPTO', title: 'Spot Crypto Index Funds & DAT mNAV Spread Audit: Discounted Trusts Tighten Toward Par', summary: 'AGT-APOPHIS flags sub-0.85x mNAV treasury discounts alongside steady institutional inflows across spot BTC/ETH/SOL vehicles.', timeAgo: '18m ago', l0Tickers: ['BTC', 'ETH', 'SOL', 'VCX'] },
-        { id: 'apo-n2', cat: 'TREASURY & INDEX', title: 'On-Chain Perp & DeFi Liquidity Surge Lifts High-Velocity Token Relative Strength', summary: 'WARP v4.2 30D/7D relative-strength matrix confirms breakout volume across top Apophis Spot Coins while PAXG holds gold ballast.', timeAgo: '1h ago', l0Tickers: ['HYPE', 'AAVE', 'LINK', 'PAXG'] }
-      ];
-      var matchedBh = (window.__WSE_MASTER_BULLHORN__ || []).filter(function (b) { return cryptoRegex.test(JSON.stringify(b)); });
-      STATE.bullhornItems = matchedBh.length ? matchedBh : [
-        { tkr: 'BTC', days: 'MON', title: 'Weekly Spot Crypto ETF & Institutional Treasury Flow Settlement', cat: 'CRYPTO FLOW', l0Tickers: ['BTC', 'ETH', 'MSTR'] },
-        { tkr: 'HYPE', days: 'WED', title: 'Apophis On-Chain Liquidity & Protocol Volume Snapshot', cat: 'PROTOCOL', l0Tickers: ['HYPE', 'SOL', 'SUI'] },
-        { tkr: 'VCX', days: 'FRI', title: 'Digital-Asset Treasury Live Look-Through mNAV Closing Audit', cat: 'DAT mNAV', l0Tickers: ['VCX', 'BMNR', 'GLXY'] }
-      ];
+    var apoOnly = prof.allowed.includes('APO_COINS') && !prof.allowed.includes('ALL');
+    var rx = /\b(BTC|ETH|SOL|LINK|SUI|HYPE|ZEC|TRX|AAVE|XRP|LTC|BNB|PAXG|MSTR|IREN|RIOT|GLXY|BMNR|VCX|CRYPTO|BITCOIN|ETHEREUM|TOKEN|MNAV|TREASURY|ETF)\b/i;
+    if (apoOnly) {
+      var mn = (window.__WSE_MASTER_NEWS__ || []).filter(n => rx.test(JSON.stringify(n)));
+      STATE.newsWireItems = mn.length ? mn : [{ id: 'apo-1', cat: 'APOPHIS CRYPTO', title: 'Spot Crypto Index Funds & DAT mNAV Spread Audit', summary: 'AGT-APOPHIS flags sub-0.85x mNAV treasury discounts alongside spot inflows.', timeAgo: '18m ago', l0Tickers: ['BTC','ETH','SOL','VCX'] }];
+      var mb = (window.__WSE_MASTER_BULLHORN__ || []).filter(b => rx.test(JSON.stringify(b)));
+      STATE.bullhornItems = mb.length ? mb : [{ tkr: 'BTC', days: 'MON', title: 'Spot Crypto ETF & Treasury mNAV Flow Audit', cat: 'CRYPTO FLOW', l0Tickers: ['BTC','ETH','MSTR'] }];
       return;
     }
-    var userMaxMineral = Math.max.apply(null, [0].concat(profile.allowed.map(function (k) { return MINERAL_ORDER[k] || 0; })));
-    var seatMap = Object.fromEntries(canonical113.map(function (s) { return [s.tkr, s]; }));
-    var canShow = function (sym) {
-      if (profile.allowed.indexOf('ALL') !== -1) return true;
-      var seat = seatMap[String(sym || '').toUpperCase()];
-      if (!seat) return true;
-      var lvl = MINERAL_ORDER[seat.tier] || 0;
-      return lvl > 0 && lvl < userMaxMineral;
-    };
-    if (window.__WSE_MASTER_NEWS__) STATE.newsWireItems = window.__WSE_MASTER_NEWS__.map(function (n) { return Object.assign({}, n, { l0Tickers: Array.isArray(n.l0Tickers) ? n.l0Tickers.filter(canShow) : [] }); });
-    if (window.__WSE_MASTER_BULLHORN__) STATE.bullhornItems = window.__WSE_MASTER_BULLHORN__.map(function (b) { return Object.assign({}, b, { l0Tickers: Array.isArray(b.l0Tickers) ? b.l0Tickers.filter(canShow) : [] }); });
+    var maxM = Math.max(0, ...prof.allowed.map(k => MIN_ORD[k] || 0)), sm = Object.fromEntries(canonical113.map(s => [s.tkr, s]));
+    var okTkr = sym => { if (prof.allowed.includes('ALL')) return true; var s = sm[String(sym || '').toUpperCase()]; if (!s) return true; var l = MIN_ORD[s.tier] || 0; return l > 0 && l < maxM; };
+    if (window.__WSE_MASTER_NEWS__) STATE.newsWireItems = window.__WSE_MASTER_NEWS__.map(n => Object.assign({}, n, { l0Tickers: Array.isArray(n.l0Tickers) ? n.l0Tickers.filter(okTkr) : [] }));
+    if (window.__WSE_MASTER_BULLHORN__) STATE.bullhornItems = window.__WSE_MASTER_BULLHORN__.map(b => Object.assign({}, b, { l0Tickers: Array.isArray(b.l0Tickers) ? b.l0Tickers.filter(okTkr) : [] }));
   }
 
-  function syncAllViews(resetToDefaultTab) {
+  function syncAllViews(resetTab) {
     if (isInSync) return;
     installHooks();
     var ezTxt = document.getElementById('ezModeText');
     if (ezTxt && typeof STATE !== 'undefined') ezTxt.textContent = STATE.ezMode ? 'EZ Mode: ON' : 'EZ Mode: OFF';
-
-    var profile = getActiveProfile();
-    var profileKey = profile.email + '|' + profile.badge + '|' + profile.defaultTab;
+    var prof = getActiveProfile(), pKey = prof.email + '|' + prof.badge + '|' + prof.defaultTab;
     isInSync = true;
     try {
-      var switchedUser = profileKey !== lastAppliedProfileKey;
-      lastAppliedProfileKey = profileKey;
-      if (resetToDefaultTab || switchedUser || profile.allowed.indexOf(activeTierTab) === -1) activeTierTab = profile.defaultTab;
-
-      if (typeof STATE !== 'undefined') {
-        STATE.isAdminSession = !!profile.isAdmin;
-        STATE.userTier = profile.defaultTab;
-        STATE.allowedTiers = profile.allowed;
-      }
-      var hubHandle = document.getElementById('hubProfileHandle');
-      var hubPill = document.getElementById('hubProfileTierPill');
-      if (hubHandle) hubHandle.textContent = profile.name;
-      if (hubPill) hubPill.textContent = profile.badge;
-
-      document.querySelectorAll('header span, header div, nav span, nav div').forEach(function (el) {
-        if (el.children.length !== 0 || el.closest('table, tbody, #wseEzOffTableModule')) return;
-        var txt = el.textContent.trim();
-        if (txt === 'WSE_Trader' || txt.indexOf('Test Sub') === 0 || txt === 'Tony Sub' || txt === 'Tony Admin' || txt === 'Inactive Sub' || txt === 'Preview Session') {
-          el.textContent = profile.name;
-        } else if (/^(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS|ADMIN|CFO|BILLING|CANCELED|BETA)\s*[•·]/i.test(txt) && txt.length < 38) {
-          el.textContent = (txt.indexOf('ACTIVE') !== -1 && !profile.isBroken) ? (profile.badge + ' • ACTIVE') : profile.badge;
-        }
+      var switched = pKey !== lastProfileKey; lastProfileKey = pKey;
+      if (resetTab || switched || !prof.allowed.includes(activeTierTab)) activeTierTab = prof.defaultTab;
+      if (typeof STATE !== 'undefined') { STATE.isAdminSession = !!prof.isAdmin; STATE.userTier = prof.defaultTab; STATE.allowedTiers = prof.allowed; }
+      var hh = document.getElementById('hubProfileHandle'), hp = document.getElementById('hubProfileTierPill');
+      if (hh) hh.textContent = prof.name; if (hp) hp.textContent = prof.badge;
+      document.querySelectorAll('header span,header div,nav span,nav div').forEach(el => {
+        if (el.children.length !== 0 || el.closest('table,tbody,#wseEzOffTableModule')) return;
+        var tx = el.textContent.trim();
+        if (tx === 'WSE_Trader' || tx.startsWith('Test Sub') || tx === 'Tony Sub' || tx === 'Tony Admin' || tx === 'Inactive Sub' || tx === 'Preview Session') el.textContent = prof.name;
+        else if (/^(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS|ADMIN|CFO|BILLING|CANCELED|BETA)\s*[•·]/i.test(tx) && tx.length < 38) el.textContent = (tx.includes('ACTIVE') && !prof.isBroken) ? (prof.badge + ' • ACTIVE') : prof.badge;
       });
+      ['wsAdminPill','wsCfoPill','workspacePillsBar'].forEach(id => { var e = document.getElementById(id); if (e) e.classList.toggle('hidden', !prof.isAdmin); });
 
-      ['wsAdminPill', 'wsCfoPill', 'workspacePillsBar'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', !profile.isAdmin);
-      });
-
-      var activeSeats = getEntitledSeatsForTab(profile, activeTierTab);
-      var allUserSeats = getAllEntitledSeats(profile);
-
-      var bridge = window.__WSE_EZ_OFF_BRIDGE__;
-      if (bridge && bridge.ezState) {
-        bridge.ezState.sleeveFilter = 'ALL';
-        if (activeTierTab === 'ALL' && bridge.ezState.sortKey === 'rank') bridge.ezState.sortKey = 'pyramidIdx';
-        else if (activeTierTab !== 'ALL' && bridge.ezState.sortKey === 'pyramidIdx') bridge.ezState.sortKey = 'rank';
-        bridge.ezState.roster = activeSeats.map(function (s, idx) { return toEzOffRow(s, idx); });
-        bridge.renderEzOffTable();
+      var activeSeats = getEntitledSeatsForTab(prof, activeTierTab), allUserSeats = getAllEntitledSeats(prof);
+      var br = window.__WSE_EZ_OFF_BRIDGE__;
+      if (br && br.ezState) {
+        br.ezState.sleeveFilter = 'ALL';
+        if (activeTierTab === 'ALL' && br.ezState.sortKey === 'rank') br.ezState.sortKey = 'pyramidIdx';
+        else if (activeTierTab !== 'ALL' && br.ezState.sortKey === 'pyramidIdx') br.ezState.sortKey = 'rank';
+        br.ezState.roster = activeSeats.map(toEzOffRow);
+        br.renderEzOffTable();
       }
-
       if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && typeof window.__WSE_ORIG_RENDER_PLAYBOOK__ === 'function') {
-        var activeEzOn = activeSeats.map(toEzOnTicker);
-        var fullEzOn = allUserSeats.map(toEzOnTicker);
-        var prevFilter = STATE.selectedTierFilter;
-        TICKERS.length = 0;
-        Array.prototype.push.apply(TICKERS, activeEzOn);
-        STATE.selectedTierFilter = 'ALL';
+        var prev = STATE.selectedTierFilter;
+        TICKERS.length = 0; TICKERS.push(...activeSeats.map(toEzOnTicker)); STATE.selectedTierFilter = 'ALL';
         window.__WSE_ORIG_RENDER_PLAYBOOK__();
-        TICKERS.length = 0;
-        Array.prototype.push.apply(TICKERS, fullEzOn);
-        STATE.selectedTierFilter = prevFilter;
+        TICKERS.length = 0; TICKERS.push(...allUserSeats.map(toEzOnTicker)); STATE.selectedTierFilter = prev;
       }
-
-      syncNewsAndBullhornScope(profile);
+      syncNewsScope(prof);
       renderUnifiedTierBars();
-      decorateRenderedTables(activeSeats, profile);
-    } finally {
-      isInSync = false;
-    }
+      decorateRenderedTables(activeSeats, prof);
+    } finally { isInSync = false; }
   }
 
   function hydrateCanonical113() {
-    var urls = [
-      './backups/verified_tape.json',
-      'https://raw.githubusercontent.com/tonybrelandmobile-lang/wse-sentinel-os/main/backups/verified_tape.json'
-    ];
-    var idx = 0;
-    var applyQuotes = function (raw) {
+    var urls = ['./backups/verified_tape.json', 'https://raw.githubusercontent.com/tonybrelandmobile-lang/wse-sentinel-os/main/backups/verified_tape.json'], idx = 0;
+    var apply = raw => {
       if (!raw || typeof raw !== 'object') return;
-      var map = {};
-      if (Array.isArray(raw)) {
-        raw.forEach(function (it) { var s = String((it && (it.tkr || it.ticker || it.symbol)) || '').toUpperCase().
+      var map = {}, rev = loadRevoked(), chg = false;
+      (Array.isArray(raw) ? raw : Object.keys(raw).map(k => Object.assign({ tkr: k }, raw[k]))).forEach(it => {
+        var s = String(it?.tkr || it?.ticker || it?.symbol || '').toUpperCase().trim(); if (s) map[s] = it;
+      });
+      canonical113.forEach(seat => {
+        var q = map[seat.tkr]; if (!q) return;
+        var p = Number(q.price ?? q.spot ?? q.close ?? q.last ?? q.last_price); if (isFinite(p) && p > 0) seat.price = p;
+        if (isFinite(Number(q.chg ?? q.change_pct))) seat.chg = Number(q.chg ?? q.change_pct);
+        if (isFinite(Number(q.zgap))) seat.zgap = Number(q.zgap);
+        if (isFinite(Number(q.rgap))) seat.rgap = Number(q.rgap);
+        if (isFinite(Number(q.rvol_10d ?? q.rvol))) seat.rvol = Number(q.rvol_10d ?? q.rvol);
+        if (Array.isArray(q.ss_icons) && q.ss_icons.length) seat.icons = q.ss_icons;
+        if (q.opt_mkt_display) seat.optMkt = q.opt_mkt_display;
+        if (q.retail_chatter && typeof q.retail_chatter === 'object') seat.retailChatter = q.retail_chatter;
+        if (q.move_dir) seat.moveDir = String(q.move_dir).toUpperCase();
+        if (q.last_move_at) seat.movedAt = q.last_move_at;
+        if (MIN_ORD[seat.tier] && seat.originRank && seat.rank > seat.originRank && !seat.wowRevoked) { seat.wowRevoked = true; rev.add(seat.tkr); chg = true; }
+      });
+      if (chg) saveRevoked(rev);
+      syncAllViews(false);
+    };
+    var next = () => {
+      if (idx >= urls.length) {
+        var u = window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co', k = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+        fetch(u + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: { apikey: k } }).then(r => r.ok ? r.json() : []).then(apply).catch(() => {});
+        return;
+      }
+      fetch(urls[idx++], { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => apply(d && (d.quotes || d.plays || d))).catch(next);
+    };
+    next();
+  }
+
+  window.WSE_ASSIST_AGENT = {
+    owner: 'AGT-ASSIST',
+    getTierNewsletterReport: function (tk) {
+      var u = String(tk || 'L1').toUpperCase(), lvl = MIN_ORD[u] || 0;
+      var h = u === 'APOPHIS' ? canonical113.filter(s => s.tier === 'APO_COINS' || s.tier === 'APO_TKRS') : (u === 'L5' ? getApex13Seats() : canonical113.filter(s => s.tier === u));
+      return {
+        agent: 'AGT-ASSIST', generatedAtEst: new Date().toISOString(), editionTier: u, holdingsCount: h.length,
+        activeHoldings: h.map(s => ({ tkr: s.tkr, rank: s.rank, action: s.action, price: s.price, roi90dEst: s.roiMid, slotArrow: getSlotArrow(s) })),
+        originWowClimbers: lvl ? canonical113.filter(s => s.originTier === u && !s.wowRevoked && (MIN_ORD[s.tier] || 0) > lvl && s.rank < s.originRank) : [],
+        originStepDownsAndRevoked: lvl ? canonical113.filter(s => s.originTier === u && (s.wowRevoked || s.rank > s.originRank || s.moveDir === 'DOWN')) : [],
+        disclosure: 'Impersonal financial newsletter & model portfolio report (15 U.S.C. § 80b-2(a)(11)(D)). Not individualized investment advice.'
+      };
+    },
+    getAllMonthlyNewsletters: function () { return ['L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'].map(k => this.getTierNewsletterReport(k)); }
+  };
+
+  function scheduleDecorate() {
+    if (rafPending) return; rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; var p = getActiveProfile(); decorateRenderedTables(getEntitledSeatsForTab(p, activeTierTab), p); });
+  }
+
+  function installHooks() {
+    if (typeof window.renderPlaybookTable === 'function' && !window.renderPlaybookTable.__wseWrapped) {
+      window.__WSE_ORIG_RENDER_PLAYBOOK__ = window.renderPlaybookTable;
+      var wp = function () {
+        if (isInSync) { window.__WSE_ORIG_RENDER_PLAYBOOK__(); return; }
+        var prof = getActiveProfile(), active = getEntitledSeatsForTab(prof, activeTierTab), all = getAllEntitledSeats(prof);
+        isInSync = true;
+        try {
+          if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+            var prev = STATE.selectedTierFilter;
+            TICKERS.length = 0; TICKERS.push(...active.map(toEzOnTicker)); STATE.selectedTierFilter = 'ALL';
+            window.__WSE_ORIG_RENDER_PLAYBOOK__();
+            TICKERS.length = 0; TICKERS.push(...all.map(toEzOnTicker)); STATE.selectedTierFilter = prev;
+          } else window.__WSE_ORIG_RENDER_PLAYBOOK__();
+          renderUnifiedTierBars(); decorateRenderedTables(active, prof);
+        } finally { isInSync = false; }
+      };
+      wp.__wseWrapped = true; window.renderPlaybookTable = wp;
+    }
+    if (typeof window.renderMemberHub === 'function' && !window.renderMemberHub.__wseWrapped) {
+      window.__WSE_ORIG_RENDER_HUB__ = window.renderMemberHub;
+      var wh = function () { var r = window.__WSE_ORIG_RENDER_HUB__.apply(this, arguments); if (!isInSync) { var p = getActiveProfile(); renderUnifiedTierBars(); decorateRenderedTables(getEntitledSeatsForTab(p, activeTierTab), p); } return r; };
+      wh.__wseWrapped = true; window.renderMemberHub = wh;
+    }
+    if (typeof window.toggleEzMode === 'function' && !window.toggleEzMode.__wseWrapped) {
+      window.__WSE_ORIG_TOGGLE_EZ__ = window.toggleEzMode;
+      var wt = function () { var r = window.__WSE_ORIG_TOGGLE_EZ__.apply(this, arguments); syncAllViews(false); return r; };
+      wt.__wseWrapped = true; window.toggleEzMode = wt;
+    }
+    if (typeof window.switchWorkspace === 'function' && !window.switchWorkspace.__wseWrapped) {
+      window.__WSE_ORIG_SWITCH_WS__ = window.switchWorkspace;
+      var ws = function () { var r = window.__WSE_ORIG_SWITCH_WS__.apply(this, arguments); syncAllViews(false); return r; };
+      ws.__wseWrapped = true; window.switchWorkspace = ws;
+    }
+    var mod = document.getElementById('wseEzOffTableModule');
+    if (mod && !window.__WSE_EZOFF_EVENTS__) {
+      window.__WSE_EZOFF_EVENTS__ = true;
+      mod.addEventListener('click', scheduleDecorate, { passive: true });
+      mod.addEventListener('input', scheduleDecorate, { passive: true });
+    }
+  }
+
+  initCanonical113();
+  window.applyWseUserEntitlements = function () { syncAllViews(false); scheduleDecorate(); };
+  var boot = function () {
+    installHooks();
+    if (window.WSE_EZ_OFF_TABLE?.renderAll && !window.__WSE_EZ_OFF_BRIDGE__) window.WSE_EZ_OFF_TABLE.renderAll();
+    syncAllViews(true);
+    hydrateCanonical113();
+  };
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot); else boot();
+  setInterval(function () {
+    var p = getActiveProfile(), k = p.email + '|' + p.badge + '|' + p.defaultTab;
+    if (k !== lastProfileKey || !document.querySelector('#tierFilterBar [data-wse-tier]')) syncAllViews(k !== lastProfileKey);
+  }, 600);
+})();
+/* === END OF wse_pyramid_enforcer.js === */
