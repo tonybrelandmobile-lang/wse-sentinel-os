@@ -5494,12 +5494,12 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
       const offSec = document.getElementById('wseEzOffTableModule');
       const onSearch = document.getElementById('tickerSearchInput');
       const pbBadge = document.getElementById('playbookModeBadge');
-      if (txt) txt.textContent = STATE.ezMode ? 'EZ Mode: ON (Early Investor)' : 'EZ Mode: OFF (Full Pro SS Desk)';
-      if (btn) {
-        btn.className = STATE.ezMode
-          ? 'px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-xs font-extrabold text-emerald-300 flex items-center gap-1.5 shadow-md'
-          : 'px-3.5 py-2 rounded-xl bg-sky-500/25 border border-sky-400/70 text-xs font-extrabold text-sky-100 flex items-center gap-1.5 shadow-md';
-      }
+      if (txt) txt.textContent = STATE.ezMode ? 'EZ Mode: ON' : 'EZ Mode: OFF';
+    if (btn) {
+      btn.className = STATE.ezMode
+        ? 'h-11 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-extrabold text-emerald-300 inline-flex items-center gap-1.5 shadow-md transition-colors cursor-pointer'
+        : 'h-11 px-3.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/70 text-xs font-extrabold text-sky-100 inline-flex items-center gap-1.5 shadow-md transition-colors cursor-pointer';
+    }
       if (pbBadge) {
         pbBadge.textContent = STATE.ezMode ? '✨ EZ MODE: ON (TOP-LEVEL CALLS + VISUALS)' : '⚙️ EZ MODE: OFF (SECRET SAUCE ICONS + PRO DESK)';
         pbBadge.className = STATE.ezMode
