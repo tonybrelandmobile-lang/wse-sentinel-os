@@ -1202,11 +1202,11 @@
             <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Playbook Roster, News &amp; Bullhorn → Arena Bowl &amp; MHI Market Health</h2>
           </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-2">
-            <button id="ezModeToggleBtn" onclick="toggleEzMode()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-xs font-extrabold text-emerald-300 flex items-center gap-1.5 shadow-md">
-              <span>✨</span><span id="ezModeText">EZ Mode: ON (Early Investor)</span>
-            </button>
+<div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
+  <button id="ezModeToggleBtn" onclick="toggleEzMode()"
+    class="h-11 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-extrabold text-emerald-300 inline-flex items-center gap-1.5 shadow-md transition-colors cursor-pointer">
+    <span>✨</span><span id="ezModeText">EZ Mode: ON</span>
+  </button>
 
             <!-- MEMBER HUB UPPER-RIGHT PROFILE ICON & LOGGED-IN DISPLAY -->
             <button id="hubProfileBtn" onclick="openMemberProfileModal()"
@@ -1223,6 +1223,11 @@
                 <div class="text-xs font-extrabold text-white truncate flex items-center gap-1.5">
                   <span id="hubProfileHandle">WSE_Trader</span>
                   <span id="hubProfileTierPill" class="px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/45 text-[9.5px] font-mono-num text-purple-200">L5 APEX</span>
+                  <button type="button" onclick="handleWseSupabaseLogout()"
+    class="h-11 px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 hover:text-rose-200 text-xs font-extrabold inline-flex items-center gap-1.5 shadow-md transition-colors cursor-pointer">
+    <span>⏻</span><span>Log Out</span>
+  </button>
+```[cite: 8, 13]
                 </div>
               </div>
               <span class="text-slate-400 text-xs pl-0.5">⚙</span>
