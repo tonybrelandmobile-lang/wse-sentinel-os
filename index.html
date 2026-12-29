@@ -11376,11 +11376,17 @@ function handleWseSupabaseLogout() {
         })();
       } 
 
-      function renderSleeveBar() {
-        var bar = document.getElementById('sleeveFilterBar'); if (!bar) return;
-        bar.innerHTML = [['ALL','All ('+ezState.roster.length+')'],['EARTH','🌍 Earth'],['E115','🛸 E115'],['HAL',"🌠 Halley's"],['APO_TOK','☄️ Apo Tok'],['APO_EQ','☄️ Apo Eq']].map(s => '<button type="button" class="story-chip '+(ezState.sleeveFilter===s[0]?'is-active':'')+'" data-sleeve="'+s[0]+'">'+s[1]+'</button>').join('');
-        bar.querySelectorAll('[data-sleeve]').forEach(b => b.addEventListener('click', () => { ezState.sleeveFilter = b.getAttribute('data-sleeve'); renderAll(); }));
-      }
+     function renderSleeveBar() {
+        window.__WSE_EZ_OFF_BRIDGE__ = {
+          ezState: ezState,
+          seedRoster: roster,
+          renderEzOffTable: renderEzOffTable,
+          renderAll: renderAll
+        };
+        if (typeof window.__WSE_RENDER_SLEEVE_BAR__ === 'function') {
+          window.__WSE_RENDER_SLEEVE_BAR__(ezState, renderEzOffTable);
+        }
+      } 
 
       function renderEzOffTable() {
         var hEl = document.getElementById('ezOffTableHead'), bEl = document.getElementById('ezOffTableBody'), tbl = document.getElementById('ezOffPlaybookTable');
@@ -17217,24 +17223,240 @@ async function pollDigitalTwinTelemetry(manual) {
   </script>
 <script id="wse-entitlement-enforcer">
 (function () {
-  const MAP = {
-    'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',            badge: 'L5 • APEX',          allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: false, earthCap: 999 },
-    'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',          badge: 'ADMIN • APEX',       allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: true,  earthCap: 999 },
-    'admin@wallstequalizer.com':         { name: 'Admin',               badge: 'ADMIN • APEX',       allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: true,  earthCap: 999 },
-    'finance@wallstequalizer.com':       { name: 'Finance',             badge: 'CFO • FINANCE',      allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: true,  earthCap: 999 },
-    'platinum@wallstequalizer.com':      { name: 'Test Sub (Platinum)', badge: 'L4 • PLATINUM',      allowed: ['L1','L2','L3','L4'],                                        defaultTab: 'L4',      isAdmin: false, earthCap: 45  },
-    'gold@wallstequalizer.com':          { name: 'Test Sub (Gold)',     badge: 'L3 • GOLD',          allowed: ['L1','L2','L3'],                                             defaultTab: 'L3',      isAdmin: false, earthCap: 30  },
-    'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)',   badge: 'L2 • SILVER',        allowed: ['L1','L2'],                                                  defaultTab: 'L2',      isAdmin: false, earthCap: 18  },
-    'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)',   badge: 'L1 • COPPER',        allowed: ['L1'],                                                       defaultTab: 'L1',      isAdmin: false, earthCap: 7   },
-    'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',     badge: 'E115 • CELESTIAL',   allowed: ['E115'],                                                     defaultTab: 'E115',    isAdmin: false, earthCap: 0   },
-    'halley@wallstequalizer.com':        { name: 'Test Sub (Halley)',   badge: 'HALLEY • CELESTIAL', allowed: ['HALLEY'],                                                   defaultTab: 'HALLEY',  isAdmin: false, earthCap: 0   },
-    'apophis@wallstequalizer.com':       { name: 'Test Sub (Apophis)',  badge: 'APOPHIS • CELESTIAL',allowed: ['APOPHIS'],                                                  defaultTab: 'APOPHIS', isAdmin: false, earthCap: 0   }
+  // 1. Canonical 113-Seat Pyramid Roster (61 Mineral #1-#61 + 52 Celestial)
+  // Format: [tier, rank, tkr, name, action, price, rvol, zgap, rgap, roiMid, sector, moveDir, movedAt, originTier, originRank, originPrice, siren]
+  const PYRAMID_113_RAW = [
+    // L5 APEX EXCLUSIVE (#1-#7)
+    ['L5', 1, 'AVGO', 'Broadcom Inc.', 'STRIKE', 391.05, 3.8, 6.1, 11.0, 17.5, 'Semiconductors & AI Networking', null, null, 'L5', 1, 391.05, false],
+    ['L5', 2, 'COHR', 'Coherent Corp.', 'STRIKE', 293.34, 1.2, 6.6, 12.0, 17.5, 'Optical Networking & Photonics', null, null, 'L5', 2, 293.34, false],
+    ['L5', 3, 'APP',  'AppLovin Corp.', 'STRIKE', 491.71, 2.4, 1.7, 24.0, 16.5, 'AI AdTech & Software', 'UP', '2026-12-26', 'L4', 18, 388.40, false],
+    ['L5', 4, 'JBL',  'Jabil Inc.', 'STRIKE', 312.96, 1.8, 5.4, 10.0, 17.0, 'AI Infrastructure & Mfg', null, null, 'L5', 4, 312.96, false],
+    ['L5', 5, 'AMZN', 'Amazon.com, Inc.', 'STRIKE', 264.38, 2.1, 4.0, 6.1, 15.5, 'Cloud Hyperscaler & E-Commerce', null, null, 'L5', 5, 264.38, false],
+    ['L5', 6, 'TLN',  'Talen Energy Corp.', 'STRIKE', 409.15, 2.8, 0.5, 17.0, 14.5, 'Utilities & Nuclear Power', 'UP', '2026-12-26', 'L4', 14, 356.20, false],
+    ['L5', 7, 'ANET', 'Arista Networks', 'STRIKE', 226.20, 2.3, 1.5, 29.0, 14.0, 'AI Cloud Networking', null, null, 'L5', 7, 226.20, false],
+
+    // L4 PLATINUM (#8-#25)
+    ['L4', 8,  'NET',  'Cloudflare, Inc.', 'STRIKE', 374.83, 1.2, 3.8, 34.0, 14.0, 'Cloud Security & Edge AI', null, null, 'L4', 8, 374.83, false],
+    ['L4', 9,  'SPCX', 'SpaceX Proxy', 'STRIKE', 154.00, 3.7, 1.7, 10.0, 15.0, 'Aerospace & Space Infrastructure', null, null, 'L4', 9, 154.00, false],
+    ['L4', 10, 'VST',  'Vistra Corp.', 'STRIKE', 148.90, 2.6, 1.6, 14.0, 15.0, 'Utilities & Nuclear Power', 'UP', '2026-12-26', 'L2', 40, 128.50, false],
+    ['L4', 11, 'GNRC', 'Generac Holdings', 'STRIKE', 232.65, 1.5, 2.5, 12.0, 13.5, 'Industrials & Baseload Power', 'UP', '2026-12-24', 'L3', 28, 198.10, false],
+    ['L4', 12, 'AXGN', 'Axogen, Inc.', 'STRIKE', 65.90, 1.6, 1.4, 49.0, 13.5, 'Healthcare & MedTech', 'UP', '2026-12-24', 'L1', 52, 46.80, false],
+    ['L4', 13, 'PANW', 'Palo Alto Networks', 'STRIKE', 487.45, 2.0, 3.3, 50.0, 13.0, 'Cybersecurity Software', null, null, 'L4', 13, 487.45, false],
+    ['L4', 14, 'CRWD', 'CrowdStrike Holdings', 'STRIKE', 255.14, 2.5, 9.4, 27.0, 12.5, 'Cybersecurity Software', 'DOWN', '2026-12-26', 'L4', 13, 255.14, false],
+    ['L4', 15, 'META', 'Meta Platforms', 'STRIKE', 712.46, 1.2, 6.7, 11.0, 13.0, 'Communication Services & AI', null, null, 'L4', 15, 712.46, false],
+    ['L4', 16, 'PLTR', 'Palantir Technologies', 'STRIKE', 204.26, 2.5, 4.2, 24.0, 12.0, 'Enterprise AI & Defense', null, null, 'L4', 16, 204.26, false],
+    ['L4', 17, 'CVNA', 'Carvana Co.', 'STRIKE', 79.66, 1.5, 1.4, 15.0, 12.5, 'Consumer Auto Retail', null, null, 'L4', 17, 79.66, false],
+    ['L4', 18, 'RMBS', 'Rambus Inc.', 'STRIKE', 97.47, 1.7, 7.7, 2.6, 12.5, 'Semiconductors & Memory IP', null, null, 'L4', 18, 97.47, false],
+    ['L4', 19, 'ATI',  'ATI Inc.', 'STRIKE', 212.02, 1.6, 2.1, 21.0, 11.0, 'Aerospace & Defense Alloys', 'UP', '2026-12-24', 'L3', 31, 189.40, false],
+    ['L4', 20, 'NUE',  'Nucor Corp.', 'STRIKE', 266.66, 2.1, 3.3, 13.0, 11.0, 'Materials & Steel', null, null, 'L4', 20, 266.66, false],
+    ['L4', 21, 'TDY',  'Teledyne Technologies', 'STRIKE', 665.99, 1.8, 2.7, 6.7, 11.0, 'Aerospace & Defense Electronics', null, null, 'L4', 21, 665.99, false],
+    ['L4', 22, 'IOT',  'Samsara Inc.', 'STRIKE', 43.40, 1.4, 4.4, 14.0, 11.5, 'Industrial IoT & AI Software', null, null, 'L4', 22, 43.40, false],
+    ['L4', 23, 'MA',   'Mastercard Inc.', 'STRIKE', 654.80, 2.5, 4.2, 12.0, 10.0, 'Financials & Payments', null, null, 'L4', 23, 654.80, false],
+    ['L4', 24, 'LSCC', 'Lattice Semiconductor', 'STRIKE', 185.09, 1.9, 2.7, 59.0, 10.5, 'Semiconductors & Edge FPGA', null, null, 'L4', 24, 185.09, false],
+    ['L4', 25, 'DRI',  'Darden Restaurants', 'STRIKE', 245.37, 2.5, 2.1, 15.0, 9.0, 'Consumer Dining', null, null, 'L4', 25, 245.37, false],
+
+    // L3 GOLD (#26-#38)
+    ['L3', 26, 'PLUS', 'ePlus inc.', 'STRIKE', 103.64, 3.0, 3.1, 14.0, 8.0, 'IT Infrastructure & AI Solutions', 'DOWN', '2026-12-26', 'L4', 25, 103.64, false],
+    ['L3', 27, 'ADPT', 'Adaptive Biotechnologies', 'STRIKE', 32.48, 1.1, 3.5, 39.0, 8.0, 'Healthcare & Biotech', null, null, 'L3', 27, 32.48, false],
+    ['L3', 28, 'TRGP', 'Targa Resources', 'STRIKE', 305.66, 1.6, 3.7, 14.0, 8.5, 'Energy & Midstream NGL', null, null, 'L3', 28, 305.66, false],
+    ['L3', 29, 'S',    'SentinelOne, Inc.', 'STRIKE', 34.01, 1.9, 2.1, 58.0, 8.5, 'Cybersecurity Software', null, null, 'L3', 29, 34.01, false],
+    ['L3', 30, 'XMTR', 'Xometry, Inc.', 'STRIKE', 119.86, 0.9, 6.4, 34.0, 8.0, 'Industrial AI Marketplace', null, null, 'L3', 30, 119.86, false],
+    ['L3', 31, 'CSCO', 'Cisco Systems', 'STRIKE', 130.97, 2.4, 1.0, 27.0, 7.0, 'Enterprise & AI Networking', null, null, 'L3', 31, 130.97, false],
+    ['L3', 32, 'EXTR', 'Extreme Networks', 'STRIKE', 33.48, 2.5, 2.4, 40.0, 7.5, 'Enterprise Networking', null, null, 'L3', 32, 33.48, false],
+    ['L3', 33, 'DCBO', 'Docebo Inc.', 'STRIKE', 36.66, 1.8, 0.5, 42.0, 7.0, 'Enterprise SaaS', null, null, 'L3', 33, 36.66, false],
+    ['L3', 34, 'AAON', 'AAON, Inc.', '1-5D', 89.34, 1.7, 2.8, 0.5, 15.5, 'Data-Center HVAC & Cooling', 'UP', '2026-12-26', 'L2', 44, 79.20, false],
+    ['L3', 35, 'SDGR', 'Schrodinger, Inc.', '1-5D', 26.90, 2.3, 3.2, 26.3, 15.0, 'Healthcare & AI Drug Discovery', 'UP', '2026-12-26', 'L1', 54, 21.40, false],
+    ['L3', 36, 'BE',   'Bloom Energy Corp.', '1-5D', 210.72, 1.6, 2.4, 1.1, 14.0, 'Fuel-Cell & Onsite AI Power', null, null, 'L3', 36, 210.72, false],
+    ['L3', 37, 'MPWR', 'Monolithic Power Systems', '1-5D', 1537.67, 1.8, 1.0, 20.0, 13.5, 'Power Semiconductors', null, null, 'L3', 37, 1537.67, false],
+    ['L3', 38, 'HWM',  'Howmet Aerospace', '1-5D', 240.38, 2.0, 1.5, 3.3, 12.5, 'Aerospace & Defense', null, null, 'L3', 38, 240.38, false],
+
+    // L2 SILVER (#39-#51)
+    ['L2', 39, 'APH',  'Amphenol Corp.', '1-5D', 78.62, 2.4, 3.0, 11.0, 12.5, 'AI Interconnects & Electronics', 'DOWN', '2026-12-26', 'L3', 36, 78.62, false],
+    ['L2', 40, 'SITM', 'SiTime Corp.', '1-5D', 172.34, 1.5, 2.8, 1.4, 12.0, 'Precision Timing Semiconductors', 'DOWN', '2026-12-26', 'L3', 37, 172.34, false],
+    ['L2', 41, 'ENTG', 'Entegris, Inc.', '1-5D', 156.83, 1.6, 3.1, 12.1, 12.0, 'Semiconductor Materials', 'DOWN', '2026-12-26', 'L3', 38, 156.83, false],
+    ['L2', 42, 'CEG',  'Constellation Energy', '1-5D', 273.67, 2.4, 3.4, 0.3, 12.0, 'Utilities & Nuclear Baseload', null, null, 'L2', 42, 273.67, false],
+    ['L2', 43, 'SNOW', 'Snowflake Inc.', '1-5D', 294.88, 1.1, 4.4, 8.3, 11.5, 'Cloud Data & AI Software', null, null, 'L2', 43, 294.88, false],
+    ['L2', 44, 'LNG',  'Cheniere Energy', '1-5D', 306.63, 1.5, 7.9, 12.0, 11.0, 'Energy & LNG Exports', null, null, 'L2', 44, 306.63, false],
+    ['L2', 45, 'TMDX', 'TransMedics Group', '1-5D', 94.51, 1.3, 4.8, 4.7, 10.5, 'Healthcare & MedTech', null, null, 'L2', 45, 94.51, false],
+    ['L2', 46, 'VEEV', 'Veeva Systems', '1-5D', 270.53, 1.8, 1.2, 8.9, 10.5, 'Life Sciences Cloud SaaS', null, null, 'L2', 46, 270.53, false],
+    ['L2', 47, 'MANH', 'Manhattan Associates', '1-5D', 241.75, 2.0, 9.0, 19.0, 10.5, 'Supply Chain Software', null, null, 'L2', 47, 241.75, false],
+    ['L2', 48, 'ADI',  'Analog Devices', '1-5D', 367.15, 2.8, 2.6, 1.1, 10.0, 'Analog & Mixed-Signal Semis', null, null, 'L2', 48, 367.15, false],
+    ['L2', 49, 'CDNS', 'Cadence Design Systems', '1-5D', 324.33, 2.1, 2.9, 0.2, 10.0, 'EDA & Chip Design Software', null, null, 'L2', 49, 324.33, false],
+    ['L2', 50, 'AMRX', 'Amneal Pharmaceuticals', '1-5D', 21.91, 2.6, 9.5, 23.0, 9.0, 'Healthcare & Pharmaceuticals', null, null, 'L2', 50, 21.91, false],
+    ['L2', 51, 'GCT',  'GigaCloud Technology', '1-5D', 67.13, 2.2, 9.2, 32.0, 9.0, 'B2B E-Commerce & Logistics', 'UP', '2026-12-24', 'L1', 55, 58.90, false],
+
+    // L1 COPPER (#52-#61)
+    ['L1', 52, 'TOST', 'Toast, Inc.', '1-5D', 33.02, 1.4, 4.1, 6.2, 9.0, 'FinTech & Restaurant SaaS', 'DOWN', '2026-12-26', 'L2', 49, 33.02, false],
+    ['L1', 53, 'SPOT', 'Spotify Technology', 'HOLD', 611.14, 1.3, 3.8, 10.7, 8.5, 'Streaming & Audio Platform', 'DOWN', '2026-12-26', 'L2', 50, 611.14, false],
+    ['L1', 54, 'CME',  'CME Group Inc.', '1-5D', 312.28, 1.2, 3.4, 5.4, 7.0, 'Financials & Derivatives', 'DOWN', '2026-12-26', 'L2', 51, 312.28, false],
+    ['L1', 55, 'KMI',  'Kinder Morgan, Inc.', '1-5D', 32.53, 2.1, 3.9, 3.1, 6.5, 'Natural Gas Pipelines', null, null, 'L1', 55, 32.53, false],
+    ['L1', 56, 'EE',   'Excelerate Energy', '1-5D', 42.22, 1.0, 2.3, 19.0, 6.0, 'LNG Infrastructure', null, null, 'L1', 56, 42.22, false],
+    ['L1', 57, 'MU',   'Micron Technology', 'HOLD', 806.37, 1.9, 9.1, 6.5, 12.5, 'Memory & HBM Semiconductors', null, null, 'L1', 57, 806.37, false],
+    ['L1', 58, 'NBIX', 'Neurocrine Biosciences', 'HOLD', 161.34, 1.5, 9.6, 5.9, 10.0, 'Healthcare & Biotech', null, null, 'L1', 58, 161.34, false],
+    ['L1', 59, 'LGND', 'Ligand Pharmaceuticals', 'HOLD', 289.69, 1.7, 11.4, 7.0, 10.0, 'Biotech Royalties', null, null, 'L1', 59, 289.69, false],
+    ['L1', 60, 'TGTX', 'TG Therapeutics', 'HOLD', 65.22, 1.8, 5.2, 24.9, 13.0, 'Healthcare & Biotech', null, null, 'L1', 60, 65.22, false],
+    ['L1', 61, 'SENS', 'Senseonics Holdings', 'HOLD', 11.87, 2.1, 6.8, 40.5, 14.0, 'MedTech CGM Systems', null, null, 'L1', 61, 11.87, true],
+
+    // E115 CELESTIAL (#1-#13)
+    ['E115', 1,  'IONQ', 'IonQ Quantum', 'STRIKE', 29.57, 0.91, -4.2, -4.1, 15.0, 'Trapped-Ion Quantum Computing', null, null, 'E115', 1, 29.57, false],
+    ['E115', 2,  'ALAB', 'Astera Labs', '1-5D', 208.85, 0.54, -0.6, -4.7, 15.0, 'AI Connectivity Silicon', null, null, 'E115', 2, 208.85, false],
+    ['E115', 3,  'RKLB', 'Rocket Lab USA', 'HOLD', 54.20, 0.62, -3.9, -10.6, 15.0, 'Orbital Launch & Space Systems', null, null, 'E115', 3, 54.20, false],
+    ['E115', 4,  'CLS',  'Celestica Inc.', 'STRIKE', 228.17, 0.61, 1.7, -15.9, 14.0, 'AI Hardware EMS', null, null, 'E115', 4, 228.17, false],
+    ['E115', 5,  'CGNX', 'Cognex Corp.', '1-5D', 49.18, 0.58, 0.6, -10.0, 10.5, 'Machine Vision & Automation', null, null, 'E115', 5, 49.18, false],
+    ['E115', 6,  'TER',  'Teradyne, Inc.', 'HOLD', 228.06, 0.81, -2.4, -19.1, 11.5, 'Semiconductor Test & Robotics', null, null, 'E115', 6, 228.06, false],
+    ['E115', 7,  'SOFI', 'SoFi Technologies', 'STRIKE', 13.15, 1.02, -0.4, -21.8, 12.0, 'Digital Banking & FinTech', null, null, 'E115', 7, 13.15, false],
+    ['E115', 8,  'NVTS', 'Navitas Semiconductor', '1-5D', 7.01, 0.78, -5.5, -26.3, 13.0, 'GaN & SiC Power Semis', null, null, 'E115', 8, 7.01, false],
+    ['E115', 9,  'POET', 'POET Technologies', 'HOLD', 3.75, 0.98, -7.9, -36.5, 13.0, 'Optical Interposer Photonics', null, null, 'E115', 9, 3.75, false],
+    ['E115', 10, 'CRDO', 'Credo Technology', 'STRIKE', 93.34, 0.70, -7.8, -37.4, 13.0, 'High-Speed AI Interconnects', null, null, 'E115', 10, 93.34, false],
+    ['E115', 11, 'LEU',  'Centrus Energy', '1-5D', 78.93, 0.72, -2.1, -46.7, 14.0, 'HALEU Nuclear Fuel Supply', null, null, 'E115', 11, 78.93, false],
+    ['E115', 12, 'OKLO', 'Oklo Inc.', 'HOLD', 20.44, 0.86, -0.9, -48.5, 14.5, 'Advanced SMR Nuclear Power', null, null, 'E115', 12, 20.44, false],
+    ['E115', 13, 'ASTS', 'AST SpaceMobile', 'STRIKE', 26.50, 0.81, -5.0, -49.6, 13.0, 'Direct-to-Cell Space Broadband', null, null, 'E115', 13, 26.50, false],
+
+    // HALLEY'S COMET (#1-#13)
+    ['HALLEY', 1,  'QNT',  'Quant Interoperability', 'STRIKE', 59.36, 1.6, 2.4, 12.0, 18.0, 'Enterprise Interoperability', null, null, 'HALLEY', 1, 59.36, false],
+    ['HALLEY', 2,  'MTSI', 'MACOM Technology', 'STRIKE', 239.69, 1.5, 3.1, 8.4, 13.5, 'RF & Optical Semiconductors', null, null, 'HALLEY', 2, 239.69, false],
+    ['HALLEY', 3,  'SEZL', 'Sezzle Inc.', 'STRIKE', 160.45, 1.8, 4.2, 15.0, 12.0, 'Next-Gen Payments & BNPL', null, null, 'HALLEY', 3, 160.45, false],
+    ['HALLEY', 4,  'NLST', 'Netlist, Inc.', 'STRIKE', 5.43, 2.2, 5.1, 33.1, 18.0, 'High-Bandwidth Memory IP', null, null, 'HALLEY', 4, 5.43, false],
+    ['HALLEY', 5,  'FROG', 'JFrog Ltd.', 'STRIKE', 120.49, 1.4, 2.8, 9.2, 8.5, 'DevSecOps Binary Platform', null, null, 'HALLEY', 5, 120.49, false],
+    ['HALLEY', 6,  'BB',   'BlackBerry Ltd.', '1-5D', 12.72, 1.7, 3.6, 14.0, 12.0, 'Embedded QNX & Cyber', null, null, 'HALLEY', 6, 12.72, false],
+    ['HALLEY', 7,  'INFQ', 'Infleqtion Quantum', 'HOLD', 10.44, 1.5, -3.2, -7.4, 18.0, 'Neutral-Atom Quantum Systems', null, null, 'HALLEY', 7, 10.44, false],
+    ['HALLEY', 8,  'HUT',  'Hut 8 Corp.', 'HOLD', 63.91, 1.9, -4.5, -12.7, 19.0, 'HPC & Energy Infrastructure', null, null, 'HALLEY', 8, 63.91, false],
+    ['HALLEY', 9,  'KRMN', 'Karman Space & Defense', 'HOLD', 38.44, 1.3, -5.1, -20.1, 15.0, 'Orbital & Missile Systems', null, null, 'HALLEY', 9, 38.44, false],
+    ['HALLEY', 10, 'BKSY', 'BlackSky Technology', 'HOLD', 18.51, 1.4, -4.8, -18.6, 14.0, 'Geospatial Space Intelligence', null, null, 'HALLEY', 10, 18.51, false],
+    ['HALLEY', 11, 'QBTS', 'D-Wave Quantum', 'HOLD', 10.42, 1.8, -6.0, -14.0, 15.5, 'Quantum Annealing Compute', null, null, 'HALLEY', 11, 10.42, false],
+    ['HALLEY', 12, 'RGTI', 'Rigetti Computing', 'HOLD', 13.21, 1.7, -5.8, -15.2, 15.5, 'Superconducting Quantum QPU', null, null, 'HALLEY', 12, 13.21, false],
+    ['HALLEY', 13, 'LUNR', 'Intuitive Machines', 'HOLD', 10.82, 1.6, -6.2, -16.5, 15.0, 'Lunar Payload & Space Infra', null, null, 'HALLEY', 13, 10.82, false],
+
+    // APOPHIS BUTTON 1: APO_COINS (#1-#13 Spot Crypto Assets)
+    ['APO_COINS', 1,  'BTC',  'Bitcoin Spot', 'HOLD', 45719.00, 1.4, 3.2, 4.5, 13.0, 'Spot Crypto · Sovereign Store', null, null, 'APO_COINS', 1, 45719.00, false],
+    ['APO_COINS', 2,  'ETH',  'Ethereum Spot', 'HOLD', 1420.00, 1.3, 4.1, 2.1, 13.5, 'Spot Crypto · Smart Contract L1', null, null, 'APO_COINS', 2, 1420.00, false],
+    ['APO_COINS', 3,  'SOL',  'Solana Spot', '1-5D', 56.40, 1.7, 3.8, 6.4, 16.0, 'Spot Crypto · High-Throughput L1', null, null, 'APO_COINS', 3, 56.40, false],
+    ['APO_COINS', 4,  'LINK', 'Chainlink Spot', '1-5D', 7.38, 1.5, 3.5, 5.1, 14.5, 'Spot Crypto · CCIP Oracle Network', null, null, 'APO_COINS', 4, 7.38, false],
+    ['APO_COINS', 5,  'SUI',  'Sui Network Spot', '1-5D', 0.59, 1.8, 4.4, 7.8, 16.0, 'Spot Crypto · Move Object L1', null, null, 'APO_COINS', 5, 0.59, false],
+    ['APO_COINS', 6,  'HYPE', 'Hyperliquid Spot', 'STRIKE', 66.41, 2.4, 2.2, 18.4, 26.0, 'Spot Crypto · On-Chain Perp DEX', 'UP', '2026-12-26', 'APO_COINS', 6, 66.41, false],
+    ['APO_COINS', 7,  'ZEC',  'Zcash Spot', '1-5D', 658.43, 1.9, 3.9, 11.2, 20.5, 'Spot Crypto · Zero-Knowledge L1', null, null, 'APO_COINS', 7, 658.43, false],
+    ['APO_COINS', 8,  'TRX',  'TRON Spot', 'STRIKE', 0.28, 1.6, 1.9, 12.5, 13.0, 'Spot Crypto · Stablecoin Rails', null, null, 'APO_COINS', 8, 0.28, false],
+    ['APO_COINS', 9,  'AAVE', 'Aave Protocol Spot', '1-5D', 98.40, 1.5, 3.7, 8.2, 19.5, 'Spot Crypto · DeFi Liquidity', null, null, 'APO_COINS', 9, 98.40, false],
+    ['APO_COINS', 10, 'XRP',  'XRP Ledger Spot', '1-5D', 0.768, 1.7, 4.0, 6.9, 18.0, 'Spot Crypto · Cross-Border Settlement', null, null, 'APO_COINS', 10, 0.768, false],
+    ['APO_COINS', 11, 'LTC',  'Litecoin Spot', '1-5D', 40.87, 1.3, 3.3, 4.2, 15.0, 'Spot Crypto · PoW Payment Rail', null, null, 'APO_COINS', 11, 40.87, false],
+    ['APO_COINS', 12, 'BNB',  'BNB Chain Spot', '1-5D', 435.88, 1.2, 2.8, 5.6, 13.0, 'Spot Crypto · Exchange Ecosystem', null, null, 'APO_COINS', 12, 435.88, false],
+    ['APO_COINS', 13, 'PAXG', 'PAX Gold Ballast', 'HOLD', 3628.00, 1.1, 1.2, 9.4, 8.0, 'On-Chain Gold Ballast (#13 Anchor)', null, null, 'APO_COINS', 13, 3628.00, false],
+
+    // APOPHIS BUTTON 2: APO_TKRS (#1-#13 Crypto Equities, Treasuries & Index Funds)
+    ['APO_TKRS', 1,  'VCX',  'VCX Crypto Trust', 'STRIKE', 18.78, 1.8, 2.1, 11.4, 21.0, 'Crypto Closed-End Trust (0.78x NAV)', null, null, 'APO_TKRS', 1, 18.78, false],
+    ['APO_TKRS', 2,  'PURR', 'Hyperliquid Strategies', 'HOLD', 8.16, 1.5, 4.2, -3.5, 24.0, 'Digital-Asset Treasury (0.92x NAV)', null, null, 'APO_TKRS', 2, 8.16, false],
+    ['APO_TKRS', 3,  'BMNR', 'BitMine Immersion', 'HOLD', 12.67, 1.9, 4.8, -5.1, 23.0, 'ETH Treasury & Immersion (0.76x mNAV)', null, null, 'APO_TKRS', 3, 12.67, false],
+    ['APO_TKRS', 4,  'FWDI', 'Forward Digital Treasury', 'HOLD', 2.65, 1.4, 5.4, -6.2, 21.0, 'Digital-Asset Treasury (0.69x NAV)', null, null, 'APO_TKRS', 4, 2.65, false],
+    ['APO_TKRS', 5,  'SBET', 'SharpLink Treasury', 'HOLD', 4.42, 1.6, 5.0, -5.8, 21.0, 'ETH Digital Treasury (0.68x NAV)', null, null, 'APO_TKRS', 5, 4.42, false],
+    ['APO_TKRS', 6,  'ETCG', 'Grayscale ETH Classic', 'HOLD', 2.00, 1.3, 6.1, -8.4, 19.0, 'Discounted Crypto Trust (-45% NAV)', null, null, 'APO_TKRS', 6, 2.00, false],
+    ['APO_TKRS', 7,  'GLXY', 'Galaxy Digital Holdings', 'HOLD', 10.88, 1.7, 3.6, -2.4, 20.5, 'Crypto Merchant Bank & Index Infra', null, null, 'APO_TKRS', 7, 10.88, false],
+    ['APO_TKRS', 8,  'ABTC', 'American Bitcoin Treasury', 'HOLD', 4.42, 1.4, 4.7, -4.9, 18.0, 'BTC Treasury Proxy (0.83x NAV)', null, null, 'APO_TKRS', 8, 4.42, false],
+    ['APO_TKRS', 9,  'LTCN', 'Grayscale Litecoin Trust', 'HOLD', 2.83, 1.2, 5.2, -6.0, 17.0, 'Crypto Trust & ETF Conversion Watch', null, null, 'APO_TKRS', 9, 2.83, false],
+    ['APO_TKRS', 10, 'MSTR', 'Strategy (MicroStrategy)', 'HOLD', 59.15, 2.1, 4.4, -3.8, 19.5, 'Institutional BTC Treasury Anchor', null, null, 'APO_TKRS', 10, 59.15, false],
+    ['APO_TKRS', 11, 'IREN', 'IREN Limited', 'HOLD', 14.18, 2.0, 3.9, -4.1, 21.0, 'BTC Mining & AI Power Infrastructure', null, null, 'APO_TKRS', 11, 14.18, false],
+    ['APO_TKRS', 12, 'RIOT', 'Riot Platforms, Inc.', 'HOLD', 17.55, 1.8, 4.5, -5.0, 19.0, 'BTC Mining & Power Grid Capacity', 'UP', '2026-12-26', 'APO_TKRS', 12, 17.55, false],
+    ['APO_TKRS', 13, 'ORBS', 'Orbs Treasury Proxy', 'HOLD', 0.94, 1.1, 7.8, -14.2, 15.0, 'Digital-Asset Treasury (Siren #13 Cap)', null, null, 'APO_TKRS', 13, 0.94, true]
+  ];
+
+  // 2. Unified WSE Tier Definitions (Earth retired; Apophis split into Coins & Tickers)
+  const TIER_TABS = [
+    { key: 'ALL',       label: 'ALL (113)',      short: 'ALL',         badge: 'ALL PYRAMID',     family: 'ALL',       level: 99 },
+    { key: 'L5',        label: '🗻 L5 Apex',     short: 'L5',          badge: '🗻 L5 APEX',      family: 'MINERAL',   level: 5  },
+    { key: 'L4',        label: '💎 L4 Platinum', short: 'L4',          badge: '💎 L4 PLATINUM',  family: 'MINERAL',   level: 4  },
+    { key: 'L3',        label: '🥇 L3 Gold',     short: 'L3',          badge: '🥇 L3 GOLD',      family: 'MINERAL',   level: 3  },
+    { key: 'L2',        label: '🥈 L2 Silver',   short: 'L2',          badge: '🥈 L2 SILVER',    family: 'MINERAL',   level: 2  },
+    { key: 'L1',        label: '🥉 L1 Copper',   short: 'L1',          badge: '🥉 L1 COPPER',    family: 'MINERAL',   level: 1  },
+    { key: 'E115',      label: '🛸 E115',        short: 'E115',        badge: '🛸 E115',         family: 'CELESTIAL', level: 0  },
+    { key: 'HALLEY',    label: "🌠 Halley's",    short: 'HALLEY',      badge: "🌠 HALLEY'S",     family: 'CELESTIAL', level: 0  },
+    { key: 'APO_COINS', label: '☄️ APO Coins',   short: 'APO COINS',   badge: '☄️ APO COINS',    family: 'APOPHIS',   level: 0  },
+    { key: 'APO_TKRS',  label: '☄️ APO Tickers', short: 'APO TICKERS', badge: '☄️ APO TICKERS',  family: 'APOPHIS',   level: 0  }
+  ];
+  const TIER_META_MAP = Object.fromEntries(TIER_TABS.map(t => [t.key, t]));
+  const MINERAL_ORDER = { L1: 1, L2: 2, L3: 3, L4: 4, L5: 5 };
+
+  // 3. Account & Role Entitlement Matrix (Fails closed on broken/canceled subscriptions)
+  const ACCOUNT_MAP = {
+    'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',            badge: 'L5 • APEX',           allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'L5',        isAdmin: false, status: 'active' },
+    'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',          badge: 'ADMIN • APEX',        allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'L5',        isAdmin: true,  status: 'active' },
+    'admin@wallstequalizer.com':         { name: 'Admin',               badge: 'ADMIN • APEX',        allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'L5',        isAdmin: true,  status: 'active' },
+    'finance@wallstequalizer.com':       { name: 'Finance',             badge: 'CFO • FINANCE',       allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'L5',        isAdmin: true,  status: 'active' },
+    'platinum@wallstequalizer.com':      { name: 'Test Sub (Platinum)', badge: 'L4 • PLATINUM',       allowed: ['L4','L3','L2','L1'],                                                   defaultTab: 'L4',        isAdmin: false, status: 'active' },
+    'gold@wallstequalizer.com':          { name: 'Test Sub (Gold)',     badge: 'L3 • GOLD',           allowed: ['L3','L2','L1'],                                                        defaultTab: 'L3',        isAdmin: false, status: 'active' },
+    'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)',   badge: 'L2 • SILVER',         allowed: ['L2','L1'],                                                             defaultTab: 'L2',        isAdmin: false, status: 'active' },
+    'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)',   badge: 'L1 • COPPER',         allowed: ['L1'],                                                                  defaultTab: 'L1',        isAdmin: false, status: 'active' },
+    'copper@wallstequalizer.com':        { name: 'Test Sub (Copper)',   badge: 'L1 • COPPER',         allowed: ['L1'],                                                                  defaultTab: 'L1',        isAdmin: false, status: 'active' },
+    'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',     badge: 'E115 • CELESTIAL',    allowed: ['E115'],                                                                defaultTab: 'E115',      isAdmin: false, status: 'active' },
+    'halley@wallstequalizer.com':        { name: 'Test Sub (Halley)',   badge: 'HALLEY • CELESTIAL',  allowed: ['HALLEY'],                                                              defaultTab: 'HALLEY',    isAdmin: false, status: 'active' },
+    'apophis@wallstequalizer.com':       { name: 'Test Sub (Apophis)',  badge: 'APOPHIS • CELESTIAL', allowed: ['APO_COINS','APO_TKRS'],                                                defaultTab: 'APO_COINS', isAdmin: false, status: 'active' },
+    'broken@wallstequalizer.com':        { name: 'Inactive Sub',        badge: 'BILLING HOLD',        allowed: [],                                                                      defaultTab: 'NONE',      isAdmin: false, status: 'canceled' },
+    'canceled@wallstequalizer.com':      { name: 'Canceled Sub',        badge: 'CANCELED',            allowed: [],                                                                      defaultTab: 'NONE',      isAdmin: false, status: 'canceled' }
   };
 
-  const ALL_TIERS = new Set(['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS']);
-  const MINERAL_TIERS = new Set(['L1','L2','L3','L4','L5']);
-  const CELESTIAL_TIERS = new Set(['E115','HALLEY','APOPHIS']);
+  const IDLE_ARROW_MAX_TRADING_DAYS = 4; // 3-5 day idle decay window locked at 4 trading days
+  const WOW_REVOKED_STORAGE_KEY = 'wse_wow_revoked_v1';
+
+  let activeTierTab = 'L5';
   let lastAppliedEmail = '';
+  let canonical113 = [];
+  let nativeEzOnSeeds = null;
+  let nativeEzOffSeeds = null;
+  let isSyncingDom = false;
+
+  function loadRevokedSet() {
+    try { return new Set(JSON.parse(localStorage.getItem(WOW_REVOKED_STORAGE_KEY) || '[]')); }
+    catch (_) { return new Set(); }
+  }
+  function saveRevokedSet(set) {
+    try { localStorage.setItem(WOW_REVOKED_STORAGE_KEY, JSON.stringify(Array.from(set))); }
+    catch (_) {}
+  }
+
+  function tradingDaysSince(isoDateStr) {
+    if (!isoDateStr) return 999;
+    const start = new Date(isoDateStr + (isoDateStr.length === 10 ? 'T16:00:00-05:00' : ''));
+    if (isNaN(start.getTime())) return 999;
+    const now = new Date();
+    if (now <= start) return 0;
+    let days = 0;
+    const cur = new Date(start);
+    cur.setHours(0, 0, 0, 0);
+    const end = new Date(now);
+    end.setHours(0, 0, 0, 0);
+    while (cur < end) {
+      cur.setDate(cur.getDate() + 1);
+      const dow = cur.getDay();
+      if (dow !== 0 && dow !== 6) days++;
+    }
+    return days;
+  }
+
+  function getSlotArrow(seat) {
+    if (!seat.moveDir || !seat.movedAt) return '';
+    if (tradingDaysSince(seat.movedAt) > IDLE_ARROW_MAX_TRADING_DAYS) return '';
+    return seat.moveDir === 'UP' ? '⤴️' : (seat.moveDir === 'DOWN' ? '⤵️' : '');
+  }
+
+  function initCanonical113() {
+    const revoked = loadRevokedSet();
+    let mutatedRevoked = false;
+    canonical113 = PYRAMID_113_RAW.map((r, idx) => {
+      const obj = {
+        tier: r[0], rank: r[1], tkr: r[2], name: r[3], action: r[4],
+        price: r[5], rvol: r[6], zgap: r[7], rgap: r[8], roiMid: r[9],
+        sector: r[10], moveDir: r[11], movedAt: r[12],
+        originTier: r[13], originRank: r[14], originPrice: r[15], siren: !!r[16],
+        bullhornDays: (idx % 5) + 1, chg: 0.15, wowRevoked: revoked.has(r[2])
+      };
+      if (MINERAL_ORDER[obj.tier] && obj.originRank && obj.rank > obj.originRank && !obj.wowRevoked) {
+        obj.wowRevoked = true;
+        revoked.add(obj.tkr);
+        mutatedRevoked = true;
+      }
+      return obj;
+    });
+    if (mutatedRevoked) saveRevokedSet(revoked);
+    window.WSE_CANONICAL_113 = canonical113;
+  }
 
   function detectLoggedInEmail() {
     const prodEmail = window.WSE_PROD_SESSION?.session?.user?.email || window.WSE_PROD_SESSION?.user?.email;
@@ -17255,32 +17477,456 @@ async function pollDigitalTwinTelemetry(manual) {
   function getActiveProfile() {
     const email = detectLoggedInEmail();
     if (!email) return null;
-    return {
-      email,
-      ...(MAP[email] || { name: email.split('@')[0], badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1', isAdmin: false, earthCap: 7 })
+    const base = ACCOUNT_MAP[email] || {
+      name: email.split('@')[0], badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1', isAdmin: false, status: 'active'
     };
-  }
-
-  function getButtonTierKey(btn) {
-    const raw = (btn.textContent || '').trim().toUpperCase();
-    if (ALL_TIERS.has(raw)) return raw;
-    if (btn.closest('#wseEzOffTableModule')) {
-      if (/^ALL\s*\(/i.test(raw)) return 'ALL';
-      if (raw.includes('EARTH')) return 'EARTH';
-      if (raw.includes('E115')) return 'E115';
-      if (raw.includes('HALLEY')) return 'HALLEY';
-      if (raw.includes('APO')) return 'APOPHIS';
+    const liveStatus = String(window.WSE_PROD_SESSION?.profile?.subscription_status || base.status || 'active').toLowerCase();
+    const isBroken = ['canceled', 'unpaid', 'incomplete_expired', 'suspended'].includes(liveStatus) || base.allowed.length === 0;
+    if (isBroken) {
+      return { ...base, email, allowed: [], defaultTab: 'NONE', isAdmin: false, isBroken: true };
     }
-    return null;
+    return { ...base, email, isBroken: false };
   }
 
-  function isTierAllowed(key, allowedSet) {
-    if (allowedSet.has('ALL')) return true;
-    if (key === 'EARTH') return ['L5','L4','L3','L2','L1'].some(t => allowedSet.has(t));
-    return allowedSet.has(key);
+  // AGT-L5-APEX: 7 Exclusive (#1-#7) + 6 Dynamic Market-Condition Tactical Slots (#8-#13)
+  function getApex13Seats() {
+    const core7 = canonical113.filter(s => s.tier === 'L5').sort((a, b) => a.rank - b.rank);
+    const mhiScore = (typeof STATE !== 'undefined' && Number(STATE.mhiScore)) || 657;
+    const y10 = (typeof MACRO !== 'undefined' && Number(MACRO.yield10Y)) || 4.42;
+
+    let tacticalTkrs;
+    if (mhiScore < 600 || y10 >= 5.0) {
+      tacticalTkrs = ['VST', 'GNRC', 'ATI', 'TDY', 'MA', 'TRGP'];
+    } else if (mhiScore < 700) {
+      tacticalTkrs = ['VST', 'GNRC', 'AXGN', 'ATI', 'NUE', 'TDY'];
+    } else {
+      tacticalTkrs = ['NET', 'SPCX', 'VST', 'GNRC', 'AXGN', 'PANW'];
+    }
+    const dynamic6 = tacticalTkrs
+      .map(sym => canonical113.find(s => s.tkr === sym))
+      .filter(Boolean)
+      .map(s => ({ ...s, isApexDynamicPick: true }));
+    return [...core7, ...dynamic6];
   }
 
-  function enforceEntitlements(forceDefaultTab = false) {
+  function getEntitledSeatsForTab(profile, tabKey) {
+    if (!profile || profile.isBroken) return [];
+    const allowed = new Set(profile.allowed);
+    const effectiveTab = allowed.has(tabKey) ? tabKey : profile.defaultTab;
+    if (!effectiveTab || effectiveTab === 'NONE' || !allowed.has(effectiveTab)) return [];
+
+    if (effectiveTab === 'ALL') return canonical113.slice();
+    if (effectiveTab === 'L5') return getApex13Seats();
+    return canonical113.filter(s => s.tier === effectiveTab).sort((a, b) => a.rank - b.rank);
+  }
+
+  function getAllEntitledSeats(profile) {
+    if (!profile || profile.isBroken) return [];
+    const allowed = new Set(profile.allowed);
+    if (allowed.has('ALL')) return canonical113.slice();
+    return canonical113.filter(s => allowed.has(s.tier));
+  }
+
+  function toEzOnTicker(seat) {
+    if (!nativeEzOnSeeds && typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && TICKERS.length) {
+      nativeEzOnSeeds = TICKERS.slice();
+    }
+    const seeds = nativeEzOnSeeds || [];
+    const exact = seeds.find(t => String(t.tkr || '').toUpperCase() === seat.tkr);
+    const nativeTierKey = (seat.tier === 'APO_COINS' || seat.tier === 'APO_TKRS') ? 'APOPHIS' : seat.tier;
+
+    let tpl = exact;
+    if (!tpl) {
+      if (seat.action === 'STRIKE') {
+        tpl = seeds.find(t => typeof getTimingSpec === 'function' && getTimingSpec(t)?.code === 'RIGHT_TIME_BUY') || seeds[0];
+      } else {
+        tpl = seeds.find(t => typeof getTimingSpec === 'function' && getTimingSpec(t)?.code !== 'RIGHT_TIME_BUY') || seeds[seeds.length - 1] || seeds[0];
+      }
+    }
+    const base = Object.assign({}, tpl || {}, {
+      tkr: seat.tkr,
+      name: seat.name,
+      tier: nativeTierKey,
+      wseTier: seat.tier,
+      rank: seat.rank,
+      sector: seat.sector,
+      price: seat.price,
+      chg: typeof seat.chg === 'number' ? seat.chg : (exact?.chg ?? 0.15),
+      zgap: seat.zgap,
+      rgap: seat.rgap,
+      rvol: seat.rvol,
+      isApexDynamicPick: !!seat.isApexDynamicPick
+    });
+    if (!exact) {
+      const omnisVal = seat.action === 'STRIKE' ? Math.min(95, Math.round(78 + seat.roiMid * 0.7))
+        : (seat.action === '1-5D' ? Math.min(88, Math.round(74 + seat.roiMid * 0.5)) : Math.round(70 + seat.roiMid * 0.35));
+      if ('omnis' in base) base.omnis = omnisVal;
+      if ('omnisScore' in base) base.omnisScore = omnisVal;
+      if ('roi90d' in base) base.roi90d = seat.roiMid;
+      if ('upside90d' in base) base.upside90d = seat.roiMid;
+    }
+    if (seat.retailChatter) base.retailChatter = seat.retailChatter;
+    return base;
+  }
+
+  function toEzOffRow(seat, idx) {
+    const bridge = window.__WSE_EZ_OFF_BRIDGE__;
+    if (!nativeEzOffSeeds && bridge?.seedRoster?.length) {
+      nativeEzOffSeeds = bridge.seedRoster.slice();
+    }
+    const seeds = nativeEzOffSeeds || [];
+    const exact = seeds.find(r => String(r.tkr || '').toUpperCase() === seat.tkr);
+    const sleeveMap = { L5: 'EARTH', L4: 'EARTH', L3: 'EARTH', L2: 'EARTH', L1: 'EARTH', E115: 'E115', HALLEY: 'HAL', APO_COINS: 'APO_TOK', APO_TKRS: 'APO_EQ' };
+    const targetSleeve = sleeveMap[seat.tier] || 'EARTH';
+    const tpl = exact || seeds.find(r => r.sleeve === targetSleeve) || seeds[0] || {};
+    const fmtAct = '[' + String(seat.action || 'HOLD').replace(/^\[|\]$/g, '') + ']';
+
+    const row = Object.assign({}, tpl, {
+      pyramidIdx: idx,
+      rank: seat.rank,
+      tkr: seat.tkr,
+      name: seat.name,
+      sleeve: targetSleeve,
+      wseTier: seat.tier,
+      action: fmtAct,
+      price: seat.price,
+      zgap: seat.zgap,
+      rgap: seat.rgap,
+      rvol: seat.rvol,
+      graham: exact?.graham || tpl.graham || 'A-',
+      optMkt: seat.optMkt || exact?.optMkt || tpl.optMkt || '±4.5% | BULL | 64%',
+      hist: exact?.hist || tpl.hist || '+12D',
+      sector: seat.sector,
+      bullhornDays: exact?.bullhornDays || seat.bullhornDays || 1,
+      isApexDynamicPick: !!seat.isApexDynamicPick
+    });
+    if (Array.isArray(seat.icons) && seat.icons.length) row.icons = seat.icons;
+    else if (!Array.isArray(row.icons)) row.icons = [];
+    if (seat.siren && !row.icons.includes('🚨')) row.icons = [...row.icons, '🚨'];
+    if (seat.retailChatter) row.retailChatter = seat.retailChatter;
+    return row;
+  }
+
+  // Stamp TKR💲Rank + pure slot-movement arrows (⤴️/⤵️) + clean Tier labels in BOTH modes
+  function decorateRenderedTables(activeSeats) {
+    if (isSyncingDom) return;
+    isSyncingDom = true;
+    try {
+      const seatByTkr = Object.fromEntries(activeSeats.map(s => [s.tkr, s]));
+      const arrowTooltip = (seat) =>
+        `Slot Movement Indicator: Seat shift from Tier Agent re-rank or HITM shuffle (${seat.movedAt}). Auto-clears after 4 idle trading days. Not correlated to price or signal.`;
+
+      // 1. EZ Mode ON (#playbookTbody)
+      const ezOnTbody = document.getElementById('playbookTbody');
+      if (ezOnTbody) {
+        if (!activeSeats.length) {
+          ezOnTbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-amber-300 text-xs font-bold">🔒 Subscription Inactive or Past Grace Window — Re-enroll or update billing to unlock live Sentinel OS Pyramid tiers.</td></tr>';
+        } else {
+          ezOnTbody.querySelectorAll('tr').forEach(tr => {
+            const firstTd = tr.querySelector('td');
+            if (!firstTd) return;
+            const leafEls = Array.from(firstTd.querySelectorAll('span, div, strong, b')).filter(el => el.children.length === 0);
+            const tkrEl = leafEls.find(el => seatByTkr[el.textContent.trim().toUpperCase()]);
+            if (!tkrEl) return;
+            const seat = seatByTkr[tkrEl.textContent.trim().toUpperCase()];
+
+            const tierPill = leafEls.find(el => el !== tkrEl && /^(L[1-5]|E115|HALLEY|APOPHIS|APO\s)/i.test(el.textContent.trim()));
+            if (tierPill) {
+              tierPill.textContent = seat.isApexDynamicPick ? `${seat.tier} • AGT-L5` : (TIER_META_MAP[seat.tier]?.short || seat.tier);
+            }
+
+            firstTd.querySelectorAll('.wse-tkr-rank, .wse-slot-arrow').forEach(n => n.remove());
+            const arrow = getSlotArrow(seat);
+            if (arrow) {
+              const aSpan = document.createElement('span');
+              aSpan.className = 'wse-slot-arrow text-[11px] ml-1 cursor-help';
+              aSpan.textContent = arrow;
+              aSpan.title = arrowTooltip(seat);
+              tkrEl.insertAdjacentElement('afterend', aSpan);
+            }
+            const rSpan = document.createElement('span');
+            rSpan.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400';
+            rSpan.textContent = '💲' + seat.rank;
+            tkrEl.insertAdjacentElement('afterend', rSpan);
+          });
+        }
+      }
+
+      // 2. EZ Mode OFF (#ezOffTableBody — matches <tr data-row-tkr="..."> + .cell-l1 text node + .cell-l2)
+      const ezOffTbody = document.getElementById('ezOffTableBody');
+      if (ezOffTbody) {
+        if (!activeSeats.length) {
+          ezOffTbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-amber-300 text-xs font-bold">🔒 Subscription Inactive or Past Grace Window — Re-enroll or update billing to unlock live Sentinel OS Pyramid tiers.</td></tr>';
+        } else {
+          ezOffTbody.querySelectorAll('tr').forEach(tr => {
+            const firstTd = tr.querySelector('td');
+            if (!firstTd) return;
+            tr.style.display = '';
+            firstTd.style.display = '';
+
+            const sym = (tr.getAttribute('data-row-tkr') || '').trim().toUpperCase();
+            const seat = seatByTkr[sym];
+            if (!seat) return;
+
+            const l1 = firstTd.querySelector('.cell-l1');
+            if (l1) {
+              // Hide legacy amber #rank span
+              Array.from(l1.children).forEach(ch => {
+                if (ch.tagName === 'SPAN' && /^#\d+$/.test(ch.textContent.trim())) {
+                  ch.style.display = 'none';
+                }
+              });
+              l1.querySelectorAll('.wse-tkr-rank, .wse-slot-arrow').forEach(n => n.remove());
+
+              // Normalize raw ticker text node so TKR💲Rank sits flush
+              Array.from(l1.childNodes).forEach(node => {
+                if (node.nodeType === 3 && node.nodeValue.toUpperCase().includes(seat.tkr)) {
+                  node.nodeValue = seat.tkr;
+                }
+              });
+
+              const flipBtn = l1.querySelector('button');
+              if (flipBtn) flipBtn.style.marginLeft = '6px';
+
+              const rSpan = document.createElement('span');
+              rSpan.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400';
+              rSpan.textContent = '💲' + seat.rank;
+              if (flipBtn) l1.insertBefore(rSpan, flipBtn);
+              else l1.appendChild(rSpan);
+
+              const arrow = getSlotArrow(seat);
+              if (arrow) {
+                const aSpan = document.createElement('span');
+                aSpan.className = 'wse-slot-arrow text-[11px] ml-1 cursor-help';
+                aSpan.textContent = arrow;
+                aSpan.title = arrowTooltip(seat);
+                if (flipBtn) l1.insertBefore(aSpan, flipBtn);
+                else l1.appendChild(aSpan);
+              }
+            }
+
+            // Update .cell-l2 sub-label (replaces 🌍 Earth / Apo Tok / Apo Eq with WSE Pyramid badge)
+            const l2 = firstTd.querySelector('.cell-l2');
+            if (l2) {
+              const baseBadge = TIER_META_MAP[seat.tier]?.badge || seat.tier;
+              l2.textContent = seat.isApexDynamicPick ? `${baseBadge} · AGT-L5` : baseBadge;
+            }
+          });
+        }
+      }
+
+      renderMineralWowList();
+    } finally {
+      isSyncingDom = false;
+    }
+  }
+
+  // Render Origin-Anchored Mineral "Wow List" below L1-L4 tables in BOTH EZ Mode ON & OFF
+  function renderMineralWowList() {
+    let panel = document.getElementById('wseMineralWowListPanel');
+    const isMineralTab = ['L1', 'L2', 'L3', 'L4'].includes(activeTierTab);
+    const profile = getActiveProfile();
+
+    const host = (typeof STATE !== 'undefined' && !STATE.ezMode)
+      ? document.getElementById('wseEzOffTableModule')
+      : (document.getElementById('ezOnTableSection') || document.getElementById('playbookTbody')?.closest('section, div.rounded-2xl, div'));
+
+    if (!panel && host) {
+      panel = document.createElement('div');
+      panel.id = 'wseMineralWowListPanel';
+      panel.className = 'mt-4 rounded-2xl border border-emerald-500/30 bg-slate-950/90 p-4 shadow-lg';
+    }
+    if (!panel) return;
+    if (host && panel.parentElement !== host) host.appendChild(panel);
+
+    if (!isMineralTab || !profile || profile.isBroken) {
+      panel.style.display = 'none';
+      return;
+    }
+
+    const originLevel = MINERAL_ORDER[activeTierTab] || 1;
+    const allowed = new Set(profile.allowed);
+    const wowJumpers = canonical113.filter(s =>
+      s.originTier === activeTierTab &&
+      !s.wowRevoked &&
+      (MINERAL_ORDER[s.tier] || 0) > originLevel &&
+      s.rank < s.originRank
+    ).sort((a, b) => a.rank - b.rank);
+
+    const tierLabel = TIER_META_MAP[activeTierTab]?.badge || activeTierTab;
+    const classifyJump = (delta, tierDiff) => {
+      if (delta >= 15 || tierDiff >= 2) return { tag: '🚀 ROCKET', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' };
+      if (delta >= 5) return { tag: '🪜 LADDER JUMPER', cls: 'bg-sky-500/20 text-sky-300 border-sky-400/50' };
+      return { tag: '🫧 BUBBLE-UP', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/50' };
+    };
+
+    panel.style.display = 'block';
+    panel.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/90">
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold text-emerald-300 tracking-wide">
+            🏆 ${tierLabel} WOW LIST — ORIGIN PLAYS THAT TIER-JUMPED UP THE PYRAMID (${wowJumpers.length})
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">
+            Plays that originally landed in ${tierLabel} and climbed into higher Mineral tiers. Permanently removed if a play ever falls below its original landing rank.
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+          📬 Monthly Tier Digest Owned by AGT-ASSIST
+        </span>
+      </div>
+      ${wowJumpers.length === 0 ? `
+        <div class="py-4 text-xs text-slate-400">No active upward tier-jumpers from ${tierLabel} right now — AGT-${activeTierTab} is monitoring incumbents for next graduation.</div>
+      ` : `
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                <th class="py-2 pr-3">TKR💲RANK</th>
+                <th class="py-2 px-3">ASCENT CLASS</th>
+                <th class="py-2 px-3">ORIGIN SEAT</th>
+                <th class="py-2 px-3">CURRENT TIER &amp; VAULT</th>
+                <th class="py-2 px-3">SINCE ORIGIN</th>
+                <th class="py-2 pl-3">LIVE SIGNAL ACCESS</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              ${wowJumpers.map(s => {
+                const delta = s.originRank - s.rank;
+                const tierDiff = (MINERAL_ORDER[s.tier] || 0) - originLevel;
+                const cls = classifyJump(delta, tierDiff);
+                const pctSinceOrigin = s.originPrice > 0 ? (((s.price - s.originPrice) / s.originPrice) * 100).toFixed(1) : '0.0';
+                const canSeeDest = allowed.has('ALL') || allowed.has(s.tier);
+                const destLabel = TIER_META_MAP[s.tier]?.badge || s.tier;
+                return `
+                  <tr class="hover:bg-slate-900/60">
+                    <td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">
+                      ${s.tkr}<span class="text-emerald-400 font-mono-num font-extrabold">💲${s.rank}</span>
+                      <span class="ml-1" title="Climbed +${delta} Pyramid seats from ${tierLabel}">⤴️</span>
+                      <div class="text-[10px] font-normal text-slate-400">${s.name}</div>
+                    </td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                      <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${cls.cls}">${cls.tag}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-300 font-mono-num whitespace-nowrap">
+                      ${tierLabel} · #${s.originRank}
+                    </td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                      <span class="font-bold text-sky-300">${destLabel}</span>
+                      <span class="text-emerald-400 font-mono-num font-bold ml-1">(+${delta} seats)</span>
+                    </td>
+                    <td class="py-2.5 px-3 font-mono-num font-bold whitespace-nowrap ${Number(pctSinceOrigin) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                      $${s.price.toFixed(2)} (${Number(pctSinceOrigin) >= 0 ? '+' : ''}${pctSinceOrigin}%)
+                    </td>
+                    <td class="py-2.5 pl-3 whitespace-nowrap">
+                      ${canSeeDest
+                        ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">[${s.action}] · +${s.roiMid}% 90D</span>`
+                        : `<span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-400/30 text-[10px] font-semibold">🔒 Upgrade to ${destLabel} for Live Signal</span>`}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    `;
+  }
+
+  function renderUnifiedTierBars() {
+    const profile = getActiveProfile();
+    const allowed = new Set(profile ? profile.allowed : []);
+
+    const ezOnBar = document.getElementById('tierFilterBar');
+    if (ezOnBar) {
+      ezOnBar.innerHTML = TIER_TABS.map(t => {
+        const ok = allowed.has(t.key);
+        const isAct = activeTierTab === t.key;
+        const cls = isAct
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border bg-sky-500/20 text-sky-200 border-sky-400/60'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white';
+        return `<button type="button" data-wse-tier="${t.key}" ${ok ? '' : 'disabled'} class="${cls}" style="opacity:${ok ? '1' : '0.25'};pointer-events:${ok ? 'auto' : 'none'};" title="${ok ? 'View ' + t.label : 'Locked — ' + (profile?.badge || 'Account') + ' does not include ' + t.short}">${t.short}</button>`;
+      }).join('');
+      ezOnBar.querySelectorAll('[data-wse-tier]').forEach(btn => {
+        btn.addEventListener('click', () => selectUnifiedTier(btn.getAttribute('data-wse-tier')));
+      });
+    }
+
+    const ezOffBar = document.getElementById('sleeveFilterBar');
+    if (ezOffBar) {
+      ezOffBar.innerHTML = TIER_TABS.map(t => {
+        const ok = allowed.has(t.key);
+        const isAct = activeTierTab === t.key;
+        return `<button type="button" data-wse-tier="${t.key}" ${ok ? '' : 'disabled'} class="story-chip ${isAct ? 'is-active' : ''}" style="opacity:${ok ? '1' : '0.25'};pointer-events:${ok ? 'auto' : 'none'};" title="${ok ? 'View ' + t.label : 'Locked — ' + (profile?.badge || 'Account') + ' does not include ' + t.short}">${t.label}</button>`;
+      }).join('');
+      ezOffBar.querySelectorAll('[data-wse-tier]').forEach(btn => {
+        btn.addEventListener('click', () => selectUnifiedTier(btn.getAttribute('data-wse-tier')));
+      });
+    }
+  }
+
+  window.__WSE_RENDER_SLEEVE_BAR__ = function () { renderUnifiedTierBars(); };
+
+  function selectUnifiedTier(tierKey) {
+    const profile = getActiveProfile();
+    if (!profile || !profile.allowed.includes(tierKey)) return;
+    activeTierTab = tierKey;
+    syncAllViews(false);
+  }
+
+  function syncNewsAndBullhornScope(profile) {
+    if (typeof STATE === 'undefined' || !profile) return;
+    if (!window.__WSE_MASTER_NEWS__ && Array.isArray(STATE.newsWireItems) && STATE.newsWireItems.length) {
+      window.__WSE_MASTER_NEWS__ = STATE.newsWireItems.slice();
+    }
+    if (!window.__WSE_MASTER_BULLHORN__ && Array.isArray(STATE.bullhornItems) && STATE.bullhornItems.length) {
+      window.__WSE_MASTER_BULLHORN__ = STATE.bullhornItems.slice();
+    }
+    const isApophisOnly = profile.allowed.includes('APO_COINS') && !profile.allowed.includes('ALL');
+    const cryptoRegex = /\b(BTC|ETH|SOL|LINK|SUI|HYPE|ZEC|TRX|AAVE|XRP|LTC|BNB|PAXG|MSTR|IREN|RIOT|GLXY|BMNR|VCX|CRYPTO|BITCOIN|ETHEREUM|TOKEN|MNAV|TREASURY|ETF)\b/i;
+
+    if (isApophisOnly) {
+      const cryptoFallbackNews = [
+        { id: 'apo-n1', cat: 'APOPHIS CRYPTO', title: 'Spot Crypto Index Funds & DAT mNAV Spread Audit: Discounted Trusts Tighten Toward Par', summary: 'AGT-APOPHIS flags sub-0.85x mNAV treasury discounts alongside steady institutional inflows across spot BTC/ETH/SOL vehicles.', timeAgo: '18m ago', l0Tickers: ['BTC', 'ETH', 'SOL', 'VCX'] },
+        { id: 'apo-n2', cat: 'TREASURY & INDEX', title: 'On-Chain Perp & DeFi Liquidity Surge Lifts High-Velocity Token Relative Strength', summary: 'WARP v4.2 30D/7D relative-strength matrix confirms breakout volume across top Apophis Spot Coins while PAXG holds gold ballast.', timeAgo: '1h ago', l0Tickers: ['HYPE', 'AAVE', 'LINK', 'PAXG'] }
+      ];
+      const matchedNews = (window.__WSE_MASTER_NEWS__ || []).filter(n => cryptoRegex.test(JSON.stringify(n)));
+      STATE.newsWireItems = matchedNews.length ? matchedNews : cryptoFallbackNews;
+
+      const cryptoFallbackBh = [
+        { tkr: 'BTC', days: 'MON', title: 'Weekly Spot Crypto ETF & Institutional Treasury Flow Settlement', cat: 'CRYPTO FLOW', l0Tickers: ['BTC', 'ETH', 'MSTR'] },
+        { tkr: 'HYPE', days: 'WED', title: 'Apophis On-Chain Liquidity & Protocol Volume Snapshot', cat: 'PROTOCOL', l0Tickers: ['HYPE', 'SOL', 'SUI'] },
+        { tkr: 'VCX', days: 'FRI', title: 'Digital-Asset Treasury Live Look-Through mNAV Closing Audit', cat: 'DAT mNAV', l0Tickers: ['VCX', 'BMNR', 'GLXY'] }
+      ];
+      const matchedBh = (window.__WSE_MASTER_BULLHORN__ || []).filter(b => cryptoRegex.test(JSON.stringify(b)));
+      STATE.bullhornItems = matchedBh.length ? matchedBh : cryptoFallbackBh;
+      return;
+    }
+
+    const userMaxMineral = Math.max(0, ...profile.allowed.map(k => MINERAL_ORDER[k] || 0));
+    const seatMap = Object.fromEntries(canonical113.map(s => [s.tkr, s]));
+    const canShowAssocTicker = (sym) => {
+      if (profile.allowed.includes('ALL')) return true;
+      const seat = seatMap[String(sym || '').toUpperCase()];
+      if (!seat) return true;
+      const lvl = MINERAL_ORDER[seat.tier] || 0;
+      return lvl > 0 && lvl < userMaxMineral;
+    };
+    if (window.__WSE_MASTER_NEWS__) {
+      STATE.newsWireItems = window.__WSE_MASTER_NEWS__.map(n => ({
+        ...n,
+        l0Tickers: Array.isArray(n.l0Tickers) ? n.l0Tickers.filter(canShowAssocTicker) : []
+      }));
+    }
+    if (window.__WSE_MASTER_BULLHORN__) {
+      STATE.bullhornItems = window.__WSE_MASTER_BULLHORN__.map(b => ({
+        ...b,
+        l0Tickers: Array.isArray(b.l0Tickers) ? b.l0Tickers.filter(canShowAssocTicker) : []
+      }));
+    }
+  }
+
+  function syncAllViews(resetToDefaultTab = false) {
     const ezTxt = document.getElementById('ezModeText');
     if (ezTxt && typeof STATE !== 'undefined') {
       ezTxt.textContent = STATE.ezMode ? 'EZ Mode: ON' : 'EZ Mode: OFF';
@@ -17292,39 +17938,15 @@ async function pollDigitalTwinTelemetry(manual) {
     const switchedUser = profile.email !== lastAppliedEmail;
     lastAppliedEmail = profile.email;
 
-    const allowedSet = new Set(profile.allowed.map(t => t.toUpperCase()));
-    const isFullAccess = allowedSet.has('ALL');
-    const isMineralUser = !isFullAccess && profile.allowed.some(t => MINERAL_TIERS.has(t.toUpperCase()));
-    const ezOffDefaultKey = MINERAL_TIERS.has(profile.defaultTab) ? 'EARTH' : profile.defaultTab;
+    if (resetToDefaultTab || switchedUser || !profile.allowed.includes(activeTierTab)) {
+      activeTierTab = profile.defaultTab;
+    }
 
-    // 1. Update global STATE
     if (typeof STATE !== 'undefined') {
       STATE.isAdminSession = !!profile.isAdmin;
       STATE.userTier = profile.defaultTab;
       STATE.allowedTiers = profile.allowed;
     }
-
-    // 2. Non-destructive TICKERS sync (preserve master list so switching tiers never wipes rows)
-    if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
-      if (!window.__WSE_MASTER_TICKERS__ || TICKERS.length > window.__WSE_MASTER_TICKERS__.length) {
-        window.__WSE_MASTER_TICKERS__ = TICKERS.slice();
-      }
-      if (!isFullAccess) {
-        const master = window.__WSE_MASTER_TICKERS__;
-        let kept = master.filter(t => allowedSet.has(String(t.tier || t.tier_code || '').toUpperCase()));
-        if (kept.length === 0 && isMineralUser) {
-          kept = master
-            .filter(t => !CELESTIAL_TIERS.has(String(t.tier || t.tier_code || '').toUpperCase()))
-            .slice(0, profile.earthCap || 7);
-        }
-        if (kept.length !== TICKERS.length) {
-          TICKERS.length = 0;
-          TICKERS.push(...kept);
-        }
-      }
-    }
-
-    // 3. Update ONLY header/topbar profile badges
     const hubHandle = document.getElementById('hubProfileHandle');
     const hubPill = document.getElementById('hubProfileTierPill');
     if (hubHandle) hubHandle.textContent = profile.name;
@@ -17333,157 +17955,228 @@ async function pollDigitalTwinTelemetry(manual) {
     document.querySelectorAll('header span, header div, nav span, nav div').forEach(el => {
       if (el.children.length !== 0 || el.closest('table, tbody, #wseEzOffTableModule')) return;
       const txt = el.textContent.trim();
-      if (txt === 'WSE_Trader' || txt.startsWith('Test Sub') || txt === 'Tony Sub' || txt === 'Tony Admin') {
+      if (txt === 'WSE_Trader' || txt.startsWith('Test Sub') || txt === 'Tony Sub' || txt === 'Tony Admin' || txt === 'Inactive Sub') {
         el.textContent = profile.name;
-      } else if (/^(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS|ADMIN|CFO)\s*[•·]/i.test(txt) && txt.length < 35) {
-        el.textContent = txt.includes('ACTIVE') ? `${profile.badge} • ACTIVE` : profile.badge;
+      } else if (/^(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS|ADMIN|CFO|BILLING|CANCELED)\s*[•·]/i.test(txt) && txt.length < 38) {
+        el.textContent = txt.includes('ACTIVE') && !profile.isBroken ? `${profile.badge} • ACTIVE` : profile.badge;
       }
     });
 
-    // 4. Lock unauthorized tier buttons in BOTH EZ ON and EZ OFF views
-    let defaultEzOnBtn = null;
-    let defaultEzOffBtn = null;
-    document.querySelectorAll('button').forEach(btn => {
-      const key = getButtonTierKey(btn);
-      if (!key) return;
-      const ok = isTierAllowed(key, allowedSet);
-      btn.disabled = !ok;
-      btn.style.opacity = ok ? '1' : '0.25';
-      btn.style.pointerEvents = ok ? 'auto' : 'none';
-      btn.title = ok ? `View ${key} tier` : `Locked — ${profile.badge} does not include ${key}`;
-      if (btn.closest('#wseEzOffTableModule')) {
-        if (key === ezOffDefaultKey) defaultEzOffBtn = btn;
-      } else {
-        if (key === profile.defaultTab) defaultEzOnBtn = btn;
-      }
-    });
-
-    // 5. Auto-select the user's entitled tab BEFORE filtering rows (eliminates flash)
-    if (forceDefaultTab || switchedUser) {
-      if (typeof STATE !== 'undefined' && !STATE.ezMode && defaultEzOffBtn) {
-        defaultEzOffBtn.click();
-      } else if (defaultEzOnBtn) {
-        defaultEzOnBtn.click();
-      }
-    }
-
-    // 6. Filter table rows in BOTH EZ ON and EZ OFF (with progressive Earth cap for L1-L4)
-    if (!isFullAccess) {
-      let mineralShown = 0;
-      document.querySelectorAll('tbody tr').forEach(tr => {
-        const txt = (tr.textContent || '').toUpperCase();
-        const tierTokens = txt.match(/\b(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS)\b/g) || [];
-        const isCelestialRow = tierTokens.some(tok => CELESTIAL_TIERS.has(tok));
-        let allow = false;
-
-        if (isMineralUser) {
-          if (!isCelestialRow) {
-            if (tierTokens.some(tok => allowedSet.has(tok))) {
-              allow = true;
-            } else if (mineralShown < (profile.earthCap || 7)) {
-              allow = true;
-            }
-            if (allow) mineralShown++;
-          }
-        } else {
-          allow = tierTokens.length > 0 && tierTokens.some(tok => allowedSet.has(tok));
-        }
-        tr.style.display = allow ? '' : 'none';
-      });
-    } else {
-      document.querySelectorAll('tbody tr').forEach(tr => { tr.style.display = ''; });
-    }
-
-    // 7. Format ticker with green Dollar Sign icon + Rank # (TKR💲Rank) in BOTH EZ ON & EZ OFF
-    if (window.WSE_RANK_MAP) {
-      document.querySelectorAll('#ezOnTableSection tbody tr').forEach(tr => {
-        const firstTd = tr.querySelector('td');
-        if (!firstTd || firstTd.querySelector('.wse-tkr-rank')) return;
-        const tkrEl = Array.from(firstTd.querySelectorAll('span, div, strong, b')).find(el => {
-          const s = el.textContent.trim().toUpperCase();
-          return el.children.length === 0 && window.WSE_RANK_MAP[s];
-        });
-        if (tkrEl) {
-          const sym = tkrEl.textContent.trim().toUpperCase();
-          const badge = document.createElement('span');
-          badge.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400';
-          badge.textContent = '💲' + window.WSE_RANK_MAP[sym];
-          tkrEl.insertAdjacentElement('afterend', badge);
-        }
-      });
-
-      document.querySelectorAll('#wseEzOffTableModule tbody tr').forEach(tr => {
-        const firstTd = tr.querySelector('td');
-        if (!firstTd || firstTd.querySelector('.wse-tkr-rank')) return;
-        firstTd.querySelectorAll('span, div').forEach(el => {
-          if (el.children.length === 0 && /^#\d+$/.test(el.textContent.trim())) {
-            el.style.display = 'none';
-          }
-        });
-        const tkrEl = Array.from(firstTd.querySelectorAll('span, div, strong, b')).find(el => {
-          const s = el.textContent.trim().toUpperCase();
-          return el.children.length === 0 && window.WSE_RANK_MAP[s];
-        });
-        if (tkrEl) {
-          const sym = tkrEl.textContent.trim().toUpperCase();
-          const badge = document.createElement('span');
-          badge.className = 'wse-tkr-rank text-[11px] font-mono-num font-extrabold text-emerald-400';
-          badge.textContent = '💲' + window.WSE_RANK_MAP[sym];
-          tkrEl.insertAdjacentElement('afterend', badge);
-        }
-      });
-    }
-
-    // 8. Lock Admin/CFO pills
     ['wsAdminPill', 'wsCfoPill', 'workspacePillsBar'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('hidden', !profile.isAdmin);
     });
-  }
 
-  // Block clicks on locked tier buttons in both EZ ON & EZ OFF
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const key = getButtonTierKey(btn);
-    if (!key) return;
-    const profile = getActiveProfile();
-    if (!profile) return;
-    const allowedSet = new Set(profile.allowed.map(t => t.toUpperCase()));
-    if (!isTierAllowed(key, allowedSet)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+    const activeSeats = getEntitledSeatsForTab(profile, activeTierTab);
+    const allUserSeats = getAllEntitledSeats(profile);
+
+    // Pre-render EZ Mode OFF from activeSeats (preserving 1:1 order on ALL tab too)
+    const bridge = window.__WSE_EZ_OFF_BRIDGE__;
+    if (bridge && bridge.ezState) {
+      bridge.ezState.sleeveFilter = 'ALL';
+      if (activeTierTab === 'ALL' && bridge.ezState.sortKey === 'rank') {
+        bridge.ezState.sortKey = 'pyramidIdx';
+      } else if (activeTierTab !== 'ALL' && bridge.ezState.sortKey === 'pyramidIdx') {
+        bridge.ezState.sortKey = 'rank';
+      }
+      bridge.ezState.roster = activeSeats.map((s, idx) => toEzOffRow(s, idx));
+      bridge.renderEzOffTable();
     }
-  }, true);
 
-  // Synchronous (0ms) enforcement on EZ Mode toggle — zero flash
-  if (typeof window.toggleEzMode === 'function') {
-    const origToggle = window.toggleEzMode;
-    window.toggleEzMode = function (...args) {
-      const res = origToggle.apply(this, args);
-      enforceEntitlements(true);
-      requestAnimationFrame(() => enforceEntitlements(true));
-      return res;
-    };
+    // Pre-render EZ Mode ON from activeSeats
+    if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+      const activeEzOn = activeSeats.map(toEzOnTicker);
+      const fullEzOn = allUserSeats.map(toEzOnTicker);
+      window.__WSE_ACTIVE_EZ_ON_ROWS__ = activeEzOn;
+      window.__WSE_FULL_EZ_ON_ROWS__ = fullEzOn;
+      if (typeof window.__WSE_ORIG_RENDER_PLAYBOOK__ === 'function') {
+        const prevFilter = STATE.selectedTierFilter;
+        TICKERS.length = 0;
+        TICKERS.push(...activeEzOn);
+        STATE.selectedTierFilter = 'ALL';
+        window.__WSE_ORIG_RENDER_PLAYBOOK__();
+        TICKERS.length = 0;
+        TICKERS.push(...fullEzOn);
+        STATE.selectedTierFilter = prevFilter;
+      }
+    }
+
+    syncNewsAndBullhornScope(profile);
+    renderUnifiedTierBars();
+    decorateRenderedTables(activeSeats);
   }
-  if (typeof window.switchWorkspace === 'function') {
-    const origSwitch = window.switchWorkspace;
-    window.switchWorkspace = function (...args) {
-      const res = origSwitch.apply(this, args);
-      enforceEntitlements(true);
-      requestAnimationFrame(() => enforceEntitlements(true));
-      return res;
+
+  function hydrateCanonical113() {
+    const urls = [
+      './backups/verified_tape.json',
+      'https://raw.githubusercontent.com/tonybrelandmobile-lang/wse-sentinel-os/main/backups/verified_tape.json'
+    ];
+    let idx = 0;
+    const applyQuotes = (raw) => {
+      if (!raw || typeof raw !== 'object') return;
+      const map = {};
+      if (Array.isArray(raw)) {
+        raw.forEach(it => { const s = String(it?.tkr || it?.ticker || it?.symbol || '').toUpperCase().trim(); if (s) map[s] = it; });
+      } else {
+        Object.keys(raw).forEach(k => { const it = raw[k]; if (it && typeof it === 'object') map[String(it.tkr || it.symbol || k).toUpperCase().trim()] = it; });
+      }
+      const revoked = loadRevokedSet();
+      let revChanged = false;
+      canonical113.forEach(seat => {
+        const q = map[seat.tkr];
+        if (!q) return;
+        const p = Number(q.price ?? q.spot ?? q.close ?? q.last ?? q.last_price);
+        if (isFinite(p) && p > 0) seat.price = p;
+        if (isFinite(Number(q.chg ?? q.change_pct))) seat.chg = Number(q.chg ?? q.change_pct);
+        if (isFinite(Number(q.zgap))) seat.zgap = Number(q.zgap);
+        if (isFinite(Number(q.rgap))) seat.rgap = Number(q.rgap);
+        if (isFinite(Number(q.rvol_10d ?? q.rvol))) seat.rvol = Number(q.rvol_10d ?? q.rvol);
+        if (Array.isArray(q.ss_icons) && q.ss_icons.length) seat.icons = q.ss_icons;
+        if (q.opt_mkt_display) seat.optMkt = q.opt_mkt_display;
+        if (q.retail_chatter && typeof q.retail_chatter === 'object') seat.retailChatter = q.retail_chatter;
+        if (q.move_dir) seat.moveDir = String(q.move_dir).toUpperCase();
+        if (q.last_move_at) seat.movedAt = q.last_move_at;
+        if (q.origin_tier) seat.originTier = String(q.origin_tier).toUpperCase();
+        if (isFinite(Number(q.origin_rank))) seat.originRank = Number(q.origin_rank);
+        if (MINERAL_ORDER[seat.tier] && seat.originRank && seat.rank > seat.originRank && !seat.wowRevoked) {
+          seat.wowRevoked = true;
+          revoked.add(seat.tkr);
+          revChanged = true;
+        }
+      });
+      if (revChanged) saveRevokedSet(revoked);
+      syncAllViews(false);
     };
+
+    const next = () => {
+      if (idx >= urls.length) {
+        const sbUrl = window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co';
+        const sbKey = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+        fetch(sbUrl + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: { apikey: sbKey } })
+          .then(r => r.ok ? r.json() : []).then(applyQuotes).catch(() => {});
+        return;
+      }
+      fetch(urls[idx++], { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw 0; return r.json(); })
+        .then(d => applyQuotes(d && (d.quotes || d.plays || d)))
+        .catch(next);
+    };
+    next();
   }
 
-  window.applyWseUserEntitlements = () => enforceEntitlements(true);
+  // AGT-ASSIST: Automated Monthly Tier Newsletter Generator (All 8 Tiers)
+  window.WSE_ASSIST_AGENT = {
+    owner: 'AGT-ASSIST',
+    getTierNewsletterReport(tierKey) {
+      const upper = String(tierKey || 'L1').toUpperCase();
+      const holdings = upper === 'APOPHIS'
+        ? canonical113.filter(s => s.tier === 'APO_COINS' || s.tier === 'APO_TKRS')
+        : (upper === 'L5' ? getApex13Seats() : canonical113.filter(s => s.tier === upper));
+      const lvl = MINERAL_ORDER[upper] || 0;
+      const wowRisers = lvl > 0
+        ? canonical113.filter(s => s.originTier === upper && !s.wowRevoked && (MINERAL_ORDER[s.tier] || 0) > lvl && s.rank < s.originRank)
+        : [];
+      const originStepDowns = lvl > 0
+        ? canonical113.filter(s => s.originTier === upper && (s.wowRevoked || s.rank > s.originRank || s.moveDir === 'DOWN'))
+        : [];
+      return {
+        agent: 'AGT-ASSIST',
+        generatedAtEst: new Date().toISOString(),
+        editionTier: upper,
+        holdingsCount: holdings.length,
+        activeHoldings: holdings.map(s => ({ tkr: s.tkr, rank: s.rank, action: s.action, price: s.price, roi90dEst: s.roiMid, slotArrow: getSlotArrow(s) })),
+        originWowClimbers: wowRisers.map(s => ({ tkr: s.tkr, originRank: s.originRank, currentTier: s.tier, currentRank: s.rank, seatsVaulted: s.originRank - s.rank })),
+        originStepDownsAndRevoked: originStepDowns.map(s => ({ tkr: s.tkr, originRank: s.originRank, currentTier: s.tier, currentRank: s.rank, wowRevoked: s.wowRevoked })),
+        disclosure: 'Impersonal financial newsletter & model portfolio report (15 U.S.C. § 80b-2(a)(11)(D)). Not individualized investment advice.'
+      };
+    },
+    getAllMonthlyNewsletters() {
+      return ['L5', 'L4', 'L3', 'L2', 'L1', 'E115', 'HALLEY', 'APOPHIS'].map(k => this.getTierNewsletterReport(k));
+    }
+  };
 
-  window.addEventListener('DOMContentLoaded', () => {
-    enforceEntitlements(true);
-    setTimeout(() => enforceEntitlements(true), 250);
-    setTimeout(() => enforceEntitlements(true), 1000);
-  });
-  setInterval(() => enforceEntitlements(false), 1500);
+  function installHooks() {
+    if (typeof window.renderPlaybookTable === 'function' && !window.__WSE_ORIG_RENDER_PLAYBOOK__) {
+      window.__WSE_ORIG_RENDER_PLAYBOOK__ = window.renderPlaybookTable;
+      window.renderPlaybookTable = function () {
+        const profile = getActiveProfile();
+        const activeSeats = getEntitledSeatsForTab(profile, activeTierTab);
+        const allUserSeats = getAllEntitledSeats(profile);
+        if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+          const prevFilter = STATE.selectedTierFilter;
+          TICKERS.length = 0;
+          TICKERS.push(...activeSeats.map(toEzOnTicker));
+          STATE.selectedTierFilter = 'ALL';
+          window.__WSE_ORIG_RENDER_PLAYBOOK__();
+          TICKERS.length = 0;
+          TICKERS.push(...allUserSeats.map(toEzOnTicker));
+          STATE.selectedTierFilter = prevFilter;
+        } else {
+          window.__WSE_ORIG_RENDER_PLAYBOOK__();
+        }
+        renderUnifiedTierBars();
+        decorateRenderedTables(activeSeats);
+      };
+    }
+
+    if (typeof window.renderMemberHub === 'function' && !window.__WSE_ORIG_RENDER_HUB__) {
+      window.__WSE_ORIG_RENDER_HUB__ = window.renderMemberHub;
+      window.renderMemberHub = function (...args) {
+        const res = window.__WSE_ORIG_RENDER_HUB__.apply(this, args);
+        renderUnifiedTierBars();
+        decorateRenderedTables(getEntitledSeatsForTab(getActiveProfile(), activeTierTab));
+        return res;
+      };
+    }
+
+    if (typeof window.toggleEzMode === 'function' && !window.__WSE_ORIG_TOGGLE_EZ__) {
+      window.__WSE_ORIG_TOGGLE_EZ__ = window.toggleEzMode;
+      window.toggleEzMode = function (...args) {
+        const res = window.__WSE_ORIG_TOGGLE_EZ__.apply(this, args);
+        syncAllViews(false);
+        return res;
+      };
+    }
+
+    if (typeof window.switchWorkspace === 'function' && !window.__WSE_ORIG_SWITCH_WS__) {
+      window.__WSE_ORIG_SWITCH_WS__ = window.switchWorkspace;
+      window.switchWorkspace = function (...args) {
+        const res = window.__WSE_ORIG_SWITCH_WS__.apply(this, args);
+        syncAllViews(false);
+        return res;
+      };
+    }
+
+    const ezOffBody = document.getElementById('ezOffTableBody');
+    if (ezOffBody && !window.__WSE_EZOFF_OBSERVER__) {
+      window.__WSE_EZOFF_OBSERVER__ = new MutationObserver(() => {
+        if (!isSyncingDom) decorateRenderedTables(getEntitledSeatsForTab(getActiveProfile(), activeTierTab));
+      });
+      window.__WSE_EZOFF_OBSERVER__.observe(ezOffBody, { childList: true });
+    }
+  }
+
+  initCanonical113();
+  window.applyWseUserEntitlements = () => syncAllViews(false);
+
+  const boot = () => {
+    installHooks();
+    if (window.WSE_EZ_OFF_TABLE && typeof window.WSE_EZ_OFF_TABLE.renderAll === 'function' && !window.__WSE_EZ_OFF_BRIDGE__) {
+      window.WSE_EZ_OFF_TABLE.renderAll();
+    }
+    syncAllViews(true);
+    hydrateCanonical113();
+  };
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+  setInterval(() => {
+    const email = detectLoggedInEmail();
+    if (email !== lastAppliedEmail) syncAllViews(true);
+  }, 800);
 })();
 </script>
 </body>
