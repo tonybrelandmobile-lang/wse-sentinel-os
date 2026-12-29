@@ -17218,16 +17218,22 @@ async function pollDigitalTwinTelemetry(manual) {
 <script id="wse-entitlement-enforcer">
 (function () {
   const MAP = {
-    'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',          badge: 'L5 • APEX',        allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: false },
-    'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',        badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
-    'admin@wallstequalizer.com':         { name: 'Admin',             badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
-    'finance@wallstequalizer.com':       { name: 'Finance',           badge: 'CFO • FINANCE',    allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
-    'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',   badge: 'E115 • CELESTIAL', allowed: ['E115'],                                                     defaultTab: 'E115', isAdmin: false },
-    'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)', badge: 'L2 • SILVER',      allowed: ['L1','L2'],                                                  defaultTab: 'L2',   isAdmin: false },
-    'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)', badge: 'L1 • COPPER',      allowed: ['L1'],                                                       defaultTab: 'L1',   isAdmin: false }
+    'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',            badge: 'L5 • APEX',          allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: false, earthCap: 999 },
+    'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',          badge: 'ADMIN • APEX',       allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: true,  earthCap: 999 },
+    'admin@wallstequalizer.com':         { name: 'Admin',               badge: 'ADMIN • APEX',       allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: true,  earthCap: 999 },
+    'finance@wallstequalizer.com':       { name: 'Finance',             badge: 'CFO • FINANCE',      allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',      isAdmin: true,  earthCap: 999 },
+    'platinum@wallstequalizer.com':      { name: 'Test Sub (Platinum)', badge: 'L4 • PLATINUM',      allowed: ['L1','L2','L3','L4'],                                        defaultTab: 'L4',      isAdmin: false, earthCap: 45  },
+    'gold@wallstequalizer.com':          { name: 'Test Sub (Gold)',     badge: 'L3 • GOLD',          allowed: ['L1','L2','L3'],                                             defaultTab: 'L3',      isAdmin: false, earthCap: 30  },
+    'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)',   badge: 'L2 • SILVER',        allowed: ['L1','L2'],                                                  defaultTab: 'L2',      isAdmin: false, earthCap: 18  },
+    'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)',   badge: 'L1 • COPPER',        allowed: ['L1'],                                                       defaultTab: 'L1',      isAdmin: false, earthCap: 7   },
+    'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',     badge: 'E115 • CELESTIAL',   allowed: ['E115'],                                                     defaultTab: 'E115',    isAdmin: false, earthCap: 0   },
+    'halley@wallstequalizer.com':        { name: 'Test Sub (Halley)',   badge: 'HALLEY • CELESTIAL', allowed: ['HALLEY'],                                                   defaultTab: 'HALLEY',  isAdmin: false, earthCap: 0   },
+    'apophis@wallstequalizer.com':       { name: 'Test Sub (Apophis)',  badge: 'APOPHIS • CELESTIAL',allowed: ['APOPHIS'],                                                  defaultTab: 'APOPHIS', isAdmin: false, earthCap: 0   }
   };
 
   const ALL_TIERS = new Set(['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS']);
+  const MINERAL_TIERS = new Set(['L1','L2','L3','L4','L5']);
+  const CELESTIAL_TIERS = new Set(['E115','HALLEY','APOPHIS']);
   let lastAppliedEmail = '';
 
   function detectLoggedInEmail() {
@@ -17251,11 +17257,10 @@ async function pollDigitalTwinTelemetry(manual) {
     if (!email) return null;
     return {
       email,
-      ...(MAP[email] || { name: email.split('@')[0], badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1', isAdmin: false })
+      ...(MAP[email] || { name: email.split('@')[0], badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1', isAdmin: false, earthCap: 7 })
     };
   }
 
-  // Maps both EZ ON and EZ OFF filter buttons to their required tier key
   function getButtonTierKey(btn) {
     const raw = (btn.textContent || '').trim().toUpperCase();
     if (ALL_TIERS.has(raw)) return raw;
@@ -17276,7 +17281,6 @@ async function pollDigitalTwinTelemetry(manual) {
   }
 
   function enforceEntitlements(forceDefaultTab = false) {
-    // Always keep EZ Mode button label clean
     const ezTxt = document.getElementById('ezModeText');
     if (ezTxt && typeof STATE !== 'undefined') {
       ezTxt.textContent = STATE.ezMode ? 'EZ Mode: ON' : 'EZ Mode: OFF';
@@ -17290,7 +17294,8 @@ async function pollDigitalTwinTelemetry(manual) {
 
     const allowedSet = new Set(profile.allowed.map(t => t.toUpperCase()));
     const isFullAccess = allowedSet.has('ALL');
-    const ezOffDefaultKey = ['L5','L4','L3','L2','L1'].includes(profile.defaultTab) ? 'EARTH' : profile.defaultTab;
+    const isMineralUser = !isFullAccess && profile.allowed.some(t => MINERAL_TIERS.has(t.toUpperCase()));
+    const ezOffDefaultKey = MINERAL_TIERS.has(profile.defaultTab) ? 'EARTH' : profile.defaultTab;
 
     // 1. Update global STATE
     if (typeof STATE !== 'undefined') {
@@ -17299,16 +17304,27 @@ async function pollDigitalTwinTelemetry(manual) {
       STATE.allowedTiers = profile.allowed;
     }
 
-    // 2. Filter in-memory TICKERS array
-    if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && !isFullAccess) {
-      const kept = TICKERS.filter(t => allowedSet.has(String(t.tier || t.tier_code || '').toUpperCase()));
-      if (kept.length !== TICKERS.length) {
-        TICKERS.length = 0;
-        TICKERS.push(...kept);
+    // 2. Non-destructive TICKERS sync (preserve master list so switching tiers never wipes rows)
+    if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+      if (!window.__WSE_MASTER_TICKERS__ || TICKERS.length > window.__WSE_MASTER_TICKERS__.length) {
+        window.__WSE_MASTER_TICKERS__ = TICKERS.slice();
+      }
+      if (!isFullAccess) {
+        const master = window.__WSE_MASTER_TICKERS__;
+        let kept = master.filter(t => allowedSet.has(String(t.tier || t.tier_code || '').toUpperCase()));
+        if (kept.length === 0 && isMineralUser) {
+          kept = master
+            .filter(t => !CELESTIAL_TIERS.has(String(t.tier || t.tier_code || '').toUpperCase()))
+            .slice(0, profile.earthCap || 7);
+        }
+        if (kept.length !== TICKERS.length) {
+          TICKERS.length = 0;
+          TICKERS.push(...kept);
+        }
       }
     }
 
-    // 3. Update ONLY header/topbar profile badges (never touch table rows)
+    // 3. Update ONLY header/topbar profile badges
     const hubHandle = document.getElementById('hubProfileHandle');
     const hubPill = document.getElementById('hubProfileTierPill');
     if (hubHandle) hubHandle.textContent = profile.name;
@@ -17319,7 +17335,7 @@ async function pollDigitalTwinTelemetry(manual) {
       const txt = el.textContent.trim();
       if (txt === 'WSE_Trader' || txt.startsWith('Test Sub') || txt === 'Tony Sub' || txt === 'Tony Admin') {
         el.textContent = profile.name;
-      } else if (/^(L5|L4|L3|L2|L1|E115|ADMIN|CFO)\s*[•·]/i.test(txt) && txt.length < 35) {
+      } else if (/^(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS|ADMIN|CFO)\s*[•·]/i.test(txt) && txt.length < 35) {
         el.textContent = txt.includes('ACTIVE') ? `${profile.badge} • ACTIVE` : profile.badge;
       }
     });
@@ -17342,17 +17358,43 @@ async function pollDigitalTwinTelemetry(manual) {
       }
     });
 
-    // 5. Hide unauthorized table rows in BOTH EZ ON and EZ OFF tables
-    if (!isFullAccess) {
-      document.querySelectorAll('tbody tr').forEach(tr => {
-        const tierTokens = (tr.textContent || '').toUpperCase().match(/\b(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS)\b/g);
-        if (tierTokens && !tierTokens.some(tok => allowedSet.has(tok))) {
-          tr.style.display = 'none';
-        }
-      });
+    // 5. Auto-select the user's entitled tab BEFORE filtering rows (eliminates flash)
+    if (forceDefaultTab || switchedUser) {
+      if (typeof STATE !== 'undefined' && !STATE.ezMode && defaultEzOffBtn) {
+        defaultEzOffBtn.click();
+      } else if (defaultEzOnBtn) {
+        defaultEzOnBtn.click();
+      }
     }
 
-    // 5b. Format ticker with green Dollar Sign icon + Rank # (TKR💲Rank) in BOTH EZ ON & EZ OFF
+    // 6. Filter table rows in BOTH EZ ON and EZ OFF (with progressive Earth cap for L1-L4)
+    if (!isFullAccess) {
+      let mineralShown = 0;
+      document.querySelectorAll('tbody tr').forEach(tr => {
+        const txt = (tr.textContent || '').toUpperCase();
+        const tierTokens = txt.match(/\b(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS)\b/g) || [];
+        const isCelestialRow = tierTokens.some(tok => CELESTIAL_TIERS.has(tok));
+        let allow = false;
+
+        if (isMineralUser) {
+          if (!isCelestialRow) {
+            if (tierTokens.some(tok => allowedSet.has(tok))) {
+              allow = true;
+            } else if (mineralShown < (profile.earthCap || 7)) {
+              allow = true;
+            }
+            if (allow) mineralShown++;
+          }
+        } else {
+          allow = tierTokens.length > 0 && tierTokens.some(tok => allowedSet.has(tok));
+        }
+        tr.style.display = allow ? '' : 'none';
+      });
+    } else {
+      document.querySelectorAll('tbody tr').forEach(tr => { tr.style.display = ''; });
+    }
+
+    // 7. Format ticker with green Dollar Sign icon + Rank # (TKR💲Rank) in BOTH EZ ON & EZ OFF
     if (window.WSE_RANK_MAP) {
       document.querySelectorAll('#ezOnTableSection tbody tr').forEach(tr => {
         const firstTd = tr.querySelector('td');
@@ -17392,20 +17434,11 @@ async function pollDigitalTwinTelemetry(manual) {
       });
     }
 
-    // 6. Lock Admin/CFO pills
+    // 8. Lock Admin/CFO pills
     ['wsAdminPill', 'wsCfoPill', 'workspacePillsBar'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('hidden', !profile.isAdmin);
     });
-
-    // 7. Auto-select the user's entitled tab in whichever view is active
-    if (forceDefaultTab || switchedUser) {
-      if (typeof STATE !== 'undefined' && !STATE.ezMode && defaultEzOffBtn) {
-        defaultEzOffBtn.click();
-      } else if (defaultEzOnBtn) {
-        defaultEzOnBtn.click();
-      }
-    }
   }
 
   // Block clicks on locked tier buttons in both EZ ON & EZ OFF
@@ -17423,12 +17456,13 @@ async function pollDigitalTwinTelemetry(manual) {
     }
   }, true);
 
-  // Re-enforce immediately whenever EZ Mode is toggled or workspace switches
+  // Synchronous (0ms) enforcement on EZ Mode toggle — zero flash
   if (typeof window.toggleEzMode === 'function') {
     const origToggle = window.toggleEzMode;
     window.toggleEzMode = function (...args) {
       const res = origToggle.apply(this, args);
-      setTimeout(() => enforceEntitlements(true), 60);
+      enforceEntitlements(true);
+      requestAnimationFrame(() => enforceEntitlements(true));
       return res;
     };
   }
@@ -17436,7 +17470,8 @@ async function pollDigitalTwinTelemetry(manual) {
     const origSwitch = window.switchWorkspace;
     window.switchWorkspace = function (...args) {
       const res = origSwitch.apply(this, args);
-      setTimeout(() => enforceEntitlements(true), 60);
+      enforceEntitlements(true);
+      requestAnimationFrame(() => enforceEntitlements(true));
       return res;
     };
   }
@@ -17444,6 +17479,7 @@ async function pollDigitalTwinTelemetry(manual) {
   window.applyWseUserEntitlements = () => enforceEntitlements(true);
 
   window.addEventListener('DOMContentLoaded', () => {
+    enforceEntitlements(true);
     setTimeout(() => enforceEntitlements(true), 250);
     setTimeout(() => enforceEntitlements(true), 1000);
   });
