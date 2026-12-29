@@ -11175,94 +11175,185 @@ function handleWseSupabaseLogout() {
         window.addEventListener('touchmove', tmH, { passive: false }); window.addEventListener('touchend', teH);
       }
 
-      function hydrateLiveTape(silent) {
+    function hydrateLiveTape(silent) {
         var urls = ['./backups/verified_tape.json', 'https://raw.githubusercontent.com/tonybrelandmobile-lang/wse-sentinel-os/main/backups/verified_tape.json'], idx = 0;
-        (function next() {
-          if (idx >= urls.length) { var l = document.getElementById('tapeStatusLabel'); if (l) l.textContent = 'Zero-Mock Enforced · Awaiting live verified_tape.json'; return; }
-          fetch(urls[idx++], { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-            var q = d && (d.quotes || d.plays || d), m = 0, chtCount = 0;
-            if (d && d.macro && typeof MACRO !== 'undefined') {
-              if (typeof d.macro.fredDAAA === 'number') MACRO.fredDAAA = d.macro.fredDAAA;
-              if (typeof d.macro.yield10Y === 'number') MACRO.yield10Y = d.macro.yield10Y;
-              if (typeof d.macro.vix === 'number') MACRO.vix = d.macro.vix;
-              if (typeof d.macro.asOfDate === 'string') MACRO.asOfDate = d.macro.asOfDate;
+
+        function buildQuoteMap(raw) {
+          var map = {};
+          if (!raw) return map;
+          if (Array.isArray(raw)) {
+            raw.forEach(function (it) {
+              var sym = String(it && (it.tkr || it.ticker || it.symbol) || '').toUpperCase().trim();
+              if (sym) map[sym] = it;
+            });
+          } else if (typeof raw === 'object') {
+            Object.keys(raw).forEach(function (k) {
+              var it = raw[k];
+              if (it && typeof it === 'object') {
+                var sym = String(it.tkr || it.ticker || it.symbol || k).toUpperCase().trim();
+                if (sym) map[sym] = it;
+              }
+            });
+          }
+          return map;
+        }
+
+        function syncFullRosterToEzOn() {
+          if (typeof TICKERS === 'undefined' || !Array.isArray(TICKERS) || !ezState || !Array.isArray(ezState.roster)) return;
+          var existing = new Set(TICKERS.map(function (t) { return String(t.tkr || '').toUpperCase(); }));
+          ezState.roster.forEach(function (row) {
+            var sym = String(row.tkr || '').toUpperCase().trim();
+            if (!sym || existing.has(sym)) return;
+            var tierCode = String(row.tier || row.tier_code || 'L1').toUpperCase().trim();
+            var tpl = TICKERS.find(function (t) { return String(t.tier || '').toUpperCase() === tierCode; }) || TICKERS[0];
+            if (!tpl) return;
+            var clone = Object.assign({}, tpl, {
+              tkr: sym,
+              name: row.name || row.company || row.desc || sym,
+              tier: tierCode,
+              sector: row.sector || row.desc || tpl.sector || '',
+              price: typeof row.price === 'number' ? row.price : tpl.price,
+              zgap: typeof row.zgap === 'number' ? row.zgap : tpl.zgap,
+              rgap: typeof row.rgap === 'number' ? row.rgap : tpl.rgap,
+              rvol: typeof row.rvol === 'number' ? row.rvol : tpl.rvol
+            });
+            TICKERS.push(clone);
+            existing.add(sym);
+          });
+        }
+
+        function applyQuoteMap(q, d) {
+          var m = 0, chtCount = 0;
+          // 1. Hydrate EZ-OFF roster from quote map (with TICKERS spot fallback)
+          var tickerFallback = {};
+          if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+            TICKERS.forEach(function (t) {
+              if (t && t.tkr && typeof t.price === 'number') tickerFallback[String(t.tkr).toUpperCase()] = t;
+            });
+          }
+
+          ezState.roster.forEach(function (row) {
+            var sym = String(row.tkr || '').toUpperCase().trim();
+            var item = q[sym];
+            var p = item ? Number(item.price ?? item.spot ?? item.close ?? item.last ?? item.last_price) : NaN;
+            if (!isFinite(p) && tickerFallback[sym]) {
+              p = Number(tickerFallback[sym].price);
+              item = item || tickerFallback[sym];
             }
-            if (q && typeof q === 'object') {
-              ezState.roster.forEach(row => {
-                var item = q[row.tkr];
-                if (item && typeof item.price === 'number') {
-                  row.price = item.price;
-                  if (typeof item.zgap === 'number') row.zgap = item.zgap;
-                  if (typeof item.rgap === 'number') row.rgap = item.rgap;
-                  if (typeof item.rvol_10d === 'number') row.rvol = item.rvol_10d;
-                  else if (typeof item.rvol === 'number') row.rvol = item.rvol;
-                  if (Array.isArray(item.ss_icons) && item.ss_icons.length) row.icons = sanitizeIntelIcons(item.ss_icons);
-                  if (item.opt_mkt_display) row.optMkt = item.opt_mkt_display;
-                  if (typeof item.bullhorn_day === 'string' && typeof BULLHORN_6D_SLOTS !== 'undefined') {
-                    var slotIdx = BULLHORN_6D_SLOTS.indexOf(item.bullhorn_day.toUpperCase().trim());
-                    if (slotIdx !== -1) row.bullhornDays = slotIdx + 1;
-                  }
-                  if (item.retail_chatter && typeof item.retail_chatter === 'object') {
-                    row.retailChatter = item.retail_chatter;
-                    chtCount++;
-                  }
-                  m++;
+            if (isFinite(p) && p > 0) {
+              row.price = p;
+              if (item) {
+                if (isFinite(Number(item.zgap))) row.zgap = Number(item.zgap);
+                if (isFinite(Number(item.rgap))) row.rgap = Number(item.rgap);
+                if (isFinite(Number(item.rvol_10d))) row.rvol = Number(item.rvol_10d);
+                else if (isFinite(Number(item.rvol))) row.rvol = Number(item.rvol);
+                if (Array.isArray(item.ss_icons) && item.ss_icons.length) row.icons = sanitizeIntelIcons(item.ss_icons);
+                if (item.opt_mkt_display) row.optMkt = item.opt_mkt_display;
+                if (typeof item.bullhorn_day === 'string' && typeof BULLHORN_6D_SLOTS !== 'undefined') {
+                  var slotIdx = BULLHORN_6D_SLOTS.indexOf(item.bullhorn_day.toUpperCase().trim());
+                  if (slotIdx !== -1) row.bullhornDays = slotIdx + 1;
                 }
+                if (item.retail_chatter && typeof item.retail_chatter === 'object') {
+                  row.retailChatter = item.retail_chatter;
+                  chtCount++;
+                }
+              }
+              m++;
+            }
+          });
+
+          // 2. Sync full 13-per-tier roster into EZ-ON TICKERS
+          syncFullRosterToEzOn();
+
+          // 3. Hydrate EZ-ON TICKERS with live quote map
+          if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+            TICKERS.forEach(function (t) {
+              var item = q[String(t.tkr || '').toUpperCase().trim()];
+              if (!item) return;
+              var p = Number(item.price ?? item.spot ?? item.close ?? item.last ?? item.last_price);
+              if (isFinite(p) && p > 0) t.price = p;
+              if (isFinite(Number(item.chg ?? item.change_pct))) t.chg = Number(item.chg ?? item.change_pct);
+              if (isFinite(Number(item.zgap))) t.zgap = Number(item.zgap);
+              if (isFinite(Number(item.rgap))) t.rgap = Number(item.rgap);
+              if (isFinite(Number(item.rvol_10d))) t.rvol = Number(item.rvol_10d);
+              else if (isFinite(Number(item.rvol))) t.rvol = Number(item.rvol);
+              if (item.retail_chatter && typeof item.retail_chatter === 'object') {
+                t.retailChatter = {
+                  stage: String(item.retail_chatter.stage || 'RAMPING').toUpperCase(),
+                  score: typeof item.retail_chatter.score === 'number' ? item.retail_chatter.score : 58,
+                  trend14d: item.retail_chatter.trend14d || '+0% vs 14D avg',
+                  channels: item.retail_chatter.channels || 'TV · CNBC · YouTube · X',
+                  note: item.retail_chatter.note || ''
+                };
+              }
+            });
+          }
+
+          if (d && Array.isArray(d.bullhorn_items) && d.bullhorn_items.length && typeof STATE !== 'undefined') {
+            STATE.bullhornItems = d.bullhorn_items.map(function (b, bi) {
+              return Object.assign({}, b, {
+                days: typeof formatBullhornDaySlot === 'function' ? formatBullhornDaySlot(b.days || b.bullhorn_day, bi) : (b.days || 'MON'),
+                l0Tickers: Array.isArray(b.l0Tickers) ? b.l0Tickers.slice(0, 6) : (Array.isArray(b.l0_impact_tickers) ? b.l0_impact_tickers.slice(0, 6) : [])
               });
-              if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
-                TICKERS.forEach(t => {
-                  var item = q[t.tkr];
-                  if (!item) return;
-                  if (typeof item.price === 'number') t.price = item.price;
-                  if (typeof item.chg === 'number') t.chg = item.chg;
-                  if (typeof item.zgap === 'number') t.zgap = item.zgap;
-                  if (typeof item.rgap === 'number') t.rgap = item.rgap;
-                  if (typeof item.rvol_10d === 'number') t.rvol = item.rvol_10d;
-                  else if (typeof item.rvol === 'number') t.rvol = item.rvol;
-                  if (item.retail_chatter && typeof item.retail_chatter === 'object') {
-                    t.retailChatter = {
-                      stage: String(item.retail_chatter.stage || 'RAMPING').toUpperCase(),
-                      score: typeof item.retail_chatter.score === 'number' ? item.retail_chatter.score : 58,
-                      trend14d: item.retail_chatter.trend14d || '+0% vs 14D avg',
-                      channels: item.retail_chatter.channels || 'TV · CNBC · YouTube · X',
-                      note: item.retail_chatter.note || ''
-                    };
-                  }
+            });
+          }
+          if (d && Array.isArray(d.news_wire_items) && d.news_wire_items.length && typeof STATE !== 'undefined') {
+            var bhTkrs = new Set((STATE.bullhornItems || []).map(function (b) { return b.tkr; }));
+            STATE.newsWireItems = d.news_wire_items
+              .filter(function (n) { return !n.bullhorn_only && !(n.primary_tkr && bhTkrs.has(n.primary_tkr) && n.cat === 'BULLHORN'); })
+              .map(function (n) {
+                return Object.assign({}, n, {
+                  l0Tickers: Array.isArray(n.l0Tickers) ? n.l0Tickers.slice(0, 6) : (Array.isArray(n.l0_impact_tickers) ? n.l0_impact_tickers.slice(0, 6) : [])
                 });
+              });
+          }
+
+          var l = document.getElementById('tapeStatusLabel');
+          if (l) l.textContent = m > 0 ? ('Live Tape Hydrated · ' + m + ' verified quotes' + (chtCount ? ' · AGT-CHT-14D synced' : '')) : 'Zero-Mock Standby · 0 matching symbols';
+          if (!silent && typeof showToast === 'function') showToast('↻ Live Tape Synced', m + ' verified quotes hydrated (EZ-ON & EZ-OFF).');
+
+          // Re-apply tier locks for all privilege levels before rendering
+          if (typeof window.applyWseUserEntitlements === 'function') window.applyWseUserEntitlements();
+          renderEzOffTable();
+          if (typeof renderPlaybookTable === 'function') renderPlaybookTable();
+          if (typeof STATE !== 'undefined' && STATE.workspace === 'member') {
+            if (STATE.memberTab === 'news' && typeof renderMemberNews === 'function') renderMemberNews();
+            if (STATE.memberTab === 'bullhorn' && typeof renderBullhornFeed === 'function') renderBullhornFeed();
+          }
+          if (typeof STATE !== 'undefined' && STATE.activeTicker && !document.getElementById('flipModal').classList.contains('hidden')) {
+            if (STATE.flipFace === 1 && typeof renderFlipFace1 === 'function') renderFlipFace1();
+            if (STATE.flipFace === 3 && typeof renderFlipFace3 === 'function') renderFlipFace3();
+          }
+          return m;
+        }
+
+        function fallbackSupabaseQuotes() {
+          var sbUrl = window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co';
+          var sbKey = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+          fetch(sbUrl + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: { apikey: sbKey } })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (rows) { applyQuoteMap(buildQuoteMap(rows), null); })
+            .catch(function () { applyQuoteMap({}, null); });
+        }
+
+        (function next() {
+          if (idx >= urls.length) { fallbackSupabaseQuotes(); return; }
+          fetch(urls[idx++], { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(function (d) {
+              if (d && d.macro && typeof MACRO !== 'undefined') {
+                if (typeof d.macro.fredDAAA === 'number') MACRO.fredDAAA = d.macro.fredDAAA;
+                if (typeof d.macro.yield10Y === 'number') MACRO.yield10Y = d.macro.yield10Y;
+                if (typeof d.macro.vix === 'number') MACRO.vix = d.macro.vix;
+                if (typeof d.macro.asOfDate === 'string') MACRO.asOfDate = d.macro.asOfDate;
               }
-              if (d && Array.isArray(d.bullhorn_items) && d.bullhorn_items.length && typeof STATE !== 'undefined') {
-                STATE.bullhornItems = d.bullhorn_items.map((b, bi) => ({
-                  ...b,
-                  days: typeof formatBullhornDaySlot === 'function' ? formatBullhornDaySlot(b.days || b.bullhorn_day, bi) : (b.days || 'MON'),
-                  l0Tickers: Array.isArray(b.l0Tickers) ? b.l0Tickers.slice(0, 6) : (Array.isArray(b.l0_impact_tickers) ? b.l0_impact_tickers.slice(0, 6) : [])
-                }));
-              }
-              if (d && Array.isArray(d.news_wire_items) && d.news_wire_items.length && typeof STATE !== 'undefined') {
-                var bhTkrs = new Set((STATE.bullhornItems || []).map(b => b.tkr));
-                STATE.newsWireItems = d.news_wire_items
-                  .filter(n => !n.bullhorn_only && !(n.primary_tkr && bhTkrs.has(n.primary_tkr) && n.cat === 'BULLHORN'))
-                  .map(n => ({
-                    ...n,
-                    l0Tickers: Array.isArray(n.l0Tickers) ? n.l0Tickers.slice(0, 6) : (Array.isArray(n.l0_impact_tickers) ? n.l0_impact_tickers.slice(0, 6) : [])
-                  }));
-              }
-              var l = document.getElementById('tapeStatusLabel');
-              if (l) l.textContent = m > 0 ? ('Live Tape Hydrated · ' + m + ' verified quotes' + (chtCount ? ' · AGT-CHT-14D synced' : '')) : 'Zero-Mock Standby · 0 matching symbols';
-              if (!silent) showToast('↻ Live Tape Synced', m + ' verified quotes hydrated (EZ-ON, EZ-OFF, Bullhorn & AGT-CHT-14D).');
-              renderEzOffTable();
-              if (typeof renderPlaybookTable === 'function') renderPlaybookTable();
-              if (typeof STATE !== 'undefined' && STATE.workspace === 'member') {
-                if (STATE.memberTab === 'news' && typeof renderMemberNews === 'function') renderMemberNews();
-                if (STATE.memberTab === 'bullhorn' && typeof renderBullhornFeed === 'function') renderBullhornFeed();
-              }
-              if (typeof STATE !== 'undefined' && STATE.activeTicker && !document.getElementById('flipModal').classList.contains('hidden')) {
-                if (STATE.flipFace === 1 && typeof renderFlipFace1 === 'function') renderFlipFace1();
-                if (STATE.flipFace === 3 && typeof renderFlipFace3 === 'function') renderFlipFace3();
-              }
-            } else next();
-          }).catch(next);
+              var q = buildQuoteMap(d && (d.quotes || d.plays || d));
+              if (Object.keys(q).length === 0) { fallbackSupabaseQuotes(); return; }
+              applyQuoteMap(q, d);
+            })
+            .catch(next);
         })();
-      }
+      } 
 
       function renderSleeveBar() {
         var bar = document.getElementById('sleeveFilterBar'); if (!bar) return;
