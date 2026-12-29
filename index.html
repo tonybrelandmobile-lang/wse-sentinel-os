@@ -10552,7 +10552,87 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
       document.getElementById('simpleModalBody').innerHTML = STATE.inboxItems.map(i => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><div class="flex justify-between text-[10px]"><span class="font-bold text-amber-300">${i.tag}</span><span class="text-slate-500">${i.time}</span></div><div class="text-slate-100 font-semibold mt-1">${i.title}</div></div>`).join('');
       document.getElementById('simpleModal').classList.remove('hidden');
     }
-    function openAuthModal(mode, plan = 'L1 Copper ($29.95/mo)') {
+  function openAuthModal(mode, plan = 'L1 Copper ($29.95/mo)') {
+  document.getElementById('simpleModalTitle').textContent = mode === 'login' ? '🔐 Member Login (Live Supabase)' : '💳 Paid Enrollment';
+  if (mode === 'login') {
+    const savedEmail = localStorage.getItem('wse_last_email') || 'tonybrelandmobile@gmail.com';
+    const quickChips = [
+      ['Apex', 'tonybrelandmobile@gmail.com'],
+      ['E115', 'e115@wallstequalizer.com'],
+      ['Silver', 'silver@wallstequalizer.com'],
+      ['Copper', 'sub@wallstequalizer.com'],
+      ['Admin', 'tonybrelandmobile+admin@gmail.com']
+    ].map(([label, em]) =>
+      `<button type="button" onclick="document.getElementById('wseLoginEmail').value='${em}';document.getElementById('wseLoginPass').focus();" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300">${label}</button>`
+    ).join('');
+
+    document.getElementById('simpleModalBody').innerHTML = `
+      <form id="wseLoginForm" class="space-y-3" onsubmit="handleWseSupabaseLogin(event)">
+        <div class="flex flex-wrap gap-1.5 items-center">
+          <span class="text-[11px] text-slate-400 mr-1">Quick Fill:</span>${quickChips}
+        </div>
+        <input id="wseLoginEmail" type="email" required value="${savedEmail}" placeholder="member@wallstequalizer.com"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm"/>
+        <input id="wseLoginPass" type="password" required placeholder="Password"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm"/>
+        <div id="wseLoginStatus" class="hidden text-xs px-3 py-2 rounded-lg"></div>
+        <div class="flex gap-2 pt-1">
+          <button id="wseLoginSubmitBtn" type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
+            Sign In & Load Live Roster
+          </button>
+          <button type="button" onclick="handleWseSupabaseLogout()"
+            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 text-slate-300 hover:text-rose-300 text-xs font-semibold">
+            Sign Out
+          </button>
+        </div>
+      </form>`;
+  } else {
+    document.getElementById('simpleModalBody').innerHTML = `
+      <div class="space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/40 text-emerald-200 font-semibold">Selected Plan: ${plan}</div>
+        <input type="email" placeholder="Your email address" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white"/>
+        <button type="button" onclick="document.getElementById('simpleModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">Continue to Checkout</button>
+      </div>`;
+  }
+  document.getElementById('simpleModal').classList.remove('hidden');
+}
+
+async function handleWseSupabaseLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('wseLoginEmail').value.trim();
+  const pass = document.getElementById('wseLoginPass').value;
+  const btn = document.getElementById('wseLoginSubmitBtn');
+  const status = document.getElementById('wseLoginStatus');
+
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+  status.className = 'text-xs px-3 py-2 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30';
+  status.textContent = 'Authenticating with Supabase & hydrating live tickers...';
+
+  try {
+    const count = await signInAndHydrateSupabase(email, pass);
+    localStorage.setItem('wse_last_email', email);
+    status.className = 'text-xs px-3 py-2 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+    status.textContent = `Signed in as ${email} — hydrated ${count} live tickers.`;
+    setTimeout(() => {
+      document.getElementById('simpleModal').classList.add('hidden');
+      if (typeof switchWorkspace === 'function') switchWorkspace('member');
+    }, 650);
+  } catch (err) {
+    status.className = 'text-xs px-3 py-2 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30';
+    status.textContent = err.message || 'Login failed. Check email and password.';
+    btn.disabled = false;
+    btn.textContent = 'Sign In & Load Live Roster';
+  }
+}
+
+function handleWseSupabaseLogout() {
+  Object.keys(localStorage).forEach(k => {
+    if (k.toLowerCase().includes('supabase') || k.toLowerCase().includes('wse_')) localStorage.removeItem(k);
+  });
+  location.reload();
+}  function openAuthModal(mode, plan = 'L1 Copper ($29.95/mo)') {
       document.getElementById('simpleModalTitle').textContent = mode === 'login' ? '🔐 Member Login' : '💳 Paid Enrollment';
       document.getElementById('simpleModalBody').innerHTML = mode === 'login'
         ? `<input type="email" placeholder="member@wallstequalizer.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white"/><input type="password" placeholder="Password" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white"/><button onclick="document.getElementById('simpleModal').classList.add('hidden'); enterBetaMode('member');" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold">Sign In to Member Hub</button>`
