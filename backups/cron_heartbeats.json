@@ -1,13 +1,13 @@
 {
   "service_version": "SVC v3.5.0",
-  "updated_at_utc": "2026-12-29T21:29:43.904380+00:00",
+  "updated_at_utc": "2026-12-29T21:47:56.299935+00:00",
   "latest": {
-    "slot_et": "09:35 AM ET",
-    "cron_expr": "35 14 * * 1-5",
-    "ring": "active",
+    "slot_et": "10:05 AM ET",
+    "cron_expr": "5 15 * * 1-5",
+    "ring": "l0-500",
     "flags": [
       "--ring",
-      "active",
+      "l0-500",
       "--roster",
       "index.html",
       "--hist-mode",
@@ -15,15 +15,37 @@
       "--emit-heartbeat",
       "--commit"
     ],
-    "owner_agent": "AGT-SNT-00",
+    "owner_agent": "AGT-GRD-L0",
     "status": "SUCCESS",
-    "duration_ms": 23634,
+    "duration_ms": 32158,
     "failover_used": false,
-    "records_synced": 111,
-    "tape_sha256": "1f5405649503a695f981d7627df660570caf1b8437820a88ef8f1da48716477e",
-    "recorded_at_utc": "2026-12-29T21:29:43.904380+00:00"
+    "records_synced": 469,
+    "tape_sha256": "38ae93c245b19de0fcfaec2f0655df2ff7eaa815f8f4a02c887b3f5bad4ef1e6",
+    "recorded_at_utc": "2026-12-29T21:47:56.299935+00:00"
   },
   "recent_runs": [
+    {
+      "slot_et": "10:05 AM ET",
+      "cron_expr": "5 15 * * 1-5",
+      "ring": "l0-500",
+      "flags": [
+        "--ring",
+        "l0-500",
+        "--roster",
+        "index.html",
+        "--hist-mode",
+        "trading",
+        "--emit-heartbeat",
+        "--commit"
+      ],
+      "owner_agent": "AGT-GRD-L0",
+      "status": "SUCCESS",
+      "duration_ms": 32158,
+      "failover_used": false,
+      "records_synced": 469,
+      "tape_sha256": "38ae93c245b19de0fcfaec2f0655df2ff7eaa815f8f4a02c887b3f5bad4ef1e6",
+      "recorded_at_utc": "2026-12-29T21:47:56.299935+00:00"
+    },
     {
       "slot_et": "09:35 AM ET",
       "cron_expr": "35 14 * * 1-5",
