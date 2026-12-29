@@ -1,10 +1,13 @@
-/* Wall St Equalizer — Canonical 113-Seat Pyramid, Tier Entitlement & EZ ON/OFF Parity Engine */
+/* Wall St Equalizer — Canonical 113-Seat Pyramid, Tier Entitlement, EZ ON/OFF Parity & 401 Ping Fix */
 (function () {
   var nativeEzOnSeeds = (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && TICKERS.length) ? TICKERS.slice() : null;
   var nativeEzOffSeeds = null;
 
+  var SB_HOST = 'vonmhktjanhjajxaebct.supabase.co';
+  var SB_PUB_KEY = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+  var BARE_REST_RX = /^https?:\/\/vonmhktjanhjajxaebct\.supabase\.co\/rest\/v1\/?(\?.*)?$/i;
+
   // 1. Canonical 113-Seat Pyramid (61 Mineral #1-#61 + 52 Celestial)
-  // Format: tier|rank|tkr|name|action|price|rvol|zgap|rgap|roiMid|sector|moveDir|movedAt|originTier|originRank|originPrice|siren
   var RAW_113 = [
     'L5|1|AVGO|Broadcom Inc.|STRIKE|391.05|3.8|6.1|11.0|17.5|Semiconductors & AI Networking|||L5|1|391.05|0',
     'L5|2|COHR|Coherent Corp.|STRIKE|293.34|1.2|6.6|12.0|17.5|Optical Networking & Photonics|||L5|2|293.34|0',
@@ -169,17 +172,28 @@
   var WOW_KEY = 'wse_wow_revoked_v1', activeTierTab = 'L1', lastProfileKey = '__INIT__';
   var capturedEmail = '', capturedDbProf = null, canonical113 = [], isInSync = false, rafPending = false;
 
+  // Intercept bare /rest/v1/ availability pings (stops 401 spam) & capture Supabase Auth logins
   if (typeof window.fetch === 'function' && !window.__WSE_AUTH_FETCH_HOOKED__) {
     window.__WSE_AUTH_FETCH_HOOKED__ = true;
     var origFetch = window.fetch;
     window.fetch = function () {
-      var url = String((arguments[0] && arguments[0].url) || arguments[0] || '');
+      var args = Array.prototype.slice.call(arguments);
+      var url = String((args[0] && args[0].url) || args[0] || '');
+      if (BARE_REST_RX.test(url)) {
+        var cleanInit = Object.assign({}, (typeof args[1] === 'object' && args[1]) ? args[1] : {});
+        if (cleanInit.mode === 'no-cors') delete cleanInit.mode;
+        var hdrs = new Headers(cleanInit.headers || {});
+        if (!hdrs.has('apikey')) hdrs.set('apikey', SB_PUB_KEY);
+        cleanInit.headers = hdrs;
+        args = ['https://' + SB_HOST + '/auth/v1/settings', cleanInit];
+        url = args[0];
+      }
       if (url.includes('/auth/v1/logout')) {
         capturedEmail = ''; capturedDbProf = null;
         try { localStorage.removeItem('wse_last_email'); } catch (_) {}
         setTimeout(() => syncAllViews(true), 40);
       }
-      var p = origFetch.apply(this, arguments);
+      var p = origFetch.apply(this, args);
       if (url.includes('/auth/v1/token') || url.includes('/auth/v1/user') || url.includes('/auth/v1/verify')) {
         p.then(r => r.clone().json()).then(d => {
           var em = d?.user?.email || d?.email || d?.session?.user?.email;
@@ -200,6 +214,20 @@
         }).catch(() => {});
       }
       return p;
+    };
+  }
+
+  if (typeof XMLHttpRequest !== 'undefined' && !window.__WSE_XHR_HOOKED__) {
+    window.__WSE_XHR_HOOKED__ = true;
+    var origOpen = XMLHttpRequest.prototype.open, origSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, u) {
+      this.__wseSbPing = BARE_REST_RX.test(String(u || ''));
+      if (this.__wseSbPing) arguments[1] = 'https://' + SB_HOST + '/auth/v1/settings';
+      return origOpen.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      if (this.__wseSbPing) { try { this.setRequestHeader('apikey', SB_PUB_KEY); } catch (_) {} }
+      return origSend.apply(this, arguments);
     };
   }
 
@@ -231,6 +259,21 @@
     });
     if (mut) saveRevoked(rev);
     window.WSE_CANONICAL_113 = canonical113;
+  }
+
+  function getStoredAccessToken() {
+    var tok = window.WSE_PROD_SESSION?.session?.access_token;
+    if (tok) return tok;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          var d = JSON.parse(localStorage.getItem(k) || '{}');
+          return d?.access_token || d?.currentSession?.access_token || d?.session?.access_token || '';
+        }
+      }
+    } catch (_) {}
+    return '';
   }
 
   function detectLoggedInEmail() {
@@ -531,8 +574,11 @@
     };
     var next = () => {
       if (idx >= urls.length) {
-        var u = window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co', k = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
-        fetch(u + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: { apikey: k } }).then(r => r.ok ? r.json() : []).then(apply).catch(() => {});
+        var tok = getStoredAccessToken();
+        if (!tok) return; // Skip unauthenticated FORCE RLS table probe
+        var u = window.WSE_SUPABASE_URL || ('https://' + SB_HOST);
+        fetch(u + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: { apikey: SB_PUB_KEY, Authorization: 'Bearer ' + tok } })
+          .then(r => r.ok ? r.json() : []).then(apply).catch(() => {});
         return;
       }
       fetch(urls[idx++], { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => apply(d && (d.quotes || d.plays || d))).catch(next);
@@ -617,4 +663,4 @@
     if (k !== lastProfileKey || !document.querySelector('#tierFilterBar [data-wse-tier]')) syncAllViews(k !== lastProfileKey);
   }, 600);
 })();
-/* === END OF wse_pyramid_enforcer.js === */
+/* === END OF wse_pyramid_enforcer.js === */ 
