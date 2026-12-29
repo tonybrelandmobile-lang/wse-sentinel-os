@@ -17103,7 +17103,7 @@ async function pollDigitalTwinTelemetry(manual) {
       }
 })();
   </script>
-  <script id="wse-entitlement-enforcer">
+<script id="wse-entitlement-enforcer">
 (function () {
   const MAP = {
     'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',          badge: 'L5 • APEX',        allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: false },
@@ -17116,9 +17116,32 @@ async function pollDigitalTwinTelemetry(manual) {
   };
 
   const ALL_TIERS = new Set(['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS']);
+  let lastAppliedEmail = '';
+
+  function detectLoggedInEmail() {
+    // 1. Live WSE_PROD_SESSION object
+    const prodEmail = window.WSE_PROD_SESSION?.session?.user?.email || window.WSE_PROD_SESSION?.user?.email;
+    if (prodEmail) return String(prodEmail).trim().toLowerCase();
+
+    // 2. Supabase auth token stored in localStorage (sb-*-auth-token)
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+          const sbEmail = parsed?.user?.email || parsed?.currentSession?.user?.email;
+          if (sbEmail) return String(sbEmail).trim().toLowerCase();
+        }
+      }
+    } catch (_) {}
+
+    // 3. Fallback to wse_last_email
+    const saved = (localStorage.getItem('wse_last_email') || '').trim().toLowerCase();
+    return saved || '';
+  }
 
   function getActiveProfile() {
-    const email = (localStorage.getItem('wse_last_email') || '').trim().toLowerCase();
+    const email = detectLoggedInEmail();
     if (!email) return null;
     return {
       email,
@@ -17129,6 +17152,9 @@ async function pollDigitalTwinTelemetry(manual) {
   function enforceEntitlements(forceDefaultTab = false) {
     const profile = getActiveProfile();
     if (!profile) return;
+
+    const switchedUser = profile.email !== lastAppliedEmail;
+    lastAppliedEmail = profile.email;
 
     const allowedSet = new Set(profile.allowed.map(t => t.toUpperCase()));
     const isFullAccess = allowedSet.has('ALL');
@@ -17149,14 +17175,19 @@ async function pollDigitalTwinTelemetry(manual) {
       }
     }
 
-    // 3. Update profile name & badge everywhere
+    // 3. Update Member Hub & Topbar profile name + badge
+    const hubHandle = document.getElementById('hubProfileHandle');
+    const hubPill = document.getElementById('hubProfileTierPill');
+    if (hubHandle) hubHandle.textContent = profile.name;
+    if (hubPill) hubPill.textContent = profile.badge;
+
     document.querySelectorAll('span, div, p').forEach(el => {
       if (el.children.length !== 0) return;
       const txt = el.textContent.trim();
       if (txt === 'WSE_Trader' || txt.startsWith('Test Sub') || txt === 'Tony Sub' || txt === 'Tony Admin') {
         el.textContent = profile.name;
-      } else if (/^(L5|L4|L3|L2|L1|E115|ADMIN|CFO)\s*[•·]/i.test(txt)) {
-        el.textContent = profile.badge;
+      } else if (/^(L5|L4|L3|L2|L1|E115|ADMIN|CFO)\s*[•·\s]/i.test(txt) && txt.length < 35) {
+        el.textContent = txt.includes('ACTIVE') ? `${profile.badge} • ACTIVE` : profile.badge;
       }
     });
 
@@ -17189,8 +17220,8 @@ async function pollDigitalTwinTelemetry(manual) {
       if (el) el.classList.toggle('hidden', !profile.isAdmin);
     });
 
-    // 7. Jump to the user's entitled default tab
-    if (forceDefaultTab && defaultBtn) defaultBtn.click();
+    // 7. Jump to the user's entitled default tab on first load or user switch
+    if ((forceDefaultTab || switchedUser) && defaultBtn) defaultBtn.click();
   }
 
   // Block clicks on locked tier tabs even if the UI re-renders
@@ -17212,21 +17243,20 @@ async function pollDigitalTwinTelemetry(manual) {
     const origSwitch = window.switchWorkspace;
     window.switchWorkspace = function (...args) {
       const res = origSwitch.apply(this, args);
-      setTimeout(() => enforceEntitlements(true), 50);
+      setTimeout(() => enforceEntitlements(true), 60);
       return res;
     };
   }
 
-  // Expose globally so login modal can call it
   window.applyWseUserEntitlements = () => enforceEntitlements(true);
 
-  // Re-enforce on page load & after async hydration finishes
+  // Poll briefly after load and on session changes so async Supabase hydration never slips past
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => enforceEntitlements(true), 250);
-    setTimeout(() => enforceEntitlements(false), 1200);
+    setTimeout(() => enforceEntitlements(true), 1000);
   });
+  setInterval(() => enforceEntitlements(false), 1500);
 })();
-</script>
 </script>
 </body>
 </html>
