@@ -10598,6 +10598,80 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
   document.getElementById('simpleModal').classList.remove('hidden');
 }
 
+const WSE_ACCOUNT_MAP = {
+  'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',          badge: 'L5 • APEX',        allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: false },
+  'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',        badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
+  'admin@wallstequalizer.com':         { name: 'Admin',             badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
+  'finance@wallstequalizer.com':       { name: 'Finance',           badge: 'CFO • FINANCE',    allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
+  'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',   badge: 'E115 • CELESTIAL', allowed: ['E115'],                                                     defaultTab: 'E115', isAdmin: false },
+  'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)', badge: 'L2 • SILVER',      allowed: ['L1','L2'],                                                  defaultTab: 'L2',   isAdmin: false },
+  'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)', badge: 'L1 • COPPER',      allowed: ['L1'],                                                       defaultTab: 'L1',   isAdmin: false }
+};
+
+function applyWseUserEntitlements(email) {
+  const key = String(email || '').trim().toLowerCase();
+  const profile = WSE_ACCOUNT_MAP[key] || {
+    name: key.split('@')[0] || 'Member',
+    badge: 'L1 • COPPER',
+    allowed: ['L1'],
+    defaultTab: 'L1',
+    isAdmin: false
+  };
+
+  localStorage.setItem('wse_active_profile', JSON.stringify({ email: key, ...profile }));
+
+  if (typeof STATE !== 'undefined') {
+    STATE.isAdminSession = !!profile.isAdmin;
+    STATE.userTier = profile.defaultTab;
+    STATE.allowedTiers = profile.allowed;
+    if (STATE.user) {
+      STATE.user.name = profile.name;
+      STATE.user.email = key;
+      STATE.user.tier = profile.defaultTab;
+    }
+  }
+
+  if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && !profile.allowed.includes('ALL')) {
+    const allowedSet = new Set(profile.allowed.map(t => t.toUpperCase()));
+    const filtered = TICKERS.filter(t => allowedSet.has(String(t.tier || t.tier_code || '').toUpperCase()));
+    TICKERS.length = 0;
+    TICKERS.push(...filtered);
+  }
+
+  document.querySelectorAll('span, div, p').forEach(el => {
+    if (el.children.length === 0) {
+      const txt = el.textContent.trim();
+      if (txt === 'WSE_Trader' || txt.startsWith('Test Sub') || txt === 'Tony Sub' || txt === 'Tony Admin') {
+        el.textContent = profile.name;
+      } else if (txt === 'L5 • APEX' || txt === 'L5 · APEX · ACTIVE' || txt.includes('• APEX') || txt.includes('• CELESTIAL') || txt.includes('• SILVER') || txt.includes('• COPPER')) {
+        el.textContent = profile.badge;
+      }
+    }
+  });
+
+  const tierNames = new Set(['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS']);
+  let targetBtn = null;
+  document.querySelectorAll('button').forEach(btn => {
+    const label = btn.textContent.trim().toUpperCase();
+    if (!tierNames.has(label)) return;
+    const ok = profile.allowed.includes(label);
+    btn.disabled = !ok;
+    btn.style.opacity = ok ? '1' : '0.28';
+    btn.style.pointerEvents = ok ? 'auto' : 'none';
+    btn.title = ok ? `View ${label} tier` : `Locked — Upgrade to unlock ${label}`;
+    if (label === profile.defaultTab) targetBtn = btn;
+  });
+
+  const adminPill = document.getElementById('wsAdminPill');
+  const cfoPill = document.getElementById('wsCfoPill');
+  const pillsBar = document.getElementById('workspacePillsBar');
+  if (adminPill) adminPill.classList.toggle('hidden', !profile.isAdmin);
+  if (cfoPill) cfoPill.classList.toggle('hidden', !profile.isAdmin);
+  if (pillsBar) pillsBar.classList.toggle('hidden', !profile.isAdmin);
+
+  if (targetBtn) targetBtn.click();
+}
+
 async function handleWseSupabaseLogin(e) {
   e.preventDefault();
   const email = document.getElementById('wseLoginEmail').value.trim();
@@ -10613,8 +10687,10 @@ async function handleWseSupabaseLogin(e) {
   try {
     const count = await signInAndHydrateSupabase(email, pass);
     localStorage.setItem('wse_last_email', email);
+    applyWseUserEntitlements(email);
+    const activeCount = (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) ? TICKERS.length : count;
     status.className = 'text-xs px-3 py-2 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-    status.textContent = `Signed in as ${email} — hydrated ${count} live tickers.`;
+    status.textContent = `Signed in as ${email} — ${activeCount} entitled tickers loaded.`;
     setTimeout(() => {
       document.getElementById('simpleModal').classList.add('hidden');
       if (typeof switchWorkspace === 'function') switchWorkspace('member');
@@ -10632,13 +10708,7 @@ function handleWseSupabaseLogout() {
     if (k.toLowerCase().includes('supabase') || k.toLowerCase().includes('wse_')) localStorage.removeItem(k);
   });
   location.reload();
-}  function openAuthModal(mode, plan = 'L1 Copper ($29.95/mo)') {
-      document.getElementById('simpleModalTitle').textContent = mode === 'login' ? '🔐 Member Login' : '💳 Paid Enrollment';
-      document.getElementById('simpleModalBody').innerHTML = mode === 'login'
-        ? `<input type="email" placeholder="member@wallstequalizer.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white"/><input type="password" placeholder="Password" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white"/><button onclick="document.getElementById('simpleModal').classList.add('hidden'); enterBetaMode('member');" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold">Sign In to Member Hub</button>`
-        : `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/40 text-emerald-200 font-semibold">Selected Plan: ${plan}</div><input type="email" placeholder="Your email address" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white"/><button onclick="document.getElementById('simpleModal').classList.add('hidden'); enterBetaMode('member');" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold">Continue to Instant BETA Access</button>`;
-      document.getElementById('simpleModal').classList.remove('hidden');
-    }
+}
 
     // ==================== EZ-OFF ADJUSTABLE 59-TICKER SYMBOL TABLE MODULE ====================
     (function initEzOffTableModule() {
