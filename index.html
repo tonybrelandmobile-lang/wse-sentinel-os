@@ -17257,6 +17257,200 @@ async function pollDigitalTwinTelemetry(manual) {
   });
   setInterval(() => enforceEntitlements(false), 1500);
 })();
+<script id="wse-entitlement-enforcer">
+(function () {
+  const MAP = {
+    'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',          badge: 'L5 • APEX',        allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: false },
+    'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',        badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
+    'admin@wallstequalizer.com':         { name: 'Admin',             badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
+    'finance@wallstequalizer.com':       { name: 'Finance',           badge: 'CFO • FINANCE',    allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
+    'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',   badge: 'E115 • CELESTIAL', allowed: ['E115'],                                                     defaultTab: 'E115', isAdmin: false },
+    'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)', badge: 'L2 • SILVER',      allowed: ['L1','L2'],                                                  defaultTab: 'L2',   isAdmin: false },
+    'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)', badge: 'L1 • COPPER',      allowed: ['L1'],                                                       defaultTab: 'L1',   isAdmin: false }
+  };
+
+  const ALL_TIERS = new Set(['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS']);
+  let lastAppliedEmail = '';
+
+  function detectLoggedInEmail() {
+    const prodEmail = window.WSE_PROD_SESSION?.session?.user?.email || window.WSE_PROD_SESSION?.user?.email;
+    if (prodEmail) return String(prodEmail).trim().toLowerCase();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+          const sbEmail = parsed?.user?.email || parsed?.currentSession?.user?.email;
+          if (sbEmail) return String(sbEmail).trim().toLowerCase();
+        }
+      }
+    } catch (_) {}
+    return (localStorage.getItem('wse_last_email') || '').trim().toLowerCase();
+  }
+
+  function getActiveProfile() {
+    const email = detectLoggedInEmail();
+    if (!email) return null;
+    return {
+      email,
+      ...(MAP[email] || { name: email.split('@')[0], badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1', isAdmin: false })
+    };
+  }
+
+  // Maps both EZ ON and EZ OFF filter buttons to their required tier key
+  function getButtonTierKey(btn) {
+    const raw = (btn.textContent || '').trim().toUpperCase();
+    if (ALL_TIERS.has(raw)) return raw;
+    if (btn.closest('#wseEzOffTableModule')) {
+      if (/^ALL\s*\(/i.test(raw)) return 'ALL';
+      if (raw.includes('EARTH')) return 'EARTH';
+      if (raw.includes('E115')) return 'E115';
+      if (raw.includes('HALLEY')) return 'HALLEY';
+      if (raw.includes('APO')) return 'APOPHIS';
+    }
+    return null;
+  }
+
+  function isTierAllowed(key, allowedSet) {
+    if (allowedSet.has('ALL')) return true;
+    if (key === 'EARTH') return ['L5','L4','L3','L2','L1'].some(t => allowedSet.has(t));
+    return allowedSet.has(key);
+  }
+
+  function enforceEntitlements(forceDefaultTab = false) {
+    // Always keep EZ Mode button label clean
+    const ezTxt = document.getElementById('ezModeText');
+    if (ezTxt && typeof STATE !== 'undefined') {
+      ezTxt.textContent = STATE.ezMode ? 'EZ Mode: ON' : 'EZ Mode: OFF';
+    }
+
+    const profile = getActiveProfile();
+    if (!profile) return;
+
+    const switchedUser = profile.email !== lastAppliedEmail;
+    lastAppliedEmail = profile.email;
+
+    const allowedSet = new Set(profile.allowed.map(t => t.toUpperCase()));
+    const isFullAccess = allowedSet.has('ALL');
+    const ezOffDefaultKey = ['L5','L4','L3','L2','L1'].includes(profile.defaultTab) ? 'EARTH' : profile.defaultTab;
+
+    // 1. Update global STATE
+    if (typeof STATE !== 'undefined') {
+      STATE.isAdminSession = !!profile.isAdmin;
+      STATE.userTier = profile.defaultTab;
+      STATE.allowedTiers = profile.allowed;
+    }
+
+    // 2. Filter in-memory TICKERS array
+    if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && !isFullAccess) {
+      const kept = TICKERS.filter(t => allowedSet.has(String(t.tier || t.tier_code || '').toUpperCase()));
+      if (kept.length !== TICKERS.length) {
+        TICKERS.length = 0;
+        TICKERS.push(...kept);
+      }
+    }
+
+    // 3. Update ONLY header/topbar profile badges (never touch table rows)
+    const hubHandle = document.getElementById('hubProfileHandle');
+    const hubPill = document.getElementById('hubProfileTierPill');
+    if (hubHandle) hubHandle.textContent = profile.name;
+    if (hubPill) hubPill.textContent = profile.badge;
+
+    document.querySelectorAll('header span, header div, nav span, nav div').forEach(el => {
+      if (el.children.length !== 0 || el.closest('table, tbody, #wseEzOffTableModule')) return;
+      const txt = el.textContent.trim();
+      if (txt === 'WSE_Trader' || txt.startsWith('Test Sub') || txt === 'Tony Sub' || txt === 'Tony Admin') {
+        el.textContent = profile.name;
+      } else if (/^(L5|L4|L3|L2|L1|E115|ADMIN|CFO)\s*[•·]/i.test(txt) && txt.length < 35) {
+        el.textContent = txt.includes('ACTIVE') ? `${profile.badge} • ACTIVE` : profile.badge;
+      }
+    });
+
+    // 4. Lock unauthorized tier buttons in BOTH EZ ON and EZ OFF views
+    let defaultEzOnBtn = null;
+    let defaultEzOffBtn = null;
+    document.querySelectorAll('button').forEach(btn => {
+      const key = getButtonTierKey(btn);
+      if (!key) return;
+      const ok = isTierAllowed(key, allowedSet);
+      btn.disabled = !ok;
+      btn.style.opacity = ok ? '1' : '0.25';
+      btn.style.pointerEvents = ok ? 'auto' : 'none';
+      btn.title = ok ? `View ${key} tier` : `Locked — ${profile.badge} does not include ${key}`;
+      if (btn.closest('#wseEzOffTableModule')) {
+        if (key === ezOffDefaultKey) defaultEzOffBtn = btn;
+      } else {
+        if (key === profile.defaultTab) defaultEzOnBtn = btn;
+      }
+    });
+
+    // 5. Hide unauthorized table rows in BOTH EZ ON and EZ OFF tables
+    if (!isFullAccess) {
+      document.querySelectorAll('tbody tr').forEach(tr => {
+        const tierTokens = (tr.textContent || '').toUpperCase().match(/\b(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS)\b/g);
+        if (tierTokens && !tierTokens.some(tok => allowedSet.has(tok))) {
+          tr.style.display = 'none';
+        }
+      });
+    }
+
+    // 6. Lock Admin/CFO pills
+    ['wsAdminPill', 'wsCfoPill', 'workspacePillsBar'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !profile.isAdmin);
+    });
+
+    // 7. Auto-select the user's entitled tab in whichever view is active
+    if (forceDefaultTab || switchedUser) {
+      if (typeof STATE !== 'undefined' && !STATE.ezMode && defaultEzOffBtn) {
+        defaultEzOffBtn.click();
+      } else if (defaultEzOnBtn) {
+        defaultEzOnBtn.click();
+      }
+    }
+  }
+
+  // Block clicks on locked tier buttons in both EZ ON & EZ OFF
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const key = getButtonTierKey(btn);
+    if (!key) return;
+    const profile = getActiveProfile();
+    if (!profile) return;
+    const allowedSet = new Set(profile.allowed.map(t => t.toUpperCase()));
+    if (!isTierAllowed(key, allowedSet)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  // Re-enforce immediately whenever EZ Mode is toggled or workspace switches
+  if (typeof window.toggleEzMode === 'function') {
+    const origToggle = window.toggleEzMode;
+    window.toggleEzMode = function (...args) {
+      const res = origToggle.apply(this, args);
+      setTimeout(() => enforceEntitlements(true), 60);
+      return res;
+    };
+  }
+  if (typeof window.switchWorkspace === 'function') {
+    const origSwitch = window.switchWorkspace;
+    window.switchWorkspace = function (...args) {
+      const res = origSwitch.apply(this, args);
+      setTimeout(() => enforceEntitlements(true), 60);
+      return res;
+    };
+  }
+
+  window.applyWseUserEntitlements = () => enforceEntitlements(true);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => enforceEntitlements(true), 250);
+    setTimeout(() => enforceEntitlements(true), 1000);
+  });
+  setInterval(() => enforceEntitlements(false), 1500);
+})();
 </script>
 </body>
 </html>
