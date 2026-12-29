@@ -177,10 +177,8 @@
     copper: { badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1' }, l1: { badge: 'L1 • COPPER', allowed: ['L1'], defaultTab: 'L1' },
     e115: { badge: 'E115 • CELESTIAL', allowed: ['E115'], defaultTab: 'E115' },
     halley: { badge: 'HALLEY • CELESTIAL', allowed: ['HALLEY'], defaultTab: 'HALLEY' },
-    apophis: { badge: 'APOPHIS • CELESTIAL', allowed: ['APO_COINS','APO_TKRS'], defaultTab: 'APO_COINS' },
-    pie_bundle: { badge: 'CELESTIAL SUITE', allowed: ['E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'E115' }
+apophis: { badge: 'APOPHIS • CELESTIAL', allowed: ['APO_COINS','APO_TKRS'], defaultTab: 'APO_COINS' }
   };
-
   var WOW_KEY = 'wse_wow_revoked_v1', activeTierTab = 'L1', currentVirtualWs = 'landing', lastProfileKey = '__INIT__';
   var capturedEmail = '', capturedDbProf = null, canonical113 = [], isInSync = false, rafPending = false, isLoggingOut = false;
 
