@@ -14245,6 +14245,14 @@ async function timedFetchJson(url, opts = {}) {
         try { data = await res.json(); } catch (_) {}
         return { ok: res.ok, status: res.status, ms, data };
       }
+async function pollDigitalTwinTelemetry(manual) {
+        if (TWIN.polling) return;
+        TWIN.polling = true;
+        const burst = TWIN.layer === 'agents'
+          ? ['AGT-GRD-L0->AGT-ORC-01', 'AGT-CHT-14D->AGT-ORC-01', 'AGT-ORC-01->AGT-L5-APEX', 'AGT-HITM-12H->AGT-E115']
+          : ['supabase->cloudflare', 'cloudflare->dns_edge', 'cloudflare->www_globe', 'www_globe->member_hub'];
+
+        try {          
           const healthP = timedFetchJson('/api/health/modules', { cache: 'no-store' })
             .catch(err => ({ ok: false, status: 0, ms: null, error: err.message }));
 
