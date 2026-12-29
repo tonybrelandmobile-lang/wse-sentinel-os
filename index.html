@@ -4006,7 +4006,22 @@ micro:{ val:86, time:84, vol:74, rev:71, grd:85, rot:76, cat:75, mhi:80 },
       if (typeof populateArenaTickers === 'function') populateArenaTickers();
       return mapped.length;
     }
-
+const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
+    const WSE_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZvbm1oa3RqYW5oamFqeGFlYmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3ODI1NTUsImV4cCI6MjExMTM1ODU1NX0.hnR3NTlnPpXDGf7KfG-lpdjLLK3RsodxA64-loaEaz0';
+    async function signInAndHydrateSupabase(email, password) {
+      const authRes = await fetch(`${WSE_SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: {
+          apikey: WSE_SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password })
+      });
+      if (!authRes.ok) throw new Error(`Supabase login failed (${authRes.status})`);
+      const session = await authRes.json();
+      localStorage.setItem('wse_sb_jwt', session.access_token);
+      return hydratePlaybookFromSupabase(WSE_SUPABASE_URL, WSE_SUPABASE_ANON_KEY, session.access_token);
+    }
     function getTimingSpec(t) {
       const code = t.timingCall || (t.verdict === 'BULLISH' ? 'RIGHT_TIME_BUY' : 'WRONG_TIME_WAIT');
       if (code === 'RIGHT_TIME_BUY') {
@@ -11268,6 +11283,12 @@ micro:{ val:86, time:84, vol:74, rev:71, grd:85, rot:76, cat:75, mhi:80 },
     function bootSentinelOS() {
       if (__wseBooted) return;
       __wseBooted = true;
+const savedJwt = localStorage.getItem('wse_sb_jwt');
+if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
+  hydratePlaybookFromSupabase(WSE_SUPABASE_URL, WSE_SUPABASE_ANON_KEY, savedJwt)
+    .then(n => console.log(`WSE: Hydrated ${n} live tickers from Supabase`))
+    .catch(err => console.warn('WSE Supabase hydrate skipped:', err.message));
+}      
       renderOfferingCards();
       updateArchLore('L1');
       updateWowButtonLabel();
