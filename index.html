@@ -3925,6 +3925,87 @@
         micro:{ val:86, time:84, vol:74, rev:71, grd:85, rot:76, cat:75, mhi:80 },
         peers:['NOK','ERIC','CSCO','ANET','CIEN'] }
     ];
+{ tkr:'NOK', name:'Nokia Corp (Demo L0)', ...
+micro:{ val:86, time:84, vol:74, rev:71, grd:85, rot:76, cat:75, mhi:80 },
+        peers:['NOK','ERIC','CSCO','ANET','CIEN'] }
+    ];
+
+    const DB_TIER_TO_UI = {
+      apex: 'L5',
+      platinum: 'L4',
+      gold: 'L3',
+      silver: 'L2',
+      copper: 'L1',
+      e115: 'E115',
+      halley: 'HALLEY',
+      apophis: 'APOPHIS'
+    };
+
+    async function hydratePlaybookFromSupabase(supabaseUrl, anonKey, userJwt) {
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/playbook_tickers?select=*&order=rank_in_tier.asc`,
+        {
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${userJwt}`
+          }
+        }
+      );
+      if (!res.ok) throw new Error(`Supabase playbook_tickers fetch failed (${res.status})`);
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return 0;
+
+      const mapped = rows.map(r => {
+        const uiTier = DB_TIER_TO_UI[String(r.tier || '').toLowerCase()] || 'L1';
+        const price = Number(r.price) || 0;
+        const isAgg = r.risk_profile === 'AGG' || ['E115', 'HALLEY', 'APOPHIS'].includes(uiTier);
+        const slPct = isAgg ? 0.14 : 0.08;
+        const sig = String(r.signal || 'HOLD').toUpperCase();
+
+        const verdict = sig === 'AVOID' ? 'BEARISH' : (sig === 'STRIKE' || sig === '1-5D') ? 'BULLISH' : 'NEUTRAL';
+        const timingCall = sig === 'STRIKE' || sig === '1-5D'
+          ? 'RIGHT_TIME_BUY'
+          : sig === 'PIVOT'
+          ? 'CONTRARIAN_BUY'
+          : sig === 'AVOID'
+          ? 'AVOID_SELL'
+          : 'WRONG_TIME_WAIT';
+
+        return {
+          tkr: r.ticker,
+          name: r.company_name || r.ticker,
+          tier: uiTier,
+          riskProfile: isAgg ? 'AGG' : 'STD',
+          sector: r.sector || 'Institutional',
+          price,
+          chg: 0,
+          verdict,
+          timingCall,
+          timingNote: r.why_it_fired || `${uiTier} verified setup.`,
+          zgap: r.zgap_pct != null ? Number(r.zgap_pct) : 0,
+          rgap: r.rgap_pct != null ? Number(r.rgap_pct) : 10,
+          rvol: r.rvol_10d != null ? Number(r.rvol_10d) : 1.5,
+          buyZoneLow: +(price * 0.965).toFixed(2),
+          buyZoneHigh: +(price * 1.02).toFixed(2),
+          resist: +(price * 1.12).toFixed(2),
+          invalidation: +(price * (1 - slPct)).toFixed(2),
+          valModel: 'AUDIT_PENDING',
+          oracle: sig === 'STRIKE' ? 88 : sig === '1-5D' ? 82 : 76,
+          target30: r.roi_90d_pct != null ? `+${(Number(r.roi_90d_pct) * 0.45).toFixed(1)}%` : '+6.0%',
+          target90: r.roi_90d_pct != null ? `+${Number(r.roi_90d_pct).toFixed(1)}%` : '+12.0%',
+          target1yr: r.roi_90d_pct != null ? `+${(Number(r.roi_90d_pct) * 2.2).toFixed(1)}%` : '+28.0%',
+          rot: 'Leading',
+          ss: [sig, r.why_it_fired || 'HITM Verified'],
+          ssIcons: Array.isArray(r.ss_icons) && r.ss_icons.length ? r.ss_icons : [`[${sig}]`, '✔️'],
+          peers: [r.ticker]
+        };
+      });
+
+      TICKERS.splice(0, TICKERS.length, ...mapped);
+      if (typeof renderPlaybookTable === 'function') renderPlaybookTable();
+      if (typeof populateArenaTickers === 'function') populateArenaTickers();
+      return mapped.length;
+    }
 
     function getTimingSpec(t) {
       const code = t.timingCall || (t.verdict === 'BULLISH' ? 'RIGHT_TIME_BUY' : 'WRONG_TIME_WAIT');
