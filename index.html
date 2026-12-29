@@ -14227,32 +14227,24 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
         const base = TWIN.nodes[id] || { status: 'STANDBY', latency: null, detail: 'Configured', endpoint: '', proto: '' };
         const fault = (typeof STATE !== 'undefined' && STATE.topoFault) ? STATE.topoFault : 'none';
         if (fault === 'twelvedata' || fault === 'yahoo') {
-          if (id === 'twelvedata') return { ...base, status: 'DOWN', detail: 'SIMULATED FAULT: Primary feed cut -> Standby promoted' };
-          if (id === 'massive') return { ...base, status: 'ONLINE', detail: 'FAILOVER ACTIVE: Massive Standby promoted' };
-        }
-        if (fault === 'db' && id === 'supabase') {
-          return { ...base, status: 'DEGRADED', latency: 640, detail: 'SIMULATED LATENCY SPIKE (640ms) · Edge cache shielding' };
-        }
-        return base;
-      }
-
-      async function timedFetchJson(url, opts) {
+async function timedFetchJson(url, opts = {}) {
         const t0 = performance.now();
-        const res = await fetch(url, opts);
+        const finalOpts = { ...opts, headers: { ...(opts.headers || {}) } };
+        if (String(url).includes('supabase.co') && typeof WSE_SUPABASE_ANON_KEY === 'string') {
+          finalOpts.headers.apikey = WSE_SUPABASE_ANON_KEY;
+        }
+        if (String(url).includes('workers.dev')) {
+          finalOpts.mode = 'no-cors';
+        }
+        const res = await fetch(url, finalOpts);
         const ms = Math.max(1, Math.round(performance.now() - t0));
+        if (res.type === 'opaque') {
+          return { ok: true, status: 200, ms, data: null };
+        }
         let data = null;
         try { data = await res.json(); } catch (_) {}
         return { ok: res.ok, status: res.status, ms, data };
       }
-
-      async function pollDigitalTwinTelemetry(manual) {
-        if (TWIN.polling) return;
-        TWIN.polling = true;
-        const burst = TWIN.layer === 'agents'
-          ? ['AGT-GRD-L0->AGT-ORC-01', 'AGT-CHT-14D->AGT-ORC-01', 'AGT-ORC-01->AGT-L5-APEX', 'AGT-HITM-12H->AGT-E115']
-          : ['supabase->cloudflare', 'cloudflare->dns_edge', 'cloudflare->www_globe', 'www_globe->member_hub'];
-
-        try {
           const healthP = timedFetchJson('/api/health/modules', { cache: 'no-store' })
             .catch(err => ({ ok: false, status: 0, ms: null, error: err.message }));
 
