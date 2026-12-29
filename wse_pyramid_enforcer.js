@@ -1,4 +1,4 @@
-/* Wall St Equalizer — Canonical 113-Seat Pyramid, Tier Entitlement, EZ ON/OFF Parity & 401 Ping Fix */
+/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Header Dedup, Scoped Inbox & Logout (v5.0.6) */
 (function () {
   var nativeEzOnSeeds = (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && TICKERS.length) ? TICKERS.slice() : null;
   var nativeEzOffSeeds = null;
@@ -140,21 +140,33 @@
   var MIN_ORD = { L1: 1, L2: 2, L3: 3, L4: 4, L5: 5 };
   var ALL_KEYS = ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APO_COINS','APO_TKRS'];
 
+  // Role Workspace Entitlements & Default Landing Pages
+  var ROLE_WS = {
+    guest:  { defaultWs: 'landing', allowedWs: ['landing'] },
+    member: { defaultWs: 'member',  allowedWs: ['landing', 'member'] },
+    admin:  { defaultWs: 'admin',   allowedWs: ['landing', 'member', 'admin', 'cfo', 'ca'] },
+    cfo:    { defaultWs: 'cfo',     allowedWs: ['landing', 'cfo'] },
+    ca:     { defaultWs: 'ca',      allowedWs: ['landing', 'ca'] }
+  };
+
   var ACCOUNT_MAP = {
-    'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',            badge: 'L5 • APEX',           allowed: ALL_KEYS,                 defaultTab: 'L5',        isAdmin: false, status: 'active' },
-    'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',          badge: 'ADMIN • APEX',        allowed: ALL_KEYS,                 defaultTab: 'L5',        isAdmin: true,  status: 'active' },
-    'admin@wallstequalizer.com':         { name: 'Admin',               badge: 'ADMIN • APEX',        allowed: ALL_KEYS,                 defaultTab: 'L5',        isAdmin: true,  status: 'active' },
-    'finance@wallstequalizer.com':       { name: 'Finance',             badge: 'CFO • FINANCE',       allowed: ALL_KEYS,                 defaultTab: 'L5',        isAdmin: true,  status: 'active' },
-    'platinum@wallstequalizer.com':      { name: 'Test Sub (Platinum)', badge: 'L4 • PLATINUM',       allowed: ['L4','L3','L2','L1'],    defaultTab: 'L4',        isAdmin: false, status: 'active' },
-    'gold@wallstequalizer.com':          { name: 'Test Sub (Gold)',     badge: 'L3 • GOLD',           allowed: ['L3','L2','L1'],         defaultTab: 'L3',        isAdmin: false, status: 'active' },
-    'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)',   badge: 'L2 • SILVER',         allowed: ['L2','L1'],              defaultTab: 'L2',        isAdmin: false, status: 'active' },
-    'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)',   badge: 'L1 • COPPER',         allowed: ['L1'],                   defaultTab: 'L1',        isAdmin: false, status: 'active' },
-    'copper@wallstequalizer.com':        { name: 'Test Sub (Copper)',   badge: 'L1 • COPPER',         allowed: ['L1'],                   defaultTab: 'L1',        isAdmin: false, status: 'active' },
-    'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',     badge: 'E115 • CELESTIAL',    allowed: ['E115'],                 defaultTab: 'E115',      isAdmin: false, status: 'active' },
-    'halley@wallstequalizer.com':        { name: 'Test Sub (Halley)',   badge: 'HALLEY • CELESTIAL',  allowed: ['HALLEY'],               defaultTab: 'HALLEY',    isAdmin: false, status: 'active' },
-    'apophis@wallstequalizer.com':       { name: 'Test Sub (Apophis)',  badge: 'APOPHIS • CELESTIAL', allowed: ['APO_COINS','APO_TKRS'], defaultTab: 'APO_COINS', isAdmin: false, status: 'active' },
-    'broken@wallstequalizer.com':        { name: 'Inactive Sub',        badge: 'BILLING HOLD',        allowed: [],                       defaultTab: 'NONE',      isAdmin: false, status: 'canceled' },
-    'canceled@wallstequalizer.com':      { name: 'Canceled Sub',        badge: 'CANCELED',            allowed: [],                       defaultTab: 'NONE',      isAdmin: false, status: 'canceled' }
+    'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',            initials: 'TS', role: 'member', badge: 'L5 • APEX',           allowed: ALL_KEYS,                 defaultTab: 'L5',        status: 'active' },
+    'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',          initials: 'TA', role: 'admin',  badge: 'ADMIN • APEX',        allowed: ALL_KEYS,                 defaultTab: 'L5',        status: 'active' },
+    'admin@wallstequalizer.com':         { name: 'Admin',               initials: 'AD', role: 'admin',  badge: 'ADMIN • APEX',        allowed: ALL_KEYS,                 defaultTab: 'L5',        status: 'active' },
+    'cfo@wallstequalizer.com':           { name: 'CFO',                 initials: 'CF', role: 'cfo',    badge: 'CFO • FINANCE',       allowed: ALL_KEYS,                 defaultTab: 'L5',        status: 'active' },
+    'finance@wallstequalizer.com':       { name: 'Finance',             initials: 'FN', role: 'cfo',    badge: 'CFO • FINANCE',       allowed: ALL_KEYS,                 defaultTab: 'L5',        status: 'active' },
+    'ca@wallstequalizer.com':            { name: 'Customer Acq',        initials: 'CA', role: 'ca',     badge: 'CA • GROWTH',         allowed: ALL_KEYS,                 defaultTab: 'L5',        status: 'active' },
+    'acq@wallstequalizer.com':           { name: 'Customer Acq',        initials: 'CA', role: 'ca',     badge: 'CA • GROWTH',         allowed: ALL_KEYS,                 defaultTab: 'L5',        status: 'active' },
+    'platinum@wallstequalizer.com':      { name: 'Test Sub (Platinum)', initials: 'PL', role: 'member', badge: 'L4 • PLATINUM',       allowed: ['L4','L3','L2','L1'],    defaultTab: 'L4',        status: 'active' },
+    'gold@wallstequalizer.com':          { name: 'Test Sub (Gold)',     initials: 'GD', role: 'member', badge: 'L3 • GOLD',           allowed: ['L3','L2','L1'],         defaultTab: 'L3',        status: 'active' },
+    'silver@wallstequalizer.com':        { name: 'Test Sub (Silver)',   initials: 'SV', role: 'member', badge: 'L2 • SILVER',         allowed: ['L2','L1'],              defaultTab: 'L2',        status: 'active' },
+    'sub@wallstequalizer.com':           { name: 'Test Sub (Copper)',   initials: 'CP', role: 'member', badge: 'L1 • COPPER',         allowed: ['L1'],                   defaultTab: 'L1',        status: 'active' },
+    'copper@wallstequalizer.com':        { name: 'Test Sub (Copper)',   initials: 'CP', role: 'member', badge: 'L1 • COPPER',         allowed: ['L1'],                   defaultTab: 'L1',        status: 'active' },
+    'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',     initials: 'E1', role: 'member', badge: 'E115 • CELESTIAL',    allowed: ['E115'],                 defaultTab: 'E115',      status: 'active' },
+    'halley@wallstequalizer.com':        { name: 'Test Sub (Halley)',   initials: 'HL', role: 'member', badge: 'HALLEY • CELESTIAL',  allowed: ['HALLEY'],               defaultTab: 'HALLEY',    status: 'active' },
+    'apophis@wallstequalizer.com':       { name: 'Test Sub (Apophis)',  initials: 'AP', role: 'member', badge: 'APOPHIS • CELESTIAL', allowed: ['APO_COINS','APO_TKRS'], defaultTab: 'APO_COINS', status: 'active' },
+    'broken@wallstequalizer.com':        { name: 'Inactive Sub',        initials: 'BH', role: 'member', badge: 'BILLING HOLD',        allowed: [],                       defaultTab: 'NONE',      status: 'canceled' },
+    'canceled@wallstequalizer.com':      { name: 'Canceled Sub',        initials: 'CN', role: 'member', badge: 'CANCELED',            allowed: [],                       defaultTab: 'NONE',      status: 'canceled' }
   };
 
   var DB_TIER_MAP = {
@@ -169,10 +181,10 @@
     pie_bundle: { badge: 'CELESTIAL SUITE', allowed: ['E115','HALLEY','APO_COINS','APO_TKRS'], defaultTab: 'E115' }
   };
 
-  var WOW_KEY = 'wse_wow_revoked_v1', activeTierTab = 'L1', lastProfileKey = '__INIT__';
-  var capturedEmail = '', capturedDbProf = null, canonical113 = [], isInSync = false, rafPending = false;
+  var WOW_KEY = 'wse_wow_revoked_v1', activeTierTab = 'L1', currentVirtualWs = 'landing', lastProfileKey = '__INIT__';
+  var capturedEmail = '', capturedDbProf = null, canonical113 = [], isInSync = false, rafPending = false, isLoggingOut = false;
 
-  // Intercept bare /rest/v1/ availability pings (stops 401 spam) & capture Supabase Auth logins
+  // Intercept bare /rest/v1/ pings (prevents 401 spam) & capture Supabase Auth sessions
   if (typeof window.fetch === 'function' && !window.__WSE_AUTH_FETCH_HOOKED__) {
     window.__WSE_AUTH_FETCH_HOOKED__ = true;
     var origFetch = window.fetch;
@@ -190,8 +202,7 @@
       }
       if (url.includes('/auth/v1/logout')) {
         capturedEmail = ''; capturedDbProf = null;
-        try { localStorage.removeItem('wse_last_email'); } catch (_) {}
-        setTimeout(() => syncAllViews(true), 40);
+        try { localStorage.removeItem('wse_last_email'); sessionStorage.removeItem('wse_demo_email'); } catch (_) {}
       }
       var p = origFetch.apply(this, args);
       if (url.includes('/auth/v1/token') || url.includes('/auth/v1/user') || url.includes('/auth/v1/verify')) {
@@ -199,7 +210,7 @@
           var em = d?.user?.email || d?.email || d?.session?.user?.email;
           if (em && typeof em === 'string' && em.includes('@')) {
             capturedEmail = em.trim().toLowerCase();
-            try { localStorage.setItem('wse_last_email', capturedEmail); } catch (_) {}
+            try { sessionStorage.removeItem('wse_demo_email'); localStorage.setItem('wse_last_email', capturedEmail); } catch (_) {}
             setTimeout(() => syncAllViews(true), 40);
           }
         }).catch(() => {});
@@ -233,6 +244,491 @@
 
   function loadRevoked() { try { return new Set(JSON.parse(localStorage.getItem(WOW_KEY) || '[]')); } catch (_) { return new Set(); } }
   function saveRevoked(s) { try { localStorage.setItem(WOW_KEY, JSON.stringify(Array.from(s))); } catch (_) {} }
+  function makeInitials(str) {
+    var parts = String(str || 'WS').replace(/[()]/g, '').trim().split(/\s+/);
+    return ((parts[0]?.[0] || 'W') + (parts[1]?.[0] || parts[0]?.[1] || 'S')).toUpperCase();
+  }
+
+  function getStoredAccessToken() {
+    var tok = window.WSE_PROD_SESSION?.session?.access_token;
+    if (tok) return tok;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          var d = JSON.parse(localStorage.getItem(k) || '{}');
+          return d?.access_token || d?.currentSession?.access_token || d?.session?.access_token || '';
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  // Console testing helper: wseDemoLogin('ca@wallstequalizer.com')
+  window.wseDemoLogin = function (email) {
+    var clean = String(email || '').trim().toLowerCase();
+    if (!clean) return window.wseForceLogout();
+    try { sessionStorage.setItem('wse_demo_email', clean); } catch (_) {}
+    window.WSE_PROD_SESSION = { user: { email: clean } };
+    lastProfileKey = '__SWITCH__';
+    syncAllViews(true);
+    return getActiveProfile();
+  };
+
+  // Universal Non-Hanging Logout across Member Hub, Admin Console, CFO & Customer Acquisition
+  function wseForceLogout(ev) {
+    if (ev && ev.preventDefault) { ev.preventDefault(); ev.stopPropagation(); }
+    if (isLoggingOut) return;
+    isLoggingOut = true;
+    var tok = getStoredAccessToken();
+    capturedEmail = ''; capturedDbProf = null; lastProfileKey = '__LOGOUT__';
+    try { window.WSE_PROD_SESSION = null; } catch (_) {}
+    [window.localStorage, window.sessionStorage].forEach(function (st) {
+      if (!st) return;
+      try {
+        Object.keys(st).forEach(function (k) {
+          if (k.startsWith('sb-') || (k.startsWith('wse_') && k !== WOW_KEY && !k.startsWith('wse_inbox_read_'))) st.removeItem(k);
+        });
+      } catch (_) {}
+    });
+    var finish = function () { window.location.reload(); };
+    if (tok) {
+      fetch('https://' + SB_HOST + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_PUB_KEY, Authorization: 'Bearer ' + tok } }).then(finish).catch(finish);
+      setTimeout(finish, 450);
+    } else finish();
+  }
+  window.wseForceLogout = wseForceLogout;
+
+  function detectLoggedInEmail() {
+    try { var demo = sessionStorage.getItem('wse_demo_email'); if (demo) return demo.trim().toLowerCase(); } catch (_) {}
+    var ps = window.WSE_PROD_SESSION;
+    var prod = ps?.session?.user?.email || ps?.user?.email || ps?.profile?.email;
+    if (prod) return String(prod).trim().toLowerCase();
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          var d = JSON.parse(localStorage.getItem(k) || '{}');
+          var em = d?.user?.email || d?.currentSession?.user?.email || d?.session?.user?.email;
+          if (em) return String(em).trim().toLowerCase();
+        }
+      }
+    } catch (_) {}
+    if (capturedEmail) return capturedEmail;
+    try { return (localStorage.getItem('wse_last_email') || '').trim().toLowerCase(); } catch (_) { return ''; }
+  }
+
+  function getActiveProfile() {
+    var email = detectLoggedInEmail(), dbProf = window.WSE_PROD_SESSION?.profile || capturedDbProf || null;
+    if (!email) {
+      return {
+        email: '', isLoggedIn: false, role: 'guest', name: 'Guest', initials: 'WS', badge: 'PUBLIC',
+        allowed: [], defaultTab: 'NONE', defaultWs: 'landing', allowedWs: ['landing'],
+        isAdmin: false, isCfo: false, isCa: false, isBroken: false
+      };
+    }
+    if (ACCOUNT_MAP[email]) {
+      var m = ACCOUNT_MAP[email], rw = ROLE_WS[m.role] || ROLE_WS.member;
+      var broken = m.status === 'canceled' || m.allowed.length === 0;
+      return Object.assign({}, m, {
+        email, isLoggedIn: true, defaultWs: rw.defaultWs, allowedWs: rw.allowedWs,
+        isAdmin: m.role === 'admin', isCfo: m.role === 'cfo', isCa: m.role === 'ca', isBroken: broken
+      });
+    }
+    var tk = String(dbProf?.tier || dbProf?.subscription_tier || '').trim().toLowerCase();
+    var rawRole = String(dbProf?.role || '').trim().toLowerCase();
+    var role = (rawRole === 'admin' || rawRole === 'operator') ? 'admin'
+      : ((rawRole === 'finance' || rawRole === 'cfo') ? 'cfo'
+      : ((rawRole === 'ca' || rawRole === 'acquisition' || rawRole === 'marketing') ? 'ca' : 'member'));
+    var rw2 = ROLE_WS[role], spec = (role !== 'member') ? DB_TIER_MAP.apex : (DB_TIER_MAP[tk] || DB_TIER_MAP.copper);
+    var st = String(dbProf?.subscription_status || 'active').toLowerCase();
+    var isBroken = role === 'member' && ['canceled','unpaid','incomplete_expired','suspended'].includes(st);
+    var dispName = dbProf?.display_name || dbProf?.full_name || email.split('@')[0];
+    var roleBadge = role === 'admin' ? 'ADMIN • APEX' : (role === 'cfo' ? 'CFO • FINANCE' : (role === 'ca' ? 'CA • GROWTH' : spec.badge));
+    return {
+      email, isLoggedIn: true, role, name: dispName, initials: makeInitials(dispName),
+      badge: isBroken ? 'BILLING HOLD' : roleBadge,
+      allowed: isBroken ? [] : spec.allowed, defaultTab: isBroken ? 'NONE' : spec.defaultTab,
+      defaultWs: rw2.defaultWs, allowedWs: rw2.allowedWs,
+      isAdmin: role === 'admin', isCfo: role === 'cfo', isCa: role === 'ca', isBroken
+    };
+  }
+
+  // Split combined CFO & Customer Acquisition DOM cleanly into distinct CFO vs. CA desks
+  function applyCfoCaSplitView(mode) {
+    var cfoRoot = document.getElementById('wsCfo') || document.getElementById('cfoWorkspace') || document.getElementById('view-cfo')
+      || Array.from(document.querySelectorAll('main > section, main > div, body > div > section')).find(el => {
+           if (el.offsetParent === null) return false;
+           var tx = el.textContent || '';
+           return /Vendor|Unit Economics|LTV/i.test(tx) && /Charter|Acquisition|Cohort/i.test(tx);
+         });
+    if (!cfoRoot) return;
+
+    var banner = document.getElementById('wseCfoCaDeskBanner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'wseCfoCaDeskBanner';
+      banner.className = 'mb-4 rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2';
+      cfoRoot.insertBefore(banner, cfoRoot.firstChild);
+    }
+    if (mode === 'ca') {
+      banner.className = 'mb-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2';
+      banner.innerHTML = '<div><div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">📣 Customer Acquisition Workspace · Growth &amp; Funnel Command</div><div class="text-[11px] text-slate-300 mt-0.5">350-Charter Member Campaign Modeler, Subscriber Growth Presets, 30D/45D/60D Idle Cohort Triggers &amp; Outreach Dispatch</div></div><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">CA DESK ACTIVE</span>';
+    } else {
+      banner.className = 'mb-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2';
+      banner.innerHTML = '<div><div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">💰 CFO Financial Workspace · Unit Economics &amp; Margin Command</div><div class="text-[11px] text-slate-300 mt-0.5">2026 Vendor Cost Stack, MRR/ARR Margin Telemetry, LTV:CAC Modeler &amp; Billing Hold / Churn Ledger</div></div><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">CFO DESK ACTIVE</span>';
+    }
+
+    var caHeadRx = /Customer Acquisition|Charter|Campaign|Idle Cohort|30D\s*\/\s*45D|Dispatch|Outreach|Promo|Funnel|Lead/i;
+    var cfoHeadRx = /Vendor|Unit Economics|LTV|CAC|MRR|ARR|Margin|Burn|P&L|Cost Stack|Revenue|Billing|CFO/i;
+    var cards = Array.from(cfoRoot.querySelectorAll('section, article, div.rounded-2xl, div.rounded-3xl')).filter(el => el !== banner && el !== cfoRoot);
+
+    cards.forEach(el => { el.style.display = ''; delete el.dataset.wseDesk; });
+    var taggedCfo = 0, taggedCa = 0;
+    cards.forEach(el => {
+      var hasChildCards = Array.from(el.querySelectorAll('section, article, div.rounded-2xl, div.rounded-3xl')).some(c => c !== el && cards.includes(c));
+      if (hasChildCards) return; // Keep mixed layout grids visible; filter leaf feature cards
+      var heading = Array.from(el.querySelectorAll('h1,h2,h3,h4,.font-extrabold,.font-bold')).slice(0, 3).map(h => h.textContent).join(' ');
+      var bodySample = (heading + ' ' + (el.textContent || '').slice(0, 320));
+      var isCa = caHeadRx.test(heading) || (caHeadRx.test(bodySample) && !cfoHeadRx.test(heading));
+      var isCfo = cfoHeadRx.test(heading) || (cfoHeadRx.test(bodySample) && !caHeadRx.test(heading));
+      if (isCa && !isCfo) { el.dataset.wseDesk = 'ca'; taggedCa++; }
+      else if (isCfo && !isCa) { el.dataset.wseDesk = 'cfo'; taggedCfo++; }
+    });
+
+    if ((mode === 'ca' && taggedCa > 0) || (mode === 'cfo' && taggedCfo > 0)) {
+      cards.forEach(el => {
+        if (el.dataset.wseDesk && el.dataset.wseDesk !== mode) el.style.display = 'none';
+      });
+    }
+  }
+
+  function activateWseWorkspace(targetWs) {
+    var prof = getActiveProfile();
+    var desired = prof.allowedWs.includes(targetWs) ? targetWs : prof.defaultWs;
+    currentVirtualWs = desired;
+    var hostWs = (desired === 'ca') ? 'cfo' : desired;
+    var origSw = window.__WSE_ORIG_SWITCH_WS__ || window.switchWorkspace;
+    if (typeof STATE !== 'undefined') {
+      STATE.workspace = hostWs;
+      if (desired === 'member' && !STATE.memberTab) STATE.memberTab = 'playbook';
+    }
+    if (typeof origSw === 'function') origSw(hostWs);
+    if (desired === 'cfo' || desired === 'ca') applyCfoCaSplitView(desired);
+    syncHeaderAndChrome(prof);
+  }
+  window.activateWseWorkspace = activateWseWorkspace;
+
+  // Build Role- & Tier-Scoped Inbox Notifications (Member, Admin, CFO, Customer Acquisition)
+  function getRoleInboxItems(prof) {
+    if (!prof || !prof.isLoggedIn) return [];
+    if (prof.role === 'admin') {
+      return [
+        { id: 'adm-hitm', tag: '⏳ HITM QUEUE', cls: 'text-amber-300 border-amber-400/40 bg-amber-500/15', title: '3 Pending Tier Agent Packets Awaiting Operator COMMIT', body: 'Review staged Pyramid slot promotions & demotions in the Admin Console before live cascade.', ws: 'admin' },
+        { id: 'adm-news', tag: '📬 AGT-ASSIST', cls: 'text-indigo-300 border-indigo-400/40 bg-indigo-500/15', title: '8 Monthly Tier Newsletters Staged for Dispatch', body: 'L5 Apex through Apophis monthly digests compiled with Origin Wow List climbers & step-downs.', ws: 'admin' },
+        { id: 'adm-pipe', tag: '🛡️ TELEMETRY', cls: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15', title: '113-Seat Canonical Pyramid & Edge Auth Nominal', body: '61 Mineral + 52 Celestial seats verified across EZ ON & EZ OFF with PostgREST 200 OK health probe.', ws: 'admin' }
+      ];
+    }
+    if (prof.role === 'cfo') {
+      return [
+        { id: 'cfo-econ', tag: '💰 UNIT ECON', cls: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15', title: '2026 Vendor Stack & Gross Margin Ledger Reconciled', body: 'Supabase, Cloudflare Worker & data-feed overhead tracking within target net margin bands.', ws: 'cfo' },
+        { id: 'cfo-bill', tag: '💳 BILLING WATCH', cls: 'text-amber-300 border-amber-400/40 bg-amber-500/15', title: 'Billing Hold & Grace-Window Leakage Audit', body: 'Inactive/canceled accounts fail closed at 0 rows — review recovery projections in CFO Desk.', ws: 'cfo' },
+        { id: 'cfo-arpu', tag: '📊 TIER MIX', cls: 'text-sky-300 border-sky-400/40 bg-sky-500/15', title: 'Mineral & Celestial ARPU / LTV:CAC Snapshot Ready', body: 'Review $59.95–$249.95 tier mix and blended subscriber LTV vs. acquisition payback.', ws: 'cfo' }
+      ];
+    }
+    if (prof.role === 'ca') {
+      return [
+        { id: 'ca-charter', tag: '📣 CHARTER 350', cls: 'text-amber-300 border-amber-400/40 bg-amber-500/15', title: '350-Charter Member Campaign Funnel Active', body: 'Monitor charter seat fill velocity, influencer attribution & Copper-to-Silver upgrade hooks.', ws: 'ca' },
+        { id: 'ca-cohort', tag: '⏳ IDLE COHORTS', cls: 'text-sky-300 border-sky-400/40 bg-sky-500/15', title: '30D / 45D / 60D Idle Member Cohort Ready for Outreach', body: 'Dispatch re-engagement digest highlighting recent tier Wow List climbers.', ws: 'ca' },
+        { id: 'ca-lr', tag: '⚡️ CONVERSION', cls: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15', title: 'Lightning Round Monthly Tier-Upgrade Voucher Tracking', body: 'Daily 3-pick leaderboard engagement converting L1/L2 retail traders into higher pyramid tiers.', ws: 'ca' }
+      ];
+    }
+    if (prof.isBroken) {
+      return [
+        { id: 'mem-hold', tag: '🚨 BILLING HOLD', cls: 'text-rose-300 border-rose-400/40 bg-rose-500/15', title: 'Subscription Inactive or Past Grace Window', body: 'Update billing or re-enroll to restore live access to your Sentinel OS Pyramid tier.', ws: 'member' }
+      ];
+    }
+    // Member-specific & Tier-specific notifications (no cross-tier spoilers)
+    var items = [];
+    var tKey = prof.defaultTab || 'L1', tBadge = TIER_META[tKey]?.badge || prof.badge;
+    if (MIN_ORD[tKey] && MIN_ORD[tKey] < 5) {
+      var lvl = MIN_ORD[tKey];
+      var jumpers = canonical113.filter(s => s.originTier === tKey && !s.wowRevoked && (MIN_ORD[s.tier] || 0) > lvl && s.rank < s.originRank);
+      if (jumpers.length) {
+        var topJ = jumpers[0];
+        items.push({ id: 'mem-wow-' + tKey, tag: '🏆 WOW CLIMBER', cls: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15', title: tBadge + ' Origin Play ' + topJ.tkr + '💲' + topJ.rank + ' Vaulted +' + (topJ.originRank - topJ.rank) + ' Seats', body: jumpers.length + ' play(s) from your tier graduated higher up the Mineral Pyramid — view your Wow List below the roster.', ws: 'member' });
+      }
+    } else if (tKey === 'L5') {
+      items.push({ id: 'mem-l5', tag: '🗻 AGT-L5 APEX', cls: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15', title: '7 Exclusive Summit Plays + 6 Tactical Slots Synced', body: 'AGT-L5 below-200D defensive/breakout tactical picks active alongside your 7 Apex Summit seats.', ws: 'member' });
+    } else if (tKey === 'APO_COINS') {
+      items.push({ id: 'mem-apo', tag: '☄️ AGT-APOPHIS', cls: 'text-sky-300 border-sky-400/40 bg-sky-500/15', title: 'Apophis Spot Coins & DAT mNAV Spread Audit Updated', body: '13 Spot Coins (PAXG #13 ballast) & 13 Crypto Tickers live with sub-par mNAV discount tracking.', ws: 'member' });
+    } else {
+      items.push({ id: 'mem-cel-' + tKey, tag: '🛸 ' + tKey, cls: 'text-sky-300 border-sky-400/40 bg-sky-500/15', title: tBadge + ' 13-Seat Specialist Sleeve Synced', body: 'Live ZGap%, RGap% & 10D RVOL signals updated across your ' + tBadge + ' roster.', ws: 'member' });
+    }
+    items.push({ id: 'mem-nl-' + tKey, tag: '📬 AGT-ASSIST', cls: 'text-indigo-300 border-indigo-400/40 bg-indigo-500/15', title: 'Your ' + tBadge + ' Monthly Newsletter Digest Is Ready', body: 'Automated monthly model-portfolio summary for ' + prof.name + ' (' + prof.email + ').', ws: 'member' });
+    items.push({ id: 'mem-lr', tag: '⚡️ LIGHTNING', cls: 'text-amber-300 border-amber-400/40 bg-amber-500/15', title: 'Daily 3-Pick Lightning Round & Auto Stop-Loss Armed', body: 'Submit today’s 3 picks in Arena Bowl (30-day repeat lock active; Auto Stop-Loss enforced).', ws: 'member' });
+    return items;
+  }
+
+  function getReadInboxIds(prof) {
+    try { return new Set(JSON.parse(localStorage.getItem('wse_inbox_read_' + (prof.email || 'guest')) || '[]')); }
+    catch (_) { return new Set(); }
+  }
+  function saveReadInboxIds(prof, set) {
+    try { localStorage.setItem('wse_inbox_read_' + (prof.email || 'guest'), JSON.stringify(Array.from(set))); }
+    catch (_) {}
+  }
+
+  function renderRoleInboxDrawer(open) {
+    var prof = getActiveProfile();
+    var drawer = document.getElementById('wseRoleInboxDrawer');
+    if (!open || !prof.isLoggedIn) { if (drawer) drawer.style.display = 'none'; return; }
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'wseRoleInboxDrawer';
+      drawer.className = 'fixed right-4 top-16 z-[9999] w-[92vw] max-w-md rounded-2xl border border-slate-700/90 bg-slate-950/95 p-4 shadow-2xl backdrop-blur-md';
+      document.body.appendChild(drawer);
+    }
+    var items = getRoleInboxItems(prof), readSet = getReadInboxIds(prof);
+    var roleTitle = prof.role === 'admin' ? '🛡️ Admin Console Inbox' : (prof.role === 'cfo' ? '💰 CFO Finance Inbox' : (prof.role === 'ca' ? '📣 Customer Acquisition Inbox' : '🔔 Member Hub Inbox · ' + prof.badge));
+    drawer.style.display = 'block';
+    drawer.innerHTML =
+      '<div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">' +
+        '<div><div class="text-xs font-extrabold text-white">' + roleTitle + '</div><div class="text-[11px] text-slate-400">' + prof.name + ' (' + prof.email + ')</div></div>' +
+        '<div class="flex items-center gap-1.5">' +
+          '<button type="button" id="wseInboxMarkAllBtn" class="px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:text-white cursor-pointer">Mark All Read</button>' +
+          '<button type="button" id="wseInboxCloseBtn" class="px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer">✕</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mt-3 space-y-2.5 max-h-[65vh] overflow-y-auto">' +
+        items.map(it => {
+          var isUnread = !readSet.has(it.id);
+          return '<div data-inbox-id="' + it.id + '" data-inbox-ws="' + it.ws + '" class="p-3 rounded-xl border transition cursor-pointer ' + (isUnread ? 'border-sky-500/40 bg-slate-900/90' : 'border-slate-800/80 bg-slate-900/40 opacity-80') + '">' +
+            '<div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded border text-[10px] font-bold ' + it.cls + '">' + it.tag + '</span>' + (isUnread ? '<span class="text-[10px] font-bold text-sky-400">● NEW</span>' : '<span class="text-[10px] text-slate-500">Read</span>') + '</div>' +
+            '<div class="text-xs font-bold text-white mt-1.5">' + it.title + '</div>' +
+            '<div class="text-[11px] text-slate-400 mt-1 leading-relaxed">' + it.body + '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+
+    drawer.querySelector('#wseInboxCloseBtn').onclick = function () { drawer.style.display = 'none'; };
+    drawer.querySelector('#wseInboxMarkAllBtn').onclick = function () {
+      items.forEach(i => readSet.add(i.id));
+      saveReadInboxIds(prof, readSet);
+      syncHeaderAndChrome(prof);
+      renderRoleInboxDrawer(true);
+    };
+    drawer.querySelectorAll('[data-inbox-id]').forEach(card => {
+      card.onclick = function () {
+        readSet.add(card.getAttribute('data-inbox-id'));
+        saveReadInboxIds(prof, readSet);
+        drawer.style.display = 'none';
+        activateWseWorkspace(card.getAttribute('data-inbox-ws'));
+      };
+    });
+  }
+
+  if (!window.__WSE_GLOBAL_CLICK_DELEGATE__) {
+    window.__WSE_GLOBAL_CLICK_DELEGATE__ = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
+      if (btn) {
+        if (btn.id === 'wseGlobalLogoutBtn' || /\bLog\s*(Out|Off)\b/i.test((btn.textContent || '').trim())) {
+          wseForceLogout(e);
+          return;
+        }
+        if (btn.dataset && btn.dataset.wseInboxBtn === '1') {
+          e.preventDefault(); e.stopPropagation();
+          var dr = document.getElementById('wseRoleInboxDrawer');
+          renderRoleInboxDrawer(!dr || dr.style.display === 'none');
+          return;
+        }
+      }
+      var drOpen = document.getElementById('wseRoleInboxDrawer');
+      if (drOpen && drOpen.style.display !== 'none' && !drOpen.contains(e.target)) drOpen.style.display = 'none';
+    }, true);
+  }
+
+  // Clean Up Header Redundancy, Retire Test Access (BETA), Scope Telemetry & Sync Workspace Pills
+  function syncHeaderAndChrome(prof) {
+    var allBtns = Array.from(document.querySelectorAll('button, a'));
+
+    // 1. Permanently hide "⚡ Test Access (BETA)" everywhere
+    allBtns.forEach(b => {
+      if (/Test\s*Access\s*\(BETA\)/i.test((b.textContent || '').trim())) b.style.display = 'none';
+    });
+
+    // 2. Scope Row 1 "⚡ FLASH: TODAY'S MKT..." strictly to logged-in Member Hub
+    var topFlashBtn = allBtns.find(b => /FLASH:\s*TODAY/i.test((b.textContent || '').trim()));
+    if (topFlashBtn) topFlashBtn.style.display = (prof.isLoggedIn && currentVirtualWs === 'member') ? '' : 'none';
+
+    // 3. Scope Row 1 "🔔 Inbox" Bell to Logged-In User & Role (Member, Admin, CFO, CA)
+    var inboxBtn = document.querySelector('[data-wse-inbox-btn="1"]') || allBtns.find(b => /\bInbox\b/i.test((b.textContent || '').trim()));
+    if (inboxBtn) {
+      inboxBtn.dataset.wseInboxBtn = '1';
+      if (!prof.isLoggedIn) {
+        inboxBtn.style.display = 'none';
+        renderRoleInboxDrawer(false);
+      } else {
+        inboxBtn.style.display = 'inline-flex';
+        var items = getRoleInboxItems(prof), readSet = getReadInboxIds(prof);
+        var unread = items.filter(i => !readSet.has(i.id)).length;
+        var lbl = prof.role === 'admin' ? 'Admin Inbox' : (prof.role === 'cfo' ? 'CFO Inbox' : (prof.role === 'ca' ? 'CA Inbox' : 'Inbox'));
+        inboxBtn.innerHTML = '<span>🔔 ' + lbl + '</span><span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ' + (unread > 0 ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-400') + '">' + unread + '</span>';
+      }
+    }
+
+    // 4. Deduplicate Row 3 Member Hub Profile Card & Row 3 Log Out; keep ONE clean Topbar Identity + Log Out
+    var hubHandle = document.getElementById('hubProfileHandle');
+    var row3Card = hubHandle ? hubHandle.closest('div.rounded-2xl, div.rounded-xl, div.border') : null;
+    var row3GearBtn = row3Card ? row3Card.querySelector('button') : null;
+    if (row3Card) {
+      row3Card.style.display = 'none';
+      if (row3Card.parentElement) {
+        Array.from(row3Card.parentElement.querySelectorAll('button')).forEach(b => {
+          if (/\bLog\s*Out\b/i.test((b.textContent || '').trim())) b.style.display = 'none';
+        });
+      }
+    }
+
+    var switchBtn = allBtns.find(b => b.dataset.wseSwitchBtn === '1' || /Switch\s*\/\s*Login|^Log\s*In$/i.test((b.textContent || '').trim()));
+    if (switchBtn) {
+      switchBtn.dataset.wseSwitchBtn = '1';
+      switchBtn.textContent = prof.isLoggedIn ? 'Switch' : 'Log In';
+    }
+    var enrollBtn = allBtns.find(b => /^Enroll$/i.test((b.textContent || '').trim()));
+    if (enrollBtn) enrollBtn.style.display = (!prof.isLoggedIn || prof.isBroken) ? '' : 'none';
+
+    // Topbar Profile Pill (sibling right before Switch / Login)
+    var topProfileCard = switchBtn ? switchBtn.previousElementSibling : null;
+    if (topProfileCard && !topProfileCard.matches('button')) {
+      topProfileCard.style.display = prof.isLoggedIn ? '' : 'none';
+      if (prof.isLoggedIn) {
+        var leaves = Array.from(topProfileCard.querySelectorAll('span, div')).filter(e => e.children.length === 0 && !e.classList.contains('wse-top-gear'));
+        if (leaves[0] && leaves[0].textContent.trim().length <= 3) leaves[0].textContent = prof.initials || 'WS';
+        if (leaves[1]) leaves[1].textContent = prof.name;
+        if (leaves[2]) leaves[2].textContent = prof.isBroken ? prof.badge : (prof.badge + ' • ACTIVE');
+
+        var topGear = topProfileCard.querySelector('.wse-top-gear');
+        if (row3GearBtn && !topGear) {
+          topGear = document.createElement('button');
+          topGear.type = 'button';
+          topGear.className = 'wse-top-gear ml-2 text-slate-400 hover:text-white text-xs cursor-pointer bg-transparent border-0';
+          topGear.textContent = '⚙️';
+          topGear.title = 'Member Profile & Settings';
+          topGear.onclick = function (e) { e.stopPropagation(); row3GearBtn.click(); };
+          topProfileCard.appendChild(topGear);
+        }
+        if (topGear) topGear.style.display = (prof.role === 'member' || currentVirtualWs === 'member') ? '' : 'none';
+      }
+    }
+
+    // Persistent Topbar "⏻ Log Out" Button (visible on Member Hub, Admin Console, CFO & Customer Acq)
+    var gLogout = document.getElementById('wseGlobalLogoutBtn');
+    if (switchBtn && switchBtn.parentElement) {
+      if (!gLogout) {
+        gLogout = document.createElement('button');
+        gLogout.id = 'wseGlobalLogoutBtn';
+        gLogout.type = 'button';
+        gLogout.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border border-rose-500/60 bg-rose-500/15 text-rose-200 hover:bg-rose-500/30 transition shrink-0 cursor-pointer';
+        switchBtn.insertAdjacentElement('afterend', gLogout);
+      }
+      gLogout.style.display = prof.isLoggedIn ? 'inline-flex' : 'none';
+      gLogout.textContent = '⏻ Log Out';
+      gLogout.title = 'Sign out of ' + prof.name + ' (' + prof.email + ')';
+    }
+
+    // 5. Row 2 Sub-Bar: Scope Telemetry + Split CFO & Customer Acq Workspace Pills + Remove Overflowing Lock Pill
+    var adminPill = document.getElementById('wsAdminPill') || allBtns.find(b => /Admin Console/i.test((b.textContent || '').trim()));
+    var cfoPill = document.getElementById('wsCfoPill') || allBtns.find(b => /CFO/i.test((b.textContent || '').trim()));
+    var wsContainer = (adminPill && adminPill.parentElement) || document.getElementById('workspacePillsBar');
+    var row2Bar = wsContainer ? (wsContainer.closest('div.border-b, section, nav') || wsContainer.parentElement) : null;
+
+    if (row2Bar) {
+      row2Bar.style.display = prof.isLoggedIn ? '' : 'none';
+      // Hide redundant cut-off "🔒 Operator Console" pill in Row 2
+      Array.from(row2Bar.querySelectorAll('button, a')).forEach(b => {
+        var tx = (b.textContent || '').trim();
+        if (tx.startsWith('🔒') || /Operator Console/i.test(tx)) b.style.display = 'none';
+      });
+      // Scope left-side telemetry items by active workspace
+      Array.from(row2Bar.querySelectorAll('span, div')).forEach(el => {
+        if (el.children.length > 2 || el.contains(wsContainer)) return;
+        var tx = (el.textContent || '').trim();
+        if (/^System Availability:/i.test(tx) || /^🛡️?\s*Pending Review Queue:/i.test(tx)) {
+          el.style.display = (currentVirtualWs === 'admin') ? '' : 'none';
+        } else if (/Market Health:/i.test(tx) && tx.length < 95) {
+          el.style.display = (currentVirtualWs === 'member') ? '' : 'none';
+        } else if (tx === '|') {
+          el.style.display = (currentVirtualWs === 'admin') ? '' : 'none';
+        }
+      });
+
+      var roleDeskLabel = document.getElementById('wseRow2DeskContext');
+      if (!roleDeskLabel && row2Bar.firstElementChild) {
+        roleDeskLabel = document.createElement('div');
+        roleDeskLabel.id = 'wseRow2DeskContext';
+        roleDeskLabel.className = 'text-xs font-bold tracking-wide';
+        row2Bar.firstElementChild.insertBefore(roleDeskLabel, row2Bar.firstElementChild.firstChild);
+      }
+      if (roleDeskLabel) {
+        if (currentVirtualWs === 'cfo') {
+          roleDeskLabel.style.display = '';
+          roleDeskLabel.className = 'text-xs font-bold text-emerald-300';
+          roleDeskLabel.textContent = '💰 CFO Financial Desk · Unit Economics, Vendor Cost Stack & Margin Telemetry';
+        } else if (currentVirtualWs === 'ca') {
+          roleDeskLabel.style.display = '';
+          roleDeskLabel.className = 'text-xs font-bold text-amber-300';
+          roleDeskLabel.textContent = '📣 Customer Acquisition Desk · 350-Charter Funnel, Idle Cohorts & Outreach Dispatch';
+        } else if (currentVirtualWs === 'landing') {
+          roleDeskLabel.style.display = '';
+          roleDeskLabel.className = 'text-xs font-bold text-sky-300';
+          roleDeskLabel.textContent = '🌐 Public Landing Overview · Logged in as ' + prof.name + ' (' + prof.badge + ')';
+        } else {
+          roleDeskLabel.style.display = 'none';
+        }
+      }
+    }
+
+    if (wsContainer) {
+      wsContainer.classList.remove('hidden');
+      var navBtns = Array.from(wsContainer.parentElement.querySelectorAll('button'));
+      var landingPill = navBtns.find(b => /^Landing$/i.test((b.textContent || '').trim()));
+      var memberPill = navBtns.find(b => /^Member Hub$/i.test((b.textContent || '').trim()));
+
+      if (cfoPill) {
+        cfoPill.innerHTML = '💰 CFO';
+        cfoPill.onclick = function (e) { e.preventDefault(); e.stopPropagation(); activateWseWorkspace('cfo'); };
+      }
+      var caPill = document.getElementById('wsCaPill');
+      if (!caPill && cfoPill && cfoPill.parentElement) {
+        caPill = document.createElement('button');
+        caPill.id = 'wsCaPill';
+        caPill.type = 'button';
+        caPill.innerHTML = '📣 Customer Acq';
+        caPill.onclick = function (e) { e.preventDefault(); e.stopPropagation(); activateWseWorkspace('ca'); };
+        cfoPill.insertAdjacentElement('afterend', caPill);
+      }
+
+      var pillMap = [
+        { ws: 'landing', el: landingPill },
+        { ws: 'member',  el: memberPill },
+        { ws: 'admin',   el: adminPill },
+        { ws: 'cfo',     el: cfoPill },
+        { ws: 'ca',      el: caPill }
+      ];
+      pillMap.forEach(p => {
+        if (!p.el) return;
+        var ok = prof.isLoggedIn && prof.allowedWs.includes(p.ws);
+        p.el.classList.toggle('hidden', !ok);
+        p.el.style.display = ok ? '' : 'none';
+        var isAct = currentVirtualWs === p.ws;
+        p.el.className = isAct
+          ? 'px-3 py-1 rounded-xl text-xs font-extrabold border border-sky-400/60 bg-sky-500/20 text-sky-200 transition shrink-0 cursor-pointer'
+          : 'px-3 py-1 rounded-xl text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition shrink-0 cursor-pointer';
+      });
+    }
+  }
 
   function getSlotArrow(seat) {
     if (!seat.moveDir || !seat.movedAt) return '';
@@ -261,65 +757,6 @@
     window.WSE_CANONICAL_113 = canonical113;
   }
 
-  function getStoredAccessToken() {
-    var tok = window.WSE_PROD_SESSION?.session?.access_token;
-    if (tok) return tok;
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
-          var d = JSON.parse(localStorage.getItem(k) || '{}');
-          return d?.access_token || d?.currentSession?.access_token || d?.session?.access_token || '';
-        }
-      }
-    } catch (_) {}
-    return '';
-  }
-
-  function detectLoggedInEmail() {
-    var ps = window.WSE_PROD_SESSION;
-    var prod = ps?.session?.user?.email || ps?.user?.email || ps?.profile?.email;
-    if (prod) return String(prod).trim().toLowerCase();
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
-          var d = JSON.parse(localStorage.getItem(k) || '{}');
-          var em = d?.user?.email || d?.currentSession?.user?.email || d?.session?.user?.email;
-          if (em) return String(em).trim().toLowerCase();
-        }
-      }
-    } catch (_) {}
-    if (typeof STATE !== 'undefined') {
-      var stEm = STATE.userEmail || STATE.authEmail || STATE.currentUser?.email;
-      if (stEm && String(stEm).includes('@')) return String(stEm).trim().toLowerCase();
-    }
-    if (capturedEmail) return capturedEmail;
-    try { return (localStorage.getItem('wse_last_email') || '').trim().toLowerCase(); } catch (_) { return ''; }
-  }
-
-  function getActiveProfile() {
-    var email = detectLoggedInEmail(), dbProf = window.WSE_PROD_SESSION?.profile || capturedDbProf || null;
-    if (email && ACCOUNT_MAP[email]) {
-      var m = ACCOUNT_MAP[email];
-      return Object.assign({}, m, { email, isBroken: m.status === 'canceled' || m.allowed.length === 0 });
-    }
-    if (email) {
-      var tk = String(dbProf?.tier || dbProf?.subscription_tier || '').trim().toLowerCase();
-      var role = String(dbProf?.role || '').trim().toLowerCase();
-      var isAdmin = role === 'admin' || role === 'cfo' || role === 'operator';
-      var spec = isAdmin ? DB_TIER_MAP.apex : (DB_TIER_MAP[tk] || DB_TIER_MAP.copper);
-      var st = String(dbProf?.subscription_status || 'active').toLowerCase();
-      var isBroken = !isAdmin && ['canceled','unpaid','incomplete_expired','suspended'].includes(st);
-      return {
-        email, name: dbProf?.display_name || dbProf?.full_name || email.split('@')[0],
-        badge: isBroken ? 'BILLING HOLD' : (isAdmin ? 'ADMIN • APEX' : spec.badge),
-        allowed: isBroken ? [] : spec.allowed, defaultTab: isBroken ? 'NONE' : spec.defaultTab, isAdmin, isBroken
-      };
-    }
-    return { email: '__preview__', name: 'Preview Session', badge: 'BETA PREVIEW', allowed: ALL_KEYS, defaultTab: 'L5', isAdmin: false, isBroken: false };
-  }
-
   function getApex13Seats() {
     var core7 = canonical113.filter(s => s.tier === 'L5').sort((a, b) => a.rank - b.rank);
     var mhi = (typeof STATE !== 'undefined' && Number(STATE.mhiScore)) || 657;
@@ -330,7 +767,7 @@
   }
 
   function getEntitledSeatsForTab(prof, tab) {
-    if (!prof || prof.isBroken) return [];
+    if (!prof || !prof.isLoggedIn || prof.isBroken) return [];
     var eff = prof.allowed.includes(tab) ? tab : prof.defaultTab;
     if (!eff || eff === 'NONE' || !prof.allowed.includes(eff)) return [];
     if (eff === 'ALL') return canonical113.slice();
@@ -339,7 +776,7 @@
   }
 
   function getAllEntitledSeats(prof) {
-    if (!prof || prof.isBroken) return [];
+    if (!prof || !prof.isLoggedIn || prof.isBroken) return [];
     return prof.allowed.includes('ALL') ? canonical113.slice() : canonical113.filter(s => prof.allowed.includes(s.tier));
   }
 
@@ -389,12 +826,12 @@
   function decorateRenderedTables(activeSeats, prof) {
     if (!prof) return;
     var byTkr = Object.fromEntries(activeSeats.map(s => [s.tkr, s]));
-    var lockMsg = '<tr data-wse-locked-row="1"><td colspan="8" class="px-4 py-8 text-center text-amber-300 text-xs font-bold">🔒 Subscription Inactive or Past Grace Window — Re-enroll or update billing to unlock live Sentinel OS Pyramid tiers.</td></tr>';
+    var lockMsg = '<tr data-wse-locked-row="1"><td colspan="8" class="px-4 py-8 text-center text-amber-300 text-xs font-bold">🔒 Subscription Inactive or Logged Out — Log in or update billing to unlock live Sentinel OS Pyramid tiers.</td></tr>';
     var tip = s => 'Slot Movement Indicator: Seat shift from Tier Agent re-rank or HITM shuffle (' + s.movedAt + '). Auto-clears after 4 idle trading days. Not correlated to price or signal.';
 
     var onTb = document.getElementById('playbookTbody');
     if (onTb) {
-      if (prof.isBroken && !activeSeats.length) {
+      if ((!prof.isLoggedIn || prof.isBroken) && !activeSeats.length) {
         if (!onTb.querySelector('[data-wse-locked-row="1"]')) onTb.innerHTML = lockMsg;
       } else {
         onTb.querySelectorAll('tr').forEach(tr => {
@@ -414,7 +851,7 @@
 
     var offTb = document.getElementById('ezOffTableBody');
     if (offTb) {
-      if (prof.isBroken && !activeSeats.length) {
+      if ((!prof.isLoggedIn || prof.isBroken) && !activeSeats.length) {
         if (!offTb.querySelector('[data-wse-locked-row="1"]')) offTb.innerHTML = lockMsg;
       } else {
         offTb.querySelectorAll('tr').forEach(tr => {
@@ -447,7 +884,7 @@
     if (!panel && host) { panel = document.createElement('div'); panel.id = 'wseMineralWowListPanel'; panel.className = 'mt-4 rounded-2xl border border-emerald-500/30 bg-slate-950/90 p-4 shadow-lg'; }
     if (!panel) return;
     if (host && panel.parentElement !== host) host.appendChild(panel);
-    if (!isMin || !prof || prof.isBroken) { panel.style.display = 'none'; return; }
+    if (!isMin || !prof || !prof.isLoggedIn || prof.isBroken) { panel.style.display = 'none'; return; }
 
     var origLvl = MIN_ORD[activeTierTab] || 1, tLbl = TIER_META[activeTierTab]?.badge || activeTierTab;
     var wow = canonical113.filter(s => s.originTier === activeTierTab && !s.wowRevoked && (MIN_ORD[s.tier] || 0) > origLvl && s.rank < s.originRank).sort((a, b) => a.rank - b.rank);
@@ -505,26 +942,41 @@
     if (window.__WSE_MASTER_BULLHORN__) STATE.bullhornItems = window.__WSE_MASTER_BULLHORN__.map(b => Object.assign({}, b, { l0Tickers: Array.isArray(b.l0Tickers) ? b.l0Tickers.filter(okTkr) : [] }));
   }
 
-  function syncAllViews(resetTab) {
+  function syncAllViews(resetOnSwitch) {
     if (isInSync) return;
     installHooks();
     var ezTxt = document.getElementById('ezModeText');
     if (ezTxt && typeof STATE !== 'undefined') ezTxt.textContent = STATE.ezMode ? 'EZ Mode: ON' : 'EZ Mode: OFF';
-    var prof = getActiveProfile(), pKey = prof.email + '|' + prof.badge + '|' + prof.defaultTab;
+
+    var prof = getActiveProfile(), pKey = prof.email + '|' + prof.role + '|' + prof.badge + '|' + prof.defaultTab;
     isInSync = true;
     try {
-      var switched = pKey !== lastProfileKey; lastProfileKey = pKey;
-      if (resetTab || switched || !prof.allowed.includes(activeTierTab)) activeTierTab = prof.defaultTab;
-      if (typeof STATE !== 'undefined') { STATE.isAdminSession = !!prof.isAdmin; STATE.userTier = prof.defaultTab; STATE.allowedTiers = prof.allowed; }
-      var hh = document.getElementById('hubProfileHandle'), hp = document.getElementById('hubProfileTierPill');
-      if (hh) hh.textContent = prof.name; if (hp) hp.textContent = prof.badge;
-      document.querySelectorAll('header span,header div,nav span,nav div').forEach(el => {
-        if (el.children.length !== 0 || el.closest('table,tbody,#wseEzOffTableModule')) return;
-        var tx = el.textContent.trim();
-        if (tx === 'WSE_Trader' || tx.startsWith('Test Sub') || tx === 'Tony Sub' || tx === 'Tony Admin' || tx === 'Inactive Sub' || tx === 'Preview Session') el.textContent = prof.name;
-        else if (/^(L5|L4|L3|L2|L1|E115|HALLEY|APOPHIS|ADMIN|CFO|BILLING|CANCELED|BETA)\s*[•·]/i.test(tx) && tx.length < 38) el.textContent = (tx.includes('ACTIVE') && !prof.isBroken) ? (prof.badge + ' • ACTIVE') : prof.badge;
-      });
-      ['wsAdminPill','wsCfoPill','workspacePillsBar'].forEach(id => { var e = document.getElementById(id); if (e) e.classList.toggle('hidden', !prof.isAdmin); });
+      var switched = pKey !== lastProfileKey;
+      lastProfileKey = pKey;
+
+      if (resetOnSwitch || switched || !prof.allowed.includes(activeTierTab)) activeTierTab = prof.defaultTab;
+
+      if (typeof STATE !== 'undefined') {
+        STATE.isAdminSession = !!(prof.isAdmin || prof.isCfo || prof.isCa);
+        STATE.userTier = prof.defaultTab;
+        STATE.allowedTiers = prof.allowed;
+      }
+
+      // Route each role directly to its default workspace on login/switch, and enforce workspace boundaries
+      if (switched || !prof.allowedWs.includes(currentVirtualWs)) {
+        var targetWs = prof.defaultWs;
+        currentVirtualWs = targetWs;
+        var hostWs = (targetWs === 'ca') ? 'cfo' : targetWs;
+        var origSw = window.__WSE_ORIG_SWITCH_WS__ || window.switchWorkspace;
+        if (typeof STATE !== 'undefined') {
+          STATE.workspace = hostWs;
+          if (targetWs === 'member') STATE.memberTab = 'playbook';
+        }
+        if (typeof origSw === 'function') origSw(hostWs);
+      }
+      if (currentVirtualWs === 'cfo' || currentVirtualWs === 'ca') applyCfoCaSplitView(currentVirtualWs);
+
+      syncHeaderAndChrome(prof);
 
       var activeSeats = getEntitledSeatsForTab(prof, activeTierTab), allUserSeats = getAllEntitledSeats(prof);
       var br = window.__WSE_EZ_OFF_BRIDGE__;
@@ -575,7 +1027,7 @@
     var next = () => {
       if (idx >= urls.length) {
         var tok = getStoredAccessToken();
-        if (!tok) return; // Skip unauthenticated FORCE RLS table probe
+        if (!tok) return;
         var u = window.WSE_SUPABASE_URL || ('https://' + SB_HOST);
         fetch(u + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: { apikey: SB_PUB_KEY, Authorization: 'Bearer ' + tok } })
           .then(r => r.ok ? r.json() : []).then(apply).catch(() => {});
@@ -628,7 +1080,11 @@
     }
     if (typeof window.renderMemberHub === 'function' && !window.renderMemberHub.__wseWrapped) {
       window.__WSE_ORIG_RENDER_HUB__ = window.renderMemberHub;
-      var wh = function () { var r = window.__WSE_ORIG_RENDER_HUB__.apply(this, arguments); if (!isInSync) { var p = getActiveProfile(); renderUnifiedTierBars(); decorateRenderedTables(getEntitledSeatsForTab(p, activeTierTab), p); } return r; };
+      var wh = function () {
+        var r = window.__WSE_ORIG_RENDER_HUB__.apply(this, arguments);
+        if (!isInSync) { var p = getActiveProfile(); syncHeaderAndChrome(p); renderUnifiedTierBars(); decorateRenderedTables(getEntitledSeatsForTab(p, activeTierTab), p); }
+        return r;
+      };
       wh.__wseWrapped = true; window.renderMemberHub = wh;
     }
     if (typeof window.toggleEzMode === 'function' && !window.toggleEzMode.__wseWrapped) {
@@ -638,7 +1094,12 @@
     }
     if (typeof window.switchWorkspace === 'function' && !window.switchWorkspace.__wseWrapped) {
       window.__WSE_ORIG_SWITCH_WS__ = window.switchWorkspace;
-      var ws = function () { var r = window.__WSE_ORIG_SWITCH_WS__.apply(this, arguments); syncAllViews(false); return r; };
+      var ws = function (requested) {
+        if (isInSync) return window.__WSE_ORIG_SWITCH_WS__.apply(this, arguments);
+        var prof = getActiveProfile();
+        var req = (requested === 'cfo' && prof.role === 'ca') ? 'ca' : requested;
+        activateWseWorkspace(req);
+      };
       ws.__wseWrapped = true; window.switchWorkspace = ws;
     }
     var mod = document.getElementById('wseEzOffTableModule');
@@ -659,8 +1120,9 @@
   };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot); else boot();
   setInterval(function () {
-    var p = getActiveProfile(), k = p.email + '|' + p.badge + '|' + p.defaultTab;
-    if (k !== lastProfileKey || !document.querySelector('#tierFilterBar [data-wse-tier]')) syncAllViews(k !== lastProfileKey);
+    var p = getActiveProfile(), k = p.email + '|' + p.role + '|' + p.badge + '|' + p.defaultTab;
+    if (k !== lastProfileKey || (p.isLoggedIn && !document.querySelector('#tierFilterBar [data-wse-tier]'))) syncAllViews(k !== lastProfileKey);
+    else syncHeaderAndChrome(p);
   }, 600);
 })();
-/* === END OF wse_pyramid_enforcer.js === */ 
+/* === END OF wse_pyramid_enforcer.js v5.0.6 === */
