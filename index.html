@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>The Wall St Equalizer · Sentinel OS v5.0</title>
+  <title>The Wall St Equalizer · Sentinel OS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -685,8 +685,7 @@
                style="background: radial-gradient(circle at 32% 28%, #bae6fd 0%, #38bdf8 42%, #0284c7 80%, #082f49 100%);"></div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-extrabold tracking-tight text-white text-sm sm:text-base truncate"><span class="sm:hidden">WSE</span><span class="hidden sm:inline">WALL ST EQUALIZER</span></span>
-              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">v5.0</span>
+              <span class="font-extrabold tracking-tight text-white text-sm sm:text-base whitespace-nowrap"><span class="sm:hidden">WSE</span><span class="hidden sm:inline">WALL ST EQUALIZER</span></span>
             </div>
             <p class="hidden sm:block text-[11px] text-sky-300/80 font-medium truncate">
               114+ Proprietary Algorithms · 35 Locked Secret Sauce Rules (#1 Price Gate · Opt Boost/Veto · EDGAR) · HITM 12H
@@ -781,7 +780,7 @@
                style="background: radial-gradient(circle at 32% 28%, #bae6fd 0%, #38bdf8 45%, #0284c7 85%);"></div>
           <div>
             <div class="font-extrabold text-sm text-white">WALL ST EQUALIZER</div>
-            <div class="text-[10px] text-sky-300">Sentinel OS v5.0 · Mobile Menu</div>
+            <div class="text-[10px] text-sky-300">Sentinel OS · Mobile Menu</div>
           </div>
         </div>
         <button onclick="toggleMobileDrawer(false)" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 flex items-center justify-center">✕</button>
@@ -1900,12 +1899,18 @@
               </div>
               <p class="text-xs text-slate-400 mt-0.5">Solid opaque Column 1 prevents text bleed-through while scrolling. Adjust TKR💲 width below or drag the right edge of Column 1.</p>
             </div>
-            <input id="tickerSearchInput" type="text" placeholder="Search ticker or sector..." oninput="renderPlaybookTable()"
-              class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 w-44 sm:w-52" />
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="wseColWidthToggleBtn" onclick="document.getElementById('wseColWidthBar').classList.toggle('hidden')"
+                class="px-2.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white shrink-0" title="Adjust pinned Column 1 width">
+                ⚙️ Col Width
+              </button>
+              <input id="tickerSearchInput" type="text" placeholder="Search ticker or sector..." oninput="renderPlaybookTable()"
+                class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 w-44 sm:w-52" />
+            </div>
           </div>
 
-          <!-- SHARED ADJUSTABLE COLUMN 1 WIDTH CONTROL (WORKS ON BOTH EZ-ON & EZ-OFF TABLES) -->
-          <div class="rounded-xl border border-emerald-400/35 bg-slate-950/90 px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
+          <!-- SHARED ADJUSTABLE COLUMN 1 WIDTH CONTROL (TUCKED BY DEFAULT FOR CLEANER FOLD) -->
+          <div id="wseColWidthBar" class="hidden rounded-xl border border-emerald-400/35 bg-slate-950/90 px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="mono text-[11px] text-emerald-300 font-bold">↔ COL 1 (TKR💲) WIDTH:</span>
               <input type="range" id="tkrWidthSlider" min="92" max="260" step="2" value="124" class="w-28 sm:w-44 accent-emerald-400 cursor-pointer" />
@@ -2185,7 +2190,7 @@
 
             <!-- Live Persistent Open CLI Feedback Transcript -->
             <div id="cliTerminalOutput" class="p-3 bg-[#030712] font-mono-num text-[11px] leading-relaxed text-slate-200 space-y-2 h-60 overflow-y-auto">
-              <div class="text-emerald-400 font-bold">sentinel@wse-v5.0:~$ ready — paste up to 10 Schwab tape-drop charts (Ctrl+V) for 1-transmission audit.</div>
+              <div class="text-emerald-400 font-bold">sentinel@wse:~$ ready — paste up to 10 broker-agnostic tape-drop charts (Ctrl+V) for 1-transmission audit.</div>
               <div class="text-slate-400">• Session stays OPEN after transmission so you can exchange feedback and execute a final GO or NO-GO decision directly into the HITM ledger.</div>
             </div>
 
@@ -2608,7 +2613,6 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="btnModeFree" onclick="setLaunchMode('FREE')" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🧪 Free Onboarding ($0)</button>
             <button id="btnModePaid" onclick="setLaunchMode('PAID')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-xs font-extrabold text-emerald-200">🚀 Live Paid Mode</button>
-            <button id="btnToggleMassiveAdmin" onclick="toggleMassiveEnterprise()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-purple-400/40 text-xs font-bold text-purple-200">⚡ Massive $2,499: OFF</button>
           </div>
         </div>
 
@@ -2655,32 +2659,29 @@
     <!-- ==================== WORKSPACE 4: CFO & CUSTOMER ACQUISITION CONSOLE ==================== -->
     <section id="ws-cfo" class="hidden space-y-5">
 
-      <!-- 1. SUBSCRIBER PRESETS (5 TO 200), ARPU & REAL PROFITABILITY HEADER -->
-      <div class="rounded-2xl bg-[#071024]/95 border border-emerald-500/30 p-4 sm:p-5 space-y-4 shadow-xl">
+      <!-- 1. CFO WHAT-IF SIMULATOR HEADER (TAGGED cfo-sim; SEPARATED FROM LIVE OPS & CA) -->
+      <div data-wse-desk="cfo-sim" class="rounded-2xl bg-[#071024]/95 border border-amber-500/35 p-4 sm:p-5 space-y-4 shadow-xl">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">CFO &amp; Customer Acquisition Console · Actual 2026 Vendor Costs</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/60 text-[10px] font-mono-num font-extrabold text-amber-200">🧪 SIMULATION ONLY · WHAT-IF MODELER</span>
               <span id="cfoModeTag" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-mono-num font-bold text-emerald-300">LIVE PAID STACK</span>
             </div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">💰 Launch Presets (5–350 Charter), Competitor Intel, Churn &amp; Idle Retention</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">💰 CFO Unit Economics &amp; Launch Presets Simulator (5–350 Charter)</h2>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button onclick="setLaunchMode('FREE')" id="cfoBtnFree" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🧪 Free Onboard ($0)</button>
-            <button onclick="setLaunchMode('PAID')" id="cfoBtnPaid" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-xs font-extrabold text-emerald-200">🚀 Live Paid Stack</button>
-            <button onclick="switchWorkspace('admin')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-xs font-bold text-sky-200">🔗 Vendor Links (Admin) →</button>
+            <button onclick="setLaunchMode('PAID')" id="cfoBtnPaid" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-xs font-extrabold text-emerald-200">🚀 Paid Cost Model</button>
+            <button id="cfoVendorLinksAdminBtn" onclick="switchWorkspace('admin')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-xs font-bold text-sky-200">🔗 Vendor Links (Admin) →</button>
           </div>
         </div>
 
-        <!-- One-Tap Subscriber Preset Pills: 5, 10, 25, 50, 100, 125, 150, 200 -->
+        <!-- One-Tap Subscriber Preset Pills: 5, 10, 25, 50, 100, 125, 150, 200, 350 -->
         <div class="p-3 rounded-xl bg-slate-950/90 border border-sky-500/25 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-mono-num font-extrabold text-sky-300 uppercase mr-1">Subscriber Presets:</span>
+            <span class="text-[11px] font-mono-num font-extrabold text-sky-300 uppercase mr-1">Simulated Subscriber Presets:</span>
             <div id="cfoPresetPills" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <button id="btnToggleMassiveCfo" onclick="toggleMassiveEnterprise()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-purple-400/45 text-[11px] font-bold text-purple-200">
-            ⚡ Massive $2,499 Feed: OFF
-          </button>
         </div>
 
         <!-- Sliders: Subscribers + Blended ARPU + Live KPI Summary -->
@@ -2715,7 +2716,7 @@
       </div>
 
       <!-- 1B. RICH VISUAL CFO REVENUE vs. ACTUAL COST & NET MARGIN CHART -->
-      <div class="rounded-2xl bg-[#071024]/95 border border-emerald-500/30 p-4 space-y-2.5 shadow-xl">
+      <div data-wse-desk="cfo-sim" class="rounded-2xl bg-[#071024]/95 border border-emerald-500/30 p-4 space-y-2.5 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-emerald-300">📈 Visual Unit Economics · MRR vs. Actual 2026 Vendor Costs &amp; Net Margin (5–350 Subs)</h3>
@@ -2732,8 +2733,8 @@
         </div>
       </div>
 
-      <!-- 2. FULL 8-PRESET ACTUAL COST MATRIX (5, 10, 25, 50, 100, 125, 150, 200) -->
-      <div class="rounded-2xl bg-[#071024]/95 border border-sky-500/25 p-4 space-y-3">
+      <!-- 2. FULL 8-PRESET ACTUAL COST MATRIX (5, 10, 25, 50, 100, 125, 150, 200, 350) -->
+      <div data-wse-desk="cfo-sim" class="rounded-2xl bg-[#071024]/95 border border-sky-500/25 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-sky-300">📊 Actual Costs &amp; Margins Across All 9 Launch Presets (5–350 Charter · Click Row)</h3>
@@ -2760,11 +2761,11 @@
         </div>
       </div>
 
-      <!-- 3. CHURN CALCULATOR + 30D / 45D / 60D IDLE MEMBER MONITOR & CUSTOMER ACQUISITION DISPATCH -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- 3. CHURN CALCULATOR (CFO SIM) + 30D / 45D / 60D IDLE MEMBER MONITOR (CA) -->
+      <div id="wseCfoCaMixedGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         <!-- Interactive Churn & LTV:CAC Calculator -->
-        <div class="rounded-2xl bg-[#071024]/95 border border-amber-500/30 p-4 space-y-3.5">
+        <div data-wse-desk="cfo-sim" class="rounded-2xl bg-[#071024]/95 border border-amber-500/30 p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm sm:text-base font-extrabold text-amber-300">📉 Interactive Churn &amp; Unit Economics Calculator</h3>
             <span id="cfoLtvCacBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-mono-num font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50">LTV:CAC 25.6x ✔</span>
@@ -2785,31 +2786,31 @@
         </div>
 
         <!-- 30D / 45D / 60D Idle Member Monitor + Message Customer Acquisition -->
-        <div class="rounded-2xl bg-[#071024]/95 border border-fuchsia-500/35 p-4 space-y-3.5">
+        <div data-wse-desk="ca" class="rounded-2xl bg-[#071024]/95 border border-fuchsia-500/35 p-4 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm sm:text-base font-extrabold text-fuchsia-300">⏳ Idle Member Monitor (30D / 45D / 60D)</h3>
-              <p class="text-[11px] text-slate-400">Auto-scaled to active subs (edit any box to plug in real Supabase idle counts).</p>
+              <h3 class="text-sm sm:text-base font-extrabold text-fuchsia-300">⏳ Live Idle Member Monitor (30D / 45D / 60D)</h3>
+              <p id="idleLiveSourceSub" class="text-[11px] text-slate-400">Live Supabase counts (0 mock auto-scaling; editable for manual scenario tests).</p>
             </div>
-            <button onclick="resetIdleAutoScale()" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10.5px] font-bold text-slate-300 hover:text-white">↺ Auto-Scale</button>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/45 text-[10px] font-mono-num font-bold text-emerald-300">LIVE DATA</span>
           </div>
 
-          <!-- 30D, 45D, 60D Editable Cohort Cards -->
+          <!-- 30D, 45D, 60D Live Cohort Cards (Default 0 — Zero Fake Auto-Scale) -->
           <div class="grid grid-cols-3 gap-2.5 font-mono-num">
             <div class="p-2.5 rounded-xl bg-amber-950/30 border border-amber-400/40 space-y-1">
               <div class="text-[10px] font-bold text-amber-300">🟡 30D IDLE</div>
-              <input id="inpIdle30" type="number" min="0" value="6" oninput="onManualIdleChange()" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-amber-500/40 text-sm font-extrabold text-white" />
-              <div id="idle30Risk" class="text-[10px] text-amber-200">$390 MRR at risk</div>
+              <input id="inpIdle30" type="number" min="0" value="0" oninput="onManualIdleChange()" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-amber-500/40 text-sm font-extrabold text-white" />
+              <div id="idle30Risk" class="text-[10px] text-amber-200">$0 MRR at risk</div>
             </div>
             <div class="p-2.5 rounded-xl bg-orange-950/30 border border-orange-400/45 space-y-1">
               <div class="text-[10px] font-bold text-orange-300">🟠 45D IDLE</div>
-              <input id="inpIdle45" type="number" min="0" value="3" oninput="onManualIdleChange()" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-orange-500/40 text-sm font-extrabold text-white" />
-              <div id="idle45Risk" class="text-[10px] text-orange-200">$195 MRR at risk</div>
+              <input id="inpIdle45" type="number" min="0" value="0" oninput="onManualIdleChange()" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-orange-500/40 text-sm font-extrabold text-white" />
+              <div id="idle45Risk" class="text-[10px] text-orange-200">$0 MRR at risk</div>
             </div>
             <div class="p-2.5 rounded-xl bg-rose-950/35 border border-rose-500/50 space-y-1">
               <div class="text-[10px] font-bold text-rose-300">🔴 60D IDLE</div>
-              <input id="inpIdle60" type="number" min="0" value="2" oninput="onManualIdleChange()" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-rose-500/40 text-sm font-extrabold text-white" />
-              <div id="idle60Risk" class="text-[10px] text-rose-200">$130 MRR at risk</div>
+              <input id="inpIdle60" type="number" min="0" value="0" oninput="onManualIdleChange()" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-rose-500/40 text-sm font-extrabold text-white" />
+              <div id="idle60Risk" class="text-[10px] text-rose-200">$0 MRR at risk</div>
             </div>
           </div>
 
@@ -2850,7 +2851,7 @@
       </div>
 
       <!-- 4. COMPETITOR INTELLIGENCE VAULT & 350 CHARTER MEMBER CAMPAIGN -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div data-wse-desk="ca" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
         <!-- Competitor Intelligence Vault (Logged to Customer Acquisition Console) -->
         <div class="lg:col-span-6 rounded-2xl bg-[#071024]/95 border border-amber-500/40 p-4 space-y-3.5 shadow-xl">
@@ -2944,7 +2945,7 @@
       </div>
 
       <!-- 5. CREATOR & AFFILIATE MEDIA KIT VAULT (STORED UNDER CUSTOMER ACQUISITION PORTAL) -->
-      <div class="rounded-2xl bg-[#071024]/95 border border-sky-500/35 p-4 space-y-4 shadow-xl">
+      <div data-wse-desk="ca" class="rounded-2xl bg-[#071024]/95 border border-sky-500/35 p-4 space-y-4 shadow-xl">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -3004,7 +3005,7 @@
     <!-- Subtle Platform Footer (Exempt Software Publisher + Discreet Operator Gate) -->
     <footer id="wseAppFooter" class="mt-8 pt-4 pb-6 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
       <div>
-        <span class="font-bold text-slate-300">The Wall St Equalizer · Sentinel OS v5.0</span> — Educational quantitative research software (Exempt Software Publisher). Not individualized investment advice.
+        <span class="font-bold text-slate-300">The Wall St Equalizer · Sentinel OS</span> — Educational quantitative research software (Exempt Software Publisher). Not individualized investment advice.
       </div>
       <div class="flex items-center gap-3 shrink-0 font-mono-num">
         <span id="footerViewportBadge" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-sky-300">PC VIEW</span>
@@ -3313,6 +3314,15 @@
 
   <!-- ==================== APPLICATION SCRIPT (PART 3A & 3B) ==================== -->
   <script>
+    // 0. 1-STANDARD INTERNAL BUILD METADATA (NEVER RENDERED IN PUBLIC UI HEADERS)
+    window.SENTINEL_BUILD_META = {
+      release: '5.0.7',
+      app: '5.0.7',
+      db: '1.5',
+      logic: '14.9.60',
+      updated: '2026-12-30'
+    };
+
     // 1. GLOBAL RUNTIME GUARD
     window.onerror = function(msg, src, line, col) {
       const b = document.getElementById('runtimeGuardBanner');
@@ -5689,10 +5699,31 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
     }
 
     function buildAssociatedTickersHtml(art, compact = false) {
-      const playChips = (art.activePlays || []).map(sym => {
-        const obj = TICKERS.find(t => t.tkr === sym);
+      const minOrd = { L1: 1, L2: 2, L3: 3, L4: 4, L5: 5 };
+      const allowed = Array.isArray(STATE.allowedTiers) ? STATE.allowedTiers : [];
+      const isAdminOrFull = !!STATE.isAdminSession;
+      const isApoOnly = allowed.includes('APO_COINS') && !allowed.includes('ALL');
+      const maxMineralLvl = Math.max(0, ...allowed.map(k => minOrd[k] || 0));
+      const canMap = Array.isArray(window.WSE_CANONICAL_113)
+        ? Object.fromEntries(window.WSE_CANONICAL_113.map(s => [s.tkr, s]))
+        : {};
+
+      const visiblePlays = (art.activePlays || []).filter(sym => {
+        const uSym = String(sym || '').toUpperCase().trim();
+        if (isAdminOrFull) return true;
+        const seat = canMap[uSym] || TICKERS.find(t => String(t.tkr || '').toUpperCase() === uSym);
+        const tCode = seat ? String(seat.tier || '').toUpperCase() : '';
+        if (isApoOnly) return tCode === 'APO_COINS' || tCode === 'APO_TKRS' || tCode === 'APOPHIS';
+        if (!maxMineralLvl) return false; // Celestial E115/HALLEY or guest -> L0 chips only (no mineral leaks)
+        const playLvl = minOrd[tCode] || 0;
+        return playLvl > 0 && playLvl < maxMineralLvl; // Strictly below logged-in member's mineral tier
+      });
+
+      const playChips = visiblePlays.map(sym => {
+        const uSym = String(sym || '').toUpperCase().trim();
+        const obj = canMap[uSym] || TICKERS.find(t => String(t.tkr || '').toUpperCase() === uSym);
         const tierTag = obj ? `<span class="opacity-75 text-[9px]">${obj.tier}</span>` : '';
-        return `<button type="button" onclick="event.stopPropagation(); closeWireArticleHover(true); openFlipCard('${sym}')" class="wire-play-chip" title="Open ${sym} 3-Sided Flip Card"><span>${sym}</span>${tierTag}</button>`;
+        return `<button type="button" onclick="event.stopPropagation(); closeWireArticleHover(true); openFlipCard('${uSym}')" class="wire-play-chip" title="Open ${uSym} 3-Sided Flip Card"><span>${uSym}</span>${tierTag}</button>`;
       }).join('');
 
       const l0Chips = (art.l0Tickers || []).slice(0, 6).map(item => {
@@ -7806,8 +7837,15 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
           : ezSig.tone === 'amber' ? 'bg-amber-400'
           : ezSig.tone === 'rose' ? 'bg-rose-400' : 'bg-sky-400';
 
-        const chgCls = t.chg >= 0 ? 'text-emerald-300' : 'text-rose-400';
-        const timingDetail = `${tm.tip} Buy Zone: $${(t.buyZoneLow || t.price).toLocaleString()}–$${(t.buyZoneHigh || t.price).toLocaleString()} · Auto SL: -${rs.slPct}% (${rs.profile}).`;
+        const hasChg = typeof t.chg === 'number' && isFinite(t.chg);
+        const chgCls = !hasChg ? 'text-slate-500' : (t.chg >= 0 ? 'text-emerald-300' : 'text-rose-400');
+        const fmtSpotPx = px => {
+          const n = Number(px);
+          if (!isFinite(n)) return '—';
+          const dec = (n > 0 && n < 1) ? 3 : 2;
+          return '$' + n.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        };
+        const timingDetail = `${tm.tip} Buy Zone: ${fmtSpotPx(t.buyZoneLow || t.price)}–${fmtSpotPx(t.buyZoneHigh || t.price)} · Auto SL: -${rs.slPct}% (${rs.profile}).`;
         const valDetail = `${v.modelLabel}: ${v.zone} (${v.badgeText} vs Fair Value ${v.fairValueText}). ${v.formula}`;
         const orcDetail = `Oracle AGT-ORC-01 scores ${t.tkr} ${t.oracle}/100 across 8 pre-decision micro-factors (30D ${t.target30 || '+6%'} · 90D ${t.target90} · 1YR ${t.target1yr || '+32%'}).`;
 
@@ -7824,8 +7862,8 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
 
             <!-- 2. SPOT -->
             <td class="font-mono-num">
-              <div class="font-bold text-slate-100">$${t.price.toLocaleString()}</div>
-              <div class="text-[10.5px] ${chgCls} mt-0.5">${t.chg >= 0 ? '+' : ''}${t.chg.toFixed(2)}%</div>
+              <div class="font-bold text-slate-100">${fmtSpotPx(t.price)}</div>
+              <div class="text-[10.5px] ${chgCls} mt-0.5">${hasChg ? `${t.chg >= 0 ? '+' : ''}${t.chg.toFixed(2)}%` : '—'}</div>
             </td>
 
             <!-- 3. UNIFIED SIGNAL & TIMING (SINGLE CLEAN PILL PER ROW) -->
@@ -8111,10 +8149,13 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
       ARENA_STATE.agents.forEach(a => {
         if (!a.activePos) {
           const meta = TIER_UNIVERSE_META[a.tierKey] || TIER_UNIVERSE_META.L5;
-          const pool = TICKERS.filter(t => meta.allowed.includes(t.tier));
-          const pick = pool[0] || TICKERS[0];
-          const br = attachAutoStopLoss(pick, pick.price, 'AGENT', a.profile);
-          a.activePos = { tkr: pick.tkr, tier: pick.tier, ...br };
+          const pool = Array.isArray(TICKERS) ? TICKERS.filter(t => t && meta.allowed.includes(t.tier)) : [];
+          const canPool = Array.isArray(window.WSE_CANONICAL_113)
+            ? window.WSE_CANONICAL_113.filter(s => s && (meta.allowed.includes(s.tier) || (meta.allowed.includes('APOPHIS') && (s.tier === 'APO_COINS' || s.tier === 'APO_TKRS'))))
+            : [];
+          const pick = pool[0] || (Array.isArray(TICKERS) && TICKERS[0]) || canPool[0] || (Array.isArray(window.WSE_CANONICAL_113) && window.WSE_CANONICAL_113[0]) || { tkr: 'AVGO', tier: a.tierKey || 'L5', price: 391.05, riskProfile: a.profile };
+          const br = attachAutoStopLoss(pick, Number(pick.price) || 100, 'AGENT', a.profile);
+          a.activePos = { tkr: pick.tkr, tier: pick.tier || a.tierKey || 'L5', ...br };
         }
       });
     }
@@ -8698,8 +8739,20 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
 
     function getLrTodayKey() {
       try {
-        return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-      } catch (e) { return '2026-12-26'; }
+        const now = new Date();
+        const parts = Object.fromEntries(
+          new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(now).map(p => [p.type, p.value])
+        );
+        const hr = Number(parts.hour) % 24;
+        const min = Number(parts.minute) || 0;
+        const d = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+        if (hr > 20 || (hr === 20 && min >= 30)) d.setUTCDate(d.getUTCDate() + 1);
+        return d.toISOString().slice(0, 10);
+      } catch (e) { return '2026-12-30'; }
     }
 
     function saveLightningState() {
@@ -9293,10 +9346,12 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
       const now = new Date().toTimeString().slice(0, 8);
       ARENA_STATE.agents.forEach((a) => {
         const meta = TIER_UNIVERSE_META[a.tierKey] || TIER_UNIVERSE_META.L5;
-        const pool = TICKERS.filter(t => meta.allowed.includes(t.tier));
-        const pick = pool[a.trades % pool.length] || TICKERS[0];
+        const pool = Array.isArray(TICKERS) ? TICKERS.filter(t => t && meta.allowed.includes(t.tier)) : [];
+        const canPool = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113.filter(s => s && meta.allowed.includes(s.tier)) : [];
+        const activePool = pool.length ? pool : canPool;
+        const pick = (activePool.length ? activePool[a.trades % activePool.length] : null) || (Array.isArray(TICKERS) && TICKERS[0]) || { tkr: 'AVGO', tier: a.tierKey || 'L5', price: 391.05, riskProfile: a.profile };
         // EVERY AGENT TRADE AUTOMATICALLY ATTACHES A LINKED STOP-LOSS BRACKET
-        const bracket = attachAutoStopLoss(pick, pick.price, 'AGENT', a.profile);
+        const bracket = attachAutoStopLoss(pick, Number(pick.price) || 100, 'AGENT', a.profile);
         a.activePos = { tkr: pick.tkr, tier: pick.tier, ...bracket };
 
         const delta = +((Math.random() * 1.4) - 0.25).toFixed(1);
@@ -10565,7 +10620,7 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
       ['E115', 'e115@wallstequalizer.com'],
       ['Silver', 'silver@wallstequalizer.com'],
       ['Copper', 'sub@wallstequalizer.com'],
-      ['Admin', 'tonybrelandmobile+admin@gmail.com']
+      ['Admin', 'admin@wallstequalizer.com']
     ].map(([label, em]) =>
       `<button type="button" onclick="document.getElementById('wseLoginEmail').value='${em}';document.getElementById('wseLoginPass').focus();" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300">${label}</button>`
     ).join('');
@@ -10604,7 +10659,6 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
 
 const WSE_ACCOUNT_MAP = {
   'tonybrelandmobile@gmail.com':       { name: 'Tony Sub',          badge: 'L5 • APEX',        allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: false },
-  'tonybrelandmobile+admin@gmail.com': { name: 'Tony Admin',        badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
   'admin@wallstequalizer.com':         { name: 'Admin',             badge: 'ADMIN • APEX',     allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
   'finance@wallstequalizer.com':       { name: 'Finance',           badge: 'CFO • FINANCE',    allowed: ['ALL','L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'], defaultTab: 'L5',   isAdmin: true  },
   'e115@wallstequalizer.com':          { name: 'Test Sub (E115)',   badge: 'E115 • CELESTIAL', allowed: ['E115'],                                                     defaultTab: 'E115', isAdmin: false },
@@ -10759,14 +10813,14 @@ function handleWseSupabaseLogout() {
         IONQ:'Trapped-Ion Quantum Computing',ALAB:'AI Connectivity Silicon',RKLB:'Orbital Launch & Space Systems',CLS:'AI Hardware EMS',CGNX:'Machine Vision & Automation',TER:'Semiconductor Test & Robotics',SOFI:'Digital Banking & Fintech',NVTS:'GaN & SiC Power Semis',POET:'Optical Interposer Photonics',CRDO:'High-Speed AI Interconnects',LEU:'HALEU Nuclear Fuel Supply',OKLO:'Advanced SMR Nuclear Power',ASTS:'Direct-to-Cell Space Broadband',
         QNT:'Enterprise Interoperability',MTSI:'RF & Optical Semiconductors',SEZL:'Fintech BNPL Velocity',NLST:'Memory IP & HBM Licensing',FROG:'DevSecOps Software Supply Chain',BB:'QNX Automotive & Cyber',INFQ:'Quantum & AI Infrastructure',HUT:'AI HPC & Bitcoin Mining',KRMN:'Defense & Space Propulsion',BKSY:'Real-Time Space Intelligence',QBTS:'Annealing Quantum Systems',RGTI:'Superconducting Quantum',LUNR:'Lunar Delivery & Space Comms',
         BTC:'Digital Store of Value L1',ETH:'Smart Contract Settlement L1',SOL:'High-Throughput Consumer L1',LINK:'Institutional Oracle Network',SUI:'Move-Language High-Speed L1',HYPE:'On-Chain Perps Liquidity',ZEC:'Zero-Knowledge Privacy L1',TRX:'Stablecoin Settlement Rail',AAVE:'Institutional DeFi Lending',XRP:'Cross-Border Settlement Rail',LTC:'Legacy PoW Payments L1',BNB:'Exchange Ecosystem L1',PAXG:'Tokenized Physical Gold',
-        VCX:'Digital Asset Treasury Proxy',PURR:'Crypto Ecosystem Equity',BMNR:'Crypto Treasury & Mining',FWDI:'Digital Asset Infrastructure',SBET:'Ethereum Treasury Proxy',ETCG:'Ethereum Classic Trust',GLXY:'Institutional Crypto Merchant Bank',ABTC:'Bitcoin Mining & Treasury',LTCN:'Litecoin Institutional Trust',MSTR:'Bitcoin Corporate Treasury',IREN:'Renewable AI & BTC Datacenters',COIN:'Regulated Crypto Exchange',ORBS:'Digital Asset Infrastructure'
+        VCX:'Digital Asset Treasury Proxy',PURR:'Crypto Ecosystem Equity',BMNR:'Crypto Treasury & Mining',FWDI:'Digital Asset Infrastructure',SBET:'Ethereum Treasury Proxy',ETCG:'Ethereum Classic Trust',GLXY:'Institutional Crypto Merchant Bank',ABTC:'Bitcoin Mining & Treasury',LTCN:'Litecoin Institutional Trust',MSTR:'Bitcoin Corporate Treasury',IREN:'Renewable AI & BTC Datacenters',RIOT:'BTC Mining & Power Grid Capacity',ORBS:'Digital Asset Infrastructure'
       };
       var sets = [
         { sleeve:'EARTH',tierLabel:'L5 APEX',tkrs:['AVGO','COHR','APP','JBL','AMZN','TLN','ANET'] },
         { sleeve:'E115',tierLabel:'🛸 E115',tkrs:['IONQ','ALAB','RKLB','CLS','CGNX','TER','SOFI','NVTS','POET','CRDO','LEU','OKLO','ASTS'] },
         { sleeve:'HAL',tierLabel:"🌠 HALLEY'S",tkrs:['QNT','MTSI','SEZL','NLST','FROG','BB','INFQ','HUT','KRMN','BKSY','QBTS','RGTI','LUNR'] },
         { sleeve:'APO_TOK',tierLabel:'☄️ APO TOK',tkrs:['BTC','ETH','SOL','LINK','SUI','HYPE','ZEC','TRX','AAVE','XRP','LTC','BNB','PAXG'] },
-        { sleeve:'APO_EQ',tierLabel:'☄️ APO EQ',tkrs:['VCX','PURR','BMNR','FWDI','SBET','ETCG','GLXY','ABTC','LTCN','MSTR','IREN','COIN','ORBS'] }
+        { sleeve:'APO_EQ',tierLabel:'☄️ APO EQ',tkrs:['VCX','PURR','BMNR','FWDI','SBET','ETCG','GLXY','ABTC','LTCN','MSTR','IREN','RIOT','ORBS'] }
       ];
       // Strip action markers & column-redundant badges (🔔 Bullhorn, ✔️ HITM) from INTEL
       var REDUNDANT_INTEL_SET = new Set(['[STRIKE]','[1-5D]','[HOLD]','[WAIT]','[PIVOT]','[AVOID]','🔔','✔️']);
@@ -10920,11 +10974,11 @@ function handleWseSupabaseLogout() {
           story: 'AST SpaceMobile advanced direct-to-smartphone broadband testing with major US and global telecom partners including AT&T and Verizon. High short interest and upcoming satellite launch cadence act as primary multi-week tape catalysts.',
           takeaway: 'High-beta Celestial frontier setup with coiled Squeeze Tension (🧲) and institutional catalyst tracking.'
         },
-        COIN: {
-          headline: 'Coinbase Prime Institutional Custody & Base L2 Sequencer Revenues Offset Retail Volume Swings',
-          type: 'CRYPTO INFRA / PROXY', source: 'SEC 10-Q · On-Chain Revenue',
-          story: 'Coinbase diversified revenue beyond spot retail trading via ETF institutional custody mandates, USDC stablecoin interest share, and surging transaction volume on its Base Layer-2 network.',
-          takeaway: 'Regulated Apophis equity proxy positioned for operating leverage whenever Bitcoin and Ethereum trend back above 21-EMA resistance.'
+        RIOT: {
+          headline: 'Riot Platforms Expands Corsicana Power Grid Capacity & Institutional HPC Hosting Pipeline',
+          type: 'CRYPTO INFRA / POWER', source: 'SEC 8-K · Mining & Grid Wire',
+          story: 'Riot Platforms backfilled Apophis Sleeve B Seat #12 (replacing ejected COIN) with scalable Texas power-grid capacity, low-cost BTC production, and optionality on hyperscale AI/HPC colocation contracts.',
+          takeaway: 'High-beta Apophis equity proxy governed by -14% AGG Auto Stop-Loss parity alongside Bitcoin spot and DAT mNAV telemetry.'
         }
       };
 
@@ -11651,10 +11705,10 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
         launchMode: 'PAID',
         useMassiveEnterprise: false,
         freeBetaLeads: 185,
-        idleManual: false,
-        idle30: 6,
-        idle45: 3,
-        idle60: 2,
+        idleManual: true,
+        idle30: 0,
+        idle45: 0,
+        idle60: 0,
         vendorOverrides: {},
         charterOffer: 'ANNUAL_359',
         charterFilled: 350,
@@ -11813,17 +11867,12 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
       }
 
       function syncAutoIdleCounts() {
-        if (CFO_STATE.idleManual) return;
-        const s = CFO_STATE.subs;
-        CFO_STATE.idle30 = Math.max(1, Math.round(s * 0.12));
-        CFO_STATE.idle45 = Math.max(0, Math.round(s * 0.06));
-        CFO_STATE.idle60 = Math.max(0, Math.round(s * 0.04));
         const i30 = document.getElementById('inpIdle30');
         const i45 = document.getElementById('inpIdle45');
         const i60 = document.getElementById('inpIdle60');
-        if (i30) i30.value = CFO_STATE.idle30;
-        if (i45) i45.value = CFO_STATE.idle45;
-        if (i60) i60.value = CFO_STATE.idle60;
+        if (i30 && document.activeElement !== i30) i30.value = CFO_STATE.idle30;
+        if (i45 && document.activeElement !== i45) i45.value = CFO_STATE.idle45;
+        if (i60 && document.activeElement !== i60) i60.value = CFO_STATE.idle60;
       }
 
       function renderPresetPills(containerId) {
@@ -17221,6 +17270,6 @@ async function pollDigitalTwinTelemetry(manual) {
       }
 })();
   </script>
-<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.6"></script>
+<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.7"></script>
 </body>
 </html>
