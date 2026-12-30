@@ -8,12 +8,14 @@ on:
       - 'config/**'
       - 'cli/**'
       - 'index.html'
+      - 'wse_pyramid_enforcer.js'
       - '.github/workflows/**'
   pull_request:
     paths:
       - 'config/**'
       - 'cli/**'
       - 'index.html'
+      - 'wse_pyramid_enforcer.js'
       - '.github/workflows/**'
   workflow_dispatch:
 
@@ -28,13 +30,17 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
-      - name: Run WSE Drift-Guard Verifier
+      - name: Run Existing Drift Verifier (Config & CLI)
         shell: bash
         run: python cli/verify_drift.py
+
+      - name: Run WSE Invariant & Tombstone Guard
+        shell: bash
+        run: python cli/verify_wse_invariants.py
