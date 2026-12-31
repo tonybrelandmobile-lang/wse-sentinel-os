@@ -7844,7 +7844,7 @@
 
   setTimeout(bootBigEar, 900);
 })();
-/* ==================== FLIP #2 CENTER-BALANCED ARCHITECTURE, WOW-SURGE TRANSMISSION SPEEDS, MULTI-ORBIT TRACTOR-BEAM UFO & AGENT DETAILS TABLE (v5.0.12) ==================== */
+/* ==================== FLIP #2 CENTER-BALANCED ARCHITECTURE, WOW-SURGE SPEEDS, MULTI-ORBIT TRACTOR-BEAM UFO -> EXISTING TIER/SERVICE FIELDS (v5.0.12) ==================== */
 (function initFlip2ArchAndWowPatchV12() {
   'use strict';
   if (window.__WSE_FLIP2_ARCH_WOW_V12__) return;
@@ -7866,23 +7866,26 @@
   };
 
   var BOT_FLEET_ROSTER = [
-    { id: 'AGT-L5-APEX',     selKey: 'APEX',     name: 'VALIANT',  tier: 'L5 Apex Summit',  badge: 'L5',     sl: '-8% STD',  col: '#facc15', mandate: 'Commands 7 Summit leaders + 6 dynamic Cross-106 picks across Mineral & Celestial tiers.' },
-    { id: 'AGT-L4-PLATINUM', selKey: 'L4',       name: 'NIMITZ',   tier: 'L4 Platinum',     badge: 'L4',     sl: '-8% STD',  col: '#38bdf8', mandate: 'Tracks pre-Apex institutional breakouts across L1–L4 & Origin Wow climbers.' },
-    { id: 'AGT-L3-GOLD',     selKey: 'L3',       name: 'ROSWELL',  tier: 'L3 Gold',         badge: 'L3',     sl: '-8% STD',  col: '#fbbf24', mandate: 'Hunts Stage-2 institutional markup leaders riding stacked 21-EMA & 50-DMA shelves.' },
-    { id: 'AGT-L2-SILVER',   selKey: 'L2',       name: 'GIMBAL',   tier: 'L2 Silver',       badge: 'L2',     sl: '-8% STD',  col: '#cbd5e1', mandate: 'Locks onto dark-pool accumulation & tight 1–5D volatility coils before expansion.' },
-    { id: 'AGT-L1-COPPER',   selKey: 'L1',       name: 'BLUEBOOK', tier: 'L1 Copper',       badge: 'L1',     sl: '-8% STD',  col: '#fb923c', mandate: 'Scouts foundational L0-to-L1 graduates cleared through the HITM 12H Gateway.' },
-    { id: 'AGT-E115',        selKey: 'E115',     name: 'S-4',      tier: 'Element 115',     badge: 'E115',   sl: '-14% AGG', col: '#34d399', mandate: '2030 frontier specialist (quantum, space, SMR nuclear, photonics) + L0 whale patrol.' },
-    { id: 'AGT-HALLEY',      selKey: 'HALLEY',   name: 'GOFAST',   tier: "Halley's Comet",  badge: 'HALLEY', sl: '-14% AGG', col: '#a78bfa', mandate: 'Catches asymmetric momentum ignitions & locks breakeven FreeRide trails on rallies.' },
-    { id: 'AGT-APOPHIS',     selKey: 'APOPHIS',  name: 'KEYHOLE',  tier: 'Apophis Crypto',  badge: 'APO',    sl: '-14% AGG', col: '#f97316', mandate: '24/7 auditor of 13 Spot Coins (PAXG #13 ballast) & 13 Crypto-Proxy DAT equities.' },
-    { id: 'AGT-GUARDIAN',    selKey: 'HITM',     name: 'GUARDIAN', tier: 'L0 & HITM Gate',  badge: 'HITM',   sl: 'GATE',     col: '#2dd4bf', mandate: 'Screens 25,000+ global symbols for 200D MA, 10D RVOL & inst. muscle before 12H audit.' },
-    { id: 'AGT-ASSIST',      selKey: 'HUB',      name: 'ELARA',    tier: 'AGT-ASSIST Desk', badge: 'ASSIST', col: '#f472b6', mandate: 'Compiles monthly tier newsletters, Origin Wow reports & 4-party governance digests.' }
+    { id: 'AGT-L5-APEX',     selKey: 'APEX',     name: 'VALIANT',  tier: 'L5 Apex',        badge: 'L5',     sl: '-8% STD',  col: '#facc15', mandate: '7 Apex Summit leaders + 6 dynamic Cross-106 picks across all tiers.' },
+    { id: 'AGT-L4-PLATINUM', selKey: 'L4',       name: 'NIMITZ',   tier: 'L4 Platinum',    badge: 'L4',     sl: '-8% STD',  col: '#38bdf8', mandate: 'Pre-Apex institutional breakouts across L1–L4 & Origin Wow climbers.' },
+    { id: 'AGT-L3-GOLD',     selKey: 'L3',       name: 'ROSWELL',  tier: 'L3 Gold',        badge: 'L3',     sl: '-8% STD',  col: '#fbbf24', mandate: 'Stage-2 markup leaders riding stacked 21-EMA & 50-DMA shelves.' },
+    { id: 'AGT-L2-SILVER',   selKey: 'L2',       name: 'GIMBAL',   tier: 'L2 Silver',      badge: 'L2',     sl: '-8% STD',  col: '#cbd5e1', mandate: 'Stealth dark-pool accumulation & tight 1–5D volatility coils.' },
+    { id: 'AGT-L1-COPPER',   selKey: 'L1',       name: 'BLUEBOOK', tier: 'L1 Copper',      badge: 'L1',     sl: '-8% STD',  col: '#fb923c', mandate: 'Foundational L0→L1 graduates cleared through the HITM 12H Gateway.' },
+    { id: 'AGT-E115',        selKey: 'E115',     name: 'S-4',      tier: 'Element 115',    badge: 'E115',   sl: '-14% AGG', col: '#34d399', mandate: '2030 frontier (quantum, orbital space, SMR nuclear) + L0 whale patrol.' },
+    { id: 'AGT-HALLEY',      selKey: 'HALLEY',   name: 'GOFAST',   tier: "Halley's Comet", badge: 'HALLEY', sl: '-14% AGG', col: '#a78bfa', mandate: 'Asymmetric momentum ignitions with FreeRide breakeven locks.' },
+    { id: 'AGT-APOPHIS',     selKey: 'APOPHIS',  name: 'KEYHOLE',  tier: 'Apophis Crypto', badge: 'APO',    sl: '-14% AGG', col: '#f97316', mandate: '24/7 auditor of 13 Spot Coins (PAXG ballast) + 13 Crypto Proxies.' },
+    { id: 'AGT-GUARDIAN',    selKey: 'HITM',     name: 'GUARDIAN', tier: 'L0 & HITM Gate', badge: 'HITM',   sl: 'GATE',     col: '#2dd4bf', mandate: 'Screens 25,000+ symbols for 200D MA, 10D RVOL & inst. muscle.' },
+    { id: 'AGT-ASSIST',      selKey: 'HUB',      name: 'ELARA',    tier: 'AGT-ASSIST',     badge: 'ASSIST', col: '#f472b6', mandate: 'Monthly tier newsletters, Origin Wow reports & 4-party governance.' }
   ];
 
   /* Frame-Integrated Physics State (Zero Jump on Speed Changes or Tractor-Beam Hold) */
   var lastFrameT = null;
-  var mouseLogical = { x: -9999, y: -9999, inside: false };
+  var mouseLogical = { x: -9999, y: -9999, clientX: 0, clientY: 0, inside: false };
   var ufoHoverActive = false;
-  var ufoHoldStrength = 0; /* 0 = free flight, 1 = full tractor-beam hold */
+  var ufoHoldStrength = 0;   /* 0 = free flight, 1 = full tractor-beam hold */
+  var ufoStoryActive = false;
+  var ufoPinnedUntilMove = false;
+  var lastNonUfoSelId = 'L1';
   var ufoPhase = 0.65;
   var ufoOrbitMode = 0;
   var ufoPrevOrbitMode = 0;
@@ -7902,10 +7905,6 @@
     hub:    0, hubWv:    0,
     agTier: 0, agTierWv: 0
   };
-
-  var agentTableExpanded = true;
-  var lastTableSelId = '';
-  var lastTableRenderMs = 0;
 
   function escHtml(s) {
     return String(s == null ? '' : s)
@@ -8060,10 +8059,46 @@
     ctx.restore();
   }
 
-  /* ==================== AGENT DETAILS TABLE BELOW FLIP #2 CANVAS ==================== */
-  function readLiveAgentBadge(bot) {
-    if (bot.sl === 'GATE') return { slots: '25K+ → 113', stat: '● SCREENING', statCol: '#2dd4bf', pnlTxt: '12H Audit' };
-    if (bot.id === 'AGT-ASSIST') return { slots: '8 Editions', stat: '● COMPILING', statCol: '#f472b6', pnlTxt: 'Monthly Digest' };
+  /* ==================== EXISTING TIER/SERVICE HIGHLIGHT BOX INTEGRATION (NO DEDICATED EXTRA BOX!) ==================== */
+  function removeLegacyDedicatedBoxes() {
+    ['wseFlip2AgentTableCard', 'wseMeetTheBotsModal'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.parentElement) el.parentElement.removeChild(el);
+    });
+  }
+
+  /* Locate the existing native Tier/Service highlight box right below #archCanvas */
+  function findExistingArchInfoBox() {
+    var directIds = ['archInfoCard', 'archDetailCard', 'archInfoBox', 'archDetailBox', 'archNodeCard', 'archInspectorCard', 'flip2InfoCard'];
+    for (var i = 0; i < directIds.length; i++) {
+      var byId = document.getElementById(directIds[i]);
+      if (byId) return byId;
+    }
+
+    var archCanvas = document.getElementById('archCanvas');
+    if (!archCanvas) return null;
+
+    /* Walk up from #archCanvas to locate the Flip #2 section and inspect the sibling box below the canvas */
+    var cur = archCanvas;
+    for (var depth = 0; depth < 4 && cur && cur.parentElement; depth++) {
+      var sib = cur.nextElementSibling;
+      while (sib) {
+        if (sib.id !== 'wowNewsBanner' && sib.id !== 'wseFlip2AgentTableCard') {
+          var txt = (sib.textContent || '').trim();
+          if (txt.length > 20 && /(L0|L1|L2|L3|L4|L5|Copper|Silver|Gold|Platinum|Apex|HITM|Element 115|Apophis|Halley|Member Hub|Bullhorn|News|MHI|Arena|Agents|WOW!|Expand Modal)/i.test(txt)) {
+            return sib;
+          }
+        }
+        sib = sib.nextElementSibling;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function readLiveAgentTelemetry(bot) {
+    if (bot.sl === 'GATE') return '25K+ → 113 · 12H Audit';
+    if (bot.id === 'AGT-ASSIST') return '8 Monthly Editions';
     var ag = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents))
       ? ARENA_STATE.agents.find(function (a) { return a.id === bot.id || a.tierKey === bot.selKey; })
       : null;
@@ -8072,131 +8107,128 @@
         return acc + (((Number(p.spot) - Number(p.entry)) / Math.max(0.01, Number(p.entry))) * 100);
       }, 0);
       var avg = sum / ag.positions.length;
-      var gateSt = (window.WSE_MARKET_GATE && typeof window.WSE_MARKET_GATE.getStatus === 'function')
-        ? window.WSE_MARKET_GATE.getStatus(bot.selKey)
-        : null;
-      var liveTxt = (bot.selKey === 'APOPHIS') ? '● 24/7 LIVE' : (gateSt && !gateSt.canExecute ? '● QUEUED' : '● ACTIVE');
-      var liveCol = (bot.selKey === 'APOPHIS' || (gateSt && gateSt.canExecute)) ? '#34d399' : '#fcd34d';
-      return {
-        slots: ag.positions.length + ' Open',
-        stat: liveTxt,
-        statCol: liveCol,
-        pnlTxt: (avg >= 0 ? '+' : '') + avg.toFixed(1) + '% Open'
-      };
+      return ag.positions.length + ' Open (' + (avg >= 0 ? '+' : '') + avg.toFixed(1) + '%)';
     }
-    return { slots: '5 Slots', stat: '● STANDBY', statCol: '#7dd3fc', pnlTxt: 'Even Split' };
+    return bot.sl;
   }
 
-  function renderFlip2AgentTable(focusScroll, highlightSelId) {
-    var archCanvas = document.getElementById('archCanvas');
-    if (!archCanvas) return;
-    var isArch = (typeof STATE !== 'undefined' && STATE.heroFlip === 1);
-
-    var card = document.getElementById('wseFlip2AgentTableCard');
-    if (!card) {
-      card = document.createElement('div');
-      card.id = 'wseFlip2AgentTableCard';
-      card.className = 'wse-f2-ag-card';
-      /* Mount cleanly right below Flip #2 canvas wrapper inside #ws-landing */
-      var landing = document.getElementById('ws-landing');
-      var archWrap = archCanvas.closest('.rounded-2xl, .rounded-3xl, section, .relative') || archCanvas.parentElement;
-      if (archWrap && archWrap.parentElement) {
-        var nextSib = archWrap.nextElementSibling;
-        if (nextSib && (nextSib.id === 'archInfoCard' || /L0 Ocean|Expand Modal/i.test(nextSib.textContent || ''))) {
-          nextSib.insertAdjacentElement('afterend', card);
-        } else {
-          archWrap.insertAdjacentElement('afterend', card);
-        }
-      } else if (landing) {
-        landing.appendChild(card);
-      }
-    }
-
-    card.style.display = isArch ? 'block' : 'none';
-    if (!isArch) return;
-
-    var selId = highlightSelId || (typeof STATE !== 'undefined' && STATE.archSelectedId) || 'L1';
-    lastTableSelId = selId;
-    lastTableRenderMs = Date.now();
-
-    var rowsHtml = BOT_FLEET_ROSTER.map(function (b) {
-      var isMatch = (selId === b.selKey) || (selId === 'L5' && b.selKey === 'APEX') || ((selId === 'L0' || selId === 'GUARDIAN') && b.selKey === 'HITM');
-      var live = readLiveAgentBadge(b);
-      return '<tr data-bot-sel="' + escHtml(b.selKey) + '" class="wse-f2-ag-row' + (isMatch ? ' is-match' : '') + '">' +
-        '<td class="wse-f2-td-agent">' +
-          '<span class="wse-f2-dot" style="background:' + b.col + ';box-shadow:0 0 8px ' + b.col + ';"></span>' +
-          '<span class="wse-f2-name">' + escHtml(b.name) + '</span>' +
-          '<span class="wse-f2-badge" style="background:' + b.col + '22;color:' + b.col + ';border-color:' + b.col + '55;">' + escHtml(b.badge) + '</span>' +
-        '</td>' +
-        '<td class="wse-f2-td-tier">' + escHtml(b.tier) + '</td>' +
-        '<td class="wse-f2-td-sl">' + escHtml(b.sl) + '</td>' +
-        '<td class="wse-f2-td-stat"><span style="color:' + live.statCol + ';">' + escHtml(live.stat) + '</span> · <span style="color:#cbd5e1;">' + escHtml(live.slots) + '</span> <span style="color:#7dd3fc;">(' + escHtml(live.pnlTxt) + ')</span></td>' +
-        '<td class="wse-f2-td-mandate" title="' + escHtml(b.mandate) + '">' + escHtml(b.mandate) + '</td>' +
-      '</tr>';
+  function buildFullAgentStoryHtml() {
+    var rows = BOT_FLEET_ROSTER.map(function (b) {
+      var liveStat = readLiveAgentTelemetry(b);
+      return '<div class="wse-ufo-ag-pill" style="border-color:' + b.col + '44;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+          '<span style="display:inline-flex;align-items:center;gap:5px;min-width:0;">' +
+            '<span style="width:6px;height:6px;border-radius:999px;background:' + b.col + ';box-shadow:0 0 6px ' + b.col + ';flex-shrink:0;"></span>' +
+            '<b style="color:#ffffff;font-size:11px;letter-spacing:0.03em;">' + escHtml(b.name) + '</b>' +
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9px;font-weight:800;padding:0 5px;border-radius:4px;background:' + b.col + '22;color:' + b.col + ';">' + escHtml(b.badge) + '</span>' +
+          '</span>' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;color:#7dd3fc;font-weight:700;white-space:nowrap;">' + escHtml(liveStat) + '</span>' +
+        '</div>' +
+        '<div style="font-size:10.5px;color:#94a3b8;line-height:1.32;margin-top:3px;">' + escHtml(b.mandate) + '</div>' +
+      '</div>';
     }).join('');
 
-    card.innerHTML =
-      '<div class="wse-f2-ag-hdr">' +
+    return '<div class="wse-ufo-story-inner">' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<span class="wse-f2-ag-kicker">🛸 SENTINEL OS AUTONOMOUS FLEET · 10 AGENTS</span>' +
-          '<span style="font-size:11.5px;color:#94a3b8;">Click any row to lock its ring on the Crop Circle · Tractor-beam UFO anytime to inspect</span>' +
+          '<span style="padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;">🛸 TRACTOR BEAM LOCKED · MEET THE AGENTS</span>' +
+          '<span style="font-size:13px;font-weight:900;color:#ffffff;">10 Autonomous Specialists · Strict Inter-Agent Blindness</span>' +
         '</div>' +
-        '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
-          '<button type="button" id="wseF2AgArenaBtn" class="wse-f2-wow-ref" style="padding:4px 10px;font-size:10.5px;">⚔️ Arena Bowl →</button>' +
-          '<button type="button" id="wseF2AgToggleBtn" class="wse-f2-wow-ref" style="padding:4px 9px;font-size:10.5px;">' + (agentTableExpanded ? 'Hide ▴' : 'Show Fleet ▾') + '</button>' +
-        '</div>' +
+        '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#7dd3fc;">Release mouse to return to Tier / Service view</span>' +
       '</div>' +
-      (agentTableExpanded
-        ? '<div class="wse-f2-ag-scroll">' +
-            '<table class="wse-f2-ag-tbl">' +
-              '<thead><tr><th>AGENT</th><th>TIER SCOPE</th><th>RISK SHIELD</th><th>LIVE TELEMETRY</th><th>MANDATE &amp; STRATEGY</th></tr></thead>' +
-              '<tbody>' + rowsHtml + '</tbody>' +
-            '</table>' +
-          '</div>'
-        : '');
+      '<p style="margin:0 0 10px;font-size:11.8px;line-height:1.48;color:#cbd5e1;">' +
+        'Every Mineral &amp; Celestial tier is shadowed by its own autonomous competitor trading <b style="color:#fff;">equal-weighted slots</b> under mandatory <b style="color:#6ee7b7;">Auto Stop-Limits</b> (-8% STD / -14% AGG) and <b style="color:#fde047;">FreeRide</b> breakeven locks. Agents operate completely blind to each other—never copying peer trades and <b style="color:#fff;">never touching member capital</b>. Compete head-to-head in Arena Bowl on pure <b style="color:#34d399;">% Gain</b>.' +
+      '</p>' +
+      '<div class="wse-ufo-ag-grid">' + rows + '</div>' +
+    '</div>';
+  }
 
-    var togBtn = document.getElementById('wseF2AgToggleBtn');
-    if (togBtn) {
-      togBtn.onclick = function () {
-        agentTableExpanded = !agentTableExpanded;
-        renderFlip2AgentTable(false, selId);
-      };
+  /* Hit-test NON-UFO Tier or Service directly under current mouse coordinates */
+  function hitTestTierOrServiceAt(lx, ly) {
+    if (typeof ARCH_HIT_TARGETS === 'undefined' || !Array.isArray(ARCH_HIT_TARGETS)) return null;
+    /* 1. Rects (Services, HUB, WOW, AGENTS pill) */
+    for (var i = 0; i < ARCH_HIT_TARGETS.length; i++) {
+      var ht = ARCH_HIT_TARGETS[i];
+      if (ht.isUfo) continue;
+      if (ht.type === 'rect' && lx >= ht.x && lx <= ht.x + ht.w && ly >= ht.y && ly <= ht.y + ht.h) {
+        return ht.id;
+      }
     }
-    var arBtn = document.getElementById('wseF2AgArenaBtn');
-    if (arBtn) {
-      arBtn.onclick = function () {
-        if (typeof window.activateWseWorkspace === 'function') window.activateWseWorkspace('member');
-        if (typeof window.switchMemberTab === 'function') window.switchMemberTab('arena');
-      };
+    /* 2. Circles (APEX, E115, APOPHIS, HALLEY) */
+    for (var j = 0; j < ARCH_HIT_TARGETS.length; j++) {
+      var hc = ARCH_HIT_TARGETS[j];
+      if (hc.isUfo) continue;
+      if (hc.type === 'circle' && Math.hypot(lx - hc.x, ly - hc.y) <= hc.r) {
+        return hc.id;
+      }
     }
+    /* 3. Concentric Rings (smallest radius first so inner ring wins cleanly) */
+    var ringHits = ARCH_HIT_TARGETS
+      .filter(function (h) { return !h.isUfo && h.type === 'ring'; })
+      .sort(function (a, b) { return a.r - b.r; });
+    for (var k = 0; k < ringHits.length; k++) {
+      var hr = ringHits[k];
+      if (Math.hypot(lx - hr.x, ly - hr.y) <= hr.r + 8) {
+        return hr.id;
+      }
+    }
+    return null;
+  }
 
-    card.querySelectorAll('tr[data-bot-sel]').forEach(function (tr) {
-      tr.onclick = function () {
-        var k = tr.getAttribute('data-bot-sel');
-        if (k && typeof STATE !== 'undefined') {
-          STATE.archSelectedId = k;
-          if (typeof window.renderArchDetailCard === 'function') {
-            try { window.renderArchDetailCard(k); } catch (_) {}
-          }
-          renderFlip2AgentTable(false, k);
+  /* Populate Existing Tier/Service Box with Full Agent Story on Hold, and Restore on Release Based on Mouse Location */
+  function setUfoStoryOverlay(active) {
+    var box = findExistingArchInfoBox();
+    if (!box) return;
+
+    if (active) {
+      if (!ufoStoryActive) {
+        ufoStoryActive = true;
+        if (typeof STATE !== 'undefined' && STATE.archSelectedId && STATE.archSelectedId !== 'AGENTS') {
+          lastNonUfoSelId = STATE.archSelectedId;
         }
-      };
-    });
+      }
+      var slot = box.querySelector('#wseUfoStorySlot');
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.id = 'wseUfoStorySlot';
+        box.appendChild(slot);
+      }
+      if (!slot.dataset.renderedAt || (Date.now() - Number(slot.dataset.renderedAt)) > 2500) {
+        slot.innerHTML = buildFullAgentStoryHtml();
+        slot.dataset.renderedAt = String(Date.now());
+      }
+      box.classList.add('wse-ufo-story-mode');
+    } else if (ufoStoryActive) {
+      ufoStoryActive = false;
+      ufoPinnedUntilMove = false;
+      box.classList.remove('wse-ufo-story-mode');
 
-    if (focusScroll) {
-      agentTableExpanded = true;
-      card.classList.remove('wse-rf-flash');
-      void card.offsetWidth;
-      card.classList.add('wse-rf-flash');
-      try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+      /* Restore exact Tier or Service description based on current mouse location! */
+      var underMouse = mouseLogical.inside ? hitTestTierOrServiceAt(mouseLogical.x, mouseLogical.y) : null;
+      var restoreId = underMouse || lastNonUfoSelId || 'L1';
+      if (typeof STATE !== 'undefined') STATE.archSelectedId = restoreId;
+
+      /* Re-sync native index.html detail card at current cursor coordinates */
+      var c = document.getElementById('archCanvas');
+      if (c && mouseLogical.inside && typeof MouseEvent === 'function') {
+        try {
+          c.dispatchEvent(new MouseEvent('mousemove', {
+            bubbles: true,
+            cancelable: true,
+            clientX: mouseLogical.clientX,
+            clientY: mouseLogical.clientY
+          }));
+        } catch (_) {}
+      }
+      if (typeof window.renderArchDetailCard === 'function') {
+        try { window.renderArchDetailCard(restoreId); } catch (_) {}
+      } else if (typeof window.updateArchDetail === 'function') {
+        try { window.updateArchDetail(restoreId); } catch (_) {}
+      }
     }
   }
-  window.openWseMeetTheBots = function () {
-    agentTableExpanded = true;
-    renderFlip2AgentTable(true);
-  };
 
-  /* 1. Inject LIVE Indicator, WOW Refresh & Agent Details Table CSS */
+  /* 1. Inject LIVE Indicator, WOW Refresh & Existing-Box UFO Story Swap CSS */
   function injectFlip2ControlsCSS() {
     if (document.getElementById('wseFlip2LiveCss')) return;
     var st = document.createElement('style');
@@ -8221,39 +8253,18 @@
       '.wse-f2-wow-ref:hover { background:rgba(56, 189, 248, 0.28); color:#ffffff; border-color:#7dd3fc; }\n' +
       '.wse-f2-wow-ref.is-busy { opacity:.65; pointer-events:none; }\n' +
 
-      /* Compact Single-Line Scannable Agent Fleet Table Below Flip #2 Canvas */
-      '.wse-f2-ag-card {\n' +
-      '  margin-top:12px; border-radius:16px; overflow:hidden;\n' +
-      '  background:linear-gradient(180deg, rgba(8, 17, 34, 0.96) 0%, rgba(4, 10, 22, 0.98) 100%);\n' +
-      '  border:1px solid rgba(56, 189, 248, 0.34); box-shadow:0 14px 34px rgba(2, 6, 23, 0.55);\n' +
-      '}\n' +
-      '.wse-f2-ag-hdr {\n' +
-      '  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;\n' +
-      '  padding:10px 14px; border-bottom:1px solid rgba(148, 163, 184, 0.14);\n' +
-      '  background:rgba(10, 22, 42, 0.72);\n' +
-      '}\n' +
-      '.wse-f2-ag-kicker {\n' +
-      '  font-family:"JetBrains Mono", ui-monospace, monospace; font-size:10.5px; font-weight:900;\n' +
-      '  color:#7dd3fc; letter-spacing:0.06em;\n' +
-      '}\n' +
-      '.wse-f2-ag-scroll { overflow-x:auto; }\n' +
-      '.wse-f2-ag-tbl { width:100%; border-collapse:collapse; font-size:11.5px; text-align:left; }\n' +
-      '.wse-f2-ag-tbl thead th {\n' +
-      '  padding:7px 12px; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:9.5px; font-weight:800;\n' +
-      '  color:#94a3b8; letter-spacing:0.06em; border-bottom:1px solid rgba(51, 65, 85, 0.7); white-space:nowrap;\n' +
-      '}\n' +
-      '.wse-f2-ag-row { border-bottom:1px solid rgba(30, 41, 59, 0.7); cursor:pointer; transition:background 0.14s ease; }\n' +
-      '.wse-f2-ag-row:hover { background:rgba(14, 165, 233, 0.10); }\n' +
-      '.wse-f2-ag-row.is-match { background:rgba(16, 185, 129, 0.12); box-shadow:inset 3px 0 0 #34d399; }\n' +
-      '.wse-f2-ag-tbl td { padding:7px 12px; white-space:nowrap; vertical-align:middle; }\n' +
-      '.wse-f2-td-agent { display:flex; align-items:center; gap:7px; }\n' +
-      '.wse-f2-dot { width:7px; height:7px; border-radius:999px; flex-shrink:0; }\n' +
-      '.wse-f2-name { font-weight:900; color:#f8fafc; letter-spacing:0.04em; }\n' +
-      '.wse-f2-badge { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:9px; font-weight:800; padding:1px 6px; border-radius:5px; border:1px solid transparent; }\n' +
-      '.wse-f2-td-tier { color:#e2e8f0; font-weight:700; }\n' +
-      '.wse-f2-td-sl { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:10.5px; font-weight:800; color:#fda4af; }\n' +
-      '.wse-f2-td-stat { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:10.5px; font-weight:700; }\n' +
-      '.wse-f2-td-mandate { color:#94a3b8; max-width:390px; overflow:hidden; text-overflow:ellipsis; }\n';
+      /* Seamless Swap Inside the Existing Tier/Service Highlight Box (Zero Extra Dedicated Box!) */
+      '.wse-ufo-story-mode > :not(#wseUfoStorySlot) { display:none !important; }\n' +
+      '#wseUfoStorySlot { display:none; width:100%; }\n' +
+      '.wse-ufo-story-mode > #wseUfoStorySlot { display:block !important; }\n' +
+      '.wse-ufo-story-inner { width:100%; }\n' +
+      '.wse-ufo-ag-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px; }\n' +
+      '@media (min-width: 980px) { .wse-ufo-ag-grid { grid-template-columns:repeat(5, minmax(0, 1fr)); } }\n' +
+      '@media (max-width: 560px) { .wse-ufo-ag-grid { grid-template-columns:1fr; } }\n' +
+      '.wse-ufo-ag-pill {\n' +
+      '  padding:7px 9px; border-radius:10px; background:rgba(6, 15, 32, 0.90);\n' +
+      '  border:1px solid rgba(148, 163, 184, 0.22);\n' +
+      '}\n';
     document.head.appendChild(st);
   }
 
@@ -8373,38 +8384,51 @@
       var pt = toLogical(ev);
       mouseLogical.x = pt.x;
       mouseLogical.y = pt.y;
+      mouseLogical.clientX = ev.clientX;
+      mouseLogical.clientY = ev.clientY;
       mouseLogical.inside = true;
       var d = Math.hypot(pt.x - ufoState.x, pt.y - ufoState.y);
-      ufoHoverActive = d <= (ufoState.r + 18);
-      if (d <= ufoState.r + 30) c.style.cursor = 'pointer';
+      ufoHoverActive = d <= (ufoState.r + 22);
+      if (d <= ufoState.r + 36) c.style.cursor = 'pointer';
+      if (ufoPinnedUntilMove && d > ufoState.r + 75) {
+        ufoPinnedUntilMove = false;
+      }
+      if (!ufoStoryActive && d > ufoState.r + 60) {
+        var hitId = hitTestTierOrServiceAt(pt.x, pt.y);
+        if (hitId && hitId !== 'AGENTS') lastNonUfoSelId = hitId;
+      }
     }, { passive: true });
 
     c.addEventListener('mouseleave', function () {
       mouseLogical.inside = false;
       ufoHoverActive = false;
+      if (!ufoPinnedUntilMove && ufoStoryActive) {
+        setUfoStoryOverlay(false);
+      }
     }, { passive: true });
 
     c.addEventListener('click', function (ev) {
       var pt = toLogical(ev);
-      if (Math.hypot(pt.x - ufoState.x, pt.y - ufoState.y) <= (ufoState.r + 22)) {
+      if (Math.hypot(pt.x - ufoState.x, pt.y - ufoState.y) <= (ufoState.r + 26)) {
         ev.stopPropagation();
-        agentTableExpanded = true;
-        renderFlip2AgentTable(true, 'AGENTS');
-        if (typeof window.showToast === 'function') {
-          window.showToast('🛸 Tractor Beam Locked — Fleet Manifest Ready', 'Full 10-Agent Autonomous Roster populated in the table below.');
-        }
+        ufoPinnedUntilMove = !ufoPinnedUntilMove;
+        setUfoStoryOverlay(ufoPinnedUntilMove || ufoHoldStrength > 0.32);
+      } else if (ufoPinnedUntilMove) {
+        ufoPinnedUntilMove = false;
+        setUfoStoryOverlay(false);
       }
     }, true);
   }
 
   function mountFlip2Controls() {
+    removeLegacyDedicatedBoxes();
     injectFlip2ControlsCSS();
     bindArchCanvasUfoEvents();
 
     var subEls = document.querySelectorAll('#ws-landing p, #ws-landing div, #heroFlipSub');
     subEls.forEach(function (el) {
-      if (el.children.length === 0 && (/White Tier/i.test(el.textContent || '') || /Meet the Agents/i.test(el.textContent || '') || /Meet the Bots/i.test(el.textContent || ''))) {
-        el.textContent = 'Hover any ring for live Hub + Agent conduits (WOW! shockwaves surge line speed) · Hold mouse near UFO for tractor-beam lock & Agent table below';
+      if (el.children.length === 0 && (/White Tier/i.test(el.textContent || '') || /Meet the Agents/i.test(el.textContent || '') || /Meet the Bots/i.test(el.textContent || '') || /Tractor-beam/i.test(el.textContent || ''))) {
+        el.textContent = 'Hover any ring for live Hub + Agent conduits (WOW! waves surge speed) · Hold mouse on UFO to Meet the Agents below · Release to return';
       }
     });
 
@@ -8465,35 +8489,30 @@
 
     syncFlip2LivePill();
     syncFlip2WowBannerFromBigEar(false);
-    renderFlip2AgentTable(false);
   }
 
   /* Helper: Multi-Orbit UFO Coordinate Calculator (4 Distinct Scenic Orbits) */
   function evalUfoOrbitPos(mode, ang, cx, cy, maxR, isMob) {
     var m = mode % 4;
     if (m === 0) {
-      /* Orbit 0: Outer L0 Perimeter Sweep */
       var rx0 = maxR * (isMob ? 1.12 : 1.14), ry0 = maxR * (isMob ? 1.05 : 1.04), tilt0 = -0.14;
       var lx0 = Math.cos(ang) * rx0, ly0 = Math.sin(ang) * ry0;
       return { x: cx + lx0 * Math.cos(tilt0) - ly0 * Math.sin(tilt0), y: cy + lx0 * Math.sin(tilt0) + ly0 * Math.cos(tilt0) };
     }
     if (m === 1) {
-      /* Orbit 1: Wide Celestial Patrol (sweeps out toward Element 115, Apophis & Halley's) */
       var rx1 = maxR * (isMob ? 1.24 : 1.38), ry1 = maxR * (isMob ? 1.04 : 1.02), shiftX1 = maxR * (isMob ? 0.28 : 0.42);
       return { x: cx + shiftX1 + Math.cos(ang) * rx1, y: cy + Math.sin(ang) * ry1 };
     }
     if (m === 2) {
-      /* Orbit 2: High-Inclination Polar Sweep */
       var rx2 = maxR * (isMob ? 1.18 : 1.22), ry2 = maxR * (isMob ? 0.86 : 0.88), tilt2 = 0.56;
       var lx2 = Math.cos(ang) * rx2, ly2 = Math.sin(ang) * ry2;
       return { x: cx + lx2 * Math.cos(tilt2) - ly2 * Math.sin(tilt2), y: cy + lx2 * Math.sin(tilt2) + ly2 * Math.cos(tilt2) };
     }
-    /* Orbit 3: Harmonic Figure-8 Reconnaissance Loop across Crop Circle & Celestials */
     var rx3 = maxR * (isMob ? 1.16 : 1.32), ry3 = maxR * (isMob ? 0.90 : 0.92), shiftX3 = maxR * 0.22;
     return { x: cx + shiftX3 + Math.sin(ang) * rx3, y: cy + Math.sin(ang * 2) * ry3 };
   }
 
-  /* Helper: Draw Multi-Orbit UFO (0.75x Speed) + Mouse Tractor-Beam Capture Hold */
+  /* Helper: Draw Multi-Orbit UFO (0.75x Speed) + Mouse Tractor-Beam Hold -> Populates Existing Tier/Service Fields Below */
   function drawOrbitingUfo(ctx, cx, cy, maxR, t, dt, isMob) {
     var getPos = function (a) {
       var pCur = evalUfoOrbitPos(ufoOrbitMode, a, cx, cy, maxR, isMob);
@@ -8503,26 +8522,31 @@
       return { x: pPrev.x + (pCur.x - pPrev.x) * k, y: pPrev.y + (pCur.y - pPrev.y) * k };
     };
 
-    /* Compute Mouse Tractor-Beam Capture Proximity */
     var prePos = getPos(ufoPhase);
     var targetHold = 0;
-    if (mouseLogical.inside) {
+    if (ufoPinnedUntilMove) {
+      targetHold = 1.0;
+    } else if (mouseLogical.inside) {
       var dM = Math.hypot(mouseLogical.x - prePos.x, mouseLogical.y - prePos.y);
-      var lockR = isMob ? 30 : 38;
-      var fieldR = isMob ? 88 : 118;
+      var lockR = isMob ? 32 : 42;
+      var fieldR = isMob ? 90 : 122;
       if (dM <= lockR) targetHold = 1.0;
       else if (dM < fieldR) targetHold = Math.pow(1 - (dM - lockR) / (fieldR - lockR), 1.35);
     }
-    /* Smooth tractor-beam deceleration & release */
-    ufoHoldStrength += (targetHold - ufoHoldStrength) * Math.min(1, dt * 0.014);
+    ufoHoldStrength += (targetHold - ufoHoldStrength) * Math.min(1, dt * 0.015);
     if (ufoHoldStrength < 0.004) ufoHoldStrength = 0;
     if (ufoHoldStrength > 0.985) ufoHoldStrength = 1.0;
 
-    /* Advance UFO Phase at 0.75x Speed (0.00030 rad/ms) slowed smoothly to 0.0 under Tractor-Beam Hold */
+    /* Trigger Full "Meet the Agents" Story in Existing Tier/Service Highlight Fields on Hold, Revert on Release! */
+    if (ufoHoldStrength >= 0.36 || ufoPinnedUntilMove) {
+      setUfoStoryOverlay(true);
+    } else if (ufoHoldStrength <= 0.16 && ufoStoryActive && !ufoPinnedUntilMove) {
+      setUfoStoryOverlay(false);
+    }
+
     var speedMult = Math.max(0, 1 - ufoHoldStrength);
     ufoPhase += dt * 0.00030 * speedMult;
 
-    /* Smoothly Cycle to a New Orbit Every Full Revolution (when not held) */
     var revNow = Math.floor(ufoPhase / (Math.PI * 2));
     if (revNow > ufoLastRev && ufoHoldStrength < 0.2) {
       ufoLastRev = revNow;
@@ -8544,7 +8568,6 @@
     ufoState.r = isMob ? 24 : 30;
     ufoState.ang = ufoPhase;
 
-    /* Shimmering Ion Contrail behind UFO (fades down gently as craft brakes into Tractor Hold) */
     var trailAlphaBase = 0.40 * (0.25 + 0.75 * speedMult);
     ctx.save();
     for (var s = 1; s <= 16; s++) {
@@ -8560,14 +8583,13 @@
     }
     ctx.restore();
 
-    /* INTERACTIVE MOUSE TRACTOR BEAM VISUAL (appears as cursor slows & holds the UFO!) */
+    /* Mouse Tractor-Beam Tether & Capture Rings */
     if (ufoHoldStrength > 0.06 && mouseLogical.inside) {
       ctx.save();
       var tbAlpha = ufoHoldStrength;
-      /* Soft tractor-beam tether cone from cursor to UFO */
       var tbGrad = ctx.createLinearGradient(mouseLogical.x, mouseLogical.y, ux, uy);
       tbGrad.addColorStop(0, 'rgba(56, 189, 248, ' + (0.14 * tbAlpha).toFixed(2) + ')');
-      tbGrad.addColorStop(1, 'rgba(52, 211, 153, ' + (0.42 * tbAlpha).toFixed(2) + ')');
+      tbGrad.addColorStop(1, 'rgba(52, 211, 153, ' + (0.44 * tbAlpha).toFixed(2) + ')');
       ctx.strokeStyle = tbGrad;
       ctx.lineWidth = 2.0 + tbAlpha * 3.0;
       ctx.setLineDash([5, 4]);
@@ -8578,7 +8600,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      /* Concentric rotating capture lock rings around UFO */
       ctx.translate(ux, uy);
       ctx.rotate(t * 0.0028);
       ctx.strokeStyle = 'rgba(52, 211, 153, ' + (0.78 * tbAlpha).toFixed(2) + ')';
@@ -8600,7 +8621,6 @@
       ctx.restore();
     }
 
-    /* Translucent Scanning Beam toward Crop Circle */
     var beamAng = Math.atan2(cy - uy, cx - ux);
     ctx.save();
     ctx.translate(ux, uy);
@@ -8619,7 +8639,6 @@
     ctx.fill();
     ctx.restore();
 
-    /* Saucer Craft Body */
     ctx.save();
     ctx.translate(ux, uy);
     ctx.rotate(Math.sin(t * 0.002) * 0.07 * (1 - ufoHoldStrength * 0.6));
@@ -8667,9 +8686,8 @@
     }
     ctx.restore();
 
-    /* Floating Pill ("🛸 MEET THE BOTS" -> "⚡ TRACTOR HOLD · VIEW TABLE" when held!) */
-    var isHeld = ufoHoldStrength > 0.45;
-    var lbl = isHeld ? (isMob ? '⚡ HELD · BOTS' : '⚡ TRACTOR HOLD · CLICK BOTS') : (isMob ? '🛸 MEET BOTS' : '🛸 MEET THE BOTS');
+    var isHeld = ufoHoldStrength >= 0.36;
+    var lbl = isHeld ? (isMob ? '⚡ HELD · AGENTS' : '⚡ TRACTOR HOLD · AGENTS BELOW') : (isMob ? '🛸 MEET AGENTS' : '🛸 MEET THE AGENTS');
     var pillY = uy < cy ? (uy - 22) : (uy + 24);
     ctx.save();
     ctx.font = '800 ' + (isMob ? 6.5 : 7.5) + 'px JetBrains Mono, monospace';
@@ -8686,7 +8704,7 @@
     ctx.restore();
 
     if (typeof ARCH_HIT_TARGETS !== 'undefined') {
-      ARCH_HIT_TARGETS.push({ id: 'AGENTS', type: 'circle', x: ux, y: uy, r: ufoState.r });
+      ARCH_HIT_TARGETS.push({ id: 'AGENTS', type: 'circle', x: ux, y: uy, r: ufoState.r, isUfo: true });
     }
   }
 
@@ -8700,7 +8718,6 @@
     var W = c.width / dpr, H = c.height / dpr, isMob = W < 620;
     var cam = (typeof HERO_VIEW !== 'undefined' && HERO_VIEW.arch) ? HERO_VIEW.arch : { scale: 1, tx: 0, ty: 0 };
 
-    /* Compute smooth bounded frame delta (dt) */
     var dt = (lastFrameT === null) ? 16.6 : Math.min(64, Math.max(0, t - lastFrameT));
     lastFrameT = t;
 
@@ -8727,7 +8744,6 @@
     var hubAnchor, hubRightAnchor, agentAnchor, agentRightAnchor;
 
     if (!isMob) {
-      /* Center-justify the entire [Services Stack + Crop Circle + Celestial Arc] unit symmetrically across W! */
       maxR = Math.min(W * 0.222, H * 0.355);
       var leftGap = Math.max(46, maxR * 0.46);
       var rightWing = maxR * 1.50 + satR;
@@ -8746,7 +8762,6 @@
       stackX = spineX + 12;
       cx = stackX + pillW + leftGap + maxR;
 
-      /* Shared vertical midline for Services Stack, Crop Circle & Apophis (always clearing WOW corner box) */
       cy = H * 0.535;
       var stackH = Math.min(maxR * 1.78, H - (wowY + badgeH + 30) - 22);
       hubTopY = Math.max(wowY + badgeH + 24, cy - stackH * 0.5);
@@ -8765,7 +8780,6 @@
         { id: 'HALLEY', lbl: "☄️ HALLEY'S", sub: '13 Tkrs', x: cx + maxR * 1.40, y: cy + maxR * 0.78, col: '#38bdf8' }
       ];
     } else {
-      /* MOBILE: Center-justify top services rail AND center-justify Crop Circle + Celestials unit */
       maxR = Math.min(W * 0.258, H * 0.22);
       var mobUnitW = maxR + maxR * 1.46 + satR;
       var mobLeftM = Math.max(10, (W - mobUnitW) * 0.5);
@@ -8780,7 +8794,6 @@
       ];
     }
 
-    /* Deep-Space Observatory Glow */
     var bgGrad = ctx.createRadialGradient(cx, cy, maxR * 0.06, cx, cy, maxR * 1.45);
     bgGrad.addColorStop(0.0, 'rgba(250, 204, 21, 0.09)');
     bgGrad.addColorStop(0.35, 'rgba(14, 165, 233, 0.07)');
@@ -8789,7 +8802,6 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    /* Starfield */
     if (typeof STARS_F1 !== 'undefined' && Array.isArray(STARS_F1)) {
       STARS_F1.forEach(function (s) {
         var a = 0.16 + 0.40 * (0.5 + 0.5 * Math.sin(t * 0.00065 + s.p));
@@ -8984,8 +8996,8 @@
       });
     });
 
-    /* ==================== WOW! WAVEFRONT COLLISION DETECTION -> TRANSMISSION LINE SPEED SURGE ==================== */
-    var decayRate = Math.exp(-dt / 1550); /* Smooth ~1.55s overdrive tail after each WOW! wave impact */
+    /* ==================== WOW! WAVEFRONT COLLISION -> TRANSMISSION LINE SPEED SURGE ==================== */
+    var decayRate = Math.exp(-dt / 1550);
     Object.keys(wowSurge).forEach(function (k) {
       wowSurge[k] *= decayRate;
       if (wowSurge[k] < 0.01) wowSurge[k] = 0;
@@ -9005,30 +9017,21 @@
 
     activeWaves.forEach(function (w) {
       var impactAmp = w.manual ? 1.0 : 0.82;
-      /* Check each concentric ring perimeter (leading edge dCenter - r and trailing edge dCenter + r) */
       ringSpecs.forEach(function (rg) {
         var hitNear = Math.abs(w.r - Math.abs(dCenter - rg.r)) < 24;
         var hitFar = Math.abs(w.r - (dCenter + rg.r)) < 20;
-        if (hitNear || hitFar) {
-          wowSurge[rg.id] = Math.max(wowSurge[rg.id], impactAmp);
-        }
+        if (hitNear || hitFar) wowSurge[rg.id] = Math.max(wowSurge[rg.id], impactAmp);
       });
-      if (Math.abs(w.r - dCenter) < (ar + 22)) {
-        wowSurge.APEX = Math.max(wowSurge.APEX, impactAmp);
-      }
-      /* Check each Celestial satellite */
+      if (Math.abs(w.r - dCenter) < (ar + 22)) wowSurge.APEX = Math.max(wowSurge.APEX, impactAmp);
       sats.forEach(function (s) {
         var dSat = Math.hypot(s.x - rfOriginX, s.y - rfOriginY);
-        if (Math.abs(w.r - dSat) < (satR + 24)) {
-          wowSurge[s.id] = Math.max(wowSurge[s.id], impactAmp);
-        }
+        if (Math.abs(w.r - dSat) < (satR + 24)) wowSurge[s.id] = Math.max(wowSurge[s.id], impactAmp);
       });
     });
 
     var selId = (typeof STATE !== 'undefined' && STATE.archSelectedId) ? STATE.archSelectedId : 'L1';
     var ringRadiusMap = { HITM: hitmRingR, L1: maxR * 0.62, L2: maxR * 0.50, L3: maxR * 0.37, L4: maxR * 0.25, APEX: ar };
 
-    /* Advance Integrated Conduit Clocks (Cruise Speed * (1 + WOW Surge Boost up to 3.0x!)) */
     sats.forEach(function (s, sIdx) {
       var b = Math.max(wowSurge[s.id] || 0, (wowSurge.HITM || 0) * 0.55);
       var m = 1 + b * 2.1;
@@ -9047,7 +9050,6 @@
     conduitClock.agTier   = (conduitClock.agTier + dt * 0.00032 * selMult) % 1000;
     conduitClock.agTierWv = conduitClock.agTierWv + dt * 0.0027 * selMult;
 
-    /* Render Concentric Tier Rings (with WOW! Resonance Glow on Hit) */
     ringSpecs.forEach(function (rg, idx) {
       var isSel = selId === rg.id;
       var rgSrg = wowSurge[rg.id] || 0;
@@ -9090,7 +9092,6 @@
       if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: rg.id, type: 'ring', x: cx, y: cy, r: rg.r });
     });
 
-    /* Center Sacred APEX Core */
     var apexSel = selId === 'APEX', apexSrg = wowSurge.APEX || 0;
     ctx.save();
     ctx.strokeStyle = 'rgba(253, 224, 71, ' + (0.30 + apexSrg * 0.45).toFixed(2) + ')';
@@ -9120,7 +9121,6 @@
     ctx.fillText('APEX', cx, cy + 4);
     if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: 'APEX', type: 'circle', x: cx, y: cy, r: ar + 6 });
 
-    /* CELESTIAL VELOCITY ARC — Direct Wavy Bridges Anchored ONLY to HITM Ring (Speeds Up on WOW! Hit) */
     if (!isMob) {
       ctx.fillStyle = 'rgba(148,163,184,0.72)';
       ctx.font = '700 8.5px JetBrains Mono, monospace';
@@ -9186,7 +9186,6 @@
       ctx.restore();
     });
 
-    /* Render 3 Celestial Satellites */
     sats.forEach(function (s) {
       var isSel = selId === s.id;
       var sSurge = wowSurge[s.id] || 0;
@@ -9227,7 +9226,7 @@
       var chipGap = 6;
       var chipW = Math.max(26, Math.min(40, (W - 24 - mHubW - 10 - chipGap * 3) / 4));
       var railTotalW = mHubW + 10 + 4 * chipW + 3 * chipGap;
-      var mHubX = (W - railTotalW) * 0.5; /* Horizontally Center-Justified! */
+      var mHubX = (W - railTotalW) * 0.5;
       var railStartX = mHubX + mHubW + 10;
       var mIsHubSel = selId === 'HUB';
       hubAnchor = { x: mHubX + mHubW * 0.52, y: mHubY + mHubH };
@@ -9285,7 +9284,6 @@
         if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: sv.id, type: 'rect', x: sx, y: sy, w: chipW, h: mHubH });
       });
 
-      /* Centered Bottom AGENTS Pill on Mobile */
       var mAgW = Math.min(136, W * 0.38), mAgH = 26;
       var mAgX = Math.max(14, cx - mAgW * 0.65), mAgY = H - mAgH - 12;
       var mIsAgSel = selId === 'AGENTS';
@@ -9380,7 +9378,7 @@
       });
     }
 
-    /* ==================== 1. ELECTRIC CYAN AGENTS <-> HITM DIRECT WAVY LINK (SURGES ON HITM HIT) ==================== */
+    /* ==================== 1. ELECTRIC CYAN AGENTS <-> HITM DIRECT WAVY LINK ==================== */
     var agHitmPts, hitmDockX, hitmDockY;
     if (!isMob) {
       var hitmAngD = Math.PI * 0.74;
@@ -9532,7 +9530,6 @@
       }
     }
 
-    /* Render SOLAR-GOLD Agents -> Active Tier Wavy Conduit */
     if (agTierPts && agTierPts.length >= 2) {
       var isCelSel = (selId === 'E115' || selId === 'APOPHIS' || selId === 'HALLEY');
       var agWave = buildWavyPath(
@@ -9583,7 +9580,6 @@
       ctx.restore();
     }
 
-    /* Render LUMINOUS EMERALD-MINT Tier -> Member Hub Wavy Conduit (Flows FROM Tier -> TO MEMBER HUB) */
     if (hubPts && hubPts.length >= 2) {
       var isCelHub = (selId === 'E115' || selId === 'APOPHIS' || selId === 'HALLEY');
       var hubWave = buildWavyPath(
@@ -9639,11 +9635,6 @@
     /* ==================== MULTI-ORBIT TRACTOR-BEAM UFO (0.75x SPEED) ==================== */
     drawOrbitingUfo(ctx, cx, cy, maxR, t, dt, isMob);
 
-    /* Keep Agent Details Table Below Highlight-Synced on Ring/Tier Changes */
-    if (selId !== lastTableSelId || (Date.now() - lastTableRenderMs > 8000)) {
-      renderFlip2AgentTable(false, selId);
-    }
-
     ctx.restore();
   }
   drawArchCanvasUpgraded.__wseFlip2FlowPatched = true;
@@ -9657,8 +9648,8 @@
       var origFlip = window.toggleHeroFlip;
       var wrappedFlip = function () {
         var r = origFlip.apply(this, arguments);
+        setUfoStoryOverlay(false);
         mountFlip2Controls();
-        renderFlip2AgentTable(false);
         return r;
       };
       wrappedFlip.__wseFlip2Wrapped = true;
@@ -9674,5 +9665,278 @@
   window.addEventListener('load', installPatch);
   setTimeout(installPatch, 750);
   setInterval(syncFlip2LivePill, 30000);
+})();
+
+/* ==================== LIVE CONCISE FLASH MARKET-STATE DRAWER / MODAL SYNC (v5.0.12) ==================== */
+(function initWseFlashModalLiveV12() {
+  'use strict';
+  if (window.__WSE_FLASH_MODAL_LIVE_V12__) return;
+  window.__WSE_FLASH_MODAL_LIVE_V12__ = true;
+
+  var flashRaf = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function fmtLiveEtDate() {
+    try {
+      var d = new Date();
+      var datePart = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric'
+      }).format(d);
+      var timePart = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true
+      }).format(d) + ' ET';
+      return datePart + ' · ' + timePart;
+    } catch (_) {
+      return 'Dec 31, 2026 · LIVE ET';
+    }
+  }
+
+  function getLiveFlashTelemetry() {
+    var m = (window.WSE_MHI_LIVE_CLOCK && window.WSE_MHI_LIVE_CLOCK.data) ? window.WSE_MHI_LIVE_CLOCK.data : {
+      nasd: 24729.82, nasdPrev: 24936.33, ma200: 25319.78,
+      dow: 49962.51, dowPrev: 50455.94,
+      rut: 2645.17, rutPrev: 2686.33,
+      vix: 16.82, y10: 5.06
+    };
+    var latest = (typeof MHI_STATE !== 'undefined' && Array.isArray(MHI_STATE.series) && MHI_STATE.series.length)
+      ? MHI_STATE.series[MHI_STATE.series.length - 1]
+      : null;
+
+    var nasdPct = m.nasdPrev ? (((m.nasd - m.nasdPrev) / m.nasdPrev) * 100) : -0.8;
+    var dowPct  = m.dowPrev  ? (((m.dow  - m.dowPrev)  / m.dowPrev)  * 100) : -1.0;
+    var rutPct  = m.rutPrev  ? (((m.rut  - m.rutPrev)  / m.rutPrev)  * 100) : -1.5;
+    var vs200   = m.ma200    ? (((m.nasd - m.ma200)    / m.ma200)    * 100) : -2.3;
+
+    var valPct = (latest && isFinite(latest.valPct)) ? latest.valPct : 41;
+    var valZone = (latest && latest.valZone) ? String(latest.valZone).toUpperCase() : 'ON-SALE';
+    var d5Long = (latest && latest.oracle && isFinite(latest.oracle.d5)) ? latest.oracle.d5 : 32;
+    var d5Def = Math.max(0, 100 - d5Long);
+    var mktState = (latest && latest.mktState) ? latest.mktState : (vs200 < 0 ? 'BELOW 200D MA · CORRECTION' : 'RISK-ON · ABOVE 200D MA');
+    var posture = (latest && latest.posture) ? latest.posture : (vs200 < 0 ? 'DEFENSIVE · WAIT FOR 200D RECLAIM' : 'BULL TREND · SELECTIVE LONG');
+
+    var wowEv = (window.WSE_BIG_EAR && typeof window.WSE_BIG_EAR.getCurrent === 'function')
+      ? window.WSE_BIG_EAR.getCurrent()
+      : null;
+
+    return {
+      dateStamp: fmtLiveEtDate(),
+      nasd: Math.round(m.nasd).toLocaleString(),
+      dow: Math.round(m.dow).toLocaleString(),
+      rut: Math.round(m.rut).toLocaleString(),
+      nasdPct: nasdPct,
+      dowPct: dowPct,
+      rutPct: rutPct,
+      vs200: vs200,
+      vix: Number(m.vix || 16.82).toFixed(2),
+      y10: Number(m.y10 || 5.06).toFixed(2),
+      valPct: Math.max(6, Math.min(94, valPct)),
+      valZone: valZone,
+      d5Long: d5Long,
+      d5Def: d5Def,
+      mktState: mktState,
+      posture: posture,
+      wowEv: wowEv
+    };
+  }
+
+  function findFlashModalRoot() {
+    var existing = document.querySelector('[data-wse-flash-modal="1"]');
+    if (existing) return existing;
+
+    var all = document.querySelectorAll('div, section, aside');
+    var anchor = null;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.children.length <= 2 && /DAILY LIVE SAMPLE|LIVE MARKET FLASH/i.test((el.textContent || '').trim())) {
+        anchor = el;
+        break;
+      }
+    }
+    if (!anchor) return null;
+
+    var cur = anchor;
+    for (var d = 0; d < 7 && cur && cur !== document.body; d++) {
+      var tx = cur.textContent || '';
+      if (/MEMBER HUB SNAPSHOT/i.test(tx) && (/HITM/i.test(tx) || /WOW! SIGNAL/i.test(tx))) {
+        cur.setAttribute('data-wse-flash-modal', '1');
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function findSmallestCard(root, attrVal, rx1, rx2) {
+    var cached = root.querySelector('[data-wse-flash-card="' + attrVal + '"]');
+    if (cached) return cached;
+    var best = null;
+    root.querySelectorAll('div, section').forEach(function (el) {
+      if (el === root) return;
+      var tx = el.textContent || '';
+      if (rx1.test(tx) && (!rx2 || rx2.test(tx))) {
+        if (!best || tx.length < (best.textContent || '').length) best = el;
+      }
+    });
+    if (best) best.setAttribute('data-wse-flash-card', attrVal);
+    return best;
+  }
+
+  function pctHtml(v) {
+    var n = Number(v || 0);
+    var col = n >= 0 ? '#34d399' : '#fb7185';
+    return '<span style="color:' + col + ';font-weight:800;">' + (n >= 0 ? '+' : '') + n.toFixed(1) + '%</span>';
+  }
+
+  function syncFlashMarketModal() {
+    flashRaf = false;
+    var t = getLiveFlashTelemetry();
+
+    /* Sync Topbar Flash Button Label Too */
+    var flashBtn = Array.from(document.querySelectorAll('button, a')).find(function (b) {
+      return /FLASH:\s*TODAY/i.test((b.textContent || '').trim());
+    });
+    if (flashBtn) {
+      var shortState = t.mktState.replace(/\(.*?\)/g, '').trim();
+      var nextBtnTxt = "⚡ FLASH: TODAY'S MKT · " + shortState;
+      if (flashBtn.textContent.trim() !== nextBtnTxt) flashBtn.textContent = nextBtnTxt;
+    }
+
+    var root = findFlashModalRoot();
+    if (!root) return;
+
+    /* 1. Update Live Date Stamp & Top Badge & Title */
+    root.querySelectorAll('span, div, p, h1, h2, h3').forEach(function (el) {
+      if (el.closest('[data-wse-flash-card]')) return;
+      if (el.children.length > 0) return;
+      var tx = (el.textContent || '').trim();
+      if (/^DAILY LIVE SAMPLE/i.test(tx) || el.dataset.wseFlashBadge === '1') {
+        el.dataset.wseFlashBadge = '1';
+        el.textContent = 'LIVE MARKET FLASH · AUTO-SYNCED';
+      } else if (/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},\s+202\d/i.test(tx) || el.dataset.wseFlashDate === '1') {
+        el.dataset.wseFlashDate = '1';
+        el.textContent = t.dateStamp;
+      } else if (/FLASH:\s*TODAY/i.test(tx) || el.dataset.wseFlashTitle === '1') {
+        el.dataset.wseFlashTitle = '1';
+        el.textContent = '⚡ FLASH: ' + t.mktState;
+      }
+    });
+
+    /* 2. Card 1 — Live Market Snapshot (Updated Numbers + Live Valuation + Live OMNIS 5D) */
+    var card1 = findSmallestCard(root, '1', /MEMBER HUB SNAPSHOT/i, /NASDAQ/i);
+    if (card1) {
+      card1.style.cssText = 'border-radius:16px;padding:14px 16px;background:rgba(7,15,32,0.92);border:1px solid rgba(56,189,248,0.34);';
+      card1.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;font-weight:900;color:#7dd3fc;letter-spacing:0.06em;">LIVE MARKET SNAPSHOT</span>' +
+          '<span style="padding:2px 9px;border-radius:999px;font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:800;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.48);color:#6ee7b7;">' + esc(t.posture) + '</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-family:\'JetBrains Mono\',monospace;text-align:center;">' +
+          '<div style="padding:9px 6px;border-radius:11px;background:rgba(4,9,22,0.9);border:1px solid rgba(51,65,85,0.75);">' +
+            '<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">NASDAQ (PRI)</div>' +
+            '<div style="font-size:15px;font-weight:900;color:#ffffff;margin-top:2px;">' + esc(t.nasd) + '</div>' +
+            '<div style="font-size:9.5px;margin-top:2px;">' + pctHtml(t.nasdPct) + ' · <span style="color:#94a3b8;">' + (t.vs200 >= 0 ? '+' : '') + t.vs200.toFixed(1) + '% 200D</span></div>' +
+          '</div>' +
+          '<div style="padding:9px 6px;border-radius:11px;background:rgba(4,9,22,0.9);border:1px solid rgba(51,65,85,0.75);">' +
+            '<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">DOW JONES</div>' +
+            '<div style="font-size:15px;font-weight:900;color:#ffffff;margin-top:2px;">' + esc(t.dow) + '</div>' +
+            '<div style="font-size:9.5px;margin-top:2px;">' + pctHtml(t.dowPct) + ' · <span style="color:#fde047;">10Y ' + esc(t.y10) + '%</span></div>' +
+          '</div>' +
+          '<div style="padding:9px 6px;border-radius:11px;background:rgba(4,9,22,0.9);border:1px solid rgba(51,65,85,0.75);">' +
+            '<div style="font-size:9.5px;color:#94a3b8;font-weight:700;">RUSSELL 2000</div>' +
+            '<div style="font-size:15px;font-weight:900;color:#ffffff;margin-top:2px;">' + esc(t.rut) + '</div>' +
+            '<div style="font-size:9.5px;margin-top:2px;">' + pctHtml(t.rutPct) + ' · <span style="color:#7dd3fc;">VIX ' + esc(t.vix) + '</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="margin-top:11px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;margin-bottom:6px;">' +
+            '<span style="color:#94a3b8;">Valuation: <b style="color:#34d399;">' + esc(t.valZone) + '</b></span>' +
+            '<span style="color:#7dd3fc;font-weight:800;">OMNIS 5D: ' + t.d5Long + '% Long / ' + t.d5Def + '% Def</span>' +
+          '</div>' +
+          '<div style="position:relative;height:9px;border-radius:999px;background:linear-gradient(90deg,#10b981 0%,#38bdf8 35%,#facc15 68%,#f43f5e 100%);">' +
+            '<span style="position:absolute;top:50%;left:' + t.valPct + '%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:999px;background:#ffffff;border:2.5px solid #040915;box-shadow:0 0 10px rgba(255,255,255,0.65);"></span>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-family:\'JetBrains Mono\',monospace;font-size:9px;color:#64748b;margin-top:4px;">' +
+            '<span>Bargain</span><span>On-Sale</span><span>Market</span><span>Mark-Up</span><span>Expensive</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    /* 3. Card 2 — Live WOW! Signal (Clean Obsidian/Cyan, Zero Purple, Crisp & Tight) */
+    var card2 = findSmallestCard(root, '2', /WOW! SIGNAL/i, null);
+    if (card2) {
+      var ev = t.wowEv;
+      var pillarTxt = ev ? (ev.pillar + ' · ' + ev.sigma + 'σ') : '1420 MHz · STANDBY';
+      var headlineTxt = ev ? ev.headline : 'Quiet global tape — 0 massive macro shockwaves qualified today.';
+      var shortNote = ev && ev.hitmNote ? ev.hitmNote : 'Stay selective in Buy Zones; Auto Stop-Limits active.';
+      if (shortNote.length > 108) shortNote = shortNote.slice(0, 105).replace(/\s+\S*$/, '') + '…';
+
+      card2.style.cssText = 'border-radius:16px;padding:13px 16px;background:linear-gradient(100deg,rgba(7,22,44,0.96),rgba(6,16,32,0.98));border:1px solid rgba(56,189,248,0.45);';
+      card2.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">' +
+          '<span style="padding:2px 9px;border-radius:7px;background:linear-gradient(135deg,#0ea5e9,#34d399);color:#03111c;font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;">📡 WOW! SIGNAL (6EQUJ5)</span>' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:800;color:#fde047;">' + esc(pillarTxt) + '</span>' +
+        '</div>' +
+        '<div style="font-size:13.5px;font-weight:800;color:#ffffff;line-height:1.35;">' + esc(headlineTxt) + '</div>' +
+        '<div style="font-size:11.5px;color:#94a3b8;line-height:1.4;margin-top:5px;"><b style="color:#6ee7b7;">Takeaway:</b> ' + esc(shortNote) + '</div>';
+    }
+
+    /* 4. Card 3 — HITM (Less Words, High Impact) */
+    var card3 = findSmallestCard(root, '3', /HITM/i, /BUILT WITH HUMANS|Zero Passwords|YOU HOLD THE KEYS/i);
+    if (card3) {
+      card3.style.cssText = 'border-radius:16px;padding:13px 16px;background:rgba(7,17,34,0.94);border:1px solid rgba(52,211,153,0.38);';
+      card3.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">' +
+          '<span style="padding:2px 9px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;">🛡️ HITM · HUMANS-IN-THE-MIDDLE</span>' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:800;color:#7dd3fc;">YOU HOLD THE KEYS</span>' +
+        '</div>' +
+        '<div style="font-size:14px;font-weight:900;color:#ffffff;line-height:1.32;">AI scans 25,000+ symbols. <span style="color:#fde047;">Humans verify.</span> You control every dollar.</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;">' +
+          '<div style="padding:9px 10px;border-radius:10px;background:rgba(4,10,24,0.88);border:1px solid rgba(52,211,153,0.28);">' +
+            '<div style="font-size:11.5px;font-weight:800;color:#6ee7b7;">🔐 Zero Passwords</div>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">No brokerage logins or API keys—ever.</div>' +
+          '</div>' +
+          '<div style="padding:9px 10px;border-radius:10px;background:rgba(4,10,24,0.88);border:1px solid rgba(56,189,248,0.28);">' +
+            '<div style="font-size:11.5px;font-weight:800;color:#7dd3fc;">🏦 100% Your Custody</div>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">Every trade stays strictly in your hands.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:8px;"><b style="color:#6ee7b7;">🧠 Peace of Mind:</b> Verified clarity—before you commit capital.</div>';
+    }
+  }
+
+  function scheduleFlashSync() {
+    if (flashRaf) return;
+    flashRaf = true;
+    requestAnimationFrame(syncFlashMarketModal);
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
+    if (btn && /FLASH:\s*TODAY|DAILY LIVE SAMPLE/i.test((btn.textContent || '').trim())) {
+      setTimeout(syncFlashMarketModal, 20);
+      setTimeout(syncFlashMarketModal, 140);
+    }
+  }, true);
+
+  window.WSE_SYNC_FLASH_MODAL = syncFlashMarketModal;
+  window.addEventListener('wse:enforcer-sync', scheduleFlashSync);
+  window.addEventListener('wse:tape-status-change', scheduleFlashSync);
+
+  function bootFlashSync() {
+    syncFlashMarketModal();
+    if (document.body) {
+      var mo = new MutationObserver(scheduleFlashSync);
+      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    }
+  }
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootFlashSync);
+  else bootFlashSync();
+  setTimeout(syncFlashMarketModal, 900);
+  setInterval(syncFlashMarketModal, 30000);
 })();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
