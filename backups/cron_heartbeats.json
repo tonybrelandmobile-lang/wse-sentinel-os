@@ -1,9 +1,9 @@
 {
   "service_version": "SVC v3.5.0",
-  "updated_at_utc": "2026-12-31T20:40:05.515627+00:00",
+  "updated_at_utc": "2026-12-31T21:00:39.506384+00:00",
   "latest": {
-    "slot_et": "08:35 AM ET",
-    "cron_expr": "35 13 * * 1-5",
+    "slot_et": "09:35 AM ET",
+    "cron_expr": "35 14 * * 1-5",
     "ring": "active",
     "flags": [
       "--ring",
@@ -12,21 +12,40 @@
       "index.html",
       "--hist-mode",
       "trading",
-      "--mhi",
-      "--bullhorn",
-      "am",
       "--emit-heartbeat",
       "--commit"
     ],
     "owner_agent": "AGT-SNT-00",
     "status": "SUCCESS",
-    "duration_ms": 18244,
+    "duration_ms": 18743,
     "failover_used": false,
     "records_synced": 111,
-    "tape_sha256": "1613f5296e20bded91f0d0cb8da2e257341a33ffa1d9cd0e81e03af24386f981",
-    "recorded_at_utc": "2026-12-31T20:40:05.515627+00:00"
+    "tape_sha256": "bd840c723f6293c544df9f1e6a37fff6ce4dcee0fb6f5d2d1bd06150dcbe94eb",
+    "recorded_at_utc": "2026-12-31T21:00:39.506384+00:00"
   },
   "recent_runs": [
+    {
+      "slot_et": "09:35 AM ET",
+      "cron_expr": "35 14 * * 1-5",
+      "ring": "active",
+      "flags": [
+        "--ring",
+        "active",
+        "--roster",
+        "index.html",
+        "--hist-mode",
+        "trading",
+        "--emit-heartbeat",
+        "--commit"
+      ],
+      "owner_agent": "AGT-SNT-00",
+      "status": "SUCCESS",
+      "duration_ms": 18743,
+      "failover_used": false,
+      "records_synced": 111,
+      "tape_sha256": "bd840c723f6293c544df9f1e6a37fff6ce4dcee0fb6f5d2d1bd06150dcbe94eb",
+      "recorded_at_utc": "2026-12-31T21:00:39.506384+00:00"
+    },
     {
       "slot_et": "08:35 AM ET",
       "cron_expr": "35 13 * * 1-5",
@@ -1181,30 +1200,6 @@
       "records_synced": 111,
       "tape_sha256": "99c2e86cfdfe176d37e56ca10b4ce3b3e3c9c643231c7cc21bcc102d7f3a7b56",
       "recorded_at_utc": "2026-12-24T14:23:18.959977+00:00"
-    },
-    {
-      "slot_et": "11:30 PM ET",
-      "cron_expr": "30 4 * * 2-6",
-      "ring": "active",
-      "flags": [
-        "--ring",
-        "active",
-        "--roster",
-        "index.html",
-        "--hist-mode",
-        "trading",
-        "--cfo-sync",
-        "--audit-archive",
-        "--emit-heartbeat",
-        "--commit"
-      ],
-      "owner_agent": "AGT-SNT-00",
-      "status": "SUCCESS",
-      "duration_ms": 18106,
-      "failover_used": false,
-      "records_synced": 111,
-      "tape_sha256": "840d04c8401239da8cf0dc36d5bb3177236e4d4423d5b3b94e3954503efdc46d",
-      "recorded_at_utc": "2026-12-24T05:24:16.016299+00:00"
     }
   ]
 }
