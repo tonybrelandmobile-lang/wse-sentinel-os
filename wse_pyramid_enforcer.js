@@ -504,9 +504,10 @@
       banner.innerHTML =
         '<div><div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">💰 CFO Financial Workspace · Live Operations &amp; Unit Economics</div>' +
         '<div class="text-[11px] text-slate-300 mt-0.5">Defaults to real Supabase counts — switch to What-If Simulator anytime for 5–350 Charter cost &amp; margin modeling</div></div>' +
-        '<div class="flex items-center gap-1.5">' +
+'<div class="flex flex-wrap items-center gap-1.5">' +
           '<button type="button" onclick="setWseCfoSubMode(\'live\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (isLive ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">📊 Live Operations</button>' +
           '<button type="button" onclick="setWseCfoSubMode(\'sim\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (!isLive ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">🧪 What-If Simulator</button>' +
+          '<button id="wseCfoWlBtn" type="button" onclick="window.WSE_CFO_WL && window.WSE_CFO_WL.open()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer bg-slate-900 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/20">🤝 Partner / WL Model</button>' +
         '</div>';
     }
 
