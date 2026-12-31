@@ -1159,7 +1159,7 @@
     var origLvl = MIN_ORD[activeTierTab] || 1, tLbl = TIER_META[activeTierTab]?.badge || activeTierTab;
     var wow = canonical113.filter(s => s.originTier === activeTierTab && !s.wowRevoked && (MIN_ORD[s.tier] || 0) > origLvl && s.rank < s.originRank).sort((a, b) => a.rank - b.rank);
     panel.style.display = 'block';
-    panel.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/90"><div><div class="text-xs sm:text-sm font-extrabold text-emerald-300 tracking-wide">🏆 ' + tLbl + ' WOW LIST — ORIGIN PLAYS THAT TIER-JUMPED UP THE PYRAMID (' + wow.length + ')</div><div class="text-[11px] text-slate-400 mt-0.5">Plays that originally landed in ' + tLbl + ' and climbed higher. Permanently removed if a play ever falls below its original landing rank.</div></div><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">📬 Monthly Tier Digest Owned by AGT-ASSIST</span></div>' +
+    panel.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/90"><div><div class="text-xs sm:text-sm font-extrabold text-emerald-300 tracking-wide">🏆 ' + tLbl + ' WOW LIST — ORIGIN PLAYS THAT TIER-JUMPED UP THE PYRAMID (' + wow.length + ')</div><div class="text-[11px] text-slate-400 mt-0.5">Plays that originally landed in ' + tLbl + ' and climbed higher. Permanently removed if a play ever falls below its original landing rank.</div></div><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-500/12 text-sky-300 border border-sky-400/35">📬 Monthly Tier Digest Owned by AGT-ASSIST</span></div>' +
       (!wow.length ? '<div class="py-4 text-xs text-slate-400">No active upward tier-jumpers from ' + tLbl + ' right now — AGT-' + (prof.defaultTab || activeTierTab) + ' is monitoring incumbents.</div>'
       : '<div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs"><thead><tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800"><th class="py-2 pr-3">TKR💲RANK</th><th class="py-2 px-3">ASCENT CLASS</th><th class="py-2 px-3">ORIGIN SEAT</th><th class="py-2 px-3">CURRENT TIER &amp; VAULT</th><th class="py-2 px-3">SINCE ORIGIN</th><th class="py-2 pl-3">LIVE SIGNAL ACCESS</th></tr></thead><tbody class="divide-y divide-slate-800/60">' +
         wow.map(s => {
@@ -2583,7 +2583,7 @@
     if (rawDateStr) {
       var s = String(rawDateStr).trim();
       var datePart = s.split('·')[0].trim();
-      var parsed = new Date(datePart + (/202\d/.test(datePart) ? '' : ', 2026'));
+      var parsed = new Date(datePart + (/\b202\d\b/.test(datePart) ? '' : ', 2026'));
       if (!isNaN(parsed.getTime())) {
         return fmt(isCrypto ? parsed : snapDateToValidTradingDay(parsed, false));
       }
@@ -3773,55 +3773,146 @@
       '.wse-alrt-outitem { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 9px; background: rgba(5, 11, 24, 0.85); border: 1px solid rgba(30, 41, 59, 0.9); }\n' +
       '.wse-ch-pill { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.34); }\n' +
 
-      /* News & Bullhorn Calm Dark-Editorial Schemes */
-      '#hubPanel-news .morning-edition-shell { background: linear-gradient(180deg, #0c1526 0%, #091120 100%) !important; border: 1px solid rgba(45, 212, 191, 0.24) !important; color: #e2e8f0 !important; box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55) !important; }\n' +
-      '#hubPanel-bullhorn .morning-edition-shell { background: linear-gradient(180deg, #151122 0%, #0e0b19 100%) !important; border: 1px solid rgba(251, 191, 36, 0.24) !important; color: #e2e8f0 !important; box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55) !important; }\n' +
-      '#hubPanel-news .morning-vibe-banner { background: linear-gradient(135deg, rgba(17, 36, 58, 0.92), rgba(13, 28, 46, 0.92)) !important; border: 1px solid rgba(45, 212, 191, 0.26) !important; box-shadow: none !important; }\n' +
-      '#hubPanel-bullhorn .morning-vibe-banner { background: linear-gradient(135deg, rgba(35, 25, 52, 0.92), rgba(24, 18, 38, 0.92)) !important; border: 1px solid rgba(251, 191, 36, 0.28) !important; box-shadow: none !important; }\n' +
-      '#hubPanel-news h3, #hubPanel-bullhorn h3 { color: #f8fafc !important; }\n' +
+      /* ==================== MODERN OBSIDIAN STUDIO THEME: BULLHORN & NEWS (ZERO PURPLE / ZERO BROWN · MINIMAL CLUTTER) ==================== */
+      '#hubPanel-news .morning-edition-shell, #hubPanel-bullhorn .morning-edition-shell {\n' +
+      '  background: linear-gradient(180deg, #070d19 0%, #050a14 100%) !important;\n' +
+      '  border: 1px solid rgba(148, 163, 184, 0.14) !important;\n' +
+      '  border-radius: 20px !important;\n' +
+      '  color: #e2e8f0 !important;\n' +
+      '  box-shadow: 0 22px 54px rgba(2, 6, 23, 0.62) !important;\n' +
+      '  padding: 20px 22px !important;\n' +
+      '}\n' +
+      /* Eliminate redundant double-banners and curated clutter strips */
+      '#newsMorningGreeting, #bullhornMorningGreeting, #hubPanel-news .morning-curated-bar, #hubPanel-bullhorn .morning-curated-bar { display: none !important; }\n' +
+      '#hubPanel-news h3, #hubPanel-bullhorn h3 { color: #f8fafc !important; font-size: 16.5px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; }\n' +
       '#hubPanel-news p, #hubPanel-bullhorn p { color: #94a3b8 !important; }\n' +
-      '#hubPanel-news .morning-curated-bar, #hubPanel-bullhorn .morning-curated-bar { display: none !important; }\n' +
-      '#memberNewsFilterBar .nf-btn { background: rgba(15, 27, 48, 0.9) !important; color: #cbd5e1 !important; border: 1px solid rgba(71, 85, 105, 0.6) !important; }\n' +
-      '#memberNewsFilterBar .nf-btn:hover { border-color: #2dd4bf !important; color: #ffffff !important; }\n' +
-      '#memberNewsFilterBar .nf-btn.bg-slate-900 { background: rgba(45, 212, 191, 0.2) !important; color: #99f6e4 !important; border-color: rgba(45, 212, 191, 0.65) !important; }\n' +
-      '#hubPanel-news .wire-card { background: linear-gradient(180deg, #132037 0%, #0f1a2d 100%) !important; border: 1px solid rgba(148, 163, 184, 0.16) !important; box-shadow: 0 8px 24px rgba(2, 6, 23, 0.32) !important; padding: 18px 20px !important; }\n' +
-      '#hubPanel-news .wire-card:hover { border-color: rgba(45, 212, 191, 0.55) !important; }\n' +
-      '#hubPanel-news .wire-card.is-wow { background: linear-gradient(180deg, #1b1838 0%, #11192e 100%) !important; border-color: rgba(232, 121, 249, 0.38) !important; }\n' +
-      '#hubPanel-bullhorn .wire-card { background: linear-gradient(180deg, #1f1930 0%, #171326 100%) !important; border: 1px solid rgba(251, 191, 36, 0.18) !important; box-shadow: 0 8px 24px rgba(2, 6, 23, 0.36) !important; padding: 18px 20px !important; }\n' +
-      '#hubPanel-bullhorn .wire-card:hover { border-color: rgba(251, 191, 36, 0.55) !important; }\n' +
-      '#hubPanel-news .wire-headline, #hubPanel-bullhorn .wire-headline { color: #f8fafc !important; font-size: 15.5px !important; line-height: 1.42 !important; }\n' +
-      '#hubPanel-news .wire-headline:hover { color: #5eead4 !important; }\n' +
-      '#hubPanel-bullhorn .wire-headline:hover { color: #fcd34d !important; }\n' +
-      '#hubPanel-news .wire-excerpt, #hubPanel-bullhorn .wire-excerpt { color: #cbd5e1 !important; font-size: 13px !important; line-height: 1.62 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }\n' +
-      '#hubPanel-news .wire-positioning-box { background: rgba(16, 185, 129, 0.09) !important; border: 1px solid rgba(45, 212, 191, 0.25) !important; color: #d1fae5 !important; font-size: 12px !important; padding: 9px 12px !important; }\n' +
-      '#hubPanel-bullhorn .wire-positioning-box { background: rgba(251, 191, 36, 0.08) !important; border: 1px solid rgba(251, 191, 36, 0.25) !important; color: #fef3c7 !important; font-size: 12px !important; padding: 9px 12px !important; }\n' +
-      '#hubPanel-news .wire-positioning-box b { color: #5eead4 !important; }\n' +
-      '#hubPanel-bullhorn .wire-positioning-box b { color: #fcd34d !important; }\n' +
-      '#hubPanel-news .wire-read-trigger, #hubPanel-bullhorn .wire-read-trigger { background: rgba(15, 23, 42, 0.85) !important; border: 1px solid rgba(148, 163, 184, 0.3) !important; color: #e2e8f0 !important; padding: 5px 11px !important; }\n' +
-      '#hubPanel-news .wire-read-trigger:hover { background: rgba(45, 212, 191, 0.18) !important; border-color: #2dd4bf !important; color: #99f6e4 !important; }\n' +
-      '#hubPanel-bullhorn .wire-read-trigger:hover { background: rgba(251, 191, 36, 0.18) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }\n' +
-      '#hubPanel-news .wire-play-chip, #hubPanel-bullhorn .wire-play-chip { background: rgba(16, 185, 129, 0.14) !important; border-color: rgba(52, 211, 153, 0.42) !important; color: #6ee7b7 !important; }\n' +
-      '#hubPanel-news .wire-l0-chip, #hubPanel-bullhorn .wire-l0-chip { background: rgba(15, 23, 42, 0.82) !important; border-color: rgba(71, 85, 105, 0.7) !important; color: #cbd5e1 !important; }\n' +
-      '#hubPanel-news .wire-l0-tag, #hubPanel-bullhorn .wire-l0-tag { background: rgba(56, 189, 248, 0.16) !important; color: #7dd3fc !important; }\n' +
-      '#hubPanel-news .border-slate-200\\/90, #hubPanel-bullhorn .border-slate-200\\/90 { border-color: rgba(148, 163, 184, 0.14) !important; }\n' +
+
+      /* Filter Pills (News) — Sleek Slate & Ice Cyan */
+      '#memberNewsFilterBar { gap: 6px !important; }\n' +
+      '#memberNewsFilterBar .nf-btn {\n' +
+      '  background: rgba(15, 23, 42, 0.72) !important; color: #94a3b8 !important;\n' +
+      '  border: 1px solid rgba(148, 163, 184, 0.16) !important; border-radius: 999px !important;\n' +
+      '  padding: 5px 12px !important; font-size: 11px !important; font-weight: 700 !important; transition: all 0.15s ease !important;\n' +
+      '}\n' +
+      '#memberNewsFilterBar .nf-btn:hover { border-color: rgba(56, 189, 248, 0.5) !important; color: #f8fafc !important; }\n' +
+      '#memberNewsFilterBar .nf-btn.bg-slate-900 { background: rgba(56, 189, 248, 0.16) !important; color: #7dd3fc !important; border-color: rgba(56, 189, 248, 0.55) !important; }\n' +
+
+      /* Top-Notch Smoked Obsidian Cards (Shared Clean Aesthetic, Subtle Accent Distinction) */
+      '#hubPanel-news .wire-card, #hubPanel-bullhorn .wire-card {\n' +
+      '  background: linear-gradient(180deg, rgba(14, 23, 39, 0.96) 0%, rgba(10, 17, 30, 0.98) 100%) !important;\n' +
+      '  border: 1px solid rgba(148, 163, 184, 0.14) !important;\n' +
+      '  border-radius: 16px !important;\n' +
+      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 28px rgba(2, 6, 23, 0.42) !important;\n' +
+      '  padding: 16px 18px !important;\n' +
+      '  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;\n' +
+      '}\n' +
+      '#hubPanel-bullhorn .wire-card:hover {\n' +
+      '  border-color: rgba(56, 189, 248, 0.52) !important;\n' +
+      '  transform: translateY(-2px) !important;\n' +
+      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 32px rgba(2, 6, 23, 0.55) !important;\n' +
+      '}\n' +
+      '#hubPanel-news .wire-card:hover {\n' +
+      '  border-color: rgba(52, 211, 153, 0.5) !important;\n' +
+      '  transform: translateY(-2px) !important;\n' +
+      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 32px rgba(2, 6, 23, 0.55) !important;\n' +
+      '}\n' +
+      '#hubPanel-news .wire-card.is-wow {\n' +
+      '  background: linear-gradient(180deg, rgba(13, 27, 42, 0.98) 0%, rgba(9, 19, 32, 0.99) 100%) !important;\n' +
+      '  border-color: rgba(52, 211, 153, 0.36) !important;\n' +
+      '}\n' +
+
+      /* Typography: Crisp, Scannable, Fewer Words on Surface */
+      '#hubPanel-news .wire-headline, #hubPanel-bullhorn .wire-headline {\n' +
+      '  color: #f8fafc !important; font-size: 15px !important; font-weight: 800 !important;\n' +
+      '  line-height: 1.38 !important; letter-spacing: -0.015em !important;\n' +
+      '  display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important;\n' +
+      '}\n' +
+      '#hubPanel-bullhorn .wire-headline:hover { color: #7dd3fc !important; }\n' +
+      '#hubPanel-news .wire-headline:hover { color: #6ee7b7 !important; }\n' +
+      /* Cut crowding: hide verbose excerpt on Bullhorn (headline + 1-line HITM + hover covers it); 1-line crisp summary on News */
+      '#hubPanel-bullhorn .wire-excerpt { display: none !important; }\n' +
+      '#hubPanel-news .wire-excerpt {\n' +
+      '  color: #94a3b8 !important; font-size: 12.5px !important; line-height: 1.5 !important;\n' +
+      '  display: -webkit-box !important; -webkit-line-clamp: 1 !important; -webkit-box-orient: vertical !important; overflow: hidden !important;\n' +
+      '}\n' +
+
+      /* Sleek Left-Border HITM Callout (Replaces Muddy Brown/Amber Box) */
+      '#hubPanel-news .wire-positioning-box, #hubPanel-bullhorn .wire-positioning-box {\n' +
+      '  background: rgba(15, 23, 42, 0.62) !important;\n' +
+      '  border: 1px solid rgba(148, 163, 184, 0.1) !important;\n' +
+      '  border-left: 2.5px solid #38bdf8 !important;\n' +
+      '  border-radius: 10px !important;\n' +
+      '  color: #cbd5e1 !important; font-size: 12px !important; line-height: 1.48 !important;\n' +
+      '  padding: 8px 11px !important;\n' +
+      '  display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important;\n' +
+      '}\n' +
+      '#hubPanel-news .wire-positioning-box { border-left-color: #34d399 !important; }\n' +
+      '#hubPanel-bullhorn .wire-positioning-box b { color: #7dd3fc !important; font-weight: 800 !important; }\n' +
+      '#hubPanel-news .wire-positioning-box b { color: #6ee7b7 !important; font-weight: 800 !important; }\n' +
+
+      /* Minimal Ghost Read Trigger */
+      '#hubPanel-news .wire-read-trigger, #hubPanel-bullhorn .wire-read-trigger {\n' +
+      '  background: rgba(15, 23, 42, 0.72) !important;\n' +
+      '  border: 1px solid rgba(148, 163, 184, 0.22) !important;\n' +
+      '  border-radius: 8px !important; color: #cbd5e1 !important;\n' +
+      '  font-size: 10.5px !important; font-weight: 700 !important; padding: 4px 10px !important;\n' +
+      '  transition: all 0.14s ease !important;\n' +
+      '}\n' +
+      '#hubPanel-bullhorn .wire-read-trigger:hover { background: rgba(56, 189, 248, 0.16) !important; border-color: rgba(56, 189, 248, 0.55) !important; color: #ffffff !important; }\n' +
+      '#hubPanel-news .wire-read-trigger:hover { background: rgba(52, 211, 153, 0.16) !important; border-color: rgba(52, 211, 153, 0.55) !important; color: #ffffff !important; }\n' +
+
+      /* Purge ALL Purple, Indigo, Fuchsia & Muddy Brown/Amber Badges Inside Bullhorn & News */
+      '#hubPanel-bullhorn .bg-indigo-600, #hubPanel-bullhorn .bg-indigo-500, #hubPanel-bullhorn .bg-purple-600, #hubPanel-news .bg-indigo-600, #hubPanel-news .bg-purple-600 {\n' +
+      '  background: linear-gradient(135deg, #0ea5e9, #38bdf8) !important; color: #04101d !important;\n' +
+      '  border: none !important; font-weight: 900 !important; letter-spacing: 0.03em !important; border-radius: 7px !important;\n' +
+      '}\n' +
+      '#hubPanel-bullhorn .bg-indigo-50, #hubPanel-bullhorn .bg-indigo-100, #hubPanel-news .bg-indigo-50, #hubPanel-news .bg-indigo-100 {\n' +
+      '  background: rgba(56, 189, 248, 0.12) !important; border-color: rgba(56, 189, 248, 0.32) !important; color: #7dd3fc !important;\n' +
+      '}\n' +
+      '#hubPanel-bullhorn .text-indigo-700, #hubPanel-bullhorn .text-indigo-600, #hubPanel-bullhorn .text-indigo-500, #hubPanel-news .text-indigo-700, #hubPanel-news .text-indigo-600 {\n' +
+      '  color: #7dd3fc !important;\n' +
+      '}\n' +
+      '#hubPanel-bullhorn .bg-amber-50, #hubPanel-bullhorn .bg-amber-100, #hubPanel-news .bg-amber-50, #hubPanel-news .bg-amber-100 {\n' +
+      '  background: rgba(30, 41, 59, 0.9) !important; border-color: rgba(148, 163, 184, 0.28) !important; color: #e2e8f0 !important;\n' +
+      '}\n' +
+      '#hubPanel-bullhorn .text-amber-700, #hubPanel-bullhorn .text-amber-800, #hubPanel-bullhorn .text-amber-900, #hubPanel-news .text-amber-700, #hubPanel-news .text-amber-800 {\n' +
+      '  color: #cbd5e1 !important;\n' +
+      '}\n' +
+      '#hubPanel-news .bg-sky-100, #hubPanel-bullhorn .bg-sky-100 { background: rgba(56, 189, 248, 0.13) !important; border-color: rgba(56, 189, 248, 0.34) !important; color: #7dd3fc !important; }\n' +
+      '#hubPanel-news .bg-fuchsia-100, #hubPanel-news .bg-purple-100 { background: rgba(16, 185, 129, 0.14) !important; border-color: rgba(52, 211, 153, 0.38) !important; color: #6ee7b7 !important; }\n' +
+      '#hubPanel-news .text-fuchsia-700, #hubPanel-news .text-fuchsia-800, #hubPanel-news .text-purple-700 { color: #6ee7b7 !important; }\n' +
+      '#hubPanel-bullhorn .bg-white, #hubPanel-news .bg-white { background: rgba(15, 23, 42, 0.85) !important; border-color: rgba(148, 163, 184, 0.22) !important; color: #cbd5e1 !important; }\n' +
       '#hubPanel-bullhorn .text-slate-900, #hubPanel-news .text-slate-900 { color: #f8fafc !important; }\n' +
-      '#hubPanel-bullhorn .text-indigo-700 { color: #a5b4fc !important; }\n' +
-      '#hubPanel-bullhorn .bg-amber-50 { background: rgba(251, 191, 36, 0.14) !important; border-color: rgba(251, 191, 36, 0.4) !important; color: #fde68a !important; }\n' +
-      '#hubPanel-news .bg-sky-100 { background: rgba(56, 189, 248, 0.15) !important; border-color: rgba(56, 189, 248, 0.35) !important; color: #7dd3fc !important; }\n' +
-      '#hubPanel-news .bg-amber-100 { background: rgba(251, 191, 36, 0.15) !important; border-color: rgba(251, 191, 36, 0.38) !important; color: #fde68a !important; }\n' +
-      '#hubPanel-news .bg-fuchsia-100 { background: rgba(232, 121, 249, 0.15) !important; border-color: rgba(232, 121, 249, 0.38) !important; color: #f5d0fe !important; }\n' +
-      '#hubPanel-bullhorn .bg-indigo-50 { background: rgba(129, 140, 248, 0.15) !important; border-color: rgba(129, 140, 248, 0.38) !important; color: #c7d2fe !important; }\n' +
-      '#hubPanel-bullhorn .bg-white { background: rgba(251, 191, 36, 0.12) !important; border-color: rgba(251, 191, 36, 0.35) !important; color: #fde68a !important; }\n' +
-      '#wireArticleHoverPop { background: linear-gradient(180deg, #101b30 0%, #091120 100%) !important; border: 1.5px solid rgba(56, 189, 248, 0.45) !important; color: #e2e8f0 !important; box-shadow: 0 28px 70px rgba(2, 6, 23, 0.85) !important; }\n' +
-      '#wireArticleHoverPop.is-bullhorn { border-color: rgba(251, 191, 36, 0.5) !important; }\n' +
+      '#hubPanel-bullhorn .border-slate-200\\/90, #hubPanel-news .border-slate-200\\/90, #hubPanel-bullhorn .border-amber-200, #hubPanel-bullhorn .border-amber-300 { border-color: rgba(148, 163, 184, 0.12) !important; }\n' +
+
+      /* Sleek Playbook & L0 Micro-Chips */
+      '#hubPanel-news .wire-play-chip, #hubPanel-bullhorn .wire-play-chip {\n' +
+      '  background: rgba(16, 185, 129, 0.13) !important; border: 1px solid rgba(52, 211, 153, 0.38) !important;\n' +
+      '  color: #6ee7b7 !important; border-radius: 7px !important; font-weight: 800 !important;\n' +
+      '}\n' +
+      '#hubPanel-news .wire-l0-chip, #hubPanel-bullhorn .wire-l0-chip {\n' +
+      '  background: rgba(15, 23, 42, 0.72) !important; border: 1px solid rgba(71, 85, 105, 0.45) !important;\n' +
+      '  color: #cbd5e1 !important; border-radius: 7px !important;\n' +
+      '}\n' +
+      '#hubPanel-news .wire-l0-chip:hover, #hubPanel-bullhorn .wire-l0-chip:hover { border-color: rgba(56, 189, 248, 0.6) !important; color: #ffffff !important; }\n' +
+      '#hubPanel-news .wire-l0-tag, #hubPanel-bullhorn .wire-l0-tag { background: rgba(56, 189, 248, 0.14) !important; color: #7dd3fc !important; }\n' +
+
+      /* Compact Full-Story Hover/Click Modal (Obsidian + Ice Cyan, Zero Brown) */
+      '#wireArticleHoverPop {\n' +
+      '  background: linear-gradient(180deg, #0d1626 0%, #070d19 100%) !important;\n' +
+      '  border: 1px solid rgba(56, 189, 248, 0.42) !important;\n' +
+      '  border-radius: 18px !important; color: #e2e8f0 !important;\n' +
+      '  box-shadow: 0 28px 70px rgba(2, 6, 23, 0.88) !important;\n' +
+      '}\n' +
+      '#wireArticleHoverPop.is-bullhorn { border-color: rgba(56, 189, 248, 0.5) !important; }\n' +
       '#wireArticleHoverPop h4 { color: #f8fafc !important; }\n' +
-      '#wireArticleHoverPop .wire-article-prose p { color: #cbd5e1 !important; font-size: 13.5px !important; line-height: 1.68 !important; }\n' +
-      '#wireArticleHoverPop .bg-slate-50 { background: rgba(15, 23, 42, 0.8) !important; border-color: rgba(71, 85, 105, 0.55) !important; }\n' +
+      '#wireArticleHoverPop .wire-article-prose p { color: #cbd5e1 !important; font-size: 13.5px !important; line-height: 1.66 !important; }\n' +
+      '#wireArticleHoverPop .bg-slate-50 { background: rgba(15, 23, 42, 0.8) !important; border-color: rgba(71, 85, 105, 0.45) !important; }\n' +
       '#wireArticleHoverPop .text-slate-700, #wireArticleHoverPop .text-slate-600 { color: #cbd5e1 !important; }\n' +
-      '#wireArticleHoverPop .border-slate-200 { border-color: rgba(148, 163, 184, 0.18) !important; }\n' +
-      '#wireArticleHoverPop .wire-positioning-box { background: rgba(16, 185, 129, 0.1) !important; border-color: rgba(45, 212, 191, 0.3) !important; color: #d1fae5 !important; }\n' +
-      '#wireArticleHoverPop .wire-positioning-box b { color: #5eead4 !important; }\n' +
-      '#wireArticleHoverPop .bg-slate-100 { background: rgba(30, 41, 59, 0.9) !important; border-color: rgba(71, 85, 105, 0.7) !important; color: #cbd5e1 !important; }\n';
+      '#wireArticleHoverPop .border-slate-200 { border-color: rgba(148, 163, 184, 0.15) !important; }\n' +
+      '#wireArticleHoverPop .wire-positioning-box { background: rgba(15, 23, 42, 0.72) !important; border: 1px solid rgba(56, 189, 248, 0.28) !important; border-left: 3px solid #38bdf8 !important; color: #e2e8f0 !important; }\n' +
+      '#wireArticleHoverPop .wire-positioning-box b { color: #7dd3fc !important; }\n' +
+      '#wireArticleHoverPop .bg-slate-100 { background: rgba(30, 41, 59, 0.9) !important; border-color: rgba(71, 85, 105, 0.6) !important; color: #cbd5e1 !important; }\n';
     document.head.appendChild(st);
   }
 
@@ -3850,6 +3941,52 @@
     if (h2h && h2h.innerHTML.indexOf('TOP TIER AGENT') !== -1) {
       h2h.innerHTML = h2h.innerHTML.replace(/TOP TIER AGENT\s*·\s*/g, '');
     }
+  }
+
+  /* Trim Verbose Copy, Fix Decimal Prices ($12.7 -> $12.70) & De-clutter Chips on News & Bullhorn Cards */
+  function polishWirePanelCards(panel, isBullhorn) {
+    if (!panel) return;
+    panel.querySelectorAll('.wire-card').forEach(function (card) {
+      // 1. Shorten "Hover Full Story" / "Read Full Brief" button to crisp "Read ↗"
+      var trig = card.querySelector('.wire-read-trigger');
+      if (trig && trig.textContent.trim() !== 'Read ↗') {
+        trig.textContent = 'Read ↗';
+      }
+
+      // 2. Shorten "HITM POSITIONING:" -> "HITM:" inside positioning callout
+      var posB = card.querySelector('.wire-positioning-box b');
+      if (posB && /POSITIONING/i.test(posB.textContent)) {
+        posB.textContent = 'HITM:';
+      }
+
+      // 3. Format single-decimal prices like "$12.7" -> "$12.70"
+      card.querySelectorAll('span, b').forEach(function (el) {
+        if (el.children.length === 0) {
+          var tx = el.textContent.trim();
+          if (/^\$\d+\.\d$/.test(tx)) el.textContent = tx + '0';
+          else if (/^L0 IMPACT\s*\(\d+\):$/i.test(tx)) el.textContent = 'L0:';
+          else if (/^ACTIVE PLAYS:$/i.test(tx)) el.textContent = 'IN PLAY:';
+        }
+      });
+
+      // 4. Keep L0 chips tidy (cap at 4 visible chips per card + subtle "+N" indicator so cards stay airy)
+      var l0Chips = Array.from(card.querySelectorAll('.wire-l0-chip'));
+      if (l0Chips.length > 4) {
+        var hiddenCnt = 0;
+        l0Chips.forEach(function (ch, idx) {
+          if (idx >= 4) { ch.style.display = 'none'; hiddenCnt++; }
+          else ch.style.display = '';
+        });
+        var moreTag = card.querySelector('.wse-l0-more');
+        if (!moreTag && hiddenCnt > 0 && l0Chips[3].parentElement) {
+          moreTag = document.createElement('span');
+          moreTag.className = 'wse-l0-more';
+          moreTag.style.cssText = 'font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:#64748b;padding:2px 6px;';
+          l0Chips[3].parentElement.appendChild(moreTag);
+        }
+        if (moreTag) moreTag.textContent = '+' + hiddenCnt;
+      }
+    });
   }
 
   function syncTimeOfDayHeader() {
@@ -3949,74 +4086,95 @@
 
     syncRulebookAndArenaChrome(botSpec);
 
-    var nGreet = document.getElementById('newsMorningGreeting');
-    if (nGreet) {
-      var nCount = (typeof STATE !== 'undefined' && Array.isArray(STATE.newsWireItems)) ? STATE.newsWireItems.length : 0;
-      nGreet.innerHTML =
-        '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
-          '<div class="wse-tod-emblem" style="width:38px;height:38px;border-radius:11px;">' + tod.svg + '</div>' +
-          '<div style="min-width:0;">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<span style="font-size:14.5px;font-weight:800;color:#f8fafc;">📰 Market News</span>' +
-              '<span class="wse-tod-badge" style="color:#5eead4;background:rgba(45,212,191,0.14);border:1px solid rgba(45,212,191,0.38);">' + esc(tod.session) + ' · ' + nCount + ' BRIEFS</span>' +
-            '</div>' +
-            '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(tod.newsNote) + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">' +
-          '<span class="wse-tod-clock" style="color:#5eead4;font-weight:700;">' + esc(tod.clock) + '</span>' +
-          '<button type="button" id="wseNewsRefreshBtn" class="wse-refresh-btn is-subtle" title="Refresh News headlines & ticker quotes"><span class="wse-ref-ico">↻</span><span>Refresh</span></button>' +
-        '</div>';
-      var nRef = document.getElementById('wseNewsRefreshBtn');
-      if (nRef) nRef.onclick = function () {
-        if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') window.WSE_REFRESH_PLAYBOOK_TAPE(false);
-        if (typeof window.renderMemberNews === 'function') window.renderMemberNews();
-        if (typeof window.showToast === 'function') window.showToast('📰 News Refreshed', 'Curated headlines & ticker quotes synced (' + getEtClock().timeStr + ').');
-      };
-    }
+    /* Sleek Single-Row Headers for News & Bullhorn (No Duplicate Greeting Banners or Muddy Pills) */
     var nPanel = document.getElementById('hubPanel-news');
     if (nPanel) {
+      var nCount = (typeof STATE !== 'undefined' && Array.isArray(STATE.newsWireItems)) ? STATE.newsWireItems.length : 0;
       var nH3 = nPanel.querySelector('h3');
-      if (nH3) nH3.textContent = 'Curated Headlines';
-      var nSub = nPanel.querySelector('h3')?.closest('div')?.parentElement?.querySelector('p');
-      if (nSub) nSub.style.display = 'none';
-      var nTag = nPanel.querySelector('h3')?.parentElement?.querySelector('span');
-      if (nTag) nTag.textContent = 'HOVER OR CLICK TO READ';
+      if (nH3) {
+        nH3.textContent = '📰 Market News';
+        var nHdrRow = nH3.closest('div.flex') || nH3.parentElement;
+        var nSub = nHdrRow?.parentElement?.querySelector('p');
+        if (nSub) nSub.style.display = 'none';
+        var nTag = nH3.parentElement?.querySelector('span');
+        if (nTag) {
+          nTag.textContent = nCount + ' BRIEFS';
+          nTag.style.cssText = 'padding:2px 8px;border-radius:999px;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:800;background:rgba(52,211,153,0.14);color:#6ee7b7;border:1px solid rgba(52,211,153,0.35);';
+        }
+        var nRightHost = nHdrRow?.parentElement || nHdrRow;
+        if (nRightHost) {
+          var nCtrl = document.getElementById('wseNewsHeaderControls');
+          if (!nCtrl) {
+            nCtrl = document.createElement('div');
+            nCtrl.id = 'wseNewsHeaderControls';
+            nCtrl.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;';
+            var nTopFlex = nH3.closest('div.flex.flex-wrap, div.flex');
+            if (nTopFlex && nTopFlex.parentElement && nTopFlex.parentElement.classList.contains('flex')) {
+              nTopFlex.parentElement.appendChild(nCtrl);
+            } else if (nTopFlex) {
+              nTopFlex.style.justifyContent = 'space-between';
+              nTopFlex.style.width = '100%';
+              nTopFlex.appendChild(nCtrl);
+            }
+          }
+          nCtrl.innerHTML =
+            '<span class="wse-tod-clock">' + esc(tod.clock) + '</span>' +
+            '<button type="button" id="wseNewsRefreshBtn" class="wse-refresh-btn is-subtle" title="Refresh News headlines & ticker quotes"><span class="wse-ref-ico">↻</span><span>Refresh</span></button>';
+          var nRef = document.getElementById('wseNewsRefreshBtn');
+          if (nRef) nRef.onclick = function () {
+            if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') window.WSE_REFRESH_PLAYBOOK_TAPE(false);
+            if (typeof window.renderMemberNews === 'function') window.renderMemberNews();
+            if (typeof window.showToast === 'function') window.showToast('📰 News Refreshed', 'Headlines & ticker quotes synced (' + getEtClock().timeStr + ').');
+          };
+        }
+      }
+      polishWirePanelCards(nPanel, false);
     }
 
-    var bGreet = document.getElementById('bullhornMorningGreeting');
-    if (bGreet) {
-      var bCount = (typeof STATE !== 'undefined' && Array.isArray(STATE.bullhornItems)) ? STATE.bullhornItems.length : 0;
-      bGreet.innerHTML =
-        '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
-          '<div class="wse-tod-emblem" style="width:38px;height:38px;border-radius:11px;">' + tod.svg + '</div>' +
-          '<div style="min-width:0;">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<span style="font-size:14.5px;font-weight:800;color:#f8fafc;">📣 6-Day Bullhorn</span>' +
-              '<span class="wse-tod-badge" style="color:#fcd34d;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.4);">' + bCount + ' CATALYSTS</span>' +
-            '</div>' +
-            '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + esc(tod.bullhornNote) + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">' +
-          '<span class="wse-tod-clock" style="color:#fcd34d;font-weight:700;">' + esc(tod.date) + ' · ' + esc(tod.clock) + '</span>' +
-          '<button type="button" id="wseBullhornRefreshBtn" class="wse-refresh-btn is-subtle" title="Refresh 6-Day Bullhorn catalysts & ticker quotes"><span class="wse-ref-ico">↻</span><span>Refresh</span></button>' +
-        '</div>';
-      var bRef = document.getElementById('wseBullhornRefreshBtn');
-      if (bRef) bRef.onclick = function () {
-        if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') window.WSE_REFRESH_PLAYBOOK_TAPE(false);
-        if (typeof window.renderBullhornFeed === 'function') window.renderBullhornFeed();
-        if (typeof window.showToast === 'function') window.showToast('📣 Bullhorn Refreshed', '6-Day catalyst radar & ticker quotes synced (' + getEtClock().timeStr + ').');
-      };
-    }
     var bPanel = document.getElementById('hubPanel-bullhorn');
     if (bPanel) {
+      var bCount = (typeof STATE !== 'undefined' && Array.isArray(STATE.bullhornItems)) ? STATE.bullhornItems.length : 0;
       var bH3 = bPanel.querySelector('h3');
-      if (bH3) bH3.textContent = 'Catalyst Radar';
-      var bSub = bPanel.querySelector('h3')?.closest('div')?.parentElement?.querySelector('p');
-      if (bSub) bSub.style.display = 'none';
-      var bTag = bPanel.querySelector('h3')?.parentElement?.querySelector('span');
-      if (bTag) bTag.textContent = '6-DAY WINDOW';
+      if (bH3) {
+        bH3.textContent = '📣 6-Day Bullhorn';
+        var bTopContainer = bH3.closest('div.flex.flex-wrap') || bH3.parentElement?.parentElement || bH3.parentElement;
+        var bSub = bTopContainer?.querySelector('p');
+        if (bSub) bSub.style.display = 'none';
+        var bTag = bH3.parentElement?.querySelector('span');
+        if (bTag) {
+          bTag.textContent = bCount + ' CATALYSTS';
+          bTag.style.cssText = 'padding:2px 8px;border-radius:999px;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:800;background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);';
+        }
+        // Hide redundant yellow "6-Day Active Catalyst Window" pill on the right
+        Array.from(bPanel.querySelectorAll('span, div')).forEach(function (el) {
+          if (el.children.length <= 1 && /6-Day Active Catalyst Window/i.test((el.textContent || '').trim())) {
+            el.style.display = 'none';
+          }
+        });
+        var bCtrl = document.getElementById('wseBullhornHeaderControls');
+        if (!bCtrl && bTopContainer) {
+          bCtrl = document.createElement('div');
+          bCtrl.id = 'wseBullhornHeaderControls';
+          bCtrl.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;';
+          bTopContainer.style.display = 'flex';
+          bTopContainer.style.flexWrap = 'wrap';
+          bTopContainer.style.alignItems = 'center';
+          bTopContainer.style.justifyContent = 'space-between';
+          bTopContainer.appendChild(bCtrl);
+        }
+        if (bCtrl) {
+          bCtrl.innerHTML =
+            '<span class="wse-tod-clock">' + esc(tod.date) + ' · ' + esc(tod.clock) + '</span>' +
+            '<button type="button" id="wseBullhornRefreshBtn" class="wse-refresh-btn is-subtle" title="Refresh 6-Day Bullhorn catalysts & ticker quotes"><span class="wse-ref-ico">↻</span><span>Refresh</span></button>';
+          var bRef = document.getElementById('wseBullhornRefreshBtn');
+          if (bRef) bRef.onclick = function () {
+            if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') window.WSE_REFRESH_PLAYBOOK_TAPE(false);
+            if (typeof window.renderBullhornFeed === 'function') window.renderBullhornFeed();
+            if (typeof window.showToast === 'function') window.showToast('📣 Bullhorn Refreshed', '6-Day catalyst radar synced (' + getEtClock().timeStr + ').');
+          };
+        }
+      }
+      polishWirePanelCards(bPanel, true);
     }
   }
 
@@ -7193,5 +7351,415 @@
       window.WSE_REFRESH_PLAYBOOK_TAPE(false);
     }
   }, 60000);
+})();
+/* ==================== BIG EAR (1420 MHz) & WOW! SIGNAL (6EQUJ5) LIVE RECEIVER ENGINE (v5.0.12) ==================== */
+(function initWseBigEarAndWowSignalV12() {
+  if (window.__WSE_BIG_EAR_WOW_V12__) return;
+  window.__WSE_BIG_EAR_WOW_V12__ = true;
+
+  var CODE_CHARS = ['6', 'E', 'Q', 'U', 'J', '5'];
+  var activeIdx = 0;
+  var wowFilterOn = false;
+  var loreOpen = false;
+  var liveSignals = [];
+  var bigEarRaf = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getActiveProf() {
+    return (window.__WSE_ENFORCER_CTX__ && window.__WSE_ENFORCER_CTX__.profile) || null;
+  }
+
+  function getLiveSeatPrice(tkr, fallbackPx) {
+    if (window.WSE_LIVE_MTM && typeof window.WSE_LIVE_MTM.getQuote === 'function') {
+      var p = window.WSE_LIVE_MTM.getQuote(tkr, fallbackPx);
+      if (isFinite(p) && p > 0) return p;
+    }
+    var can = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
+    var hit = can.find(function (s) { return s.tkr === String(tkr || '').toUpperCase(); });
+    if (hit && isFinite(Number(hit.price)) && Number(hit.price) > 0) return Number(hit.price);
+    return isFinite(Number(fallbackPx)) && Number(fallbackPx) > 0 ? Number(fallbackPx) : 0;
+  }
+
+  function fmtPx(p) {
+    var n = Number(p || 0);
+    if (!isFinite(n) || n <= 0) return '—';
+    return '$' + n.toFixed(n < 1 ? 4 : n < 10 ? 3 : 2);
+  }
+
+  /* 1. Compute Real-Time Big Ear 6EQUJ5 Anomalies from Entitled Live Seats (Supabase + Verified Tape) */
+  function computeLiveBigEarSignals() {
+    var prof = getActiveProf();
+    var can = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
+    if (!can.length) return [];
+
+    var allowed = (prof && Array.isArray(prof.allowed) && prof.allowed.length) ? prof.allowed : ['ALL'];
+    var allowAll = allowed.includes('ALL') || (prof && prof.isAdmin);
+    var pool = can.filter(function (s) {
+      if (!s || s.siren) return false;
+      return allowAll || allowed.includes(s.tier);
+    });
+    if (!pool.length) pool = can.slice(0, 13);
+
+    var scored = pool.map(function (s) {
+      var livePx = getLiveSeatPrice(s.tkr, s.price);
+      var rvol = Number(s.rvol || 1.0);
+      var chg = (typeof s.chg === 'number' && isFinite(s.chg)) ? s.chg : null;
+      var zgap = Number(s.zgap || 0);
+      var intensity = rvol * 10
+        + (s.action === 'STRIKE' ? 11 : (s.action === '1-5D' ? 5 : 0))
+        + (s.moveDir === 'UP' ? 9 : 0)
+        + (chg != null ? Math.abs(chg) * 2.2 : 0)
+        + (zgap >= -2.5 && zgap <= 3.5 ? 4 : 0);
+
+      // Map quantitative anomaly intensity onto authentic 1977 Big Ear 6EQUJ5 SNR scale (peak U = 30.5 sigma)
+      var levelIdx = intensity >= 42 ? 3 : (intensity >= 34 ? 2 : (intensity >= 26 ? 4 : (intensity >= 20 ? 1 : 0)));
+      var sigma = +(Math.min(31.0, Math.max(6.2, 6.0 + (intensity * 0.56)))).toFixed(1);
+      var charCode = CODE_CHARS[levelIdx] || 'Q';
+
+      var tagLine = s.moveDir === 'UP'
+        ? ('Tier-Jump ⤴️ ' + s.tier + ' #' + s.rank + ' · ' + rvol.toFixed(1) + 'x 10D RVOL')
+        : (s.action === 'STRIKE'
+          ? ('STRIKE ' + s.tier + ' #' + s.rank + ' · ' + rvol.toFixed(1) + 'x RVOL · ZGap ' + (zgap >= 0 ? '+' : '') + zgap + '%')
+          : (s.tier + ' #' + s.rank + ' Coil · ' + rvol.toFixed(1) + 'x RVOL'));
+
+      var hitmNote = (zgap > 3.5)
+        ? ('Extended (+' + zgap + '% ZGap) — wait for Buy Zone dip before entry.')
+        : ('Actionable ' + s.tier + ' zone (' + (zgap >= 0 ? '+' : '') + zgap + '% ZGap) · +' + Number(s.roiMid || 12).toFixed(1) + '% 90D est.');
+
+      return {
+        tkr: s.tkr,
+        name: s.name,
+        tier: s.tier,
+        rank: s.rank,
+        action: s.action,
+        price: livePx,
+        chg: chg,
+        rvol: rvol,
+        zgap: zgap,
+        sector: s.sector,
+        moveDir: s.moveDir,
+        intensity: +intensity.toFixed(1),
+        sigma: sigma,
+        codeChar: charCode,
+        levelIdx: levelIdx,
+        headline: s.tkr + ' ' + fmtPx(livePx) + (chg != null ? (' (' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%)') : '') + ' — ' + tagLine,
+        hitmNote: hitmNote
+      };
+    });
+
+    scored.sort(function (a, b) { return b.intensity - a.intensity; });
+    liveSignals = scored.slice(0, 8);
+    if (activeIdx >= liveSignals.length) activeIdx = 0;
+    return liveSignals;
+  }
+
+  /* 2. Hydrate Live Prices into STATE.newsWireItems, STATE.bullhornItems & Rendered Cards */
+  function hydrateLiveWireAndBullhornPrices() {
+    var can = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
+    var byTkr = {};
+    can.forEach(function (s) {
+      byTkr[s.tkr] = { price: getLiveSeatPrice(s.tkr, s.price), chg: s.chg };
+    });
+
+    if (typeof STATE !== 'undefined') {
+      [STATE.newsWireItems, STATE.bullhornItems, window.__WSE_MASTER_NEWS__, window.__WSE_MASTER_BULLHORN__].forEach(function (arr) {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          var sym = String(item.tkr || item.ticker || '').toUpperCase().trim();
+          if (sym && byTkr[sym] && byTkr[sym].price > 0) {
+            item.price = byTkr[sym].price;
+            if (typeof byTkr[sym].chg === 'number' && isFinite(byTkr[sym].chg)) {
+              item.chg = byTkr[sym].chg;
+              item.changePct = byTkr[sym].chg;
+            }
+          }
+        });
+      });
+    }
+
+    // Also live-patch any rendered Bullhorn / News card header price spans matching a live quote
+    ['hubPanel-bullhorn', 'hubPanel-news'].forEach(function (pid) {
+      var panel = document.getElementById(pid);
+      if (!panel) return;
+      panel.querySelectorAll('.wire-card').forEach(function (card) {
+        var badges = Array.from(card.querySelectorAll('span, b, button')).filter(function (el) { return el.children.length === 0; });
+        var symEl = badges.find(function (el) { return byTkr[el.textContent.trim().toUpperCase()]; });
+        if (!symEl) return;
+        var sym = symEl.textContent.trim().toUpperCase();
+        var live = byTkr[sym];
+        if (!live || !(live.price > 0)) return;
+        var pxEl = badges.find(function (el) { return el !== symEl && /^\$\d[\d,]*(\.\d+)?$/.test(el.textContent.trim()); });
+        if (pxEl) pxEl.textContent = fmtPx(live.price);
+      });
+    });
+  }
+
+  /* 3. Sync Native #wowNewsBanner (Landing / Canvas) with Live Big Ear 6EQUJ5 Data */
+  function syncNativeWowBanner(sig, firePulse) {
+    var banner = document.getElementById('wowNewsBanner');
+    if (!banner || !sig) return;
+    banner.setAttribute('data-wse-big-ear-wired', '1');
+    if (firePulse) {
+      banner.classList.remove('wse-rf-flash');
+      void banner.offsetWidth;
+      banner.classList.add('wse-rf-flash');
+    }
+    var hlEl = banner.querySelector('[data-wow-headline], #wowBannerHeadline, .wow-headline');
+    if (hlEl) {
+      hlEl.textContent = '📡 6EQUJ5 (' + sig.sigma + 'σ) · ' + sig.headline;
+    }
+  }
+
+  /* 4. Inject Clean Obsidian + Ice Cyan + Emerald CSS for Big Ear & Wow! Signal (Zero Purple / Zero Brown) */
+  function injectBigEarCSS() {
+    if (document.getElementById('wseBigEarWowCSS')) return;
+    var st = document.createElement('style');
+    st.id = 'wseBigEarWowCSS';
+    st.textContent =
+      '@keyframes wseRfPulseRing { 0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); } 100% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); } }\n' +
+      '.wse-rf-flash { animation: wseRfPulseRing 0.75s ease-out; }\n' +
+
+      /* Native #wowNewsBanner modern Obsidian styling */
+      '#wowNewsBanner {\n' +
+      '  background: linear-gradient(95deg, rgba(8, 17, 33, 0.96) 0%, rgba(11, 25, 44, 0.96) 60%, rgba(7, 16, 30, 0.98) 100%) !important;\n' +
+      '  border: 1px solid rgba(56, 189, 248, 0.36) !important;\n' +
+      '  color: #e2e8f0 !important;\n' +
+      '}\n' +
+
+      /* Compact Single-Row Big Ear 6EQUJ5 Receiver Bar in Market News */
+      '.wse-bigear-bar {\n' +
+      '  position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;\n' +
+      '  margin: 12px 0 14px; padding: 10px 14px; border-radius: 14px;\n' +
+      '  background: linear-gradient(95deg, rgba(10, 20, 38, 0.96) 0%, rgba(8, 16, 30, 0.98) 65%, rgba(11, 24, 38, 0.96) 100%);\n' +
+      '  border: 1px solid rgba(56, 189, 248, 0.28);\n' +
+      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(2, 6, 23, 0.38);\n' +
+      '}\n' +
+      '.wse-bigear-l { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; flex: 1 1 360px; }\n' +
+      '.wse-bigear-tag {\n' +
+      '  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.05em;\n' +
+      '  background: rgba(56, 189, 248, 0.13); border: 1px solid rgba(56, 189, 248, 0.38); color: #7dd3fc; white-space: nowrap;\n' +
+      '}\n' +
+      /* Authentic 6EQUJ5 Intensity Meter */
+      '.wse-6eq-meter { display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 8px; background: rgba(4, 10, 22, 0.9); border: 1px solid rgba(51, 65, 85, 0.8); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 900; }\n' +
+      '.wse-6eq-ch { padding: 1px 4px; border-radius: 4px; color: #475569; transition: all 0.2s ease; }\n' +
+      '.wse-6eq-ch.is-lit { color: #7dd3fc; background: rgba(56, 189, 248, 0.14); }\n' +
+      '.wse-6eq-ch.is-peak { color: #02130d; background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.55); }\n' +
+
+      '.wse-bigear-msg { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; font-size: 12px; color: #cbd5e1; }\n' +
+      '.wse-bigear-tkr {\n' +
+      '  padding: 2px 8px; border-radius: 7px; border: none; cursor: pointer;\n' +
+      '  background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #04101d;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; font-weight: 900;\n' +
+      '}\n' +
+      '.wse-bigear-tkr:hover { filter: brightness(1.1); }\n' +
+      '.wse-bigear-px { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; font-weight: 800; color: #f8fafc; }\n' +
+      '.wse-bigear-sub { color: #94a3b8; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }\n' +
+
+      '.wse-bigear-r { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }\n' +
+      '.wse-be-btn {\n' +
+      '  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 9px;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 800; cursor: pointer;\n' +
+      '  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1; transition: all 0.14s ease;\n' +
+      '}\n' +
+      '.wse-be-btn:hover { border-color: rgba(56, 189, 248, 0.65); color: #ffffff; background: rgba(56, 189, 248, 0.16); }\n' +
+      '.wse-be-btn.is-pri { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7; }\n' +
+      '.wse-be-btn.is-pri:hover { background: rgba(16, 185, 129, 0.28); color: #ffffff; }\n' +
+      '.wse-be-btn.is-active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #7dd3fc; }\n' +
+
+      /* Compact Big Ear 1977 Lore Drawer (On-Demand Only — Zero Default Clutter) */
+      '.wse-be-lore {\n' +
+      '  width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px;\n' +
+      '  background: rgba(4, 10, 22, 0.88); border: 1px solid rgba(56, 189, 248, 0.24);\n' +
+      '  font-size: 11.5px; line-height: 1.5; color: #cbd5e1;\n' +
+      '  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;\n' +
+      '}\n' +
+      '.wse-be-lore b { color: #7dd3fc; }\n';
+    document.head.appendChild(st);
+  }
+
+  /* 5. Mount & Render the Live Big Ear + Wow! Signal Strip inside Market News */
+  function renderBigEarWowBar(firePulse) {
+    bigEarRaf = false;
+    injectBigEarCSS();
+    hydrateLiveWireAndBullhornPrices();
+
+    var sigs = computeLiveBigEarSignals();
+    var cur = sigs[activeIdx] || sigs[0] || null;
+    if (cur) syncNativeWowBanner(cur, !!firePulse);
+
+    var nPanel = document.getElementById('hubPanel-news');
+    if (!nPanel || !cur) return;
+
+    var bar = document.getElementById('wseBigEarWowBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'wseBigEarWowBar';
+      bar.className = 'wse-bigear-bar';
+      var filterBar = document.getElementById('memberNewsFilterBar');
+      if (filterBar && filterBar.parentElement) {
+        filterBar.parentElement.insertBefore(bar, filterBar);
+      } else {
+        var shell = nPanel.querySelector('.morning-edition-shell') || nPanel;
+        shell.insertBefore(bar, shell.children[1] || shell.firstChild);
+      }
+    }
+
+    if (firePulse) {
+      bar.classList.remove('wse-rf-flash');
+      void bar.offsetWidth;
+      bar.classList.add('wse-rf-flash');
+    }
+
+    var meterHtml = CODE_CHARS.map(function (ch, idx) {
+      var isPeak = idx === cur.levelIdx;
+      var isLit = idx <= cur.levelIdx;
+      return '<span class="wse-6eq-ch' + (isPeak ? ' is-peak' : (isLit ? ' is-lit' : '')) + '">' + ch + '</span>';
+    }).join('');
+
+    var chgHtml = (typeof cur.chg === 'number' && isFinite(cur.chg))
+      ? ('<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:800;color:' + (cur.chg >= 0 ? '#34d399' : '#fb7185') + ';">' + (cur.chg >= 0 ? '+' : '') + cur.chg.toFixed(2) + '%</span>')
+      : '';
+
+    var tm = window.__WSE_PLAYBOOK_TAPE_META__ || {};
+    var dotCls = tm.isLiveDb ? 'wse-live-dot is-on' : 'wse-live-dot is-tape';
+
+    bar.innerHTML =
+      '<div class="wse-bigear-l">' +
+        '<span class="wse-bigear-tag" title="Big Ear 1420.4556 MHz Live Anomaly Receiver (' + esc(tm.source || 'Verified Tape') + ')">' +
+          '<span class="' + dotCls + '"></span>BIG EAR · 1420 MHz' +
+        '</span>' +
+        '<span class="wse-6eq-meter" title="Live 6EQUJ5 Intensity: ' + esc(cur.codeChar) + ' (' + cur.sigma + 'σ anomaly · #' + (activeIdx + 1) + '/' + sigs.length + ')">' + meterHtml + '</span>' +
+        '<div class="wse-bigear-msg">' +
+          '<button type="button" class="wse-bigear-tkr" onclick="typeof openFlipCard===\'function\' && openFlipCard(\'' + esc(cur.tkr) + '\')" title="Inspect ' + esc(cur.tkr) + ' Flip Card">' + esc(cur.tkr) + '</button>' +
+          '<span class="wse-bigear-px">' + esc(fmtPx(cur.price)) + '</span>' +
+          chgHtml +
+          '<span class="wse-bigear-sub" title="' + esc(cur.hitmNote) + '">' + esc(cur.rvol.toFixed(1) + 'x RVOL · ' + cur.tier + ' #' + cur.rank + ' · ' + cur.sigma + 'σ') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wse-bigear-r">' +
+        '<button type="button" id="wsePulseBigEarBtn" class="wse-be-btn is-pri" title="Pulse next live 6EQUJ5 anomaly & breaking Wow! headline">⚡ Pulse (' + (activeIdx + 1) + '/' + sigs.length + ')</button>' +
+        '<button type="button" id="wseBigEarWowFilterBtn" class="wse-be-btn' + (wowFilterOn ? ' is-active' : '') + '" title="Filter Market News to WOW! Signal dispatches">WOW</button>' +
+        '<button type="button" id="wseBigEarLoreBtn" class="wse-be-btn" title="1977 Big Ear / 6EQUJ5 Origin">?</button>' +
+      '</div>' +
+      (loreOpen
+        ? '<div class="wse-be-lore">' +
+            '<span><b>1977 Big Ear → Sentinel OS:</b> On Aug 15, 1977, Ohio State’s Big Ear radio telescope logged <b>6EQUJ5</b> at <b>1420.4556 MHz</b>—a 72-second spike 30σ above noise (peak <b>U</b>). WSE’s Big Ear engine scans your live tape the same way, isolating 10D RVOL &amp; tier-jump shockwaves out of background chatter.</span>' +
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#6ee7b7;white-space:nowrap;">Live Feed: ' + esc(tm.source || 'Verified Tape') + '</span>' +
+          '</div>'
+        : '');
+
+    var pulseBtn = document.getElementById('wsePulseBigEarBtn');
+    if (pulseBtn) pulseBtn.onclick = function () { pulseBigEarWowSignal(true); };
+
+    var wowBtn = document.getElementById('wseBigEarWowFilterBtn');
+    if (wowBtn) {
+      wowBtn.onclick = function () {
+        wowFilterOn = !wowFilterOn;
+        if (typeof window.setNewsFilter === 'function') {
+          window.setNewsFilter(wowFilterOn ? 'WOW' : 'ALL');
+        }
+        renderBigEarWowBar(false);
+      };
+    }
+
+    var loreBtn = document.getElementById('wseBigEarLoreBtn');
+    if (loreBtn) {
+      loreBtn.onclick = function () {
+        loreOpen = !loreOpen;
+        renderBigEarWowBar(false);
+      };
+    }
+  }
+
+  function pulseBigEarWowSignal(fromUserClick) {
+    var sigs = computeLiveBigEarSignals();
+    if (sigs.length) activeIdx = (activeIdx + 1) % sigs.length;
+    var cur = sigs[activeIdx] || null;
+    if (typeof window.__WSE_ORIG_PUSH_WOW__ === 'function') {
+      try { window.__WSE_ORIG_PUSH_WOW__(); } catch (_) {}
+    }
+    renderBigEarWowBar(true);
+    if (fromUserClick && cur && typeof window.showToast === 'function') {
+      window.showToast('📡 Big Ear 6EQUJ5 · ' + cur.tkr + ' (' + cur.sigma + 'σ)', cur.headline);
+    }
+    return cur;
+  }
+
+  function hookWowFunctions() {
+    if (typeof window.pushNextBreakingNews === 'function' && !window.pushNextBreakingNews.__wseBigEarWrapped) {
+      window.__WSE_ORIG_PUSH_WOW__ = window.pushNextBreakingNews;
+      var wPush = function () {
+        var r = window.__WSE_ORIG_PUSH_WOW__.apply(this, arguments);
+        var sigs = computeLiveBigEarSignals();
+        if (sigs.length) activeIdx = (activeIdx + 1) % sigs.length;
+        renderBigEarWowBar(true);
+        return r;
+      };
+      wPush.__wseBigEarWrapped = true;
+      window.pushNextBreakingNews = wPush;
+    }
+
+    if (typeof window.setNewsFilter === 'function' && !window.setNewsFilter.__wseBigEarWrapped) {
+      var origFilter = window.setNewsFilter;
+      var wFilter = function (cat) {
+        wowFilterOn = String(cat || '').toUpperCase() === 'WOW';
+        var r = origFilter.apply(this, arguments);
+        scheduleBigEar();
+        return r;
+      };
+      wFilter.__wseBigEarWrapped = true;
+      window.setNewsFilter = wFilter;
+    }
+
+    ['renderMemberNews', 'renderBullhornFeed'].forEach(function (fn) {
+      var orig = window[fn];
+      if (typeof orig === 'function' && !orig.__wseBigEarWireWrapped) {
+        var w = function () {
+          hydrateLiveWireAndBullhornPrices();
+          var r = orig.apply(this, arguments);
+          scheduleBigEar();
+          return r;
+        };
+        w.__wseBigEarWireWrapped = true;
+        window[fn] = w;
+      }
+    });
+  }
+
+  function scheduleBigEar() {
+    if (bigEarRaf) return;
+    bigEarRaf = true;
+    requestAnimationFrame(function () { renderBigEarWowBar(false); });
+  }
+
+  window.WSE_BIG_EAR = {
+    getSignals: function () { return computeLiveBigEarSignals(); },
+    getCurrent: function () { return liveSignals[activeIdx] || computeLiveBigEarSignals()[0] || null; },
+    pulse: function () { return pulseBigEarWowSignal(true); },
+    syncNow: function () { hydrateLiveWireAndBullhornPrices(); renderBigEarWowBar(false); }
+  };
+
+  function bootBigEar() {
+    hookWowFunctions();
+    scheduleBigEar();
+  }
+
+  window.addEventListener('wse:enforcer-sync', function () { hookWowFunctions(); scheduleBigEar(); });
+  window.addEventListener('wse:tape-status-change', function () { scheduleBigEar(); });
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootBigEar);
+  else bootBigEar();
+
+  setTimeout(bootBigEar, 900);
 })();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
