@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Sentinel OS — Automated WSE Invariant & Drift Guard (Block 3)
+Sentinel OS — Automated WSE Invariant & Drift Guard (v5.0.8 / DB v1.7)
 Enforces 113-seat zero-overlap pyramid, 1-standard build metadata parity,
-versionless public UI, tombstone blocklist, workspace split tags, and truncation guards.
-Runs via GitHub Actions `verify-drift` on every push/PR to `main`.
+versionless public UI, tombstone blocklist, workspace split tags, truncation guards,
+PT-rule agent blindness, WSE Agent IP policy, Celestial/HITM Next-MXL patrol,
+and Elara monthly newsletter + 4-party process-gap desk.
 """
 
 import re
@@ -99,11 +100,13 @@ def main() -> int:
         ("tonybrelandmobile+admin@gmail.com", enf_txt, "wse_pyramid_enforcer.js"),
         ("btnToggleMassive", html_head_and_markup, "index.html markup"),
         ("resetIdleAutoScale()", html_head_and_markup, "index.html markup"),
+        ("Load 350 into CFO", html_head_and_markup, "index.html CA markup"),
+        ("cohort: '30D IDLE', count: 6", idx_txt, "index.html static CA log"),
     ]
     for token, haystack, where in tombstones:
         check(token not in haystack, f"Tombstone '{token}' absent from {where}")
 
-    # 6. Critical Runtime & Workspace Isolation Guards
+    # 6. Critical Runtime, Workspace Isolation & v5.0.8 Governance Guards
     check(
         idx_txt.count('data-wse-desk="cfo-sim"') >= 4 and idx_txt.count('data-wse-desk="ca"') >= 3,
         "CFO Simulator vs. Customer Acquisition data-wse-desk isolation tags intact",
@@ -112,6 +115,11 @@ def main() -> int:
     check("hr === 20 && min >= 30" in idx_txt, "Lightning Round 8:30 PM EST rollover guard intact")
     check("window.WSE_CANONICAL_113.filter" in idx_txt, "ensureAllPositionsAutoShielded() crash guard intact")
     check("function scoreDynamicSeat" in enf_txt, "Cross-106 AGT-L5 dynamic scorer intact")
+    check("mandate: 'WIN_BY_PT_RULES'" in idx_txt and "interAgentBlindness: true" in idx_txt, "PT-rule mandate & inter-agent blindness policy locked")
+    check("defaultWhiteLabelAccess: 'WSE_EXCLUSIVE'" in idx_txt and "NEXT_MXL_2026_TAPE_POP" in idx_txt, "WSE Agent IP & Celestial/HITM Next-MXL L0 patrol policy locked")
+    check("window.WSE_GET_AGENT_WOW_POOL" in enf_txt and "window.WSE_ELARA_DESK" in enf_txt, "Agent Origin Wow pool & Elara Newsletter/Gap desk wired")
+    check("buildAdminConsolidatedDigest" in enf_txt and "function escHtml" in enf_txt, "Admin consolidated 1-email digest & XSS-safe escHtml helper wired")
+    check('data-admtab="elara"' in idx_txt and 'id="adminPanel-elara"' in idx_txt, "Admin Console Elara Newsletters & Gaps tab mounted")
 
     if errors:
         print(f"\nDRIFT GUARD FAILED: {len(errors)} violation(s) detected.")
