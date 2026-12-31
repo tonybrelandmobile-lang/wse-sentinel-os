@@ -7762,7 +7762,7 @@
 
   setTimeout(bootBigEar, 900);
 })();
-/* ==================== FLIP #2 LIVE INDICATOR, WOW REFRESH, TIER->HUB FLOW & CELESTIAL->HITM RING (v5.0.12) ==================== */
+/* ==================== FLIP #2 LIVE INDICATOR, WOW REFRESH, SACRED CROP CIRCLE, ZERO-CROSSING WAVY CONDUITS & TOP-HUB MOBILE (v5.0.12) ==================== */
 (function initFlip2ArchAndWowPatchV12() {
   'use strict';
   if (window.__WSE_FLIP2_ARCH_WOW_V12__) return;
@@ -7778,9 +7778,7 @@
     E115: 'S-4 · E115',
     APOPHIS: 'KEYHOLE · APO',
     HALLEY: 'GOFAST · HAL',
-    HITM: 'GUARDIAN · HITM',
-    GUARDIAN: 'GUARDIAN · L0',
-    L0: 'GUARDIAN · L0'
+    HITM: 'GUARDIAN · HITM'
   };
 
   function safeRoundRect(ctx, x, y, w, h, r) {
@@ -7809,6 +7807,129 @@
     } catch (_) {
       return 'LIVE ET';
     }
+  }
+
+  /* Smooth Open Catmull-Rom Spline Sampler */
+  function sampleCatmullRom(pts, segSteps) {
+    var out = [];
+    var n = pts.length;
+    var steps = segSteps || 22;
+    for (var i = 0; i < n - 1; i++) {
+      var p0 = pts[Math.max(0, i - 1)];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[Math.min(n - 1, i + 2)];
+      var endS = (i < n - 2) ? steps : (steps + 1);
+      for (var s = 0; s < endS; s++) {
+        var u = s / steps, u2 = u * u, u3 = u2 * u;
+        var x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * u + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * u2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * u3);
+        var y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * u + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * u2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * u3);
+        out.push({ x: x, y: y });
+      }
+    }
+    return out;
+  }
+
+  /* Organic Animated Standing-Wave Plasma Conduit Builder (tapered smoothly to 0 at endpoints) */
+  function buildWavyPath(controlPts, amp, cycles, phase, segSteps) {
+    var base = sampleCatmullRom(controlPts, segSteps || 22);
+    var n = base.length;
+    if (n < 2) return { pts: base, lens: [0], total: 1 };
+    var lens = [0];
+    for (var i = 1; i < n; i++) {
+      lens.push(lens[i - 1] + Math.hypot(base[i].x - base[i - 1].x, base[i].y - base[i - 1].y));
+    }
+    var total = Math.max(1e-5, lens[n - 1]);
+    var waved = [];
+    for (var j = 0; j < n; j++) {
+      var u = lens[j] / total;
+      var pPrev = base[Math.max(0, j - 1)];
+      var pNext = base[Math.min(n - 1, j + 1)];
+      var dx = pNext.x - pPrev.x, dy = pNext.y - pPrev.y;
+      var d = Math.hypot(dx, dy) || 1;
+      var nx = -dy / d, ny = dx / d;
+      var env = Math.pow(Math.sin(Math.PI * u), 0.85);
+      var off = amp * env * Math.sin(u * cycles * Math.PI * 2 - phase);
+      waved.push({ x: base[j].x + nx * off, y: base[j].y + ny * off });
+    }
+    return { pts: waved, lens: lens, total: total };
+  }
+
+  function pointAtFraction(wPath, frac) {
+    var pts = wPath.pts, lens = wPath.lens, target = Math.max(0, Math.min(1, frac)) * wPath.total;
+    var lo = 0, hi = lens.length - 1;
+    while (lo < hi - 1) {
+      var mid = (lo + hi) >> 1;
+      if (lens[mid] <= target) lo = mid; else hi = mid;
+    }
+    var span = Math.max(1e-5, lens[hi] - lens[lo]);
+    var f = (target - lens[lo]) / span;
+    return {
+      x: pts[lo].x + (pts[hi].x - pts[lo].x) * f,
+      y: pts[lo].y + (pts[hi].y - pts[lo].y) * f
+    };
+  }
+
+  /* Render Dual-Layer Luminous Wavy Energy Conduit + Traveling Directional Comets */
+  function strokeWavyConduit(ctx, wPath, opts) {
+    var pts = wPath.pts;
+    if (!pts || pts.length < 2) return;
+    var trace = function () {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    };
+
+    ctx.save();
+    /* Soft outer plasma aura */
+    ctx.strokeStyle = opts.auraColor;
+    ctx.shadowColor = opts.glowColor;
+    ctx.shadowBlur = opts.glowBlur || 14;
+    ctx.lineWidth = opts.auraWidth || 4.8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    trace();
+    ctx.stroke();
+
+    /* Crisp inner harmonic wave core */
+    ctx.shadowBlur = 6;
+    ctx.strokeStyle = opts.coreColor;
+    ctx.lineWidth = opts.coreWidth || 2.0;
+    if (opts.dash && opts.dash.length) {
+      ctx.setLineDash(opts.dash);
+      ctx.lineDashOffset = opts.dashOffset || 0;
+    }
+    trace();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* Traveling directional energy comets (from pts[0] -> pts[end]) */
+    var orbs = opts.orbCount || 3;
+    var speed = opts.orbSpeed || 0.00048;
+    var t = opts.t || 0;
+    var seed = opts.orbSeed || 0;
+    for (var k = 0; k < orbs; k++) {
+      var u = ((t * speed) + seed + k / orbs) % 1;
+      var p = pointAtFraction(wPath, u);
+      var pTail = pointAtFraction(wPath, Math.max(0, u - 0.028));
+      /* Subtle comet tail */
+      ctx.strokeStyle = opts.coreColor;
+      ctx.lineWidth = (opts.orbRadius || 2.8) * 1.15;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(pTail.x, pTail.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+
+      ctx.fillStyle = opts.orbCore || '#ffffff';
+      ctx.shadowColor = opts.glowColor;
+      ctx.shadowBlur = 11;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, opts.orbRadius || 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   /* 1. Inject LIVE Indicator + WOW Refresh Controls on Landing / Flip #2 */
@@ -7935,6 +8056,15 @@
 
   function mountFlip2Controls() {
     injectFlip2ControlsCSS();
+
+    /* Sync Flip #2 legend copy ("White Tier" -> "Solar-Gold Tier · Emerald Hub Flow") */
+    var subEls = document.querySelectorAll('#ws-landing p, #ws-landing div, #heroFlipSub');
+    subEls.forEach(function (el) {
+      if (el.children.length === 0 && /White Tier/i.test(el.textContent || '')) {
+        el.textContent = el.textContent.replace(/Blue HITM \+ White Tier/i, 'Cyan HITM + Gold Agent · Emerald Hub Flow');
+      }
+    });
+
     var wowBtn = document.getElementById('btnWowNews');
     if (wowBtn && wowBtn.parentElement) {
       var rightGroup = document.getElementById('wseFlip2RightGroup');
@@ -7994,11 +8124,7 @@
     syncFlip2WowBannerFromBigEar(false);
   }
 
-  /* 2. Upgrade drawArchCanvas(t):
-   *    - White Tier -> MEMBER HUB tether flows FROM Tiers -> TO MEMBER HUB
-   *    - Celestial Velocity Arc radial links anchor directly to the HITM GATEWAY ring (maxR * 0.75)
-   *    - Preserves dual Agent links (Blue AGENTS <-> HITM + White Tier Agent) & live WOW! pulses
-   */
+  /* 2. Sacred Geometry Crop Circle + Zero-Crossing Wavy Conduits (Desktop & Top-Hub Mobile) */
   function drawArchCanvasUpgraded(t) {
     var c = document.getElementById('archCanvas');
     if (!c || c.offsetParent === null) return;
@@ -8015,28 +8141,209 @@
     ctx.translate(cam.tx, cam.ty);
     ctx.scale(cam.scale, cam.scale);
 
-    ctx.fillStyle = '#040814';
+    /* Deep Space Observatory Background */
+    ctx.fillStyle = '#030712';
     ctx.fillRect(0, 0, W, H);
 
+    /* Responsive Geometry Layout (Guaranteed Zero-Crossing Planar Embedding) */
+    var stackX = W < 900 ? 24 : 34;
+    var pillW = W < 900 ? 118 : 138;
+    var pillH = W < 900 ? 26 : 28;
+    var satR = isMob ? Math.max(21, Math.min(26, W * 0.062)) : (W < 900 ? 26 : 31);
+
+    var cx, cy, maxR, hitmRingR, sats, topY, botY, outerRightX;
+    var hubAnchor, hubRightAnchor, agentAnchor, agentRightAnchor;
+    var wowX = isMob ? 10 : 18, wowY = isMob ? 7 : 12;
+    var badgeW = isMob ? (W - 20) : Math.min(286, W * 0.34), badgeH = isMob ? 31 : 40;
+
+    if (!isMob) {
+      var availW = W - (stackX + pillW) - 54;
+      cx = (stackX + pillW) + availW * 0.415;
+      cy = H * 0.525;
+      maxR = Math.min(availW * 0.275, H * 0.34, (W - cx - satR - 46) / 1.54);
+      hitmRingR = maxR * 0.75;
+
+      /* Move APOPHIS inward closer to crop circle on a clean balanced arc */
+      sats = [
+        { id: 'E115', lbl: '🛸 ELEMENT 115', sub: '13 Tkrs', x: cx + maxR * 1.40, y: cy - maxR * 0.83, col: '#34d399' },
+        { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13 Crypto', x: cx + maxR * 1.50, y: cy, col: '#fb923c' },
+        { id: 'HALLEY', lbl: "☄️ HALLEY'S", sub: '13 Tkrs', x: cx + maxR * 1.40, y: cy + maxR * 0.83, col: '#38bdf8' }
+      ];
+      topY = Math.max(20, cy - maxR - 22);
+      botY = Math.min(H - 16, cy + maxR + 22);
+      outerRightX = Math.min(W - 18, sats[1].x + satR + 26);
+    } else {
+      /* MOBILE: MEMBER HUB AT TOP, AGENTS AT BOTTOM, CROP CIRCLE CENTER-LEFT, CELESTIALS ON RIGHT */
+      cx = W * 0.40;
+      cy = H * 0.525;
+      maxR = Math.min(W * 0.285, H * 0.225);
+      hitmRingR = maxR * 0.75;
+
+      sats = [
+        { id: 'E115', lbl: '🛸 E115', sub: '13 Tkrs', x: Math.min(W - satR - 24, cx + maxR * 1.48), y: cy - maxR * 0.88, col: '#34d399' },
+        { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13', x: Math.min(W - satR - 18, cx + maxR * 1.56), y: cy, col: '#fb923c' },
+        { id: 'HALLEY', lbl: '☄️ HALLEY', sub: '13 Tkrs', x: Math.min(W - satR - 24, cx + maxR * 1.48), y: cy + maxR * 0.88, col: '#38bdf8' }
+      ];
+      topY = Math.max(88, cy - maxR - 20);
+      botY = Math.min(H - 52, cy + maxR + 20);
+      outerRightX = Math.min(W - 8, sats[1].x + satR + 12);
+    }
+
+    /* Ambient Celestial Observatory Nebula Glow behind Crop Circle */
+    var bgGrad = ctx.createRadialGradient(cx, cy, maxR * 0.05, cx, cy, maxR * 1.55);
+    bgGrad.addColorStop(0.0, 'rgba(250, 204, 21, 0.11)');
+    bgGrad.addColorStop(0.32, 'rgba(14, 165, 233, 0.08)');
+    bgGrad.addColorStop(0.68, 'rgba(16, 185, 129, 0.045)');
+    bgGrad.addColorStop(1.0, 'rgba(3, 7, 18, 0)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    /* Starfield */
     if (typeof STARS_F1 !== 'undefined' && Array.isArray(STARS_F1)) {
       STARS_F1.forEach(function (s) {
-        var a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0012 + s.p));
+        var a = 0.18 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0012 + s.p));
         ctx.fillStyle = 'rgba(203,213,225,' + a.toFixed(2) + ')';
         ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r * 0.85, 0, Math.PI * 2);
+        ctx.arc(s.x * W, s.y * H, s.r * 0.82, 0, Math.PI * 2);
         ctx.fill();
       });
     }
 
+    /* ==================== SACRED GEOMETRY CROP CIRCLE MASTERPIECE ==================== */
+    var slowRot = t * 0.00014;
+    var revRot = -t * 0.00009;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    /* A. Subtle 12-Spoke Astronomical Meridian Hairlines */
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+    ctx.lineWidth = 0.9;
+    for (var sp = 0; sp < 12; sp++) {
+      var aSp = (sp * Math.PI) / 6 + slowRot * 0.25;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(aSp) * maxR * 0.18, Math.sin(aSp) * maxR * 0.18);
+      ctx.lineTo(Math.cos(aSp) * maxR * 0.98, Math.sin(aSp) * maxR * 0.98);
+      ctx.stroke();
+    }
+
+    /* B. Sacred 6-Fold Seed-of-Life Harmonic Rosette (inside HITM Ring) */
+    ctx.save();
+    ctx.rotate(revRot);
+    var petalR = hitmRingR * 0.48;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+    ctx.lineWidth = 0.95;
+    for (var pt = 0; pt < 6; pt++) {
+      var pAng = (pt * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(pAng) * petalR, Math.sin(pAng) * petalR, petalR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    /* Inscribed Sacred Hexagon inside HITM */
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.10)';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    for (var hxI = 0; hxI <= 6; hxI++) {
+      var hAng = (hxI * Math.PI) / 3 + Math.PI / 6;
+      var hxx = Math.cos(hAng) * (hitmRingR * 0.96);
+      var hxy = Math.sin(hAng) * (hitmRingR * 0.96);
+      if (hxI === 0) ctx.moveTo(hxx, hxy); else ctx.lineTo(hxx, hxy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    /* C. Counter-Rotating Golden-Ratio Crop-Circle Spiral Arms + Geometric Glyphs */
+    ctx.save();
+    ctx.rotate(slowRot);
+    for (var arm = 0; arm < 3; arm++) {
+      /* Primary Luminous Cyan Spiral Arm */
+      ctx.beginPath();
+      for (var step = 0; step <= 64; step++) {
+        var frac = step / 64, ang = arm * ((Math.PI * 2) / 3) + frac * Math.PI * 2.2;
+        var rad = maxR * 0.14 + frac * (maxR * 0.82);
+        var sx = Math.cos(ang) * rad, sy = Math.sin(ang) * rad;
+        if (step === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      /* Crop-Circle Harmonic Glyph Nodes along each spiral arm (beads & micro-rings) */
+      [0.34, 0.62, 0.84].forEach(function (gFrac, gIdx) {
+        var gAng = arm * ((Math.PI * 2) / 3) + gFrac * Math.PI * 2.2;
+        var gRad = maxR * 0.14 + gFrac * (maxR * 0.82);
+        var gx = Math.cos(gAng) * gRad, gy = Math.sin(gAng) * gRad;
+        ctx.strokeStyle = gIdx === 1 ? 'rgba(250, 204, 21, 0.42)' : 'rgba(52, 211, 153, 0.35)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gIdx === 1 ? 4.8 : 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = gIdx === 1 ? '#fde047' : '#6ee7b7';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+
+    /* Counter-rotating faint Gold Harmonic Spiral */
+    ctx.save();
+    ctx.rotate(revRot * 1.15);
+    for (var gArm = 0; gArm < 3; gArm++) {
+      ctx.beginPath();
+      for (var gs = 0; gs <= 48; gs++) {
+        var gf = gs / 48, ga = gArm * ((Math.PI * 2) / 3) - gf * Math.PI * 1.85;
+        var gr = maxR * 0.16 + gf * (hitmRingR - maxR * 0.18);
+        var gsx = Math.cos(ga) * gr, gsy = Math.sin(ga) * gr;
+        if (gs === 0) ctx.moveTo(gsx, gsy); else ctx.lineTo(gsx, gsy);
+      }
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.14)';
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* D. Precision 72-Tick Astronomical Azimuth Ring on HITM GATEWAY (12H AUDIT) */
+    ctx.save();
+    for (var tk = 0; tk < 72; tk++) {
+      var tkAng = (tk * Math.PI * 2) / 72 + slowRot * 0.3;
+      var isHour = (tk % 6) === 0;
+      var rIn = hitmRingR - (isHour ? 4.5 : 2.2);
+      var rOut = hitmRingR + (isHour ? 4.5 : 2.2);
+      ctx.strokeStyle = isHour ? 'rgba(253, 224, 71, 0.55)' : 'rgba(250, 204, 21, 0.22)';
+      ctx.lineWidth = isHour ? 1.35 : 0.75;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(tkAng) * rIn, Math.sin(tkAng) * rIn);
+      ctx.lineTo(Math.cos(tkAng) * rOut, Math.sin(tkAng) * rOut);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* E. Subtle Living Acoustic Wave Shimmer along Outer L0 Ocean Field (Untethered Raw Pool) */
+    ctx.save();
+    ctx.beginPath();
+    for (var lw = 0; lw <= 120; lw++) {
+      var lAng = (lw / 120) * Math.PI * 2;
+      var lRip = Math.sin(lAng * 12 - t * 0.0018) * 1.8 + Math.cos(lAng * 6 + t * 0.0011) * 1.0;
+      var lr = maxR * 1.015 + lRip;
+      var lwx = Math.cos(lAng) * lr, lwy = Math.sin(lAng) * lr;
+      if (lw === 0) ctx.moveTo(lwx, lwy); else ctx.lineTo(lwx, lwy);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore(); /* End Crop Circle Center Translation */
+
     /* WOW! Signal Box & RF Waves */
-    var wowX = isMob ? 10 : 18, wowY = isMob ? 8 : 14;
     var wowTitle = '⚡ WOW! SIGNAL (6EQUJ5) · 1420 MHz';
     var hl = (typeof STATE !== 'undefined' && STATE.activeBreakingHeadline) ? STATE.activeBreakingHeadline : '';
-    var maxChars = isMob ? 42 : 46;
+    var maxChars = isMob ? 38 : 44;
     var wowSub = hl
       ? hl.slice(0, maxChars) + (hl.length > maxChars ? '…' : '')
       : 'MASS MEDIA BLITZ: TV · SOCIAL · NEWS · EARNINGS';
-    var badgeW = isMob ? (W - 20) : 292, badgeH = isMob ? 34 : 42;
     var isWowBroadcasting = typeof STATE !== 'undefined' && STATE.wowBroadcastUntil && t < STATE.wowBroadcastUntil;
 
     ctx.save();
@@ -8050,13 +8357,13 @@
     ctx.restore();
 
     ctx.fillStyle = '#e0f2fe';
-    ctx.font = '800 ' + (isMob ? 8.6 : 10) + 'px JetBrains Mono, monospace';
+    ctx.font = '800 ' + (isMob ? 8.2 : 9.8) + 'px JetBrains Mono, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(wowTitle, wowX + 10, wowY + (isMob ? 13.5 : 17));
+    ctx.fillText(wowTitle, wowX + 10, wowY + (isMob ? 12.5 : 16));
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = '700 ' + (isMob ? 7.0 : 8.2) + 'px JetBrains Mono, monospace';
-    ctx.fillText(wowSub, wowX + 10, wowY + (isMob ? 25.5 : 31));
-    if (typeof drawInfoDot === 'function') drawInfoDot(ctx, wowX + badgeW - 12, wowY + 12, isMob ? 5.5 : 7, '#60a5fa');
+    ctx.font = '700 ' + (isMob ? 6.8 : 8.0) + 'px JetBrains Mono, monospace';
+    ctx.fillText(wowSub, wowX + 10, wowY + (isMob ? 23.5 : 29.5));
+    if (typeof drawInfoDot === 'function') drawInfoDot(ctx, wowX + badgeW - 12, wowY + 11, isMob ? 5.2 : 6.8, '#60a5fa');
     if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: 'WOW', type: 'rect', x: wowX, y: wowY, w: badgeW, h: badgeH });
 
     var rfOriginX = wowX + badgeW * (isMob ? 0.5 : 0.45), rfOriginY = wowY + badgeH, maxDiag = Math.hypot(W, H) * 1.1;
@@ -8074,39 +8381,16 @@
       var safeR = Math.max(1, w.r), fade = Math.max(0, 1 - safeR / maxDiag);
       ctx.save();
       ctx.strokeStyle = w.manual
-        ? 'rgba(56,189,248,' + (0.48 * fade).toFixed(2) + ')'
-        : 'rgba(56,189,248,' + (0.18 * fade).toFixed(2) + ')';
-      ctx.lineWidth = w.manual ? 2.2 : 1.3;
+        ? 'rgba(56,189,248,' + (0.46 * fade).toFixed(2) + ')'
+        : 'rgba(56,189,248,' + (0.16 * fade).toFixed(2) + ')';
+      ctx.lineWidth = w.manual ? 2.1 : 1.2;
       ctx.beginPath();
       ctx.arc(rfOriginX, rfOriginY, safeR, isMob ? 0.1 : -0.15, isMob ? Math.PI - 0.1 : Math.PI * 0.62);
       ctx.stroke();
       ctx.restore();
     });
 
-    /* Spiraling Crop Circle Geometry */
-    var cx = isMob ? W * 0.50 : W * 0.51;
-    var cy = isMob ? H * 0.40 : H * 0.54;
-    var maxR = isMob ? Math.min(W * 0.34, H * 0.235) : Math.min(W * 0.245, H * 0.39);
-    var hitmRingR = maxR * 0.75;
-    var slowRot = t * 0.00014;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(slowRot);
-    for (var arm = 0; arm < 3; arm++) {
-      ctx.beginPath();
-      for (var step = 0; step <= 60; step++) {
-        var frac = step / 60, ang = arm * ((Math.PI * 2) / 3) + frac * Math.PI * 2.15;
-        var rad = maxR * 0.13 + frac * (maxR * 0.87);
-        var sx = Math.cos(ang) * rad, sy = Math.sin(ang) * rad;
-        if (step === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-      }
-      ctx.strokeStyle = 'rgba(56,189,248,0.16)';
-      ctx.lineWidth = 1.15;
-      ctx.stroke();
-    }
-    ctx.restore();
-
+    /* Concentric Tier Rings */
     var rings = [
       { id: 'L0', lbl: isMob ? 'L0 OCEAN · 25K+' : 'L0 OCEAN · 25,000+ UNIVERSE', r: maxR * 1.00, col: '#38bdf8', dash: [2, 5] },
       { id: 'GUARDIAN', lbl: isMob ? '🛡️ L0 SCREENING' : '🛡️ L0 SCREENING GATE', r: maxR * 0.88, col: '#34d399', dash: [4, 5] },
@@ -8118,32 +8402,24 @@
     ];
 
     var selId = (typeof STATE !== 'undefined' && STATE.archSelectedId) ? STATE.archSelectedId : 'L1';
-    var selectedAnchor = null;
-    var tierAgentAnchor = null;
+    var ringRadiusMap = { HITM: hitmRingR, L1: maxR * 0.62, L2: maxR * 0.50, L3: maxR * 0.37, L4: maxR * 0.25, APEX: maxR * 0.145 };
 
     rings.forEach(function (rg, idx) {
       var isSel = selId === rg.id;
-      if (isSel) {
-        selectedAnchor = isMob
-          ? { x: cx - rg.r * 0.55, y: cy + rg.r * 0.835, col: rg.col, lbl: rg.lbl }
-          : { x: cx - rg.r, y: cy, col: rg.col, lbl: rg.lbl };
-        tierAgentAnchor = isMob
-          ? { x: cx - rg.r * 0.25, y: cy + rg.r * 0.968 }
-          : { x: cx + Math.cos(Math.PI * 0.84) * rg.r, y: cy + Math.sin(Math.PI * 0.84) * rg.r };
-      }
       ctx.save();
       if (rg.dash.length) { ctx.setLineDash(rg.dash); ctx.lineDashOffset = (idx % 2 === 0 ? -1 : 1) * t * 0.008; }
-      if (isSel) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 18; }
+      if (isSel) { ctx.shadowColor = rg.col; ctx.shadowBlur = 18; }
       ctx.strokeStyle = isSel ? '#ffffff' : rg.col;
-      ctx.globalAlpha = isSel ? 1.0 : 0.62;
-      ctx.lineWidth = isSel ? 3.0 : 1.35;
+      ctx.globalAlpha = isSel ? 1.0 : 0.68;
+      ctx.lineWidth = isSel ? 2.8 : 1.4;
       ctx.beginPath();
       ctx.arc(cx, cy, Math.max(1, rg.r), 0, Math.PI * 2);
       ctx.stroke();
 
+      /* Orbiting Harmonic Pearl on each ring */
       var orbAng = slowRot * (1.2 + idx * 0.28) * (idx % 2 === 0 ? 1 : -1) + idx * 1.45;
       ctx.setLineDash([]);
-      ctx.globalAlpha = 0.92;
+      ctx.globalAlpha = 0.94;
       ctx.fillStyle = isSel ? '#ffffff' : rg.col;
       ctx.beginPath();
       ctx.arc(cx + Math.cos(orbAng) * rg.r, cy + Math.sin(orbAng) * rg.r, isSel ? 3.2 : 2.2, 0, Math.PI * 2);
@@ -8151,32 +8427,37 @@
       ctx.restore();
 
       var labelY = cy - rg.r + (isMob ? 2 : 3);
-      ctx.font = (isSel ? 800 : 700) + ' ' + (isMob ? 6.6 : 9.2) + 'px JetBrains Mono, monospace';
+      ctx.font = (isSel ? 800 : 700) + ' ' + (isMob ? 6.4 : 8.8) + 'px JetBrains Mono, monospace';
       if (isSel) {
-        var tw = ctx.measureText(rg.lbl).width + 14, th = isMob ? 12.5 : 16;
+        var tw = ctx.measureText(rg.lbl).width + 14, th = isMob ? 12.5 : 15.5;
         safeRoundRect(ctx, cx - tw / 2, labelY - th + 3, tw, th, 8);
         ctx.fillStyle = 'rgba(7, 16, 36, 0.96)';
         ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = rg.col;
+        ctx.lineWidth = 1.3;
         ctx.stroke();
       }
-      ctx.fillStyle = isSel ? '#ffffff' : (idx === 0 ? '#bae6fd' : idx === 1 ? '#6ee7b7' : idx === 2 ? '#fde047' : 'rgba(226,232,240,0.9)');
+      ctx.fillStyle = isSel ? '#ffffff' : (idx === 0 ? '#bae6fd' : idx === 1 ? '#6ee7b7' : idx === 2 ? '#fde047' : 'rgba(226,232,240,0.92)');
       ctx.textAlign = 'center';
       ctx.fillText(rg.lbl, cx, labelY);
       if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: rg.id, type: 'ring', x: cx, y: cy, r: rg.r });
     });
 
-    /* Center APEX Triangle */
+    /* Center Sacred APEX Core */
     var apexSel = selId === 'APEX', ar = maxR * 0.145;
-    if (apexSel) {
-      selectedAnchor = isMob ? { x: cx, y: cy + ar * 0.85, col: '#fde047', lbl: 'APEX' } : { x: cx - ar * 0.55, y: cy, col: '#fde047', lbl: 'APEX' };
-      tierAgentAnchor = { x: cx - ar * 0.5, y: cy + ar * 0.65 };
-    }
     ctx.save();
+    /* Subtle counter-rotating halo around APEX */
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.34)';
+    ctx.setLineDash([2, 4]);
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ar * 1.18, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     ctx.shadowColor = '#facc15';
-    ctx.shadowBlur = apexSel ? 20 : 10;
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
+    ctx.shadowBlur = apexSel ? 22 : 12;
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
     ctx.strokeStyle = apexSel ? '#ffffff' : '#fde047';
     ctx.lineWidth = apexSel ? 2.6 : 1.9;
     ctx.beginPath();
@@ -8188,50 +8469,30 @@
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle = '#fef08a';
-    ctx.font = '800 ' + (isMob ? 7.8 : 10.5) + 'px Inter, sans-serif';
+    ctx.font = '800 ' + (isMob ? 7.4 : 10.2) + 'px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('APEX', cx, cy + 4.5);
+    ctx.fillText('APEX', cx, cy + 4);
     if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: 'APEX', type: 'circle', x: cx, y: cy, r: ar + 6 });
 
-    /* CELESTIAL VELOCITY ARC — ALL 3 RADIAL LINKS ANCHORED DIRECTLY TO THE HITM RING (maxR * 0.75) */
-    var satR = isMob ? Math.min(27, W * 0.072) : 33;
-    var sats = isMob
-      ? [
-          { id: 'E115', lbl: '🛸 E115', sub: '13 Tkrs', x: Math.max(satR + 8, W * 0.13), y: H * 0.175, col: '#34d399' },
-          { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13', x: Math.min(W - satR - 8, W * 0.87), y: H * 0.175, col: '#fb923c' },
-          { id: 'HALLEY', lbl: '☄️ HALLEY', sub: '13 Tkrs', x: Math.min(W - satR - 8, W * 0.87), y: H * 0.585, col: '#38bdf8' }
-        ]
-      : [
-          { id: 'E115', lbl: '🛸 ELEMENT 115', sub: '13 Tkrs', x: W * 0.78, y: H * 0.21, col: '#34d399' },
-          { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13 Crypto', x: W * 0.86, y: H * 0.52, col: '#fb923c' },
-          { id: 'HALLEY', lbl: "☄️ HALLEY'S", sub: '13 Tkrs', x: W * 0.78, y: H * 0.81, col: '#38bdf8' }
-        ];
-
+    /* CELESTIAL VELOCITY ARC — Subtle Guide Arc + Wavy Bridges Anchored ONLY to the HITM Ring */
     if (!isMob) {
-      ctx.fillStyle = 'rgba(148,163,184,0.68)';
+      ctx.fillStyle = 'rgba(148,163,184,0.72)';
       ctx.font = '700 8.5px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('CELESTIAL VELOCITY ARC', sats[0].x, sats[0].y - satR - 10);
     }
 
     ctx.save();
-    ctx.setLineDash([4, 6]);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-    ctx.lineWidth = 1.2;
-    if (!isMob) {
-      ctx.beginPath();
-      ctx.moveTo(sats[0].x, sats[0].y);
-      ctx.quadraticCurveTo(sats[1].x + 24, sats[1].y, sats[2].x, sats[2].y);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(sats[1].x, sats[1].y + satR);
-      ctx.lineTo(sats[2].x, sats[2].y - satR);
-      ctx.stroke();
-    }
+    ctx.setLineDash([3, 6]);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(sats[0].x, sats[0].y);
+    ctx.quadraticCurveTo(sats[1].x + (isMob ? 12 : 18), sats[1].y, sats[2].x, sats[2].y);
+    ctx.stroke();
     ctx.restore();
 
-    /* Celestial -> HITM Ring Radial Bridges (HITM GATEWAY 12H AUDIT <-> E115 / APOPHIS / HALLEY) */
+    /* Wavy Celestial -> HITM Ring Radial Bridges (Docked exclusively on gold HITM ring, NEVER on L0!) */
     sats.forEach(function (s, sIdx) {
       var ang = Math.atan2(s.y - cy, s.x - cx);
       var hitmX = cx + Math.cos(ang) * hitmRingR;
@@ -8239,62 +8500,50 @@
       var satX = s.x - Math.cos(ang) * satR;
       var satY = s.y - Math.sin(ang) * satR;
 
+      var celWave = buildWavyPath(
+        [{ x: hitmX, y: hitmY }, { x: (hitmX + satX) * 0.5, y: (hitmY + satY) * 0.5 }, { x: satX, y: satY }],
+        isMob ? 2.2 : 2.8,
+        2.5,
+        t * 0.0042 + sIdx * 1.4,
+        20
+      );
+
+      strokeWavyConduit(ctx, celWave, {
+        auraColor: s.col + '33',
+        glowColor: s.col,
+        glowBlur: 11,
+        auraWidth: isMob ? 3.4 : 4.2,
+        coreColor: s.col,
+        coreWidth: isMob ? 1.55 : 1.85,
+        dash: [6, 5],
+        dashOffset: -t * 0.026,
+        orbCount: 2,
+        orbSpeed: 0.00046,
+        orbSeed: sIdx * 0.27,
+        orbRadius: isMob ? 2.2 : 2.6,
+        orbCore: '#ffffff',
+        t: t
+      });
+
+      /* HITM Ring Docking Port (Gold Ring + Tier Core) */
       ctx.save();
-      ctx.strokeStyle = s.col + '33';
-      ctx.shadowColor = s.col;
-      ctx.shadowBlur = 10;
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(hitmX, hitmY);
-      ctx.lineTo(satX, satY);
-      ctx.stroke();
-
-      ctx.setLineDash([6, 5]);
-      ctx.lineDashOffset = -t * 0.028;
-      ctx.strokeStyle = s.col;
-      ctx.lineWidth = 1.65;
-      ctx.beginPath();
-      ctx.moveTo(hitmX, hitmY);
-      ctx.lineTo(satX, satY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      /* Traveling energy packets from HITM Ring -> Celestial Satellite */
-      for (var p = 0; p < 2; p++) {
-        var u = ((t * 0.00048) + sIdx * 0.27 + p * 0.5) % 1;
-        var px = hitmX + (satX - hitmX) * u;
-        var py = hitmY + (satY - hitmY) * u;
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = s.col;
-        ctx.shadowBlur = 9;
-        ctx.beginPath();
-        ctx.arc(px, py, 2.7, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      /* HITM Ring Docking Node (Gold Halo + Satellite Core) */
       ctx.fillStyle = s.col;
       ctx.shadowColor = '#facc15';
       ctx.shadowBlur = 10;
       ctx.beginPath();
-      ctx.arc(hitmX, hitmY, 3.6, 0, Math.PI * 2);
+      ctx.arc(hitmX, hitmY, isMob ? 3.0 : 3.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(hitmX, hitmY, 6.4, 0, Math.PI * 2);
+      ctx.arc(hitmX, hitmY, isMob ? 5.2 : 6.4, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     });
 
+    /* Render 3 Celestial Satellites */
     sats.forEach(function (s) {
       var isSel = selId === s.id;
-      if (isSel) {
-        selectedAnchor = isMob
-          ? { x: s.x, y: s.y + satR, col: s.col, lbl: s.lbl }
-          : { x: s.x - satR, y: s.y, col: s.col, lbl: s.lbl };
-        tierAgentAnchor = { x: s.x - satR * 0.7, y: s.y + satR * 0.7 };
-      }
       var wowHit = activeWaves.some(function (w) { return Math.abs(w.r - Math.hypot(s.x - rfOriginX, s.y - rfOriginY)) < 24; });
       ctx.save();
       ctx.fillStyle = '#071022';
@@ -8308,81 +8557,125 @@
       ctx.beginPath();
       ctx.arc(s.x, s.y, satR, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 ' + (isMob ? 7.0 : 8.4) + 'px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(s.lbl, s.x, s.y - 1);
-      ctx.fillStyle = s.col;
-      ctx.font = '600 ' + (isMob ? 6.4 : 7.8) + 'px JetBrains Mono, monospace';
-      ctx.fillText(s.sub, s.x, s.y + 10);
-      if (typeof drawInfoDot === 'function') drawInfoDot(ctx, s.x + satR * 0.68, s.y - satR * 0.68, isMob ? 5.2 : 6.5, '#60a5fa');
-      if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: s.id, type: 'circle', x: s.x, y: s.y, r: satR + 6 });
-    });
-
-    /* Left Member Hub & Services Stack */
-    var leftServices = [
-      { id: 'HUB', lbl: isMob ? '🧭 HUB' : '🧭 MEMBER HUB', col: '#94a3b8', primary: true },
-      { id: 'BULLHORN', lbl: '📣 BULLHORN', col: '#38bdf8' },
-      { id: 'NEWS', lbl: '📰 NEWS', col: '#34d399' },
-      { id: 'MHI', lbl: '🏛️ MHI', col: '#eab308' },
-      { id: 'ARENA', lbl: isMob ? '🏟️ ARENA' : '🏟️ ARENA BOWL', col: '#60a5fa' },
-      { id: 'AGENTS', lbl: '🤖 AGENTS', col: '#fb7185' }
-    ];
-
-    var hubAnchor = { x: 0, y: 0 };
-    var agentAnchor = { x: 0, y: 0 };
-
-    if (isMob) {
-      var padX = 12, gapX = 8, gapY = 8;
-      var tileW = (W - padX * 2 - gapX * 2) / 3, tileH = 29, dockY = H * 0.75;
-      ctx.fillStyle = 'rgba(148,163,184,0.78)';
-      ctx.font = '700 7.6px JetBrains Mono, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('MEMBER HUB & SERVICES (TAP TO EXPLORE)', W * 0.5, dockY - 8);
-
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
-      ctx.lineWidth = 1.2;
+      /* Inner harmonic crop-circle micro-ring inside satellite */
+      ctx.strokeStyle = s.col + '44';
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.moveTo(padX + tileW * 0.5, dockY + tileH + gapY * 0.5);
-      ctx.lineTo(W - padX - tileW * 0.5, dockY + tileH + gapY * 0.5);
+      ctx.arc(s.x, s.y, satR * 0.82, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      leftServices.forEach(function (svc, idx) {
-        var colIdx = idx % 3, rowIdx = Math.floor(idx / 3);
-        var sx = padX + colIdx * (tileW + gapX), sy = dockY + rowIdx * (tileH + gapY);
-        var midX = sx + tileW * 0.5, midY = sy + tileH * 0.5;
-        var isSel = selId === svc.id;
-        if (svc.primary) hubAnchor = { x: midX, y: sy };
-        if (svc.id === 'AGENTS') agentAnchor = { x: midX, y: sy };
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 ' + (isMob ? 6.6 : 8.2) + 'px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.lbl, s.x, s.y - 1);
+      ctx.fillStyle = s.col;
+      ctx.font = '600 ' + (isMob ? 6.0 : 7.5) + 'px JetBrains Mono, monospace';
+      ctx.fillText(s.sub, s.x, s.y + 9.5);
+      if (typeof drawInfoDot === 'function') drawInfoDot(ctx, s.x + satR * 0.68, s.y - satR * 0.68, isMob ? 4.8 : 6.2, '#60a5fa');
+      if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: s.id, type: 'circle', x: s.x, y: s.y, r: satR + 6 });
+    });
 
+    /* ==================== MEMBER HUB & SERVICES + AGENTS DOCKING ==================== */
+    if (isMob) {
+      /* MOBILE TOP DOCK: MEMBER HUB at TOP-LEFT + 4 Compact Service Chips on Top Rail (NEVER AT BOTTOM!) */
+      var mHubX = 12, mHubY = 48, mHubW = Math.min(132, W * 0.36), mHubH = 26;
+      var mIsHubSel = selId === 'HUB';
+      hubAnchor = { x: mHubX + mHubW * 0.52, y: mHubY + mHubH };
+      hubRightAnchor = { x: mHubX + mHubW, y: mHubY + mHubH * 0.5 };
+
+      var topSvcs = [
+        { id: 'BULLHORN', lbl: '📣', col: '#38bdf8' },
+        { id: 'NEWS', lbl: '📰', col: '#34d399' },
+        { id: 'MHI', lbl: '🏛️', col: '#eab308' },
+        { id: 'ARENA', lbl: '🏟️', col: '#60a5fa' }
+      ];
+      var railStartX = mHubX + mHubW + 10;
+      var chipGap = 6;
+      var chipW = Math.max(28, Math.min(44, (W - railStartX - 12 - chipGap * 3) / 4));
+
+      /* Emerald rail connecting MEMBER HUB to its 4 top services */
+      ctx.save();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(mHubX + mHubW, mHubY + mHubH * 0.5);
+      ctx.lineTo(railStartX + 4 * chipW + 3 * chipGap - chipW * 0.5, mHubY + mHubH * 0.5);
+      ctx.stroke();
+      ctx.restore();
+
+      /* MEMBER HUB Top Pill */
+      ctx.save();
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = mIsHubSel ? 16 : 10;
+      safeRoundRect(ctx, mHubX, mHubY, mHubW, mHubH, 9);
+      ctx.fillStyle = 'rgba(9, 28, 44, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = mIsHubSel ? '#ffffff' : '#6ee7b7';
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 8.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🧭 MEMBER HUB', mHubX + mHubW * 0.48, mHubY + mHubH * 0.5 + 3);
+      if (typeof drawInfoDot === 'function') drawInfoDot(ctx, mHubX + mHubW - 3, mHubY + 3, 4.5, '#38bdf8');
+      if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: 'HUB', type: 'rect', x: mHubX, y: mHubY, w: mHubW, h: mHubH });
+
+      topSvcs.forEach(function (sv, sIdx) {
+        var sx = railStartX + sIdx * (chipW + chipGap), sy = mHubY;
+        var isS = selId === sv.id;
         ctx.save();
-        safeRoundRect(ctx, sx, sy, tileW, tileH, 9);
-        ctx.fillStyle = (svc.id === 'HUB' || svc.id === 'AGENTS')
-          ? (svc.primary ? 'rgba(14, 34, 66, 0.78)' : 'rgba(42, 14, 30, 0.78)')
-          : 'rgba(9, 16, 35, 0.92)';
+        safeRoundRect(ctx, sx, sy, chipW, mHubH, 8);
+        ctx.fillStyle = 'rgba(9, 16, 35, 0.94)';
         ctx.fill();
-        if (svc.id !== 'HUB' && svc.id !== 'AGENTS') {
-          ctx.strokeStyle = isSel ? '#ffffff' : svc.col;
-          ctx.lineWidth = isSel ? 1.8 : 1.2;
-          ctx.stroke();
-        }
+        ctx.strokeStyle = isS ? '#ffffff' : sv.col;
+        ctx.lineWidth = isS ? 1.8 : 1.2;
+        ctx.stroke();
         ctx.restore();
-
-        ctx.fillStyle = (svc.primary || svc.id === 'AGENTS' || isSel) ? '#ffffff' : '#e2e8f0';
-        ctx.font = ((svc.primary || svc.id === 'AGENTS') ? 800 : 700) + ' 8.4px Inter, sans-serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 10px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(svc.lbl, midX, midY + 3);
-        if (typeof drawInfoDot === 'function') drawInfoDot(ctx, sx + tileW - 4, sy + 4, 4.8, '#38bdf8');
-        if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: svc.id, type: 'rect', x: sx, y: sy, w: tileW, h: tileH });
+        ctx.fillText(sv.lbl, sx + chipW * 0.5, sy + mHubH * 0.5 + 3.5);
+        if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: sv.id, type: 'rect', x: sx, y: sy, w: chipW, h: mHubH });
       });
+
+      /* MOBILE BOTTOM DOCK: AGENTS Pill ONLY (Bottom-Left) */
+      var mAgW = Math.min(132, W * 0.36), mAgH = 26;
+      var mAgX = 14, mAgY = H - mAgH - 12;
+      var mIsAgSel = selId === 'AGENTS';
+      agentAnchor = { x: mAgX + mAgW * 0.52, y: mAgY };
+      agentRightAnchor = { x: mAgX + mAgW, y: mAgY + mAgH * 0.5 };
+
+      ctx.save();
+      ctx.shadowColor = '#fb7185';
+      ctx.shadowBlur = mIsAgSel ? 16 : 10;
+      safeRoundRect(ctx, mAgX, mAgY, mAgW, mAgH, 9);
+      ctx.fillStyle = 'rgba(34, 12, 26, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = mIsAgSel ? '#ffffff' : '#fb7185';
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 8.6px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🤖 AGENTS', mAgX + mAgW * 0.48, mAgY + mAgH * 0.5 + 3);
+      if (typeof drawInfoDot === 'function') drawInfoDot(ctx, mAgX + mAgW - 3, mAgY + 3, 4.5, '#38bdf8');
+      if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: 'AGENTS', type: 'rect', x: mAgX, y: mAgY, w: mAgW, h: mAgH });
     } else {
-      var stackX = 34, spineX = stackX - 13, pillW = 138, pillH = 28;
-      var hubTopY = H * 0.23, rowStep = (H * 0.88 - hubTopY) / 5;
+      /* DESKTOP LEFT STACK: MEMBER HUB -> SERVICES -> AGENTS */
+      var leftServices = [
+        { id: 'HUB', lbl: '🧭 MEMBER HUB', col: '#6ee7b7', primary: true },
+        { id: 'BULLHORN', lbl: '📣 BULLHORN', col: '#38bdf8' },
+        { id: 'NEWS', lbl: '📰 NEWS', col: '#34d399' },
+        { id: 'MHI', lbl: '🏛️ MHI', col: '#eab308' },
+        { id: 'ARENA', lbl: '🏟️ ARENA BOWL', col: '#60a5fa' },
+        { id: 'AGENTS', lbl: '🤖 AGENTS', col: '#fb7185' }
+      ];
+      var spineX = stackX - 13;
+      var hubTopY = H * 0.23, rowStep = (H * 0.86 - hubTopY) / 5;
       ctx.fillStyle = 'rgba(148,163,184,0.72)';
       ctx.font = '700 8.5px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
@@ -8428,182 +8721,360 @@
         ctx.restore();
 
         ctx.save();
-        if (svc.primary || svc.id === 'AGENTS' || isSel) { ctx.shadowColor = svc.primary ? '#38bdf8' : svc.col; ctx.shadowBlur = 14; }
+        if (svc.primary || svc.id === 'AGENTS' || isSel) { ctx.shadowColor = svc.primary ? '#34d399' : svc.col; ctx.shadowBlur = 14; }
         safeRoundRect(ctx, stackX, sy, pillW, pillH, 10);
-        ctx.fillStyle = svc.primary ? 'rgba(13, 28, 52, 0.96)' : 'rgba(9, 16, 35, 0.92)';
+        ctx.fillStyle = svc.primary ? 'rgba(9, 28, 44, 0.96)' : 'rgba(9, 16, 35, 0.92)';
         ctx.fill();
-        ctx.strokeStyle = isSel ? '#ffffff' : (svc.primary ? '#cbd5e1' : svc.col);
+        ctx.strokeStyle = isSel ? '#ffffff' : svc.col;
         ctx.lineWidth = (svc.primary || svc.id === 'AGENTS' || isSel) ? 1.9 : 1.3;
         ctx.stroke();
         ctx.restore();
 
         ctx.fillStyle = (svc.primary || svc.id === 'AGENTS' || isSel) ? '#ffffff' : '#e2e8f0';
-        ctx.font = (svc.primary ? 800 : 700) + ' 9.4px Inter, sans-serif';
+        ctx.font = (svc.primary ? 800 : 700) + ' ' + (W < 900 ? 8.6 : 9.4) + 'px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(svc.lbl, stackX + pillW * 0.48, midY + 3.2);
-        if (typeof drawInfoDot === 'function') drawInfoDot(ctx, stackX + pillW - 2, sy + 2, 6.5, '#38bdf8');
+        if (typeof drawInfoDot === 'function') drawInfoDot(ctx, stackX + pillW - 2, sy + 2, 6.2, '#38bdf8');
         if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: svc.id, type: 'rect', x: stackX, y: sy, w: pillW, h: pillH });
       });
     }
 
-    /* 1. BLUE AGENTS <-> HITM GATEWAY LINK */
-    var hitmAng = isMob ? Math.PI * 0.34 : Math.PI * 0.76;
-    var agSx = agentAnchor.x, agSy = agentAnchor.y;
-    var agEx = cx + Math.cos(hitmAng) * hitmRingR, agEy = cy + Math.sin(hitmAng) * hitmRingR;
-    var agCp1x = isMob ? agSx : agSx + (agEx - agSx) * 0.48;
-    var agCp1y = isMob ? agSy - (agSy - agEy) * 0.55 : agSy + 18;
-    var agCp2x = isMob ? agEx + 24 : agSx + (agEx - agSx) * 0.58;
-    var agCp2y = isMob ? agEy + (agSy - agEy) * 0.35 : agEy + 22;
-
-    ctx.save();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
-    ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 14;
-    ctx.lineWidth = 4.0;
-    ctx.beginPath();
-    ctx.moveTo(agSx, agSy);
-    ctx.bezierCurveTo(agCp1x, agCp1y, agCp2x, agCp2y, agEx, agEy);
-    ctx.stroke();
-
-    ctx.setLineDash([6, 5]);
-    ctx.lineDashOffset = -t * 0.032;
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 1.9;
-    ctx.beginPath();
-    ctx.moveTo(agSx, agSy);
-    ctx.bezierCurveTo(agCp1x, agCp1y, agCp2x, agCp2y, agEx, agEy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    for (var k = 0; k < 3; k++) {
-      var uA = ((t * 0.00050) + k * 0.333) % 1, muA = 1 - uA;
-      var bxA = muA * muA * muA * agSx + 3 * muA * muA * uA * agCp1x + 3 * muA * uA * uA * agCp2x + uA * uA * uA * agEx;
-      var byA = muA * muA * muA * agSy + 3 * muA * muA * uA * agCp1y + 3 * muA * uA * uA * agCp2y + uA * uA * uA * agEy;
-      ctx.fillStyle = k === 0 ? '#bae6fd' : '#38bdf8';
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(bxA, byA, 2.9, 0, Math.PI * 2);
-      ctx.fill();
+    /* ==================== 1. ELECTRIC CYAN AGENTS <-> HITM WAVY CONDUIT ==================== */
+    var agHitmPts, hitmDockX, hitmDockY;
+    if (!isMob) {
+      var hitmAngD = Math.PI * 0.72;
+      hitmDockX = cx + Math.cos(hitmAngD) * hitmRingR;
+      hitmDockY = cy + Math.sin(hitmAngD) * hitmRingR;
+      agHitmPts = [
+        { x: agentAnchor.x, y: agentAnchor.y },
+        { x: agentAnchor.x + (cx - maxR - agentAnchor.x) * 0.45, y: agentAnchor.y - 4 },
+        { x: hitmDockX - 32, y: hitmDockY + 12 },
+        { x: hitmDockX, y: hitmDockY }
+      ];
+    } else {
+      var hitmAngM = Math.PI * 0.66;
+      hitmDockX = cx + Math.cos(hitmAngM) * hitmRingR;
+      hitmDockY = cy + Math.sin(hitmAngM) * hitmRingR;
+      agHitmPts = [
+        { x: agentAnchor.x + 18, y: agentAnchor.y },
+        { x: agentAnchor.x + 34, y: (agentAnchor.y + hitmDockY) * 0.54 },
+        { x: hitmDockX - 6, y: hitmDockY + 18 },
+        { x: hitmDockX, y: hitmDockY }
+      ];
     }
+    var agHitmWave = buildWavyPath(agHitmPts, isMob ? 2.2 : 2.8, 3.0, t * 0.0044, 24);
+    strokeWavyConduit(ctx, agHitmWave, {
+      auraColor: 'rgba(56, 189, 248, 0.28)',
+      glowColor: '#38bdf8',
+      glowBlur: 14,
+      auraWidth: isMob ? 3.8 : 4.6,
+      coreColor: '#7dd3fc',
+      coreWidth: isMob ? 1.7 : 2.0,
+      dash: [7, 5],
+      dashOffset: -t * 0.032,
+      orbCount: 3,
+      orbSpeed: 0.00050,
+      orbRadius: isMob ? 2.4 : 2.8,
+      orbCore: '#e0f2fe',
+      t: t
+    });
+
+    /* HITM Docking Node + AGENTS <-> HITM Pill anchored directly on spline */
+    ctx.save();
     ctx.fillStyle = '#38bdf8';
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 10;
     ctx.beginPath();
-    ctx.arc(agEx, agEy, 4.0, 0, Math.PI * 2);
+    ctx.arc(hitmDockX, hitmDockY, isMob ? 3.3 : 4.0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(agEx, agEy, 7.2 + Math.sin(t * 0.005) * 1.4, 0, Math.PI * 2);
+    ctx.arc(hitmDockX, hitmDockY, (isMob ? 5.8 : 7.0) + Math.sin(t * 0.005) * 1.2, 0, Math.PI * 2);
     ctx.stroke();
 
-    var lblX = isMob ? (agSx + agEx) * 0.5 + 14 : (agSx + agEx) * 0.48;
-    var lblY = isMob ? (agSy + agEy) * 0.5 : (agSy + agEy) * 0.50 + 22;
-    safeRoundRect(ctx, lblX - 46, lblY - 8, 92, 15, 7);
-    ctx.fillStyle = 'rgba(7, 18, 36, 0.92)';
+    var ahMid = pointAtFraction(agHitmWave, 0.44);
+    var ahW = isMob ? 76 : 90;
+    safeRoundRect(ctx, ahMid.x - ahW / 2, ahMid.y - 7.5, ahW, 15, 7.5);
+    ctx.fillStyle = 'rgba(6, 18, 36, 0.94)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+    ctx.lineWidth = 1.1;
     ctx.stroke();
     ctx.fillStyle = '#bae6fd';
-    ctx.font = '800 ' + (isMob ? 6.8 : 7.4) + 'px JetBrains Mono, monospace';
+    ctx.font = '800 ' + (isMob ? 6.4 : 7.3) + 'px JetBrains Mono, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('AGENTS ⇄ HITM', lblX, lblY + 2.5);
+    ctx.fillText('AGENTS ⇄ HITM', ahMid.x, ahMid.y + 2.4);
     ctx.restore();
 
-    /* 2. WHITE TIER-AGENT LINK (AGENTS -> ACTIVE TIER, e.g. BLUEBOOK · L1) */
-    if (tierAgentAnchor) {
-      var taEx = tierAgentAnchor.x, taEy = tierAgentAnchor.y;
-      var taCp1x = agSx + (taEx - agSx) * 0.45, taCp1y = agSy - 18;
-      var taCp2x = agSx + (taEx - agSx) * 0.55, taCp2y = taEy + 12;
-      ctx.save();
-      ctx.setLineDash([6, 6]);
-      ctx.lineDashOffset = -t * 0.030;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(agSx, agSy - 3);
-      ctx.bezierCurveTo(taCp1x, taCp1y, taCp2x, taCp2y, taEx, taEy);
-      ctx.stroke();
-      ctx.setLineDash([]);
+    /* ==================== 2 & 3. ZERO-CROSSING WAVY TIER->HUB (EMERALD) & AGENTS->TIER (SOLAR GOLD) ==================== */
+    /* HARD INVARIANT: NO TRANSMISSION LINES TOUCH L0 (L0 & GUARDIAN never spawn hub or agent tethers!) */
+    var isL0OrGuard = (selId === 'L0' || selId === 'GUARDIAN');
+    var hubPts = null, agTierPts = null;
 
-      var taMidX = (agSx + taEx) * 0.46, taMidY = (agSy + taEy) * 0.48 - 10;
-      var taLbl = TIER_AGENT_MAP[selId] || 'BLUEBOOK · L1';
-      ctx.font = '800 7.4px JetBrains Mono, monospace';
-      var taW = Math.max(76, ctx.measureText(taLbl).width + 16);
-      safeRoundRect(ctx, taMidX - taW / 2, taMidY - 8, taW, 15, 7);
-      ctx.fillStyle = 'rgba(9, 16, 34, 0.94)';
+    if (!isL0OrGuard) {
+      if (ringRadiusMap[selId]) {
+        var rSel = ringRadiusMap[selId];
+        if (!isMob) {
+          var angHD = Math.PI * 1.09;
+          var sxD = cx + Math.cos(angHD) * rSel, syD = cy + Math.sin(angHD) * rSel;
+          hubPts = [
+            { x: sxD, y: syD },
+            { x: cx - maxR - 24, y: syD - (syD - hubAnchor.y) * 0.38 },
+            { x: hubAnchor.x + (cx - maxR - hubAnchor.x) * 0.44, y: hubAnchor.y + 5 },
+            { x: hubAnchor.x, y: hubAnchor.y }
+          ];
+          if (selId !== 'HITM') {
+            var angAD = Math.PI * 0.87;
+            var txD = cx + Math.cos(angAD) * rSel, tyD = cy + Math.sin(angAD) * rSel;
+            agTierPts = [
+              { x: agentAnchor.x, y: agentAnchor.y - 8 },
+              { x: agentAnchor.x + (cx - maxR - agentAnchor.x) * 0.36, y: agentAnchor.y - 34 },
+              { x: cx - maxR - 18, y: tyD + (agentAnchor.y - tyD) * 0.16 },
+              { x: txD, y: tyD }
+            ];
+          }
+        } else {
+          /* Mobile: Tier -> Top MEMBER HUB (upward left) & Bottom AGENTS -> Tier (upward far-left) */
+          var angHM = Math.PI * 1.24;
+          var sxM = cx + Math.cos(angHM) * rSel, syM = cy + Math.sin(angHM) * rSel;
+          hubPts = [
+            { x: sxM, y: syM },
+            { x: cx - maxR * 0.78, y: topY + 4 },
+            { x: hubAnchor.x + 10, y: hubAnchor.y + 14 },
+            { x: hubAnchor.x, y: hubAnchor.y }
+          ];
+          if (selId !== 'HITM') {
+            var angAM = Math.PI * 0.90;
+            var txM = cx + Math.cos(angAM) * rSel, tyM = cy + Math.sin(angAM) * rSel;
+            agTierPts = [
+              { x: agentAnchor.x - 24, y: agentAnchor.y },
+              { x: Math.max(12, cx - maxR - 14), y: (agentAnchor.y + tyM) * 0.56 },
+              { x: Math.max(16, cx - maxR - 10), y: tyM + 16 },
+              { x: txM, y: tyM }
+            ];
+          }
+        }
+      } else if (selId === 'E115' || selId === 'APOPHIS' || selId === 'HALLEY') {
+        var satObj = sats.find(function (z) { return z.id === selId; });
+        if (satObj) {
+          if (!isMob) {
+            var wowRightClear = Math.max(wowX + badgeW + 10, cx - maxR - 16);
+            var wowBotClear = Math.max(wowY + badgeH + 12, hubAnchor.y - 8);
+            if (selId === 'E115') {
+              hubPts = [
+                { x: satObj.x - satR * 0.55, y: satObj.y - satR * 0.84 },
+                { x: cx + maxR * 0.55, y: topY },
+                { x: cx - maxR * 0.48, y: topY },
+                { x: wowRightClear, y: wowBotClear },
+                { x: hubAnchor.x, y: hubAnchor.y }
+              ];
+              agTierPts = [
+                { x: agentAnchor.x - 6, y: agentAnchor.y + pillH * 0.5 },
+                { x: agentAnchor.x + 40, y: botY + 2 },
+                { x: cx - maxR * 0.35, y: botY },
+                { x: cx + maxR * 0.75, y: botY },
+                { x: sats[2].x + satR + 14, y: sats[2].y + satR + 4 },
+                { x: outerRightX + 4, y: sats[1].y },
+                { x: outerRightX - 4, y: sats[0].y + 8 },
+                { x: satObj.x + satR, y: satObj.y + 2 }
+              ];
+            } else if (selId === 'APOPHIS') {
+              hubPts = [
+                { x: satObj.x + satR * 0.65, y: satObj.y - satR * 0.76 },
+                { x: outerRightX - 2, y: sats[0].y - 2 },
+                { x: sats[0].x + 6, y: topY + 4 },
+                { x: cx + maxR * 0.25, y: topY },
+                { x: cx - maxR * 0.45, y: topY },
+                { x: wowRightClear, y: wowBotClear },
+                { x: hubAnchor.x, y: hubAnchor.y }
+              ];
+              agTierPts = [
+                { x: agentAnchor.x - 6, y: agentAnchor.y + pillH * 0.5 },
+                { x: agentAnchor.x + 40, y: botY + 2 },
+                { x: cx - maxR * 0.35, y: botY },
+                { x: cx + maxR * 0.80, y: botY },
+                { x: sats[2].x + satR + 16, y: sats[2].y + satR + 2 },
+                { x: outerRightX - 2, y: sats[2].y - 6 },
+                { x: satObj.x + satR * 0.65, y: satObj.y + satR * 0.76 }
+              ];
+            } else { /* HALLEY */
+              hubPts = [
+                { x: satObj.x + satR, y: satObj.y - 2 },
+                { x: outerRightX + 2, y: sats[1].y + 2 },
+                { x: outerRightX - 2, y: sats[0].y - 6 },
+                { x: sats[0].x - 4, y: topY + 2 },
+                { x: cx + maxR * 0.20, y: topY },
+                { x: cx - maxR * 0.48, y: topY },
+                { x: wowRightClear, y: wowBotClear },
+                { x: hubAnchor.x, y: hubAnchor.y }
+              ];
+              agTierPts = [
+                { x: agentAnchor.x - 6, y: agentAnchor.y + pillH * 0.5 },
+                { x: agentAnchor.x + 40, y: botY + 2 },
+                { x: cx - maxR * 0.35, y: botY },
+                { x: cx + maxR * 0.65, y: botY },
+                { x: satObj.x - satR * 0.20, y: satObj.y + satR * 0.98 }
+              ];
+            }
+          } else {
+            /* Mobile Celestial Orbital Routing: strictly outside L0, top into MEMBER HUB, bottom from AGENTS */
+            if (selId === 'E115') {
+              hubPts = [
+                { x: satObj.x - satR * 0.35, y: satObj.y - satR * 0.94 },
+                { x: cx + maxR * 0.75, y: topY - 4 },
+                { x: cx - maxR * 0.20, y: topY - 4 },
+                { x: hubRightAnchor.x + 14, y: hubRightAnchor.y + 4 },
+                { x: hubRightAnchor.x, y: hubRightAnchor.y }
+              ];
+              agTierPts = [
+                { x: agentRightAnchor.x, y: agentRightAnchor.y },
+                { x: cx + maxR * 0.35, y: botY + 6 },
+                { x: sats[2].x + satR + 9, y: sats[2].y + satR + 6 },
+                { x: outerRightX, y: sats[1].y },
+                { x: outerRightX - 2, y: sats[0].y + 8 },
+                { x: satObj.x + satR, y: satObj.y + 2 }
+              ];
+            } else if (selId === 'APOPHIS') {
+              hubPts = [
+                { x: satObj.x + satR * 0.60, y: satObj.y - satR * 0.80 },
+                { x: outerRightX, y: sats[0].y - 2 },
+                { x: sats[0].x + 6, y: topY - 4 },
+                { x: cx + maxR * 0.25, y: topY - 6 },
+                { x: hubRightAnchor.x + 14, y: hubRightAnchor.y + 4 },
+                { x: hubRightAnchor.x, y: hubRightAnchor.y }
+              ];
+              agTierPts = [
+                { x: agentRightAnchor.x, y: agentRightAnchor.y },
+                { x: cx + maxR * 0.40, y: botY + 6 },
+                { x: sats[2].x + satR + 10, y: sats[2].y + satR + 4 },
+                { x: outerRightX, y: sats[2].y - 4 },
+                { x: satObj.x + satR * 0.60, y: satObj.y + satR * 0.80 }
+              ];
+            } else { /* HALLEY */
+              hubPts = [
+                { x: satObj.x + satR, y: satObj.y - 2 },
+                { x: outerRightX + 1, y: sats[1].y + 2 },
+                { x: outerRightX - 1, y: sats[0].y - 6 },
+                { x: sats[0].x, y: topY - 6 },
+                { x: cx + maxR * 0.20, y: topY - 6 },
+                { x: hubRightAnchor.x + 14, y: hubRightAnchor.y + 4 },
+                { x: hubRightAnchor.x, y: hubRightAnchor.y }
+              ];
+              agTierPts = [
+                { x: agentRightAnchor.x, y: agentRightAnchor.y },
+                { x: cx + maxR * 0.30, y: botY + 4 },
+                { x: cx + maxR * 0.95, y: botY + 2 },
+                { x: satObj.x - satR * 0.15, y: satObj.y + satR * 0.98 }
+              ];
+            }
+          }
+        }
+      }
+    }
+
+    /* Render SOLAR-GOLD Agents -> Active Tier Wavy Conduit (Replaces Old Weak White Line!) */
+    if (agTierPts && agTierPts.length >= 2) {
+      var isCelSel = (selId === 'E115' || selId === 'APOPHIS' || selId === 'HALLEY');
+      var agWave = buildWavyPath(
+        agTierPts,
+        isMob ? 2.0 : 2.8,
+        isCelSel ? (isMob ? 5.0 : 6.0) : 3.5,
+        t * 0.0046,
+        20
+      );
+      strokeWavyConduit(ctx, agWave, {
+        auraColor: 'rgba(245, 158, 11, 0.30)',
+        glowColor: '#f59e0b',
+        glowBlur: 14,
+        auraWidth: isMob ? 3.8 : 4.6,
+        coreColor: '#fde047',
+        coreWidth: isMob ? 1.7 : 2.05,
+        dash: [],
+        orbCount: isCelSel ? 4 : 3,
+        orbSpeed: 0.00052,
+        orbSeed: 0.15,
+        orbRadius: isMob ? 2.4 : 2.9,
+        orbCore: '#fef9c3',
+        t: t
+      });
+
+      /* Arrival Halo on Active Tier + Solar-Gold Specialist Pill directly on the conduit */
+      var agDest = agWave.pts[agWave.pts.length - 1];
+      ctx.save();
+      ctx.fillStyle = '#fde047';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(agDest.x, agDest.y, isMob ? 3.2 : 3.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-      ctx.lineWidth = 1;
+
+      var taLbl = TIER_AGENT_MAP[selId] || 'BLUEBOOK · L1';
+      var taPt = pointAtFraction(agWave, isCelSel ? 0.34 : 0.48);
+      ctx.font = '800 ' + (isMob ? 6.5 : 7.5) + 'px JetBrains Mono, monospace';
+      var taW = Math.max(isMob ? 68 : 80, ctx.measureText(taLbl).width + 16);
+      safeRoundRect(ctx, taPt.x - taW / 2, taPt.y - 8, taW, 15.5, 7.5);
+      ctx.fillStyle = 'rgba(20, 14, 6, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.25;
       ctx.stroke();
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#fef08a';
       ctx.textAlign = 'center';
-      ctx.fillText(taLbl, taMidX, taMidY + 2.5);
+      ctx.fillText(taLbl, taPt.x, taPt.y + 2.5);
       ctx.restore();
     }
 
-    /* 3. WHITE TIER -> MEMBER HUB TETHER (REVERSED DIRECTION: FLOWS FROM TIERS -> GOING TO MEMBER HUB) */
-    if (selectedAnchor) {
-      var startX = selectedAnchor.x, startY = selectedAnchor.y; // Origin: Active Tier Ring / Satellite
-      var endX = hubAnchor.x, endY = hubAnchor.y;               // Destination: MEMBER HUB
-      var cp1x = isMob ? startX : startX + (endX - startX) * 0.48;
-      var cp1y = isMob ? startY + (endY - startY) * 0.35 : startY;
-      var cp2x = isMob ? endX : startX + (endX - startX) * 0.52;
-      var cp2y = isMob ? endY - (endY - startY) * 0.45 : endY;
+    /* Render LUMINOUS EMERALD-MINT Tier -> Member Hub Wavy Conduit (Flows FROM Tier -> TO MEMBER HUB!) */
+    if (hubPts && hubPts.length >= 2) {
+      var isCelHub = (selId === 'E115' || selId === 'APOPHIS' || selId === 'HALLEY');
+      var hubWave = buildWavyPath(
+        hubPts,
+        isMob ? 2.2 : 3.0,
+        isCelHub ? (isMob ? 5.2 : 6.2) : 3.5,
+        t * 0.0050,
+        20
+      );
+      strokeWavyConduit(ctx, hubWave, {
+        auraColor: 'rgba(16, 185, 129, 0.32)',
+        glowColor: '#34d399',
+        glowBlur: 16,
+        auraWidth: isMob ? 4.2 : 5.2,
+        coreColor: '#6ee7b7',
+        coreWidth: isMob ? 1.85 : 2.2,
+        dash: [],
+        orbCount: isCelHub ? 4 : 3,
+        orbSpeed: 0.00056,
+        orbSeed: 0.0,
+        orbRadius: isMob ? 2.6 : 3.1,
+        orbCore: '#ecfdf5',
+        t: t
+      });
 
+      /* Origin Pulse on Tier + Arrival Beacon on MEMBER HUB */
+      var hSrc = hubWave.pts[0];
+      var hDst = hubWave.pts[hubWave.pts.length - 1];
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-      ctx.shadowColor = '#bae6fd';
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 4.2;
+      ctx.fillStyle = '#a7f3d0';
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 10;
       ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
-      ctx.stroke();
-
-      /* Negative dash offset along (Tier -> Member Hub) streams dashes right-to-left into MEMBER HUB */
-      ctx.setLineDash([7, 6]);
-      ctx.lineDashOffset = -t * 0.036;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      /* 3 glowing white orbs traveling FROM active Tier -> TO MEMBER HUB */
-      for (var m = 0; m < 3; m++) {
-        var uH = ((t * 0.00056) + m * 0.333) % 1, muH = 1 - uH;
-        var bxH = muH * muH * muH * startX + 3 * muH * muH * uH * cp1x + 3 * muH * uH * uH * cp2x + uH * uH * uH * endX;
-        var byH = muH * muH * muH * startY + 3 * muH * muH * uH * cp1y + 3 * muH * uH * uH * cp2y + uH * uH * uH * endY;
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(bxH, byH, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      /* Origin anchor on Tier + Arrival pulse on MEMBER HUB */
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(startX, startY, 4.2, 0, Math.PI * 2);
+      ctx.arc(hSrc.x, hSrc.y, isMob ? 3.3 : 4.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(startX, startY, 7.5, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(endX, endY, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.72)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(endX, endY, 6.2 + Math.sin(t * 0.006) * 1.4, 0, Math.PI * 2);
+      ctx.arc(hSrc.x, hSrc.y, isMob ? 5.8 : 7.2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.arc(hDst.x, hDst.y, isMob ? 3.2 : 3.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#a7f3d0';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(hDst.x, hDst.y, (isMob ? 5.4 : 6.4) + Math.sin(t * 0.006) * 1.4, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
