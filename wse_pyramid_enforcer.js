@@ -2906,34 +2906,67 @@
     };
 
     if (remoteTargets.length) {
-      var endpoint = window.WSE_ALERT_WEBHOOK_URL || ('https://' + SB_HOST_ALERT + '/functions/v1/send-trade-alert');
+      var endpoints = window.WSE_ALERT_WEBHOOK_URL
+        ? [window.WSE_ALERT_WEBHOOK_URL]
+        : [
+            'https://' + SB_HOST_ALERT + '/functions/v1/clever-responder',
+            'https://' + SB_HOST_ALERT + '/functions/v1/send-trade-alert'
+          ];
       var tok = getAuthTokenForAlerts();
-      if (tok && typeof window.fetch === 'function') {
-        try {
-          window.fetch(endpoint, {
+      var payloadJson = JSON.stringify({
+        event: isTest ? 'test_alert' : 'competitor_trade',
+        agent: compName,
+        action: action,
+        ticker: tradeEvent.tkr,
+        headline: headline,
+        message: detail,
+        targets: remoteTargets
+      });
+      var updateOutboxStatus = function (nextStatus) {
+        var ob = loadAlertOutbox();
+        var item = ob.find(function (x) { return x.id === outboxRecord.id; });
+        if (item) {
+          item.deliveryStatus = nextStatus;
+          saveAlertOutbox(ob);
+        }
+        var ov = document.getElementById('wseAlertOptionsModal');
+        if (ov && ov.style.display !== 'none') renderAlertOptionsModal();
+      };
+
+      if (!tok) {
+        outboxRecord.deliveryStatus = 'SIGN IN WITH SUPABASE JWT FOR LIVE EMAIL/SMS';
+      } else if (typeof window.fetch === 'function') {
+        var postToEndpoint = function (epIdx) {
+          if (epIdx >= endpoints.length) {
+            updateOutboxStatus('FAILED (EDGE FUNCTION NOT FOUND)');
+            return;
+          }
+          window.fetch(endpoints[epIdx], {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               apikey: SB_PUB_ALERT,
               Authorization: 'Bearer ' + tok
             },
-            body: JSON.stringify({
-              event: isTest ? 'test_alert' : 'competitor_trade',
-              agent: compName,
-              action: action,
-              ticker: tradeEvent.tkr,
-              headline: headline,
-              message: detail,
-              targets: remoteTargets
-            })
+            body: payloadJson
           }).then(function (r) {
-            if (r && r.ok) {
-              var ob = loadAlertOutbox();
-              var item = ob.find(function (x) { return x.id === outboxRecord.id; });
-              if (item) { item.deliveryStatus = 'DISPATCHED (LIVE)'; saveAlertOutbox(ob); }
+            if (r && r.status === 404 && epIdx + 1 < endpoints.length) {
+              postToEndpoint(epIdx + 1);
+              return;
             }
-          }).catch(function () {});
-        } catch (_) {}
+            return r.json().catch(function () { return {}; }).then(function (j) {
+              if (r && r.ok && j && j.ok !== false) {
+                updateOutboxStatus('DISPATCHED (LIVE)');
+              } else {
+                var detailErr = (j && j.results && j.results[0] && j.results[0].detail) || (j && j.error) || ('HTTP ' + (r ? r.status : 'ERR'));
+                updateOutboxStatus('ERROR: ' + String(detailErr).slice(0, 48));
+              }
+            });
+          }).catch(function (err) {
+            updateOutboxStatus('NETWORK ERROR: ' + String((err && err.message) || 'fetch failed').slice(0, 36));
+          });
+        };
+        try { postToEndpoint(0); } catch (_) {}
       }
     }
 
@@ -6692,6 +6725,271 @@
     if (mhiPanel && !mhiPanel.classList.contains('hidden')) {
       hydrateMhiFromLiveSources(false);
     }
+  }, 60000);
+})();
+/* ==================== LIVE ARENA MARK-TO-MARKET ENGINE (ZERO RANDOM JITTER · REAL QUOTES ONLY) (v5.0.12) ==================== */
+(function initWseLiveMarkToMarketV12() {
+  if (window.__WSE_LIVE_MTM_V12__) return;
+  window.__WSE_LIVE_MTM_V12__ = true;
+
+  var SB_HOST_MTM = 'vonmhktjanhjajxaebct.supabase.co';
+  var SB_PUB_MTM  = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+  var liveQuoteMap = {};
+  var mtmMeta = { count: 0, source: 'Canonical 113', lastSyncEt: '', lastSyncMs: 0, liveHits: 0 };
+
+  function fmtEtTimeShort() {
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true
+      }).format(new Date()) + ' ET';
+    } catch (_) {
+      return new Date().toTimeString().slice(0, 5) + ' ET';
+    }
+  }
+
+  function seedFromCanonicalAndTickers() {
+    if (Array.isArray(window.WSE_CANONICAL_113)) {
+      window.WSE_CANONICAL_113.forEach(function (s) {
+        if (s && s.tkr && isFinite(Number(s.price)) && Number(s.price) > 0) {
+          var sym = String(s.tkr).toUpperCase().trim();
+          if (!liveQuoteMap[sym]) liveQuoteMap[sym] = { price: Number(s.price), source: 'canonical' };
+        }
+      });
+    }
+    if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+      TICKERS.forEach(function (t) {
+        if (t && t.tkr && isFinite(Number(t.price)) && Number(t.price) > 0) {
+          var sym = String(t.tkr).toUpperCase().trim();
+          if (!liveQuoteMap[sym]) liveQuoteMap[sym] = { price: Number(t.price), source: 'roster' };
+        }
+      });
+    }
+    mtmMeta.count = Object.keys(liveQuoteMap).length;
+  }
+
+  function ingestQuoteRows(raw, srcLabel) {
+    if (!raw || typeof raw !== 'object') return 0;
+    var rows = Array.isArray(raw)
+      ? raw
+      : (Array.isArray(raw.quotes) ? raw.quotes : (Array.isArray(raw.plays) ? raw.plays : Object.keys(raw).map(function (k) { return Object.assign({ tkr: k }, raw[k]); })));
+    var updated = 0;
+    rows.forEach(function (q) {
+      if (!q || typeof q !== 'object') return;
+      var rawSym = String(q.ticker || q.symbol || q.tkr || '').toUpperCase().trim();
+      if (!rawSym) return;
+      // Normalize crypto pairs like BTC/USD -> BTC so APO_COINS match seamlessly
+      var sym = rawSym.replace(/\/USD$/, '').replace(/^\^/, '');
+      var px = Number(q.price ?? q.last_price ?? q.spot ?? q.close ?? q.last);
+      if (!isFinite(px) || px <= 0) return;
+      liveQuoteMap[sym] = { price: px, source: srcLabel, ts: Date.now() };
+      if (rawSym !== sym) liveQuoteMap[rawSym] = liveQuoteMap[sym];
+      updated++;
+    });
+    if (updated > 0) {
+      mtmMeta.liveHits = Math.max(mtmMeta.liveHits, updated);
+      mtmMeta.source = srcLabel;
+      mtmMeta.lastSyncEt = fmtEtTimeShort();
+      mtmMeta.lastSyncMs = Date.now();
+    }
+    mtmMeta.count = Object.keys(liveQuoteMap).length;
+    return updated;
+  }
+
+  function getRealPriceForTicker(tkr, fallbackPx) {
+    var sym = String(tkr || '').toUpperCase().trim().replace(/\/USD$/, '');
+    if (sym && liveQuoteMap[sym] && isFinite(liveQuoteMap[sym].price) && liveQuoteMap[sym].price > 0) {
+      return liveQuoteMap[sym].price;
+    }
+    if (Array.isArray(window.WSE_CANONICAL_113)) {
+      var c = window.WSE_CANONICAL_113.find(function (s) { return s.tkr === sym; });
+      if (c && isFinite(Number(c.price)) && Number(c.price) > 0) return Number(c.price);
+    }
+    return isFinite(Number(fallbackPx)) && Number(fallbackPx) > 0 ? Number(fallbackPx) : 0;
+  }
+
+  /* 1. Root-Level Anti-Jitter Hook on evaluateAutoStopLoss:
+        Replaces synthetic Math.random() prices from index.html with verified live prices */
+  function hookEvaluateAutoStopLoss() {
+    if (typeof window.evaluateAutoStopLoss !== 'function' || window.evaluateAutoStopLoss.__wseLiveMtmWrapped) return;
+    var origEval = window.evaluateAutoStopLoss;
+    var wrappedEval = function (pos, nextPx, lowPx) {
+      var qaOn = window.WSE_MARKET_GATE && typeof window.WSE_MARKET_GATE.isQaSimOverrideOn === 'function' && window.WSE_MARKET_GATE.isQaSimOverrideOn();
+      if (!qaOn && pos && pos.tkr) {
+        var realPx = getRealPriceForTicker(pos.tkr, pos.spot || pos.entry);
+        if (realPx > 0) {
+          return origEval.call(this, pos, realPx, realPx);
+        }
+      }
+      return origEval.apply(this, arguments);
+    };
+    wrappedEval.__wseLiveMtmWrapped = true;
+    window.evaluateAutoStopLoss = wrappedEval;
+  }
+
+  /* 2. Live Mark-to-Market Sweep Across Member Positions AND All 8 Real-Named Competitors */
+  function applyLiveMarkToMarketToArena() {
+    seedFromCanonicalAndTickers();
+    hookEvaluateAutoStopLoss();
+    if (typeof ARENA_STATE === 'undefined') return;
+
+    // A. Update canonical113 & TICKERS spot prices from liveQuoteMap
+    if (Array.isArray(window.WSE_CANONICAL_113)) {
+      window.WSE_CANONICAL_113.forEach(function (s) {
+        var q = liveQuoteMap[s.tkr];
+        if (q && q.price > 0) s.price = q.price;
+      });
+    }
+    if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
+      TICKERS.forEach(function (t) {
+        var q = liveQuoteMap[t.tkr];
+        if (q && q.price > 0) t.price = q.price;
+      });
+    }
+
+    // B. Mark-to-Market All Member Open Positions + Enforce Real Auto Stop-Limit & FreeRide Locks
+    if (Array.isArray(ARENA_STATE.positions) && ARENA_STATE.positions.length) {
+      var survivors = [];
+      var memMutated = false;
+      ARENA_STATE.positions.forEach(function (p) {
+        var realPx = getRealPriceForTicker(p.tkr, p.spot || p.entry);
+        if (realPx > 0 && typeof window.evaluateAutoStopLoss === 'function') {
+          var res = window.evaluateAutoStopLoss(p, realPx, realPx);
+          if (res && res.triggered) {
+            memMutated = true;
+            var pct = +(((Number(res.exitPx || realPx) - Number(p.entry || realPx)) / Math.max(0.01, Number(p.entry || 1))) * 100).toFixed(2);
+            var usd = Math.round(Number(p.alloc || 0) * (pct / 100));
+            if (window.WSE_LOCAL_TRADE_LOG && typeof window.WSE_LOCAL_TRADE_LOG.append === 'function') {
+              window.WSE_LOCAL_TRADE_LOG.append('member', {
+                actor: 'My Paper',
+                action: 'AUTO-SL',
+                tkr: p.tkr,
+                dayBought: p.boughtDay || 'Today',
+                alloc: Math.round(Number(p.alloc || 0)),
+                entry: +Number(p.entry || 0).toFixed(2),
+                price: +Number(res.exitPx || realPx).toFixed(2),
+                stopFloor: +Number(p.stopFloor || 0).toFixed(2),
+                slPct: p.slPct || 8,
+                profile: p.profile || 'STD',
+                pnlPct: pct,
+                pnlUsd: usd
+              });
+            }
+            if (typeof window.showToast === 'function') {
+              window.showToast('🛡️ Auto Stop-Limit Fired: ' + p.tkr, 'Closed @ $' + Number(res.exitPx || realPx).toFixed(2) + ' (' + (pct >= 0 ? 'GAIN +' : 'LOSS ') + pct.toFixed(2) + '%) on live tape.');
+            }
+            return; // Removed from open slots
+          }
+          p.spot = realPx;
+        } else if (realPx > 0) {
+          p.spot = realPx;
+        }
+        survivors.push(p);
+      });
+      if (memMutated) {
+        ARENA_STATE.positions = survivors;
+        try { localStorage.setItem('wse_arena_member_positions_v1', JSON.stringify(survivors)); } catch (_) {}
+      }
+    }
+
+    // C. Mark-to-Market All 8 Real-Named Competitors' Open Slots (Strict Real Prices, Zero Drift)
+    if (Array.isArray(ARENA_STATE.agents)) {
+      ARENA_STATE.agents.forEach(function (ag) {
+        if (!Array.isArray(ag.positions)) return;
+        ag.positions.forEach(function (bp) {
+          var realPx = getRealPriceForTicker(bp.tkr, bp.spot || bp.entry);
+          if (realPx > 0) {
+            bp.spot = realPx;
+            if (typeof window.evaluateAutoStopLoss === 'function') {
+              // Keeps FreeRide breakeven lock accurate on live rallies without random jitter
+              window.evaluateAutoStopLoss(bp, realPx, realPx);
+            }
+          }
+        });
+      });
+    }
+
+    renderMtmBadge();
+  }
+
+  function renderMtmBadge() {
+    var strip = document.getElementById('wseMarathonStrip');
+    if (!strip) return;
+    var rightBox = strip.querySelector('.wse-marathon-right');
+    if (!rightBox) return;
+
+    var pill = document.getElementById('wseLiveMtmPill');
+    if (!pill) {
+      pill = document.createElement('button');
+      pill.id = 'wseLiveMtmPill';
+      pill.type = 'button';
+      pill.className = 'wse-gate-pill is-live';
+      pill.style.cursor = 'pointer';
+      pill.onclick = function () { pollLiveQuotesForArena(true); };
+      rightBox.appendChild(pill);
+    }
+    pill.textContent = mtmMeta.liveHits > 0
+      ? ('📡 Live MTM (' + mtmMeta.liveHits + ' · 0% Jitter)')
+      : '📡 Tape MTM (0% Jitter)';
+    pill.title = 'Live Mark-to-Market active (' + mtmMeta.source + (mtmMeta.lastSyncEt ? ' · ' + mtmMeta.lastSyncEt : '') + '). Click to refresh quotes now.';
+  }
+
+  function pollLiveQuotesForArena(notifyUser) {
+    seedFromCanonicalAndTickers();
+    var sbUrl = window.WSE_SUPABASE_URL || ('https://' + SB_HOST_MTM);
+    var headers = { apikey: SB_PUB_MTM };
+    try {
+      var s5 = JSON.parse(localStorage.getItem('wse_sb_session_v5') || 'null');
+      if (s5 && s5.access_token) headers.Authorization = 'Bearer ' + s5.access_token;
+    } catch (_) {}
+
+    var pSb = fetch(sbUrl + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: headers })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { if (rows) ingestQuoteRows(rows, 'Supabase'); })
+      .catch(function () {});
+
+    var pTape = fetch('./backups/verified_tape.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) ingestQuoteRows(d, 'Verified Tape'); })
+      .catch(function () {});
+
+    return Promise.all([pSb, pTape]).then(function () {
+      applyLiveMarkToMarketToArena();
+      var arenaEl = document.getElementById('hubPanel-arena');
+      if (arenaEl && !arenaEl.classList.contains('hidden') && typeof window.renderArenaPaperDesk === 'function') {
+        window.renderArenaPaperDesk();
+      }
+      if (notifyUser && typeof window.showToast === 'function') {
+        window.showToast('📡 Live Mark-to-Market Synced', mtmMeta.count + ' verified prices active across My Paper & all 8 competitors (0% random jitter).');
+      }
+    });
+  }
+
+  window.WSE_LIVE_MTM = {
+    getQuote: getRealPriceForTicker,
+    getMeta: function () { return Object.assign({}, mtmMeta); },
+    syncNow: pollLiveQuotesForArena,
+    applyNow: applyLiveMarkToMarketToArena
+  };
+
+  function bootMtm() {
+    seedFromCanonicalAndTickers();
+    hookEvaluateAutoStopLoss();
+    applyLiveMarkToMarketToArena();
+    pollLiveQuotesForArena(false);
+  }
+
+  window.addEventListener('wse:enforcer-sync', function () {
+    hookEvaluateAutoStopLoss();
+    applyLiveMarkToMarketToArena();
+  });
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootMtm);
+  else bootMtm();
+
+  setTimeout(function () { hookEvaluateAutoStopLoss(); applyLiveMarkToMarketToArena(); }, 800);
+  setInterval(function () {
+    hookEvaluateAutoStopLoss();
+    pollLiveQuotesForArena(false);
   }, 60000);
 })();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
