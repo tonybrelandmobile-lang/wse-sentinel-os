@@ -1,8 +1,8 @@
-/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.8) */
+/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.10) */
 (function () {
   window.SENTINEL_BUILD_META = Object.assign({
-    release: '5.0.8',
-    app: '5.0.8',
+    release: '5.0.10',
+    app: '5.0.10',
     db: '1.7',
     logic: '14.9.60',
     updated: '2026-12-30'
@@ -1254,6 +1254,10 @@
       syncNewsScope(prof);
       renderUnifiedTierBars();
       decorateRenderedTables(activeSeats, prof);
+      window.__WSE_ENFORCER_CTX__ = { profile: prof, activeTierTab: activeTierTab, switched: switched, activeSeatsCount: activeSeats.length };
+      try {
+        window.dispatchEvent(new CustomEvent('wse:enforcer-sync', { detail: window.__WSE_ENFORCER_CTX__ }));
+      } catch (_) {}
     } finally { isInSync = false; }
   }
 
@@ -1334,25 +1338,181 @@
       .sort(function (a, b) { return a.rank - b.rank; });
   };
 
+  // Blindness-Safe Tier Pool for Autonomous Agents (Tier Seats + Mineral Origin Wow Pool; zero peer-holding visibility)
+  window.WSE_GET_AGENT_TIER_POOL = function (tierKey) {
+    var u = String(tierKey || 'L1').toUpperCase();
+    var base = [];
+    if (u === 'L5') {
+      base = getApex13Seats();
+    } else if (u === 'APOPHIS') {
+      base = canonical113.filter(function (s) { return s.tier === 'APO_COINS' || s.tier === 'APO_TKRS'; });
+    } else if (u === 'E115' || u === 'HALLEY') {
+      base = canonical113.filter(function (s) { return s.tier === u; });
+    } else if (MIN_ORD[u]) {
+      var maxLvl = MIN_ORD[u];
+      base = canonical113.filter(function (s) { return MIN_ORD[s.tier] && MIN_ORD[s.tier] <= maxLvl; });
+    }
+    var seen = {};
+    var out = [];
+    base.forEach(function (s) {
+      if (!s || !s.tkr || seen[s.tkr]) return;
+      seen[s.tkr] = true;
+      out.push(Object.assign({}, s, { fromWowPool: false }));
+    });
+    if (MIN_ORD[u] && MIN_ORD[u] < 5) {
+      window.WSE_GET_AGENT_WOW_POOL(u).forEach(function (ws) {
+        if (!ws || !ws.tkr || seen[ws.tkr]) return;
+        seen[ws.tkr] = true;
+        out.push(Object.assign({}, ws, { fromWowPool: true }));
+      });
+    }
+    return out;
+  };
+
   window.WSE_ELARA_DESK = (function () {
-    var GAP_STORAGE_KEY = 'wse_elara_4party_gaps_v1';
+    var GAP_STORAGE_KEY = 'wse_elara_4party_gaps_v2';
+    var WORK_STORAGE_KEY = 'wse_elara_scheduled_work_v1';
     var DEFAULT_GAPS = [
-      { id: 'gap-mem', party: 'MEMBER', status: 'MONITOR', owner: 'Elara / Member Hub', title: 'Monthly Tier Digest + Origin Wow Transparency', detail: 'Ensure every tier subscriber sees Origin Wow climbers cleanly separated from step-downs/revocations.' },
-      { id: 'gap-adm', party: 'ADMIN',  status: 'ACTIVE',  owner: 'Admin Console',      title: 'Single Consolidated Admin Executive Digest', detail: 'Roll all 8 tier monthly newsletters + HITM SLA + 4-party gaps into 1 consolidated Admin email.' },
-      { id: 'gap-cfo', party: 'CFO',    status: 'MONITOR', owner: 'CFO Finance Desk',   title: 'Live Supabase Telemetry vs. Partner/WL Modeling', detail: 'Keep Live Operations strictly on real Supabase counts while Partner/WL & What-If remain isolated.' },
-      { id: 'gap-ca',  party: 'CA',     status: 'MONITOR', owner: 'Customer Acq Desk',  title: 'Zero-Mock Idle Cohorts & 350-Charter Funnel', detail: 'Pull real 30/45/60D idle timestamps with zero fake auto-scaling or CFO financial bleed.' }
+      {
+        id: 'gap-pt-trade', party: 'HITM', owner: 'HITM / Arena Parity',
+        title: 'Live Autonomous 8-Agent Tier Trading & Origin Wow Pool Execution',
+        detail: 'All 8 tier agents actively trade 4–6 equal-weighted slots from their tier pool (+ Mineral Origin Wow Pool) under strict inter-agent blindness.',
+        signoffs: { hitm: true, elara: true, sentinel: true, admin: false }
+      },
+      {
+        id: 'gap-elara-ack', party: 'ELARA', owner: 'Elara PA / Open Chat',
+        title: 'Immediate Elara Callout ACK & Scheduled Work Dispatch',
+        detail: 'Whenever Admin or any collaborating agent calls out @Elara in Open Chat or A2A Bus, Elara immediately acknowledges receipt and schedules a tracked work ticket.',
+        signoffs: { hitm: true, elara: true, sentinel: true, admin: false }
+      },
+      {
+        id: 'gap-mxl-patrol', party: 'SENTINEL', owner: 'Celestial & HITM L0 Patrol',
+        title: 'NEXT_MXL_2026_TAPE_POP L0 Whale-Loading Patrol Cadence',
+        detail: 'Celestial agents (S-4, KEYHOLE, GOFAST) + GUARDIAN + ELARA patrol L0 for 13F/13G whale loading & quiet pre-earnings tape pops.',
+        signoffs: { hitm: true, elara: true, sentinel: false, admin: false }
+      },
+      {
+        id: 'gap-wl-ip', party: 'ADMIN', owner: 'CFO / WSE Agent IP Gate',
+        title: 'Commercial Fee-Gated WSE Agent IP Protection (WSE_EXCLUSIVE Default)',
+        detail: 'Keep proprietary WSE Agents locked to WSE_EXCLUSIVE by default; partners unlock Agent IP only via separate non-shared commercial license fee.',
+        signoffs: { hitm: true, elara: true, sentinel: true, admin: true }
+      }
     ];
+
+    var DEFAULT_SCHEDULED_WORK = [
+      {
+        ticketId: 'ELR-1001',
+        ts: '19:45 ET',
+        caller: 'SENTINEL',
+        channel: 'A2A Bus',
+        request: 'Compile 8 monthly tier newsletters into 1 consolidated Admin executive digest.',
+        scheduledFor: 'Next Month-End · 17:00 ET',
+        status: 'SCHEDULED'
+      },
+      {
+        ticketId: 'ELR-1002',
+        ts: '19:50 ET',
+        caller: 'GUARDIAN',
+        channel: 'L0 Patrol',
+        request: 'Stage NEXT_MXL_2026_TAPE_POP whale-loading L0 candidates for HITM 12H review.',
+        scheduledFor: 'Pre-Market · 08:30 ET',
+        status: 'SCHEDULED'
+      }
+    ];
+
+    function normalizeGap(g) {
+      var s = Object.assign({ hitm: false, elara: false, sentinel: false, admin: false }, g.signoffs || {});
+      var status = s.admin ? 'ADMIN_APPROVED'
+        : s.sentinel ? 'SENTINEL_ACK'
+        : s.elara ? 'ELARA_ACK'
+        : s.hitm ? 'HITM_ACK'
+        : 'STAGED';
+      return Object.assign({}, g, { signoffs: s, status: status });
+    }
 
     function loadGaps() {
       try {
         var raw = JSON.parse(localStorage.getItem(GAP_STORAGE_KEY) || 'null');
-        if (Array.isArray(raw) && raw.length) return raw;
+        if (Array.isArray(raw) && raw.length) return raw.map(normalizeGap);
       } catch (_) {}
-      return DEFAULT_GAPS.slice();
+      return DEFAULT_GAPS.map(normalizeGap);
     }
 
     function saveGaps(list) {
       try { localStorage.setItem(GAP_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function loadScheduledWork() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(WORK_STORAGE_KEY) || 'null');
+        if (Array.isArray(raw) && raw.length) return raw;
+      } catch (_) {}
+      return DEFAULT_SCHEDULED_WORK.slice();
+    }
+
+    function saveScheduledWork(list) {
+      try { localStorage.setItem(WORK_STORAGE_KEY, JSON.stringify(list.slice(0, 40))); } catch (_) {}
+    }
+
+    function nowEtShort() {
+      try {
+        return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' ET';
+      } catch (_) {
+        return new Date().toTimeString().slice(0, 5) + ' ET';
+      }
+    }
+
+    function scheduleWorkFromCallout(caller, requestText, channel) {
+      var list = loadScheduledWork();
+      var ticketId = 'ELR-' + (1000 + list.length + Math.floor(Math.random() * 90) + 10);
+      var cleanReq = String(requestText || '').trim().slice(0, 220);
+      var lower = cleanReq.toLowerCase();
+      var slot = /urgent|now|asap|immediate|stop|alert|fault/.test(lower)
+        ? 'Immediate Queue (<5 min)'
+        : /mxl|l0|whale|patrol|hitm/.test(lower)
+          ? 'Next HITM 12H Window (08:30 ET)'
+          : /newsletter|digest|monthly/.test(lower)
+            ? 'Monthly 1-Email Admin Digest Run'
+            : 'Next Autonomous Cycle (+15 min)';
+
+      var item = {
+        ticketId: ticketId,
+        ts: nowEtShort(),
+        caller: String(caller || 'ADMIN-OP'),
+        channel: String(channel || 'Open Chat'),
+        request: cleanReq || 'Direct Elara coordination task',
+        scheduledFor: slot,
+        status: 'SCHEDULED'
+      };
+      list.unshift(item);
+      saveScheduledWork(list);
+
+      // Also escalate into 4-Party Process-Gap desk if gap/issue/audit/rule/module mentioned
+      if (/gap|issue|bug|fix|rule|module|audit|trade|mxl|patrol|blind/.test(lower)) {
+        var gaps = loadGaps();
+        gaps.unshift(normalizeGap({
+          id: 'gap-' + Date.now(),
+          party: 'ELARA',
+          owner: item.caller + ' → Elara',
+          title: '[' + ticketId + '] ' + cleanReq.slice(0, 72),
+          detail: 'Auto-staged from ' + item.channel + ' callout by ' + item.caller + ' (' + slot + '). Requires 4-party sign-off (HITM → Elara → Sentinel → Admin).',
+          signoffs: { hitm: false, elara: true, sentinel: false, admin: false }
+        }));
+        saveGaps(gaps);
+      }
+
+      renderPanel();
+      var ackText = '✅ MESSAGE RECEIVED (' + ticketId + ') — Acknowledged, ' + item.caller + '. Work is scheduled for ' + slot + ' and logged to the Elara Scheduled Work Queue & 4-Party Governance Desk (HITM → Elara → Sentinel → Admin).';
+      return { ticketId: ticketId, scheduledFor: slot, ackText: ackText, item: item };
+    }
+
+    function toggleWorkStatus(ticketId) {
+      var list = loadScheduledWork();
+      var item = list.find(function (w) { return w.ticketId === ticketId; });
+      if (!item) return;
+      item.status = item.status === 'COMPLETED' ? 'SCHEDULED' : 'COMPLETED';
+      saveScheduledWork(list);
+      renderPanel();
     }
 
     function getMonthlyTierReports() {
@@ -1365,6 +1525,7 @@
     function buildAdminConsolidatedDigest() {
       var reports = getMonthlyTierReports();
       var gaps = loadGaps();
+      var scheduled = loadScheduledWork();
       var totalWow = reports.reduce(function (acc, r) { return acc + (r.originWowClimbers ? r.originWowClimbers.length : 0); }, 0);
       var totalStepDown = reports.reduce(function (acc, r) { return acc + (r.originStepDownsAndRevoked ? r.originStepDownsAndRevoked.length : 0); }, 0);
       return {
@@ -1372,7 +1533,7 @@
         owner: 'ELARA (AGT-ASSIST)',
         buildRelease: window.SENTINEL_BUILD_META.release,
         generatedAtEst: new Date().toISOString(),
-        subject: '[WSE Executive Digest · ' + window.SENTINEL_BUILD_META.release + '] 8 Tier Newsletters (' + totalWow + ' Wow Climbers) + 4-Party Process Gaps',
+        subject: '[WSE Executive Digest · ' + window.SENTINEL_BUILD_META.release + '] 8 Tier Newsletters (' + totalWow + ' Wow Climbers) + 4-Party Governance & Scheduled Work',
         tierEditionsCount: reports.length,
         totalOriginWowClimbers: totalWow,
         totalStepDownsAndRevoked: totalStepDown,
@@ -1385,6 +1546,7 @@
           };
         }),
         fourPartyProcessGaps: gaps,
+        elaraScheduledWork: scheduled,
         livePaidSubscribers: liveOpsCache.activePaid,
         disclosure: 'Internal Executive Digest compiled by Elara. Member newsletters remain impersonal educational publications (15 U.S.C. § 80b-2(a)(11)(D)).'
       };
@@ -1392,25 +1554,32 @@
 
     function addGap(party, title, detail) {
       var list = loadGaps();
-      list.unshift({
+      var p = String(party || 'HITM').toUpperCase();
+      list.unshift(normalizeGap({
         id: 'gap-' + Date.now(),
-        party: String(party || 'ADMIN').toUpperCase(),
-        status: 'OPEN',
-        owner: 'Admin / Elara',
+        party: p,
+        owner: p + ' → 4-Party Escalation',
         title: String(title || '').trim(),
-        detail: String(detail || '').trim()
-      });
+        detail: String(detail || '').trim(),
+        signoffs: { hitm: p === 'HITM', elara: p === 'ELARA', sentinel: p === 'SENTINEL', admin: false }
+      }));
+      saveGaps(list);
+      renderPanel();
+    }
+
+    function toggleSignoff(id, stage) {
+      var list = loadGaps();
+      var idx = list.findIndex(function (g) { return g.id === id; });
+      if (idx === -1) return;
+      var s = Object.assign({ hitm: false, elara: false, sentinel: false, admin: false }, list[idx].signoffs || {});
+      s[stage] = !s[stage];
+      list[idx] = normalizeGap(Object.assign({}, list[idx], { signoffs: s }));
       saveGaps(list);
       renderPanel();
     }
 
     function toggleGapStatus(id) {
-      var list = loadGaps();
-      var item = list.find(function (g) { return g.id === id; });
-      if (!item) return;
-      item.status = item.status === 'RESOLVED' ? 'OPEN' : 'RESOLVED';
-      saveGaps(list);
-      renderPanel();
+      toggleSignoff(id, 'admin');
     }
 
     function renderPanel() {
@@ -1418,11 +1587,14 @@
       if (!host) return;
       var digest = buildAdminConsolidatedDigest();
       var gaps = digest.fourPartyProcessGaps;
+      var work = digest.elaraScheduledWork;
+      var openWork = work.filter(function (w) { return w.status !== 'COMPLETED'; }).length;
+      var pendingAdmin = gaps.filter(function (g) { return !g.signoffs.admin; }).length;
       var partyTone = {
-        MEMBER: 'bg-sky-500/20 text-sky-200 border-sky-400/50',
-        ADMIN:  'bg-pink-500/20 text-pink-200 border-pink-400/50',
-        CFO:    'bg-emerald-500/20 text-emerald-200 border-emerald-400/50',
-        CA:     'bg-amber-500/20 text-amber-200 border-amber-400/50'
+        HITM:     'bg-amber-500/20 text-amber-200 border-amber-400/50',
+        ELARA:    'bg-pink-500/20 text-pink-200 border-pink-400/50',
+        SENTINEL: 'bg-sky-500/20 text-sky-200 border-sky-400/50',
+        ADMIN:    'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
       };
 
       host.innerHTML =
@@ -1430,11 +1602,11 @@
           '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800">' +
             '<div>' +
               '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-400/55 text-[10px] font-mono-num font-extrabold text-pink-200">✨ ELARA DESK · 1-EMAIL ADMIN DIGEST &amp; 4-PARTY GAPS</span>' +
+                '<span class="px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-400/55 text-[10px] font-mono-num font-extrabold text-pink-200">✨ ELARA DESK · 1-EMAIL DIGEST · 4-PARTY SIGN-OFF · SCHEDULED WORK</span>' +
                 '<span class="text-[10.5px] font-mono-num text-emerald-300">Build ' + escHtml(digest.buildRelease) + '</span>' +
               '</div>' +
-              '<h3 class="text-base sm:text-lg font-extrabold text-white mt-1">📬 Monthly Tier Newsletters (8 Editions) &amp; 4-Party Process-Gap Ledger</h3>' +
-              '<p class="text-xs text-slate-400">Consolidates all 8 tier editions (with Origin Wow climbers) and Member / Admin / CFO / CA process gaps into a single executive digest.</p>' +
+              '<h3 class="text-base sm:text-lg font-extrabold text-white mt-1">📬 Monthly Tier Newsletters, Scheduled Work &amp; 4-Party Governance (HITM → Elara → Sentinel → Admin)</h3>' +
+              '<p class="text-xs text-slate-400">Consolidates all 8 tier newsletters, tracks every live @Elara callout ACK &amp; scheduled work ticket, and enforces 4-party process-gap sign-offs.</p>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
               '<button type="button" id="wseElaraCopyDigestBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">📋 Copy 1-Email Admin Digest</button>' +
@@ -1444,24 +1616,49 @@
 
           '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono-num text-xs">' +
             '<div class="p-3 rounded-xl bg-slate-950 border border-pink-500/35"><div class="text-[10px] text-pink-300">MONTHLY EDITIONS</div><div class="text-lg font-black text-white">' + digest.tierEditionsCount + ' Tiers</div><div class="text-[10px] text-slate-400">Rolled into 1 Admin Email</div></div>' +
-            '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/35"><div class="text-[10px] text-emerald-300">ORIGIN WOW CLIMBERS</div><div class="text-lg font-black text-emerald-300">' + digest.totalOriginWowClimbers + '</div><div class="text-[10px] text-slate-400">Verified upward vaults</div></div>' +
-            '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/35"><div class="text-[10px] text-amber-300">STEP-DOWNS / REVOKED</div><div class="text-lg font-black text-amber-200">' + digest.totalStepDownsAndRevoked + '</div><div class="text-[10px] text-slate-400">Permanently pruned from Wow</div></div>' +
-            '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/35"><div class="text-[10px] text-sky-300">4-PARTY PROCESS GAPS</div><div class="text-lg font-black text-sky-200">' + gaps.filter(function (g) { return g.status !== 'RESOLVED'; }).length + ' Active</div><div class="text-[10px] text-slate-400">Member · Admin · CFO · CA</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/35"><div class="text-[10px] text-emerald-300">ORIGIN WOW CLIMBERS</div><div class="text-lg font-black text-emerald-300">' + digest.totalOriginWowClimbers + '</div><div class="text-[10px] text-slate-400">Fed to Mineral Agent Pools</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/35"><div class="text-[10px] text-sky-300">ELARA SCHEDULED WORK</div><div class="text-lg font-black text-sky-200">' + openWork + ' Active</div><div class="text-[10px] text-slate-400">Instant @Elara ACK Queue</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/35"><div class="text-[10px] text-amber-300">4-PARTY APPROVALS</div><div class="text-lg font-black text-amber-200">' + pendingAdmin + ' Awaiting Admin</div><div class="text-[10px] text-slate-400">HITM → Elara → Sentinel → Admin</div></div>' +
+          '</div>' +
+
+          // Scheduled Work Queue from Live @Elara Callouts
+          '<div class="p-3.5 rounded-2xl bg-slate-950/90 border border-sky-500/35 space-y-2.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="text-xs font-extrabold text-sky-300 uppercase font-mono-num">📅 Elara Acknowledged &amp; Scheduled Work Queue (Live from Open Chat &amp; A2A Bus)</div>' +
+              '<span class="text-[10.5px] font-mono-num text-emerald-300">Auto-ACK + Scheduling: ACTIVE</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-2 gap-2">' +
+              work.slice(0, 6).map(function (w) {
+                var done = w.status === 'COMPLETED';
+                return '<div class="p-2.5 rounded-xl bg-[#09142c] border ' + (done ? 'border-slate-800 opacity-70' : 'border-sky-500/35') + ' flex items-start justify-between gap-2 text-xs">' +
+                  '<div class="space-y-0.5 min-w-0">' +
+                    '<div class="flex items-center gap-1.5 flex-wrap font-mono-num text-[10px]">' +
+                      '<span class="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-200 border border-pink-400/45 font-extrabold">' + escHtml(w.ticketId) + '</span>' +
+                      '<span class="text-sky-300 font-bold">' + escHtml(w.caller) + '</span>' +
+                      '<span class="text-slate-500">via ' + escHtml(w.channel) + ' · ' + escHtml(w.ts) + '</span>' +
+                    '</div>' +
+                    '<div class="text-slate-200 leading-snug">' + escHtml(w.request) + '</div>' +
+                    '<div class="text-[10px] font-mono-num text-emerald-300">⏱ ' + escHtml(w.scheduledFor) + '</div>' +
+                  '</div>' +
+                  '<button type="button" data-elara-work-toggle="' + escHtml(w.ticketId) + '" class="px-2 py-1 rounded-lg text-[10px] font-mono-num font-bold border shrink-0 cursor-pointer ' + (done ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-sky-500/15 text-sky-200 border-sky-400/50') + '">' + escHtml(w.status) + '</button>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
           '</div>' +
 
           '<div class="grid grid-cols-1 xl:grid-cols-12 gap-4">' +
-            '<div class="xl:col-span-6 space-y-2">' +
+            '<div class="xl:col-span-5 space-y-2">' +
               '<div class="text-xs font-extrabold text-sky-300 uppercase font-mono-num">📬 Staged Monthly Tier Newsletters (8 Editions)</div>' +
               '<div class="overflow-x-auto rounded-xl border border-slate-800">' +
                 '<table class="w-full text-left text-xs border-collapse font-mono-num">' +
-                  '<thead><tr class="bg-[#0b1630] text-slate-400 text-[10px] uppercase border-b border-slate-800"><th class="py-2 px-3">Tier Edition</th><th class="py-2 px-3">Holdings</th><th class="py-2 px-3">Origin Wow Climbers</th><th class="py-2 px-3">Step-Downs</th></tr></thead>' +
+                  '<thead><tr class="bg-[#0b1630] text-slate-400 text-[10px] uppercase border-b border-slate-800"><th class="py-2 px-3">Tier</th><th class="py-2 px-2">Seats</th><th class="py-2 px-2">Wow Climbers</th><th class="py-2 px-2">Drops</th></tr></thead>' +
                   '<tbody class="divide-y divide-slate-800/70">' +
                     digest.tierSummaries.map(function (ts) {
                       return '<tr class="hover:bg-slate-900/60">' +
                         '<td class="py-2 px-3 font-extrabold text-white">' + escHtml(ts.tier) + '</td>' +
-                        '<td class="py-2 px-3 text-slate-200">' + ts.holdings + '</td>' +
-                        '<td class="py-2 px-3 text-emerald-300">' + (ts.wowClimbers.length ? escHtml(ts.wowClimbers.join(', ')) : '<span class="text-slate-500">—</span>') + '</td>' +
-                        '<td class="py-2 px-3 text-amber-300">' + ts.stepDowns + '</td>' +
+                        '<td class="py-2 px-2 text-slate-200">' + ts.holdings + '</td>' +
+                        '<td class="py-2 px-2 text-emerald-300">' + (ts.wowClimbers.length ? escHtml(ts.wowClimbers.join(', ')) : '<span class="text-slate-500">—</span>') + '</td>' +
+                        '<td class="py-2 px-2 text-amber-300">' + ts.stepDowns + '</td>' +
                       '</tr>';
                     }).join('') +
                   '</tbody>' +
@@ -1469,46 +1666,62 @@
               '</div>' +
             '</div>' +
 
-            '<div class="xl:col-span-6 space-y-2.5">' +
-              '<div class="text-xs font-extrabold text-pink-300 uppercase font-mono-num">🧭 4-Party Process-Gap Tracker (Member / Admin / CFO / CA)</div>' +
+            '<div class="xl:col-span-7 space-y-2.5">' +
+              '<div class="text-xs font-extrabold text-pink-300 uppercase font-mono-num">🧭 4-Party Process-Gap Sign-Off Chain (Click Stages: HITM → Elara → Sentinel → Admin)</div>' +
               '<div class="space-y-2">' +
                 gaps.map(function (g) {
                   var cls = partyTone[g.party] || partyTone.ADMIN;
-                  var resolved = g.status === 'RESOLVED';
-                  return '<div class="p-3 rounded-xl bg-slate-950/90 border ' + (resolved ? 'border-slate-800 opacity-70' : 'border-slate-700') + ' flex items-start justify-between gap-2">' +
-                    '<div class="space-y-1 min-w-0">' +
-                      '<div class="flex items-center gap-1.5 flex-wrap font-mono-num text-[10px]">' +
-                        '<span class="px-1.5 py-0.5 rounded border font-extrabold ' + cls + '">' + escHtml(g.party) + '</span>' +
-                        '<span class="text-slate-400">' + escHtml(g.owner) + '</span>' +
+                  var stages = [
+                    { k: 'hitm', lbl: '1. HITM' },
+                    { k: 'elara', lbl: '2. Elara' },
+                    { k: 'sentinel', lbl: '3. Sentinel' },
+                    { k: 'admin', lbl: '4. Admin' }
+                  ];
+                  return '<div class="p-3 rounded-xl bg-slate-950/90 border ' + (g.signoffs.admin ? 'border-emerald-500/45' : 'border-slate-700') + ' space-y-2">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                      '<div class="space-y-0.5 min-w-0">' +
+                        '<div class="flex items-center gap-1.5 flex-wrap font-mono-num text-[10px]">' +
+                          '<span class="px-1.5 py-0.5 rounded border font-extrabold ' + cls + '">' + escHtml(g.party) + '</span>' +
+                          '<span class="text-slate-400">' + escHtml(g.owner) + '</span>' +
+                        '</div>' +
+                        '<div class="text-xs font-bold text-white">' + escHtml(g.title) + '</div>' +
+                        '<div class="text-[11px] text-slate-400 leading-snug">' + escHtml(g.detail) + '</div>' +
                       '</div>' +
-                      '<div class="text-xs font-bold text-white">' + escHtml(g.title) + '</div>' +
-                      '<div class="text-[11px] text-slate-400 leading-snug">' + escHtml(g.detail) + '</div>' +
+                      '<span class="px-2 py-0.5 rounded-lg text-[10px] font-mono-num font-extrabold border shrink-0 ' + (g.signoffs.admin ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-amber-500/15 text-amber-200 border-amber-400/50') + '">' + escHtml(g.status) + '</span>' +
                     '</div>' +
-                    '<button type="button" data-elara-gap-toggle="' + escHtml(g.id) + '" class="px-2 py-1 rounded-lg text-[10px] font-mono-num font-bold border shrink-0 cursor-pointer ' + (resolved ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-slate-900 text-amber-200 border-amber-400/50') + '">' + escHtml(g.status) + '</button>' +
+                    '<div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">' +
+                      stages.map(function (st) {
+                        var ok = !!g.signoffs[st.k];
+                        return '<button type="button" data-elara-signoff="' + escHtml(g.id) + '" data-elara-stage="' + st.k + '" class="px-2 py-1 rounded-lg text-[10px] font-mono-num font-bold border cursor-pointer ' + (ok ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60' : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white') + '">' + (ok ? '✔ ' : '○ ') + st.lbl + '</button>';
+                      }).join('') +
+                    '</div>' +
                   '</div>';
                 }).join('') +
               '</div>' +
               '<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row gap-2">' +
                 '<select id="wseElaraGapParty" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-mono-num">' +
-                  '<option value="MEMBER">MEMBER</option><option value="ADMIN">ADMIN</option><option value="CFO">CFO</option><option value="CA">CA</option>' +
+                  '<option value="HITM">HITM</option><option value="ELARA">ELARA</option><option value="SENTINEL">SENTINEL</option><option value="ADMIN">ADMIN</option>' +
                 '</select>' +
-                '<input id="wseElaraGapTitle" type="text" placeholder="Log new process gap title..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />' +
-                '<button type="button" id="wseElaraAddGapBtn" class="px-3 py-1.5 rounded-lg bg-pink-500 hover:bg-pink-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">+ Log Gap</button>' +
+                '<input id="wseElaraGapTitle" type="text" placeholder="Log new 4-party process gap..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />' +
+                '<button type="button" id="wseElaraAddGapBtn" class="px-3 py-1.5 rounded-lg bg-pink-500 hover:bg-pink-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">+ Escalate Gap</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
         '</div>';
 
-      host.querySelectorAll('[data-elara-gap-toggle]').forEach(function (btn) {
-        btn.onclick = function () { toggleGapStatus(btn.getAttribute('data-elara-gap-toggle')); };
+      host.querySelectorAll('[data-elara-signoff]').forEach(function (btn) {
+        btn.onclick = function () { toggleSignoff(btn.getAttribute('data-elara-signoff'), btn.getAttribute('data-elara-stage')); };
+      });
+      host.querySelectorAll('[data-elara-work-toggle]').forEach(function (btn) {
+        btn.onclick = function () { toggleWorkStatus(btn.getAttribute('data-elara-work-toggle')); };
       });
       var addBtn = document.getElementById('wseElaraAddGapBtn');
       if (addBtn) {
         addBtn.onclick = function () {
-          var party = document.getElementById('wseElaraGapParty')?.value || 'ADMIN';
+          var party = document.getElementById('wseElaraGapParty')?.value || 'HITM';
           var title = document.getElementById('wseElaraGapTitle')?.value || '';
           if (!title.trim()) return;
-          addGap(party, title, 'Logged from Admin Console Elara Newsletters & Gaps tab.');
+          addGap(party, title, 'Escalated from Admin Console for 4-party sign-off (HITM → Elara → Sentinel → Admin).');
         };
       }
       var copyBtn = document.getElementById('wseElaraCopyDigestBtn');
@@ -1536,7 +1749,10 @@
       buildAdminConsolidatedDigest: buildAdminConsolidatedDigest,
       loadGaps: loadGaps,
       addGap: addGap,
+      toggleSignoff: toggleSignoff,
       toggleGapStatus: toggleGapStatus,
+      loadScheduledWork: loadScheduledWork,
+      scheduleWorkFromCallout: scheduleWorkFromCallout,
       renderPanel: renderPanel
     };
   })();
@@ -1598,6 +1814,16 @@
   }
 
   initCanonical113();
+  window.__WSE_SET_ACTIVE_TIER_TAB__ = function (tierKey) {
+    var prof = getActiveProfile();
+    if (!prof || !prof.isLoggedIn || prof.isBroken) return false;
+    var key = String(tierKey || '').toUpperCase();
+    if (key === 'APOPHIS') key = prof.allowed.includes('APO_COINS') ? 'APO_COINS' : key;
+    if (!prof.allowed.includes(key)) return false;
+    activeTierTab = key;
+    syncAllViews(false);
+    return true;
+  };
   window.applyWseUserEntitlements = function () { syncAllViews(false); scheduleDecorate(); };
   var boot = function () {
     installHooks();
@@ -1612,4 +1838,4 @@
     else syncHeaderAndChrome(p);
   }, 600);
 })();
-/* === END OF wse_pyramid_enforcer.js v5.0.8 === */
+/* === END OF wse_pyramid_enforcer.js v5.0.10 === */

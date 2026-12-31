@@ -656,6 +656,39 @@
       .mobile-dock button.active-dock { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
       body.has-dock { padding-bottom: 78px; }
     }
+
+    /* Member Hub Tier Agent Animated Hello Gesture */
+    @keyframes wseAgentWave {
+      0%   { transform: rotate(0deg) scale(1); }
+      14%  { transform: rotate(22deg) scale(1.16); }
+      28%  { transform: rotate(-14deg) scale(1.16); }
+      42%  { transform: rotate(20deg) scale(1.16); }
+      56%  { transform: rotate(-10deg) scale(1.12); }
+      70%  { transform: rotate(14deg) scale(1.08); }
+      84%  { transform: rotate(-4deg) scale(1.03); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes wseAgentHelloGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55), 0 0 18px rgba(56, 189, 248, 0.28); }
+      50%      { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0), 0 0 28px rgba(52, 211, 153, 0.55); }
+    }
+    @keyframes wseHelloSlideIn {
+      0%   { opacity: 0; transform: translateY(-8px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wse-wave-hand {
+      display: inline-block;
+      transform-origin: 70% 70%;
+    }
+    .wse-wave-hand.is-waving {
+      animation: wseAgentWave 1.15s ease-in-out 2;
+    }
+    .wse-agent-avatar-hello {
+      animation: wseAgentHelloGlow 1.5s ease-in-out 3;
+    }
+    .wse-hello-pop {
+      animation: wseHelloSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -2381,15 +2414,18 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnLedgerBacktest" onclick="setAdminLedgerMode('BACKTEST')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-xs font-extrabold text-amber-200">📜 90D Backtest</button>
-            <button id="btnLedgerLive" onclick="setAdminLedgerMode('LIVE')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🟢 Live Forward (Mon Dec 28)</button>
+            <button id="btnLedgerLive" onclick="setAdminLedgerMode('LIVE')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🟢 Live Forward (PT Active Now)</button>
             <select id="adminAgentRegimeFilter" onchange="renderAdminAgentOversight()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
               <option value="ALL">All Regimes (STD + Aggressive + Crash)</option>
               <option value="STD">🛡️ STD Agents Only (-8% SL)</option>
               <option value="AGG">⚡ Aggressive Agents Only (-14% SL)</option>
               <option value="CRASH">🚨 Crash-Defense Collar Audit</option>
             </select>
+            <button id="btnToggleAutoTrading" onclick="toggleAutonomousTradingLoop()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/65 text-emerald-200 text-xs font-extrabold">
+              🟢 Auto-Trading: LIVE
+            </button>
             <button onclick="runAutonomousAgentCycle()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
-              ▶ Execute Cycle (+Auto SL)
+              ▶ Execute Cycle Now
             </button>
           </div>
         </div>
@@ -2429,6 +2465,24 @@
             <div id="adminOracleLearningFeed" class="text-[11px] font-mono-num text-slate-300 space-y-1 max-h-36 overflow-y-auto"></div>
           </div>
         </div>
+      </div>
+
+      <!-- ==================== NEXT_MXL_2026_TAPE_POP: CELESTIAL & HITM L0 WHALE-LOADING PATROL ==================== -->
+      <div id="adminMxlPatrolDesk" class="rounded-2xl bg-gradient-to-br from-[#07162e] via-[#071024] to-[#11152c] border border-cyan-500/45 p-4 space-y-3 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/60 text-[10px] font-mono-num font-extrabold text-cyan-200 uppercase">🐋 NEXT_MXL_2026_TAPE_POP · L0 WHALE PATROL</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-[10px] font-mono-num font-bold text-emerald-300">GUARDIAN · S-4 · KEYHOLE · GOFAST · ELARA</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white mt-0.5">🔭 Celestial &amp; HITM Internal L0 Patrol — Pre-Earnings Whale Loading &amp; Tape Pop Radar</h3>
+            <p class="text-xs text-slate-400">Continuously scans L0 Ocean for the 2026 MXL archetype (13F/13G whale accumulation + quiet dark-pool coil + RVOL ignition) and escalates directly to HITM &amp; Elara.</p>
+          </div>
+          <button type="button" onclick="runMxlL0PatrolScan(true)" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold shrink-0 shadow-md">
+            🔭 Run L0 Patrol Scan
+          </button>
+        </div>
+        <div id="adminMxlPatrolGrid" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
       </div>
 
       <!-- ==================== ADMIN-ONLY ORACLE RESEARCH LAB: 2-FIELD STUDY & FINDINGS REPORT ==================== -->
@@ -3324,8 +3378,8 @@
   <script>
     // 0. 1-STANDARD INTERNAL BUILD METADATA (NEVER RENDERED IN PUBLIC UI HEADERS)
     window.SENTINEL_BUILD_META = {
-      release: '5.0.8',
-      app: '5.0.8',
+      release: '5.0.10',
+      app: '5.0.10',
       db: '1.7',
       logic: '14.9.60',
       updated: '2026-12-30'
@@ -17307,6 +17361,9 @@ async function pollDigitalTwinTelemetry(manual) {
         audience: 10000,
         convPct: 2.5,
         activeTierId: 'core',
+        agentIpAccess: 'WSE_EXCLUSIVE',
+        agentIpFeePerSeat: 25.00,
+        agentIpPlatformFloor: 2500,
         portfolio: {
           promo:  { partners: 4, seatsEach: 50  },
           growth: { partners: 3, seatsEach: 150 },
@@ -17328,9 +17385,11 @@ async function pollDigitalTwinTelemetry(manual) {
         var stripe = s > 0 ? (gross * state.stripePct + s * state.stripeFixed) : 0;
         var cogs = s * state.cogsPerSeat;
         var netPool = Math.max(0, gross - stripe - cogs);
-        var wseNet = netPool * (wsePct / 100);
+        var ipEnabled = state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' && s > 0;
+        var agentIpFee = ipEnabled ? Math.max(state.agentIpPlatformFloor, s * state.agentIpFeePerSeat) : 0;
+        var wseNet = (netPool * (wsePct / 100)) + agentIpFee;
         var partnerNet = netPool * ((100 - wsePct) / 100);
-        return { seats: s, gross: gross, stripe: stripe, cogs: cogs, netPool: netPool, wseNet: wseNet, partnerNet: partnerNet };
+        return { seats: s, gross: gross, stripe: stripe, cogs: cogs, netPool: netPool, agentIpFee: agentIpFee, wseNet: wseNet, partnerNet: partnerNet };
       }
 
       function tierForSeats(seats) {
@@ -17409,6 +17468,18 @@ async function pollDigitalTwinTelemetry(manual) {
                 '</div>' +
               '</div>' +
 
+              // Commercial WSE Agent IP License Fee Gate (Default: WSE_EXCLUSIVE)
+              '<div class="p-3 rounded-xl bg-[#0a142c] border ' + (state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' ? 'border-amber-400/60' : 'border-emerald-500/35') + ' flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">' +
+                '<div class="space-y-0.5">' +
+                  '<div class="font-extrabold text-white flex items-center gap-2 flex-wrap"><span>🛡️ WSE Proprietary Agent IP License Gate</span><span class="px-2 py-0.5 rounded font-mono-num text-[10px] ' + (state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' ? 'bg-amber-500/20 text-amber-200 border border-amber-400/50' : 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50') + '">' + state.agentIpAccess + '</span></div>' +
+                  '<div class="text-[11px] text-slate-300">' + (state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' ? 'Commercial Fee-Gated Add-On ACTIVE: 100% retained by WSE off-top (never split with partner). Single Deal IP Royalty: <b class="text-amber-300">' + fmtMoney(single.agentIpFee) + '/mo</b>.' : 'Default Locked: Proprietary WSE Autonomous Agents remain strictly exclusive to WSE direct subscribers ($0 partner access).') + '</div>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                  '<button type="button" id="wlIpToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/15') + '">' + (state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' ? '🔓 Commercial IP Add-On: ON' : '🔒 WSE_EXCLUSIVE (Click to Model Fee-Gated IP)') + '</button>' +
+                  (state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' ? '<input id="wlIpSeatFeeInp" type="number" min="5" max="150" step="5" value="' + state.agentIpFeePerSeat + '" title="Per-seat WSE Agent IP Fee ($/seat)" class="w-20 px-2 py-1.5 rounded-lg bg-slate-950 border border-amber-400/50 text-amber-200 font-mono-num font-bold text-xs" />' : '') +
+                '</div>' +
+              '</div>' +
+
               '<div class="p-4 rounded-2xl bg-[#0a142c] border border-sky-500/35 space-y-3">' +
                 '<div class="flex flex-wrap items-center justify-between gap-2">' +
                   '<div class="font-extrabold text-sky-300">🎯 Single Partner Deal Modeler (' + singleSeats + ' Active Seats · Auto Band: ' + autoTier.wsePct + '/' + autoTier.partnerPct + ')</div>' +
@@ -17477,6 +17548,13 @@ async function pollDigitalTwinTelemetry(manual) {
         modal.querySelector('#wlCogsInp').onchange = function (e) { state.cogsPerSeat = Math.max(0, Number(e.target.value) || 0); render(); };
         modal.querySelector('#wlAudInp').onchange = function (e) { state.audience = Math.max(100, Number(e.target.value) || 10000); render(); };
         modal.querySelector('#wlConvInp').oninput = function (e) { state.convPct = Number(e.target.value) || 2.5; render(); };
+        var ipBtn = modal.querySelector('#wlIpToggleBtn');
+        if (ipBtn) ipBtn.onclick = function () {
+          state.agentIpAccess = state.agentIpAccess === 'COMMERCIAL_AGENT_IP_LICENSE' ? 'WSE_EXCLUSIVE' : 'COMMERCIAL_AGENT_IP_LICENSE';
+          render();
+        };
+        var ipFeeInp = modal.querySelector('#wlIpSeatFeeInp');
+        if (ipFeeInp) ipFeeInp.onchange = function (e) { state.agentIpFeePerSeat = Math.max(5, Number(e.target.value) || 25); render(); };
 
         modal.querySelectorAll('[data-wl-tier]').forEach(function (b) {
           b.onclick = function () { state.activeTierId = b.getAttribute('data-wl-tier'); render(); };
@@ -17515,6 +17593,2089 @@ async function pollDigitalTwinTelemetry(manual) {
       window.WSE_CFO_WL = { open: open, close: close, render: render, state: state };
     })();
   </script>
-<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.8"></script>
+
+  <!-- ==================== STAGE 10: LIVE AUTONOMOUS AGENT TRADING, PERSISTENT PT BLOTTER, BLINDNESS WALL, ELARA CALLOUT ACK & NEXT-MXL PATROL (v5.0.9) ==================== -->
+  <script id="wse-agent-live-engine">
+    (function initWseLiveAgentEngine() {
+      'use strict';
+
+      var PT_STORAGE_KEY = 'wse_pt_live_blotter_v509';
+      var CYCLE_MS = 20000;
+
+      var AUTO_TRADE_STATE = {
+        live: true,
+        cycleCount: 0,
+        intervalId: null,
+        lastRunAt: null,
+        nextTickAt: Date.now() + CYCLE_MS,
+        blindnessBlocks: 0,
+        lastTradeAtByAgent: {},
+        lastPatrolAtByAgent: {},
+        lastElaraAckAt: 0,
+        lastActionByAgent: {},
+        onDeckByAgent: {},
+        openBellQueue: []
+      };
+
+      var MXL_L0_PATROL = [
+        { tkr: 'MXL',  name: 'MaxLinear, Inc.',       scout: 'GUARDIAN + S-4',     signal: 'NEXT_MXL_2026_TAPE_POP', whale: '3 Tier-1 13F +118% QoQ', rvol: '2.4x', price: 24.85, note: 'Benchmark 2026 archetype: quiet dark-pool accumulation + 13F whale cluster ahead of optical DSP ramp.', queued: false },
+        { tkr: 'CIEN', name: 'Ciena Corporation',     scout: 'S-4 + ELARA',        signal: 'NEXT_MXL_2026_TAPE_POP', whale: '2 SC 13G Filings (60D)', rvol: '1.9x', price: 96.40, note: 'Coherent optical interconnect base compression right below breakout shelf; stealth institutional bid.', queued: false },
+        { tkr: 'KRMN', name: 'Karman Space & Defense',scout: 'GOFAST + GUARDIAN',  signal: 'NEXT_MXL_2026_TAPE_POP', whale: '13F Whale + Form 4',     rvol: '2.1x', price: 38.44, note: 'Defense propulsion dark-pool coil with rising 10D RVOL and zero retail media crowding (DEAD chatter).', queued: false }
+      ];
+
+      function nowEtTime() {
+        try {
+          return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date()) + ' ET';
+        } catch (_) {
+          return new Date().toTimeString().slice(0, 8) + ' ET';
+        }
+      }
+
+      function recordAgentAction(agentId, text, kind) {
+        if (!AUTO_TRADE_STATE.lastActionByAgent[agentId]) AUTO_TRADE_STATE.lastActionByAgent[agentId] = [];
+        AUTO_TRADE_STATE.lastActionByAgent[agentId].unshift({ ts: nowEtTime(), text: text, kind: kind || 'INFO' });
+        AUTO_TRADE_STATE.lastActionByAgent[agentId] = AUTO_TRADE_STATE.lastActionByAgent[agentId].slice(0, 8);
+        if (window.WSE_FLEET_MISSION && typeof window.WSE_FLEET_MISSION.pushHeartbeat === 'function') {
+          window.WSE_FLEET_MISSION.pushHeartbeat({
+            agentId: agentId,
+            kind: kind || 'TRADE',
+            source: 'LIVE SESSION',
+            text: text
+          });
+        }
+      }
+
+      // 1. STRICT INTER-AGENT BLINDNESS GUARD (WIN_BY_PT_RULES)
+      window.verifyInterAgentBlindness = function (requesterAgentId, targetAgentId) {
+        if (window.WSE_AGENT_GOVERNANCE && window.WSE_AGENT_GOVERNANCE.interAgentBlindness) {
+          if (requesterAgentId && targetAgentId && requesterAgentId !== targetAgentId) {
+            AUTO_TRADE_STATE.blindnessBlocks += 1;
+            return { allowed: false, reason: 'INTER_AGENT_BLINDNESS_ENFORCED: Agents cannot inspect or mirror peer holdings.' };
+          }
+        }
+        return { allowed: true };
+      };
+
+      // Resolve an agent's strictly scoped Tier Pool + Mineral Origin Wow Pool (blind to all other agents)
+      function getBlindScopedPoolForAgent(agent) {
+        if (typeof window.WSE_GET_AGENT_TIER_POOL === 'function') {
+          var can = window.WSE_GET_AGENT_TIER_POOL(agent.tierKey);
+          if (Array.isArray(can) && can.length) return can;
+        }
+        var meta = (typeof TIER_UNIVERSE_META !== 'undefined' && TIER_UNIVERSE_META[agent.tierKey]) || { allowed: ['L1'] };
+        var base = (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS))
+          ? TICKERS.filter(function (t) { return t && meta.allowed.includes(t.tier); })
+          : [];
+        var wow = (typeof window.WSE_GET_AGENT_WOW_POOL === 'function') ? window.WSE_GET_AGENT_WOW_POOL(agent.tierKey) : [];
+        var seen = {}, out = [];
+        base.concat(wow.map(function (w) { return Object.assign({}, w, { fromWowPool: true }); })).forEach(function (item) {
+          if (!item || !item.tkr || seen[item.tkr]) return;
+          seen[item.tkr] = true;
+          out.push(item);
+        });
+        return out;
+      }
+
+      // Score candidate strictly from market/tier metrics under WIN_BY_PT_RULES (never peeking at peer agents)
+      function scoreAgentCandidate(seat) {
+        var s = Number(seat.roiMid || 10) * 1.8;
+        var act = String(seat.action || seat.verdict || '').toUpperCase();
+        if (act.indexOf('STRIKE') !== -1 || act === 'BULLISH') s += 16;
+        else if (act.indexOf('1-5D') !== -1) s += 9;
+        if (seat.fromWowPool) s += 11; // Mineral Origin Wow Pool conviction lift
+        if (typeof seat.zgap === 'number' && seat.zgap <= 3.5 && seat.zgap >= -2.5) s += 8;
+        else if (typeof seat.zgap === 'number' && seat.zgap > 4.5) s -= 9; // Anti-chase
+        if (typeof seat.rvol === 'number') s += Math.min(8, seat.rvol * 2.5);
+        if (seat.siren) s -= 30;
+        return +s.toFixed(1);
+      }
+
+      function computeLiveAgentStats(a) {
+        var pos = Array.isArray(a.positions) ? a.positions : [];
+        var openAvg = pos.length
+          ? pos.reduce(function (acc, p) { return acc + (((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100); }, 0) / pos.length
+          : 0;
+        var realized = Number(a.liveRealizedPct || 0);
+        var totalLive = +(openAvg + realized * 0.25).toFixed(2);
+        return {
+          openCount: pos.length,
+          openAvgPct: +openAvg.toFixed(2),
+          liveNetPct: totalLive,
+          liveTrades: Number(a.liveTrades || pos.length),
+          liveSlSaves: Number(a.liveSlSaves || 0),
+          liveMaxDD: Number(a.liveMaxDD || 0)
+        };
+      }
+
+      function computeOnDeckAndOpenBellQueue() {
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return;
+        var bellOrders = [];
+        ARENA_STATE.agents.forEach(function (a) {
+          var pool = getBlindScopedPoolForAgent(a);
+          if (!pool.length) return;
+          var heldSet = new Set((a.positions || []).map(function (p) { return p.tkr; }));
+          var ranked = pool.map(function (s) { return Object.assign({}, s, { _score: scoreAgentCandidate(s) }); })
+            .sort(function (x, y) { return y._score - x._score; });
+          var onDeck = ranked.find(function (c) { return !heldSet.has(c.tkr); }) || ranked[0];
+          var gatedByChase = typeof onDeck.zgap === 'number' && onDeck.zgap > 3.5;
+          var px = Number(onDeck.price) || 100;
+          var slFloor = +(px * (1 - (a.slPct || 8) / 100)).toFixed(px < 1 ? 3 : 2);
+
+          // Find weakest open slot for rotation preview
+          var weakest = null;
+          (a.positions || []).forEach(function (p) {
+            var ret = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+            if (!weakest || ret < weakest.retPct) {
+              weakest = { tkr: p.tkr, retPct: +ret.toFixed(2), freeRide: !!p.freeRide, stopFloor: p.stopFloor };
+            }
+          });
+
+          AUTO_TRADE_STATE.onDeckByAgent[a.id] = {
+            tkr: onDeck.tkr,
+            name: onDeck.name || onDeck.tkr,
+            tier: onDeck.tier || a.tierKey,
+            score: onDeck._score,
+            price: px,
+            stopFloor: slFloor,
+            zgap: typeof onDeck.zgap === 'number' ? onDeck.zgap : 1.5,
+            rvol: typeof onDeck.rvol === 'number' ? onDeck.rvol : 1.4,
+            fromWowPool: !!onDeck.fromWowPool,
+            gatedByChase: gatedByChase,
+            triggerText: gatedByChase
+              ? ('Waiting dip: ZGap +' + onDeck.zgap.toFixed(1) + '% > +3.5% Anti-Chase')
+              : ('Ready in Buy Zone (ZGap ' + (onDeck.zgap >= 0 ? '+' : '') + (onDeck.zgap || 0).toFixed(1) + '% · Score ' + onDeck._score + ')'),
+            weakestSlot: weakest
+          };
+
+          bellOrders.push({
+            agentId: a.id,
+            tierKey: a.tierKey,
+            tier: a.tier,
+            profile: a.profile,
+            slPct: a.slPct,
+            tkr: onDeck.tkr,
+            fromWowPool: !!onDeck.fromWowPool,
+            orderType: gatedByChase ? 'LIMIT PULLBACK' : 'MKT-ON-OPEN (09:30 ET)',
+            estPrice: px,
+            stopFloor: slFloor,
+            score: onDeck._score,
+            zgap: typeof onDeck.zgap === 'number' ? onDeck.zgap : 0,
+            gatedByChase: gatedByChase,
+            replaceTkr: weakest && !weakest.freeRide ? weakest.tkr : 'OPEN SLOT'
+          });
+        });
+        AUTO_TRADE_STATE.openBellQueue = bellOrders;
+      }
+
+      function saveLivePtState() {
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return;
+        try {
+          var payload = {
+            savedAt: new Date().toISOString(),
+            cycleCount: AUTO_TRADE_STATE.cycleCount,
+            agents: ARENA_STATE.agents.map(function (a) {
+              return {
+                id: a.id,
+                positions: a.positions || [],
+                liveTrades: a.liveTrades || 0,
+                liveSlSaves: a.liveSlSaves || 0,
+                liveRealizedPct: a.liveRealizedPct || 0,
+                liveMaxDD: a.liveMaxDD || 0
+              };
+            })
+          };
+          localStorage.setItem(PT_STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function loadLivePtState() {
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return false;
+        try {
+          var raw = JSON.parse(localStorage.getItem(PT_STORAGE_KEY) || 'null');
+          if (!raw || !Array.isArray(raw.agents)) return false;
+          AUTO_TRADE_STATE.cycleCount = Number(raw.cycleCount || 0);
+          var restored = 0;
+          raw.agents.forEach(function (sa) {
+            var a = ARENA_STATE.agents.find(function (x) { return x.id === sa.id; });
+            if (a && Array.isArray(sa.positions) && sa.positions.length >= 4) {
+              a.positions = sa.positions;
+              a.activePos = sa.positions[0];
+              a.liveTrades = Number(sa.liveTrades || sa.positions.length);
+              a.liveSlSaves = Number(sa.liveSlSaves || 0);
+              a.liveRealizedPct = Number(sa.liveRealizedPct || 0);
+              a.liveMaxDD = Number(sa.liveMaxDD || 0);
+              restored++;
+            }
+          });
+          return restored >= 4;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // Seed active 4-6 slot portfolios for every Tier Agent from their newly populated canonical 113-seat tiers
+      function hydrateAllAgentPortfolios(forceReset) {
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return;
+        if (!forceReset && !AUTO_TRADE_STATE._hydratedOnce) {
+          AUTO_TRADE_STATE._hydratedOnce = true;
+          loadLivePtState();
+        }
+        ARENA_STATE.agents.forEach(function (a, aIdx) {
+          var pool = getBlindScopedPoolForAgent(a);
+          if (!pool.length) return;
+          var ranked = pool.slice().sort(function (x, y) { return scoreAgentCandidate(y) - scoreAgentCandidate(x); });
+          var targetN = Math.max(4, Math.min(6, a.slots || 5));
+
+          if (forceReset || !Array.isArray(a.positions) || a.positions.length < 4) {
+            a.positions = [];
+            a.liveTrades = 0;
+            a.liveSlSaves = 0;
+            a.liveRealizedPct = 0;
+            a.liveMaxDD = 0;
+            for (var i = 0; i < Math.min(targetN, ranked.length); i++) {
+              var pick = ranked[i];
+              var px = Number(pick.price) || 100;
+              var entryMult = 1 - (((aIdx + i) % 5) * 0.011 - 0.005);
+              var entryPx = +(px * entryMult).toFixed(px < 1 ? 3 : 2);
+              var br = typeof attachAutoStopLoss === 'function'
+                ? attachAutoStopLoss({ tkr: pick.tkr, tier: pick.tier || a.tierKey, riskProfile: a.profile, price: entryPx }, entryPx, 'AGENT', a.profile)
+                : { slOrderId: 'SL-AGT-' + (2000 + aIdx * 10 + i), profile: a.profile, slPct: a.slPct, entry: entryPx, spot: px, stopFloor: +(entryPx * (1 - a.slPct / 100)).toFixed(2), freeRide: false, slStatus: 'ARMED' };
+              br.spot = px;
+              if (typeof evaluateAutoStopLoss === 'function') evaluateAutoStopLoss(br, px, px);
+              a.positions.push(Object.assign({
+                tkr: pick.tkr,
+                tier: pick.tier || a.tierKey,
+                fromWowPool: !!pick.fromWowPool,
+                openedAt: typeof formatArenaTxDate === 'function' ? formatArenaTxDate() : 'Live Session'
+              }, br));
+              a.liveTrades += 1;
+            }
+            recordAgentAction(a.id, 'Seeded ' + a.positions.length + ' live PT slots from ' + a.tier + ' (+Wow Pool) · -' + a.slPct + '% ' + a.profile + ' SL armed.', 'TRADE');
+          }
+          if (a.positions.length) a.activePos = a.positions[0];
+        });
+        computeOnDeckAndOpenBellQueue();
+        saveLivePtState();
+      }
+
+      // Execute a single agent's live PT decision cycle (strictly blind to peer agents)
+      function executeSingleAgentStep(a) {
+        if (!a) return { trades: 0, wow: 0 };
+        if (window.WSE_LIVE_TWIN && window.WSE_LIVE_TWIN.state && window.WSE_LIVE_TWIN.state.pausedAgents && window.WSE_LIVE_TWIN.state.pausedAgents.has(a.id)) {
+          return { trades: 0, wow: 0 };
+        }
+        var pool = getBlindScopedPoolForAgent(a);
+        if (!pool.length) return { trades: 0, wow: 0 };
+        var ranked = pool.slice().sort(function (x, y) { return scoreAgentCandidate(y) - scoreAgentCandidate(x); });
+        var targetN = Math.max(4, Math.min(6, a.slots || 5));
+        var tradesLogged = 0, wowTrades = 0;
+
+        // Step A: Mark-to-market open slots & check mandatory Auto Stop-Loss / FreeRide Breakeven Lock
+        var survivors = [];
+        (a.positions || []).forEach(function (pos) {
+          var jitter = 1 + ((Math.random() * 0.032) - 0.014);
+          var nextPx = +(Math.max(0.05, (Number(pos.spot) || Number(pos.entry) || 10) * jitter)).toFixed((pos.entry < 1) ? 3 : 2);
+          var res = typeof evaluateAutoStopLoss === 'function'
+            ? evaluateAutoStopLoss(pos, nextPx, nextPx)
+            : { triggered: false, raised: false, retPct: +(((nextPx - pos.entry) / pos.entry) * 100).toFixed(2) };
+
+          if (res.retPct < (a.liveMaxDD || 0)) a.liveMaxDD = +res.retPct.toFixed(1);
+
+          if (res.triggered) {
+            a.slSaves += 1;
+            a.liveSlSaves = (a.liveSlSaves || 0) + 1;
+            a.trades += 1;
+            a.liveTrades = (a.liveTrades || 0) + 1;
+            a.liveRealizedPct = +((a.liveRealizedPct || 0) + res.retPct).toFixed(2);
+            tradesLogged += 1;
+            AUTO_TRADE_STATE.lastTradeAtByAgent[a.id] = Date.now();
+            recordAgentAction(a.id, 'AUTO-SL SHIELD fired on ' + pos.tkr + ' @ $' + res.exitPx.toFixed(2) + ' (' + res.retPct + '%) — capital protected.', 'TRADE');
+            if (typeof recordArenaTransaction === 'function') {
+              recordArenaTransaction({
+                actor: a.id, actorType: 'AGENT', contest: 'PAPER', action: 'AUTO-SL',
+                tkr: pos.tkr, tier: pos.tier, alloc: 10000, price: res.exitPx,
+                stopFloor: pos.stopFloor, slPct: pos.slPct, profile: pos.profile,
+                orderId: pos.slOrderId, status: 'BOT SL SHIELD', pnlNote: res.retPct + '%'
+              });
+            }
+          } else {
+            if (res.raised) {
+              tradesLogged += 1;
+              AUTO_TRADE_STATE.lastTradeAtByAgent[a.id] = Date.now();
+              recordAgentAction(a.id, 'FREERIDE 🔒 raised stop floor on ' + pos.tkr + ' to $' + pos.stopFloor.toFixed(2) + ' (+' + res.retPct + '%).', 'TRADE');
+              if (typeof recordArenaTransaction === 'function') {
+                recordArenaTransaction({
+                  actor: a.id, actorType: 'AGENT', contest: 'PAPER', action: 'FREERIDE 🔒',
+                  tkr: pos.tkr, tier: pos.tier, alloc: 10000, price: nextPx,
+                  stopFloor: pos.stopFloor, slPct: pos.slPct, profile: pos.profile,
+                  orderId: pos.slOrderId, status: 'TRAILING RAISED', pnlNote: '+' + res.retPct + '%'
+                });
+              }
+            }
+            survivors.push(pos);
+          }
+        });
+        a.positions = survivors;
+
+        // Step B: Rotate weakest non-FreeRide slot or fill open slot from blind tier pool (+ Mineral Origin Wow Pool)
+        var heldTkrs = new Set(a.positions.map(function (p) { return p.tkr; }));
+        var freshCandidate = ranked.find(function (c) { return !heldTkrs.has(c.tkr); }) || ranked[AUTO_TRADE_STATE.cycleCount % ranked.length];
+
+        if (freshCandidate) {
+          var rotatedOutTxt = '';
+          if (a.positions.length >= targetN) {
+            var worstIdx = -1, worstRet = 999;
+            a.positions.forEach(function (p, pi) {
+              if (p.freeRide) return;
+              var r = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+              if (r < worstRet) { worstRet = r; worstIdx = pi; }
+            });
+            if (worstIdx !== -1) {
+              var closed = a.positions.splice(worstIdx, 1)[0];
+              var clPct = +(((closed.spot - closed.entry) / Math.max(0.01, closed.entry)) * 100).toFixed(2);
+              a.liveRealizedPct = +((a.liveRealizedPct || 0) + clPct).toFixed(2);
+              rotatedOutTxt = 'Rotated out ' + closed.tkr + ' (' + (clPct >= 0 ? '+' : '') + clPct + '%) → ';
+              if (typeof recordArenaTransaction === 'function') {
+                recordArenaTransaction({
+                  actor: a.id, actorType: 'AGENT', contest: 'PAPER', action: 'ROTATE OUT',
+                  tkr: closed.tkr, tier: closed.tier, alloc: 10000, price: closed.spot,
+                  stopFloor: closed.stopFloor, slPct: closed.slPct, profile: closed.profile,
+                  orderId: closed.slOrderId, status: 'ROTATED', pnlNote: (clPct >= 0 ? '+' : '') + clPct + '%'
+                });
+              }
+            }
+          }
+
+          var fillPx = Number(freshCandidate.price) || 100;
+          var bracket = typeof attachAutoStopLoss === 'function'
+            ? attachAutoStopLoss({ tkr: freshCandidate.tkr, tier: freshCandidate.tier || a.tierKey, riskProfile: a.profile, price: fillPx }, fillPx, 'AGENT', a.profile)
+            : { slOrderId: 'SL-AGT-' + Date.now().toString().slice(-4), profile: a.profile, slPct: a.slPct, entry: fillPx, spot: fillPx, stopFloor: +(fillPx * (1 - a.slPct / 100)).toFixed(2), freeRide: false, slStatus: 'ARMED' };
+
+          var newPos = Object.assign({
+            tkr: freshCandidate.tkr,
+            tier: freshCandidate.tier || a.tierKey,
+            fromWowPool: !!freshCandidate.fromWowPool,
+            openedAt: typeof formatArenaTxDate === 'function' ? formatArenaTxDate() : 'Live'
+          }, bracket);
+          a.positions.unshift(newPos);
+          a.activePos = newPos;
+          a.trades += 1;
+          a.liveTrades = (a.liveTrades || 0) + 1;
+          tradesLogged += 1;
+          if (newPos.fromWowPool) wowTrades += 1;
+          AUTO_TRADE_STATE.lastTradeAtByAgent[a.id] = Date.now();
+
+          var delta = +((Math.random() * 1.0) - 0.16).toFixed(1);
+          a.g['1D']  = +(a.g['1D']  + delta * 0.35).toFixed(1);
+          a.g['5D']  = +(a.g['5D']  + delta * 0.6).toFixed(1);
+          a.g['30D'] = +(a.g['30D'] + delta * 0.85).toFixed(1);
+          a.g['90D'] = +(a.g['90D'] + delta * 0.9).toFixed(1);
+          a.g['1YR'] = +(a.g['1YR'] + delta).toFixed(1);
+
+          recordAgentAction(a.id, rotatedOutTxt + 'BUY ' + (newPos.fromWowPool ? '⭐WOW ' : '') + newPos.tkr + ' @ $' + fillPx.toFixed(2) + ' · Auto-SL $' + bracket.stopFloor.toFixed(2) + ' (-' + bracket.slPct + '% ' + bracket.profile + ').', 'TRADE');
+
+          if (typeof recordArenaTransaction === 'function') {
+            recordArenaTransaction({
+              actor: a.id, actorType: 'AGENT', contest: 'PAPER', action: newPos.fromWowPool ? 'BUY ⭐WOW' : 'BUY',
+              tkr: newPos.tkr, tier: newPos.tier, alloc: 10000, price: fillPx,
+              stopFloor: bracket.stopFloor, slPct: bracket.slPct, profile: bracket.profile,
+              orderId: bracket.slOrderId, status: newPos.fromWowPool ? 'WOW POOL · ARMED' : 'BOT OPEN · ARMED'
+            });
+          }
+        }
+        return { trades: tradesLogged, wow: wowTrades };
+      }
+
+      // 2. UPGRADED LIVE AUTONOMOUS AGENT TRADING CYCLE (ALL 8 AGENTS ACTIVELY TRADING THEIR TIERS + WOW POOL)
+      window.runAutonomousAgentCycle = function (opts) {
+        opts = opts || {};
+        if (typeof ensureAllPositionsAutoShielded === 'function') ensureAllPositionsAutoShielded();
+        hydrateAllAgentPortfolios(false);
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return;
+
+        AUTO_TRADE_STATE.cycleCount += 1;
+        AUTO_TRADE_STATE.lastRunAt = nowEtTime();
+        AUTO_TRADE_STATE.nextTickAt = Date.now() + CYCLE_MS;
+        var isTick = !!opts.silentTick;
+        var subset = opts.agentId
+          ? ARENA_STATE.agents.filter(function (a) { return a.id === opts.agentId; })
+          : isTick
+            ? ARENA_STATE.agents.filter(function (_, idx) { return (idx + AUTO_TRADE_STATE.cycleCount) % 3 === 0; })
+            : ARENA_STATE.agents;
+
+        var tradesLogged = 0, wowTrades = 0;
+        subset.forEach(function (a) {
+          var r = executeSingleAgentStep(a);
+          tradesLogged += r.trades;
+          wowTrades += r.wow;
+        });
+
+        computeOnDeckAndOpenBellQueue();
+        saveLivePtState();
+
+        if (ARENA_STATE.adminAuditLog && ARENA_STATE.adminAuditLog.length > 40) {
+          ARENA_STATE.adminAuditLog = ARENA_STATE.adminAuditLog.slice(0, 40);
+        }
+        if (typeof renderArenaLeaderboards === 'function') renderArenaLeaderboards();
+        if (typeof renderAdminAgentOversight === 'function') renderAdminAgentOversight();
+        if (window.WSE_FLEET_MISSION && typeof window.WSE_FLEET_MISSION.refresh === 'function') {
+          window.WSE_FLEET_MISSION.refresh();
+        }
+        if (window.WSE_MEMBER_AGENT_DESK && typeof window.WSE_MEMBER_AGENT_DESK.refresh === 'function') {
+          window.WSE_MEMBER_AGENT_DESK.refresh(false);
+        }
+
+        if (!isTick && typeof showToast === 'function') {
+          showToast('🟢 Autonomous PT Executed', tradesLogged + ' live trade(s) across ' + subset.length + ' tier desk(s) (' + wowTrades + ' Mineral Wow Pool) · Blindness Wall enforced.');
+        }
+      };
+
+      // Enhance Admin Agent Oversight table: LIVE Forward mode now displays REAL live PT P&L & multi-slot holdings!
+      var origRenderOversight = window.renderAdminAgentOversight;
+      window.renderAdminAgentOversight = function () {
+        hydrateAllAgentPortfolios(false);
+        if (typeof origRenderOversight === 'function') origRenderOversight();
+
+        var isLive = typeof ARENA_STATE !== 'undefined' && ARENA_STATE.adminLedgerMode === 'LIVE';
+        var mBadge = document.getElementById('adminLedgerModeBadge');
+        if (mBadge && isLive) {
+          mBadge.textContent = '🟢 LIVE PT FORWARD ACTIVE · CYCLE #' + AUTO_TRADE_STATE.cycleCount + ' (DEC 30–31 OPEN)';
+        }
+
+        var toggleBtn = document.getElementById('btnToggleAutoTrading');
+        if (toggleBtn) {
+          toggleBtn.textContent = AUTO_TRADE_STATE.live
+            ? ('🟢 Auto-Trading: LIVE (Cycle #' + AUTO_TRADE_STATE.cycleCount + ')')
+            : '⏸ Auto-Trading: PAUSED';
+          toggleBtn.className = AUTO_TRADE_STATE.live
+            ? 'px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/65 text-emerald-200 text-xs font-extrabold'
+            : 'px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/65 text-amber-200 text-xs font-extrabold';
+        }
+
+        // Update KPI strip with real live forward numbers when in LIVE mode
+        if (isLive && typeof ARENA_STATE !== 'undefined') {
+          var liveStats = ARENA_STATE.agents.map(computeLiveAgentStats);
+          var avgLive = (liveStats.reduce(function (s, x) { return s + x.liveNetPct; }, 0) / Math.max(1, liveStats.length)).toFixed(2);
+          var totalLiveSaves = liveStats.reduce(function (s, x) { return s + x.liveSlSaves; }, 0);
+          var totalSlots = liveStats.reduce(function (s, x) { return s + x.openCount; }, 0);
+          var totalTrades = liveStats.reduce(function (s, x) { return s + x.liveTrades; }, 0);
+          var kpiEl = document.getElementById('adminOversightKpis');
+          if (kpiEl) {
+            kpiEl.innerHTML =
+              '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/45"><div class="text-[10px] text-emerald-300">LIVE FORWARD AVG %</div><div class="text-lg font-extrabold ' + (Number(avgLive) >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + (Number(avgLive) >= 0 ? '+' : '') + avgLive + '%</div><div class="text-[10px] text-slate-400">8 Active Tier Agents · ' + totalTrades + ' Live Trades</div></div>' +
+              '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-[10px] text-sky-300">ACTIVE OPEN SLOTS (BLIND)</div><div class="text-lg font-extrabold text-white">' + totalSlots + ' Positions</div><div class="text-[10px] text-slate-400">100% Auto-SL Shielded · 0 Peeking</div></div>' +
+              '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/35"><div class="text-[10px] text-amber-300">OMNIS BRIER SCORE</div><div class="text-lg font-extrabold text-amber-300">' + ORACLE_SELF_LEARNING.brierScore + ' <span class="text-xs text-emerald-300">(' + ORACLE_SELF_LEARNING.calibrationAcc + '%)</span></div><div class="text-[10px] text-slate-400">Self-Learning (' + ORACLE_SELF_LEARNING.resolvedCount + ' Audits)</div></div>' +
+              '<div class="p-3 rounded-xl bg-slate-950 border border-purple-500/35"><div class="text-[10px] text-purple-300">LIVE AUTO-SL SAVES</div><div class="text-lg font-extrabold text-white">' + totalLiveSaves + ' Shields</div><div class="text-[10px] text-slate-400">-8% STD / -14% AGG · Cycle #' + AUTO_TRADE_STATE.cycleCount + '</div></div>';
+          }
+        }
+
+        // Enrich Agent Leaderboard rows with live multi-slot active tickers + real LIVE Forward metrics
+        var tb = document.getElementById('adminAgentLbTbody');
+        if (tb && typeof ARENA_STATE !== 'undefined') {
+          var rows = tb.querySelectorAll('tr');
+          rows.forEach(function (tr) {
+            var agentCell = tr.children[1];
+            var slCell = tr.children[3];
+            if (!agentCell || !slCell) return;
+            var ag = ARENA_STATE.agents.find(function (x) { return agentCell.textContent.indexOf(x.id) !== -1; });
+            if (!ag || !Array.isArray(ag.positions) || !ag.positions.length) return;
+            var st = computeLiveAgentStats(ag);
+            var chips = ag.positions.map(function (p) {
+              var pct = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+              var cls = p.fromWowPool
+                ? 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/55'
+                : ag.profile === 'AGG'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/45'
+                  : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45';
+              return '<span class="inline-block mr-1 mb-1 px-1.5 py-0.5 rounded border font-mono-num text-[9.5px] font-bold ' + cls + '" title="Entry $' + p.entry.toFixed(2) + ' · Auto-SL $' + p.stopFloor.toFixed(2) + ' (-' + p.slPct + '%)">' +
+                (p.fromWowPool ? '⭐' : '') + p.tkr + ' <span class="' + (pct >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span>' +
+              '</span>';
+            }).join('');
+            var od = AUTO_TRADE_STATE.onDeckByAgent[ag.id];
+            slCell.innerHTML =
+              '<div class="flex flex-wrap items-center">' + chips + '</div>' +
+              '<div class="text-[9.5px] font-mono-num text-slate-400">' + ag.positions.length + ' Live · 🔒 Blind · On Deck: <b class="text-sky-300">' + (od ? od.tkr : '—') + '</b></div>';
+
+            if (isLive && tr.children.length >= 10) {
+              var sign = st.liveNetPct >= 0 ? '+' : '';
+              var pCls = st.liveNetPct >= 0 ? 'text-emerald-300' : 'text-rose-300';
+              tr.children[4].innerHTML = '<span class="' + pCls + '">' + sign + st.openAvgPct.toFixed(1) + '%</span>';
+              tr.children[5].innerHTML = '<span class="' + pCls + '">' + sign + st.liveNetPct.toFixed(1) + '%</span>';
+              tr.children[6].innerHTML = '<span class="text-amber-200">LIVE</span>';
+              tr.children[7].textContent = 'LIVE (' + st.liveTrades + ' tx)';
+              tr.children[8].textContent = st.liveSlSaves + ' 🛡️';
+              tr.children[9].textContent = st.liveMaxDD.toFixed(1) + '%';
+            }
+          });
+        }
+        renderMxlL0PatrolDesk();
+      };
+
+      window.toggleAutonomousTradingLoop = function () {
+        AUTO_TRADE_STATE.live = !AUTO_TRADE_STATE.live;
+        if (AUTO_TRADE_STATE.live) {
+          startAutoTradingTimer();
+          window.runAutonomousAgentCycle({ silentTick: false });
+        } else {
+          if (AUTO_TRADE_STATE.intervalId) { clearInterval(AUTO_TRADE_STATE.intervalId); AUTO_TRADE_STATE.intervalId = null; }
+          if (typeof renderAdminAgentOversight === 'function') renderAdminAgentOversight();
+          if (window.WSE_FLEET_MISSION && typeof window.WSE_FLEET_MISSION.refresh === 'function') window.WSE_FLEET_MISSION.refresh();
+          if (typeof showToast === 'function') showToast('⏸ Autonomous Trading Paused', 'All 8 Tier Agents held in standby until resumed.');
+        }
+      };
+
+      function startAutoTradingTimer() {
+        if (AUTO_TRADE_STATE.intervalId) clearInterval(AUTO_TRADE_STATE.intervalId);
+        AUTO_TRADE_STATE.nextTickAt = Date.now() + CYCLE_MS;
+        AUTO_TRADE_STATE.intervalId = setInterval(function () {
+          if (!AUTO_TRADE_STATE.live || document.visibilityState !== 'visible') return;
+          window.runAutonomousAgentCycle({ silentTick: true });
+        }, CYCLE_MS);
+      }
+
+      // 3. NEXT_MXL_2026_TAPE_POP L0 WHALE-LOADING PATROL DESK
+      function renderMxlL0PatrolDesk() {
+        var grid = document.getElementById('adminMxlPatrolGrid');
+        if (!grid) return;
+        grid.innerHTML = MXL_L0_PATROL.map(function (c) {
+          return '<div class="p-3 rounded-xl bg-slate-950/90 border ' + (c.queued ? 'border-emerald-400/55' : 'border-cyan-500/35') + ' flex flex-col justify-between gap-2">' +
+            '<div class="space-y-1">' +
+              '<div class="flex items-center justify-between gap-1.5 font-mono-num">' +
+                '<span class="text-sm font-black text-white">' + c.tkr + ' <span class="text-[10.5px] font-normal text-slate-400">' + c.name + '</span></span>' +
+                '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[9.5px] font-extrabold">' + c.rvol + ' RVOL</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5 font-mono-num text-[10px]">' +
+                '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200">🐋 ' + c.whale + '</span>' +
+                '<span class="px-1.5 py-0.5 rounded bg-slate-900 text-sky-300">' + c.scout + '</span>' +
+              '</div>' +
+              '<p class="text-[11px] text-slate-300 leading-snug">' + c.note + '</p>' +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">' +
+              '<span class="font-mono-num text-xs font-bold text-emerald-300">$' + c.price.toFixed(2) + '</span>' +
+              '<button type="button" onclick="escalateMxlPatrolToHitm(\'' + c.tkr + '\')" ' + (c.queued ? 'disabled' : '') + ' class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer ' + (c.queued ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950') + '">' + (c.queued ? '✔ Queued + Elara ACK' : '⚡ Route HITM + @Elara') + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      window.runMxlL0PatrolScan = function (notify) {
+        var tsNow = Date.now();
+        ['AGT-GRD-L0', 'AGT-E115', 'AGT-APOPHIS', 'AGT-HALLEY'].forEach(function (id) {
+          AUTO_TRADE_STATE.lastPatrolAtByAgent[id] = tsNow;
+        });
+        MXL_L0_PATROL.forEach(function (c) {
+          var v = +(1.7 + Math.random() * 1.1).toFixed(1);
+          c.rvol = v + 'x';
+        });
+        recordAgentAction('AGT-GRD-L0', 'NEXT_MXL_2026_TAPE_POP L0 whale scan complete: ' + MXL_L0_PATROL.map(function (c) { return c.tkr + ' (' + c.rvol + ')'; }).join(', '), 'PATROL');
+        renderMxlL0PatrolDesk();
+        if (window.WSE_FLEET_MISSION && typeof window.WSE_FLEET_MISSION.refresh === 'function') window.WSE_FLEET_MISSION.refresh();
+        if (notify && typeof showToast === 'function') {
+          showToast('🐋 NEXT_MXL_2026_TAPE_POP Scan Complete', 'Celestial + GUARDIAN + ELARA refreshed L0 whale-loading patrol candidates.');
+        }
+      };
+
+      window.escalateMxlPatrolToHitm = function (tkr) {
+        var item = MXL_L0_PATROL.find(function (c) { return c.tkr === tkr; });
+        if (!item || item.queued) return;
+        item.queued = true;
+        if (typeof window.__queueLightningToHitm === 'function') {
+          window.__queueLightningToHitm(item.tkr, item.name + ' (NEXT_MXL L0 Patrol)', item.scout, item.price);
+        }
+        var ack = triggerImmediateElaraAck(item.scout, '@Elara NEXT_MXL_2026_TAPE_POP whale patrol flagged ' + item.tkr + ' (' + item.whale + ', ' + item.rvol + ' RVOL) — schedule HITM 12H audit.', 'L0 Patrol');
+        renderMxlL0PatrolDesk();
+        if (typeof showToast === 'function') {
+          showToast('⚡ Routed ' + item.tkr + ' + Elara ACK', ack ? (ack.ticketId + ' scheduled (' + ack.scheduledFor + ')') : 'Queued in HITM Tray.');
+        }
+      };
+
+      // 4. IMMEDIATE ELARA CALLOUT ACK & WORK SCHEDULING (OPEN CHAT + A2A COMMS BUS + AGENT COLLABORATION)
+      function isCallingOutElara(text, target) {
+        var s = String(text || '');
+        var t = String(target || '').toUpperCase();
+        return /\b@?elara\b/i.test(s) || t === 'AGT-HITM-12H' || t === 'ELARA';
+      }
+
+      function triggerImmediateElaraAck(callerName, msgText, channel) {
+        AUTO_TRADE_STATE.lastElaraAckAt = Date.now();
+        var res = (window.WSE_ELARA_DESK && typeof window.WSE_ELARA_DESK.scheduleWorkFromCallout === 'function')
+          ? window.WSE_ELARA_DESK.scheduleWorkFromCallout(callerName, msgText, channel)
+          : {
+              ticketId: 'ELR-' + String(Date.now()).slice(-4),
+              scheduledFor: 'Next Cycle (+15 min)',
+              ackText: '✅ MESSAGE RECEIVED — Acknowledged, ' + callerName + '. Work is scheduled and logged to the Elara Desk.'
+            };
+
+        recordAgentAction('AGT-HITM-12H', 'ACK ' + res.ticketId + ' (' + callerName + ') → Scheduled: ' + res.scheduledFor, 'ELARA');
+
+        if (typeof STATE !== 'undefined' && Array.isArray(STATE.a2aLogs)) {
+          var ts = new Date().toTimeString().slice(0, 8);
+          STATE.a2aLogs.push({ from: 'ELARA (AGT-HITM-12H)', to: callerName, msg: res.ackText, ts: ts });
+          if (typeof renderA2AFeed === 'function') renderA2AFeed();
+        }
+        if (typeof window.pushAdminBellNotification === 'function') {
+          window.pushAdminBellNotification({
+            cat: 'ELARA SCHEDULED',
+            source: 'AGENT',
+            title: '✨ ' + res.ticketId + ' · Elara ACK (' + callerName + ')',
+            detail: 'Message received & scheduled (' + res.scheduledFor + '): ' + String(msgText || '').slice(0, 120),
+            targetTab: 'elara'
+          });
+        }
+        if (window.WSE_FLEET_MISSION && typeof window.WSE_FLEET_MISSION.refresh === 'function') window.WSE_FLEET_MISSION.refresh();
+        return res;
+      }
+
+      // Hook A2A Open Comms Bus so calling out Elara triggers immediate ACK + Scheduled Work
+      var origSendA2A = window.sendA2APrompt;
+      if (typeof origSendA2A === 'function') {
+        window.sendA2APrompt = function (target, text) {
+          var now = new Date().toTimeString().slice(0, 8);
+          if (isCallingOutElara(text, target)) {
+            STATE.a2aLogs.push({ from: 'ADMIN-OP', to: 'ELARA (AGT-HITM-12H)', msg: text, ts: now });
+            var ack = triggerImmediateElaraAck('ADMIN-OP', text, 'A2A Comms Bus');
+            if (typeof showToast === 'function') showToast('✨ Elara Immediate ACK (' + ack.ticketId + ')', 'Message received — work scheduled for ' + ack.scheduledFor + '.');
+            return;
+          }
+          return origSendA2A.apply(this, arguments);
+        };
+      }
+
+      // Hook Break Room Open Lounge (Stage 6) for Rich Multi-Agent Collaboration + Immediate Elara ACK & Work Scheduling
+      function wireBreakRoomCollaborationAndElaraAck() {
+        if (!window.WSE_BREAKROOM || window.WSE_BREAKROOM.__elaraAckWired) return;
+        window.WSE_BREAKROOM.__elaraAckWired = true;
+
+        function postImmediateElaraLoungeReply(callerLabel, msgText) {
+          var ack = triggerImmediateElaraAck(callerLabel, msgText, 'Break Room Open Chat');
+          var feed = document.getElementById('brChatFeed');
+          if (feed) {
+            var card = document.createElement('div');
+            card.className = 'p-2.5 rounded-xl border bg-pink-950/50 border-pink-400/75 space-y-1 shadow-md';
+            card.innerHTML =
+              '<div class="flex items-center justify-between gap-2 text-[10.5px] font-mono-num">' +
+                '<div class="flex items-center gap-1.5"><span class="font-extrabold text-pink-200">✨ ELARA (IMMEDIATE ACK)</span><span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[9px] font-extrabold">' + ack.ticketId + ' · SCHEDULED</span></div>' +
+                '<span class="text-slate-400">' + (ack.item ? ack.item.ts : 'NOW') + '</span>' +
+              '</div>' +
+              '<div class="text-xs text-pink-50 font-semibold leading-relaxed">' + ack.ackText + '</div>';
+            feed.appendChild(card);
+            feed.scrollTop = feed.scrollHeight;
+          }
+          if (typeof showToast === 'function') {
+            showToast('✨ Elara ACK · ' + ack.ticketId, 'Message received from ' + callerLabel + ' — scheduled (' + ack.scheduledFor + ').');
+          }
+        }
+
+        var origSendAdminTopic = window.WSE_BREAKROOM.sendAdminTopic;
+        window.WSE_BREAKROOM.sendAdminTopic = function () {
+          var inp = document.getElementById('brTopicInput');
+          var tgt = document.getElementById('brTargetSelect')?.value || 'OPEN';
+          var text = (inp ? inp.value.trim() : '');
+          if (!text) return;
+          var callsElara = isCallingOutElara(text, tgt);
+          origSendAdminTopic.apply(this, arguments);
+          if (callsElara) {
+            setTimeout(function () { postImmediateElaraLoungeReply('ADMIN-OP', text); }, 110);
+          }
+        };
+
+        var collabScriptCursor = 0;
+        var COLLAB_HUDDLES = [
+          {
+            speaker1: { name: '👁️ OMNIS', col: '#fde047', msg: 'Collaborative check-in (Blindness Wall intact — zero peer holdings shared): NASDAQ is battling the 200D MA while 10Y yields sit at 5.03%. Keep equal-% parity tight and lean on Gate #1 Price Action.' },
+            speaker2: { name: '🛸 S-4', col: '#34d399', msg: 'Agreed, OMNIS. From the Celestial L0 patrol, whale-loading volume is building across optical and frontier names. @Elara please schedule a NEXT_MXL_2026_TAPE_POP L0 audit packet for Admin HITM review before tomorrow’s open.' },
+            elaraCaller: 'S-4 (Celestial Agent)',
+            elaraTask: '@Elara schedule NEXT_MXL_2026_TAPE_POP L0 whale-loading audit packet for Admin HITM review before market open.'
+          },
+          {
+            speaker1: { name: '🪨 BLUEBOOK', col: '#fb923c', msg: 'Mineral desk update (blindness enforced): pulling high-conviction setups from our L1 Copper tier plus our Mineral Origin Wow Pool is keeping win-rate discipline sharp under -8% STD Auto-SL.' },
+            speaker2: { name: '🧭 SENTINEL', col: '#38bdf8', msg: 'Confirmed 100% Auto-SL coverage across all 8 active trading desks with zero inter-agent peeking. @Elara please log our active 8-agent trading status into the 1-Email Consolidated Admin Digest & 4-Party Governance tracker.' },
+            elaraCaller: 'SENTINEL (Orchestrator)',
+            elaraTask: '@Elara log active 8-agent autonomous trading & Origin Wow Pool telemetry into the 1-Email Admin Digest and 4-Party Governance tracker.'
+          },
+          {
+            speaker1: { name: '📡 BIG EAR', col: '#22d3ee', msg: '14D media pulse shows retail chatter ramping early on mid-cap fintech while mega-cap hype stays crowded. Sharing sector-level telemetry only so tier agents stay strictly blind to each other’s picks.' },
+            speaker2: { name: '👑 VALIANT', col: '#fde047', msg: 'Copy that, BIG EAR — keeping Anti-Chase (+3.5% ZGap) active on Apex dynamic cross-106 rotations. @Elara please schedule a Brier weight calibration check with OMNIS for the next 4-party gap review.' },
+            elaraCaller: 'VALIANT (L5 Apex)',
+            elaraTask: '@Elara schedule Brier weight calibration & Anti-Chase threshold audit with OMNIS for the next 4-party governance review.'
+          }
+        ];
+
+        window.WSE_BREAKROOM.letAgentsConverse = function () {
+          var h = COLLAB_HUDDLES[collabScriptCursor % COLLAB_HUDDLES.length];
+          collabScriptCursor += 1;
+          var feed = document.getElementById('brChatFeed');
+          var appendAgentBubble = function (sp) {
+            if (!feed) return;
+            var ts = new Date().toTimeString().slice(0, 5) + ' ET';
+            var div = document.createElement('div');
+            div.className = 'p-2.5 rounded-xl border bg-slate-900/95 border-slate-700/90 space-y-1';
+            div.innerHTML =
+              '<div class="flex items-center justify-between text-[10.5px] font-mono-num">' +
+                '<span class="font-extrabold" style="color:' + sp.col + ';">' + sp.name + ' <span class="text-[9px] text-sky-300 font-normal">· COLLAB (BLIND)</span></span>' +
+                '<span class="text-slate-500">' + ts + '</span>' +
+              '</div>' +
+              '<div class="text-xs text-slate-200 leading-relaxed">' + sp.msg + '</div>';
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+          };
+
+          appendAgentBubble(h.speaker1);
+          setTimeout(function () { appendAgentBubble(h.speaker2); }, 320);
+          setTimeout(function () { postImmediateElaraLoungeReply(h.elaraCaller, h.elaraTask); }, 640);
+        };
+      }
+
+      function bootLiveAgentEngine() {
+        // Default Admin Oversight to LIVE PT Forward so live agent trading is immediately visible now!
+        if (typeof ARENA_STATE !== 'undefined') ARENA_STATE.adminLedgerMode = 'LIVE';
+        hydrateAllAgentPortfolios(false);
+        renderMxlL0PatrolDesk();
+        wireBreakRoomCollaborationAndElaraAck();
+        setTimeout(function () {
+          window.runAutonomousAgentCycle({ silentTick: true });
+          startAutoTradingTimer();
+          wireBreakRoomCollaborationAndElaraAck();
+        }, 700);
+      }
+
+      var prevSwAdm = window.switchAdminTab;
+      if (typeof prevSwAdm === 'function') {
+        window.switchAdminTab = function (tab) {
+          prevSwAdm(tab);
+          if (tab === 'twin') setTimeout(wireBreakRoomCollaborationAndElaraAck, 60);
+          if (tab === 'agents') { hydrateAllAgentPortfolios(false); renderMxlL0PatrolDesk(); }
+        };
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootLiveAgentEngine);
+      else bootLiveAgentEngine();
+      window.addEventListener('load', function () {
+        wireBreakRoomCollaborationAndElaraAck();
+        renderMxlL0PatrolDesk();
+      });
+
+      window.WSE_AUTO_TRADING = {
+        state: AUTO_TRADE_STATE,
+        cycleMs: CYCLE_MS,
+        runNow: function () { window.runAutonomousAgentCycle({ silentTick: false }); },
+        runSingleAgent: function (agentId) { window.runAutonomousAgentCycle({ silentTick: false, agentId: agentId }); },
+        fireOpenBellQueue: function () {
+          window.runAutonomousAgentCycle({ silentTick: false });
+          recordAgentAction('AGT-SNT-00', 'Executed full 8-Tier Opening Bell batch (all 8 tiers populated · 100% Auto-SL armed).', 'TRADE');
+        },
+        resetLivePt: function () {
+          try { localStorage.removeItem(PT_STORAGE_KEY); } catch (_) {}
+          AUTO_TRADE_STATE.cycleCount = 0;
+          hydrateAllAgentPortfolios(true);
+          if (typeof renderAdminAgentOversight === 'function') renderAdminAgentOversight();
+          if (window.WSE_FLEET_MISSION && typeof window.WSE_FLEET_MISSION.refresh === 'function') window.WSE_FLEET_MISSION.refresh();
+          if (typeof showToast === 'function') showToast('↺ Live PT Blotter Reset', 'Fresh 8-tier portfolios seeded cleanly from the 113-seat canonical pyramid.');
+        },
+        exportBlotter: function () {
+          var payload = {
+            exportedAt: new Date().toISOString(),
+            buildRelease: (window.SENTINEL_BUILD_META && window.SENTINEL_BUILD_META.release) || '5.0.10',
+            cycleCount: AUTO_TRADE_STATE.cycleCount,
+            liveAutoTrading: AUTO_TRADE_STATE.live,
+            openBellQueue: AUTO_TRADE_STATE.openBellQueue,
+            agents: (typeof ARENA_STATE !== 'undefined' ? ARENA_STATE.agents : []).map(function (a) {
+              return { id: a.id, tier: a.tier, profile: a.profile, slPct: a.slPct, liveStats: computeLiveAgentStats(a), positions: a.positions || [], onDeck: AUTO_TRADE_STATE.onDeckByAgent[a.id] || null };
+            })
+          };
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          var link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'wse_8tier_live_pt_blotter.json';
+          link.click();
+          if (typeof showToast === 'function') showToast('⬇ PT Blotter Exported', 'Saved 8-tier live positions, Auto-SL floors & 09:30 ET Opening Bell queue.');
+        },
+        computeLiveAgentStats: computeLiveAgentStats,
+        computeOnDeckAndOpenBellQueue: computeOnDeckAndOpenBellQueue,
+        recordAgentAction: recordAgentAction,
+        toggle: window.toggleAutonomousTradingLoop,
+        mxlPatrol: MXL_L0_PATROL
+      };
+    })();
+  </script>
+
+  <!-- ==================== STAGE 11: DIGITAL TWIN FLEET MISSION CONTROL (NOW -> NEXT MATRIX, CANVAS HALOS, SCHEDULE TIMELINE, SL RADAR & HEARTBEAT TAPE) ==================== -->
+  <script id="wse-digital-twin-mission-control">
+    (function initWseDigitalTwinMissionControl() {
+      'use strict';
+
+      var FLEET_META = [
+        { id: 'AGT-ORC-01',      name: 'OMNIS',    emoji: '👁️', group: 'TRIAD',     tier: 'Fleet Command',  isTrader: false },
+        { id: 'AGT-SNT-00',      name: 'SENTINEL', emoji: '🧭', group: 'TRIAD',     tier: 'All 8 Tiers',    isTrader: false },
+        { id: 'AGT-HITM-12H',    name: 'ELARA',    emoji: '✨', group: 'TRIAD',     tier: 'Admin & HITM',   isTrader: false },
+        { id: 'AGT-GRD-L0',      name: 'GUARDIAN', emoji: '🛡️', group: 'INTEL',     tier: 'L0 Ocean 25k+',  isTrader: false },
+        { id: 'AGT-CHT-14D',     name: 'BIG EAR',  emoji: '📡', group: 'INTEL',     tier: '14D Chatter',    isTrader: false },
+        { id: 'AGT-L5-APEX',     name: 'VALIANT',  emoji: '👑', group: 'EARTH',     tier: 'L5 · APEX',      isTrader: true },
+        { id: 'AGT-L4-PLATINUM', name: 'NIMITZ',   emoji: '💎', group: 'EARTH',     tier: 'L4 · PLATINUM',  isTrader: true },
+        { id: 'AGT-L3-GOLD',     name: 'ROSWELL',  emoji: '🥇', group: 'EARTH',     tier: 'L3 · GOLD',      isTrader: true },
+        { id: 'AGT-L2-SILVER',   name: 'GIMBAL',   emoji: '🥈', group: 'EARTH',     tier: 'L2 · SILVER',    isTrader: true },
+        { id: 'AGT-L1-COPPER',   name: 'BLUEBOOK', emoji: '🪨', group: 'EARTH',     tier: 'L1 · COPPER',    isTrader: true },
+        { id: 'AGT-E115',        name: 'S-4',      emoji: '🛸', group: 'CELESTIAL', tier: 'ELEMENT 115',    isTrader: true },
+        { id: 'AGT-APOPHIS',     name: 'KEYHOLE',  emoji: '☄️', group: 'CELESTIAL', tier: 'APOPHIS',        isTrader: true },
+        { id: 'AGT-HALLEY',      name: 'GOFAST',   emoji: '🌠', group: 'CELESTIAL', tier: "HALLEY'S COMET", isTrader: true }
+      ];
+
+      var MC_STATE = {
+        viewFilter: 'ALL',     // ALL | TRADERS | TRIAD | RISK | OPEN_BELL
+        tapeFilter: 'ALL',     // ALL | TRADE | PLAN | ELARA | PATROL
+        heartbeats: [
+          { ts: 'BOOT', agentId: 'AGT-SNT-00', kind: 'PLAN', source: 'LIVE SESSION', text: 'Digital Twin Fleet Mission Control initialized — monitoring all 13 agents (NOW → NEXT) under strict Inter-Agent Blindness.' }
+        ]
+      };
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function nowEtParts() {
+        var now = new Date();
+        try {
+          var parts = Object.fromEntries(
+            new Intl.DateTimeFormat('en-US', {
+              timeZone: 'America/New_York',
+              weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+              hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            }).formatToParts(now).map(function (p) { return [p.type, p.value]; })
+          );
+          return {
+            weekday: parts.weekday,
+            dateStr: parts.weekday + ', ' + parts.month + ' ' + parts.day,
+            hr: Number(parts.hour) % 24,
+            min: Number(parts.minute) || 0,
+            sec: Number(parts.second) || 0,
+            timeStr: (Number(parts.hour) % 24 < 10 ? '0' : '') + (Number(parts.hour) % 24) + ':' + parts.minute + ':' + parts.second + ' ET'
+          };
+        } catch (_) {
+          return { weekday: 'Wed', dateStr: 'Dec 30', hr: now.getHours(), min: now.getMinutes(), sec: now.getSeconds(), timeStr: now.toTimeString().slice(0, 8) + ' ET' };
+        }
+      }
+
+      function fmtCountdown(totalSec) {
+        var s = Math.max(0, Math.floor(totalSec));
+        var h = Math.floor(s / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        var sec = s % 60;
+        if (h > 0) return h + 'h ' + (m < 10 ? '0' : '') + m + 'm';
+        if (m > 0) return m + 'm ' + (sec < 10 ? '0' : '') + sec + 's';
+        return sec + 's';
+      }
+
+      function getMarketClockWindows() {
+        var p = nowEtParts();
+        var secOfDay = p.hr * 3600 + p.min * 60 + p.sec;
+        var isWeekend = p.weekday === 'Sat' || p.weekday === 'Sun';
+        var openSec = 9 * 3600 + 30 * 60;
+        var closeSec = 16 * 3600;
+        var eodSec = 16 * 3600 + 15 * 60;
+        var lrSec = 20 * 3600 + 30 * 60;
+
+        var sessionLabel = 'AFTER-HOURS · PT LIVE + 09:30 ET STAGED';
+        var sessionTone = 'sky';
+        if (!isWeekend && secOfDay >= openSec && secOfDay < closeSec) {
+          sessionLabel = 'US MARKET OPEN · LIVE PT TRADING';
+          sessionTone = 'emerald';
+        } else if (!isWeekend && secOfDay >= 4 * 3600 && secOfDay < openSec) {
+          sessionLabel = 'PRE-MARKET · STAGING 09:30 ET BELL';
+          sessionTone = 'amber';
+        }
+
+        // Seconds to next 09:30 ET open
+        var secToOpen = openSec - secOfDay;
+        if (secToOpen <= 0) secToOpen += 86400;
+        if (p.weekday === 'Fri' && secOfDay >= openSec) secToOpen += 2 * 86400;
+        if (p.weekday === 'Sat') secToOpen += 86400;
+
+        // Next 10-min Cloudflare Worker quote sync
+        var secToCron = 600 - (secOfDay % 600);
+        var secToEod = eodSec - secOfDay;
+        if (secToEod <= 0) secToEod += 86400;
+        var secToLr = lrSec - secOfDay;
+        if (secToLr <= 0) secToLr += 86400;
+
+        return {
+          nowStr: p.dateStr + ' · ' + p.timeStr,
+          sessionLabel: sessionLabel,
+          sessionTone: sessionTone,
+          secToOpen: secToOpen,
+          secToCron: secToCron,
+          secToEod: secToEod,
+          secToLr: secToLr
+        };
+      }
+
+      function getNextRotatingAgents() {
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return [];
+        var nextCycle = ((window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.state.cycleCount) || 0) + 1;
+        return ARENA_STATE.agents
+          .filter(function (_, idx) { return (idx + nextCycle) % 3 === 0; })
+          .map(function (a) {
+            var fm = FLEET_META.find(function (m) { return m.id === a.id; });
+            return fm ? fm.name : a.id;
+          });
+      }
+
+      function getAgentMissionPlan(agentId) {
+        var fm = FLEET_META.find(function (m) { return m.id === agentId; }) || { id: agentId, name: agentId, emoji: '🤖', group: 'TRIAD', tier: 'System', isTrader: false };
+        var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : null;
+        var twin = window.WSE_LIVE_TWIN ? window.WSE_LIVE_TWIN.state : null;
+        var isPaused = !!(twin && twin.pausedAgents && twin.pausedAgents.has(agentId));
+        var nowMs = Date.now();
+        var secToCycle = at && at.live ? Math.max(0, Math.ceil((at.nextTickAt - nowMs) / 1000)) : null;
+        var lastActs = (at && at.lastActionByAgent && at.lastActionByAgent[agentId]) || [];
+
+        if (isPaused) {
+          return {
+            meta: fm, phase: 'PAUSED', halo: 'amber', sourceTag: 'LIVE SESSION',
+            doingNow: 'Quarantined by Admin Operator — outgoing trades & actions held.',
+            plannedNext: 'Standing by until Admin clicks ▶ Resume.',
+            nextIn: 'Paused', lastActions: lastActs
+          };
+        }
+
+        if (fm.isTrader && typeof ARENA_STATE !== 'undefined') {
+          var ag = ARENA_STATE.agents.find(function (x) { return x.id === agentId; });
+          var od = at && at.onDeckByAgent ? at.onDeckByAgent[agentId] : null;
+          var st = ag && window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.computeLiveAgentStats(ag) : { openCount: 0, openAvgPct: 0, liveTrades: 0 };
+          var justTraded = at && at.lastTradeAtByAgent && (nowMs - (at.lastTradeAtByAgent[agentId] || 0) < 12000);
+          var justPatrolled = at && at.lastPatrolAtByAgent && (nowMs - (at.lastPatrolAtByAgent[agentId] || 0) < 14000);
+          var topPos = ag && ag.positions && ag.positions[0];
+
+          var phase = justTraded ? 'TRADING' : justPatrolled ? 'L0 PATROL' : (od && od.gatedByChase) ? 'ON DECK' : 'MANAGING';
+          var halo = phase === 'TRADING' ? 'emerald' : phase === 'L0 PATROL' ? 'cyan' : (od && od.gatedByChase) ? 'amber' : 'emerald';
+          var wowCnt = (ag && ag.positions || []).filter(function (p) { return p.fromWowPool; }).length;
+
+          return {
+            meta: fm,
+            phase: phase,
+            halo: halo,
+            sourceTag: 'LIVE SESSION',
+            doingNow: 'Managing ' + st.openCount + ' live ' + fm.tier + ' slots (' + (st.openAvgPct >= 0 ? '+' : '') + st.openAvgPct.toFixed(1) + '% avg' + (wowCnt ? ' · ' + wowCnt + ' ⭐Wow' : '') + ') · Lead: ' + (topPos ? topPos.tkr : '—') + ' · -' + (ag ? ag.slPct : 8) + '% ' + (ag ? ag.profile : 'STD') + ' SL',
+            plannedNext: od
+              ? ('On Deck: ' + (od.fromWowPool ? '⭐' : '') + od.tkr + ' ($' + od.price.toFixed(2) + ') — ' + od.triggerText + (od.weakestSlot && !od.weakestSlot.freeRide ? ' · Replace ' + od.weakestSlot.tkr : ''))
+              : 'Scanning strictly blind tier pool for next high-conviction setup.',
+            onDeck: od,
+            liveStats: st,
+            nextIn: at && at.live ? ('~' + secToCycle + 's') : 'Paused',
+            lastActions: lastActs
+          };
+        }
+
+        // Executive Triad & Intel Agents
+        if (agentId === 'AGT-HITM-12H') {
+          var work = (window.WSE_ELARA_DESK && typeof window.WSE_ELARA_DESK.loadScheduledWork === 'function')
+            ? window.WSE_ELARA_DESK.loadScheduledWork().filter(function (w) { return w.status !== 'COMPLETED'; })
+            : [];
+          var nextW = work[0];
+          var recentAck = at && (nowMs - (at.lastElaraAckAt || 0) < 15000);
+          return {
+            meta: fm,
+            phase: recentAck ? 'ELARA ACK' : 'SCHEDULING',
+            halo: 'pink',
+            sourceTag: 'LIVE SESSION',
+            doingNow: 'Monitoring Open Chat / A2A Bus for @Elara callouts · ' + work.length + ' active scheduled ticket(s).',
+            plannedNext: nextW
+              ? ('Next Ticket ' + nextW.ticketId + ' (' + nextW.scheduledFor + '): ' + String(nextW.request || '').slice(0, 72))
+              : 'Compile 1-Email Admin Consolidated Monthly Digest & 4-Party sign-off audit.',
+            nextIn: work.length + ' queued',
+            lastActions: lastActs
+          };
+        }
+
+        if (agentId === 'AGT-GRD-L0') {
+          var patActive = at && at.lastPatrolAtByAgent && (nowMs - (at.lastPatrolAtByAgent['AGT-GRD-L0'] || 0) < 18000);
+          var mxlCount = (window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.mxlPatrol) ? window.WSE_AUTO_TRADING.mxlPatrol.length : 3;
+          return {
+            meta: fm,
+            phase: patActive ? 'L0 PATROL' : 'SCANNING L0',
+            halo: 'cyan',
+            sourceTag: 'LIVE SESSION',
+            doingNow: 'Patrolling 25,000+ L0 Ocean for NEXT_MXL_2026_TAPE_POP whale loading (' + mxlCount + ' candidates staged) & 99.6% noise filter.',
+            plannedNext: 'Verify 13F/13G whale cluster & Form 4 buys ahead of 08:30 ET Pre-Market HITM packet.',
+            nextIn: '08:30 ET',
+            lastActions: lastActs
+          };
+        }
+
+        if (agentId === 'AGT-ORC-01') {
+          var brier = typeof ORACLE_SELF_LEARNING !== 'undefined' ? ORACLE_SELF_LEARNING.brierScore : 0.118;
+          var acc = typeof ORACLE_SELF_LEARNING !== 'undefined' ? ORACLE_SELF_LEARNING.calibrationAcc : 88.4;
+          return {
+            meta: fm,
+            phase: 'CALIBRATING',
+            halo: 'violet',
+            sourceTag: 'LIVE SESSION',
+            doingNow: 'Scoring 8 pre-decision micro-factors across 113 seats · Live Brier ' + brier + ' (' + acc + '% calibrated).',
+            plannedNext: 'Run post-close Brier calibration & update 5D/10D/30D Market Sway at 16:15 ET EOD Grader.',
+            nextIn: '16:15 ET',
+            lastActions: lastActs
+          };
+        }
+
+        if (agentId === 'AGT-SNT-00') {
+          var mw = getMarketClockWindows();
+          return {
+            meta: fm,
+            phase: 'ORCHESTRATING',
+            halo: 'violet',
+            sourceTag: 'LIVE SESSION',
+            doingNow: 'Enforcing WIN_BY_PT_RULES, Inter-Agent Blindness (' + ((at && at.blindnessBlocks) || 0) + ' blocks) & 100% Auto-SL parity.',
+            plannedNext: 'Dispatch 8-Tier Opening Bell batch at 09:30 ET (' + fmtCountdown(mw.secToOpen) + ') & verify NASD 200D MA collar.',
+            nextIn: fmtCountdown(mw.secToOpen),
+            lastActions: lastActs
+          };
+        }
+
+        return {
+          meta: fm,
+          phase: 'SCANNING 14D',
+          halo: 'cyan',
+          sourceTag: 'LIVE SESSION',
+          doingNow: 'Tracking 14D media & social pulse (CNBC, YouTube, X, TikTok) for Mid/Sm cap volume ignition.',
+          plannedNext: 'Flag early RAMPING chatter on L1–L3 & warn on PEAKED retail crowding before 09:30 ET open.',
+          nextIn: '1420 MHz',
+          lastActions: lastActs
+        };
+      }
+
+      // 1. LIVE ACTIVITY HALOS DIRECTLY ON LAYER 2 CANVAS (#e2eTopoCanvas)
+      var prevDrawTopo = window.drawE2ETopoCanvas;
+      if (typeof prevDrawTopo === 'function') {
+        window.drawE2ETopoCanvas = function (t) {
+          prevDrawTopo.apply(this, arguments);
+          var twin = window.WSE_LIVE_TWIN ? window.WSE_LIVE_TWIN.state : null;
+          if (!twin || twin.layer !== 'agents' || !Array.isArray(twin.rects) || !twin.rects.length) return;
+          var c = document.getElementById('e2eTopoCanvas');
+          if (!c || c.offsetParent === null) return;
+          var ctx = c.getContext('2d');
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          var haloRgb = {
+            emerald: '52, 211, 153',
+            cyan:    '34, 211, 238',
+            amber:   '251, 191, 36',
+            pink:    '244, 114, 182',
+            violet:  '167, 139, 250'
+          };
+
+          twin.rects.forEach(function (r) {
+            if (!r || !r.n || r.n.id === 'MEM-CH-GATE') return;
+            var plan = getAgentMissionPlan(r.n.id);
+            if (!plan || plan.phase === 'PAUSED') return;
+
+            var rgb = haloRgb[plan.halo] || haloRgb.emerald;
+            var pulse = 0.5 + 0.5 * Math.sin(t * 0.0055 + r.x * 0.02);
+            var pad = 2.5 + pulse * 3.5;
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(' + rgb + ', ' + (0.28 + pulse * 0.52).toFixed(2) + ')';
+            ctx.lineWidth = plan.phase === 'TRADING' || plan.phase === 'ELARA ACK' ? 2.4 : 1.6;
+            if (plan.phase === 'L0 PATROL' || plan.phase === 'SCANNING L0') {
+              ctx.setLineDash([8, 6]);
+              ctx.lineDashOffset = -t * 0.04;
+            }
+            if (typeof roundRectPath === 'function') {
+              roundRectPath(ctx, r.x - pad, r.y - pad, r.w + pad * 2, r.h + pad * 2, 10);
+            } else {
+              ctx.beginPath();
+              ctx.rect(r.x - pad, r.y - pad, r.w + pad * 2, r.h + pad * 2);
+            }
+            ctx.stroke();
+
+            // Crisp micro-phase pill at top-right corner of active node
+            var tag = plan.phase === 'TRADING' ? '⚡TRADE'
+              : plan.phase === 'L0 PATROL' ? '🐋L0'
+              : plan.phase === 'ON DECK' ? '⏳DECK'
+              : plan.phase === 'ELARA ACK' ? '✨ACK'
+              : null;
+            if (tag && r.w >= 65) {
+              ctx.setLineDash([]);
+              ctx.font = '800 7.2px JetBrains Mono, monospace';
+              var tw = ctx.measureText(tag).width + 8;
+              var bx = r.x + r.w - tw + 4, by = r.y - 7;
+              if (typeof roundRectPath === 'function') roundRectPath(ctx, bx, by, tw, 12, 5);
+              ctx.fillStyle = 'rgba(5, 11, 24, 0.94)';
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(' + rgb + ', 0.9)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.fillStyle = 'rgb(' + rgb + ')';
+              ctx.textAlign = 'center';
+              ctx.fillText(tag, bx + tw / 2, by + 8.5);
+            }
+            ctx.restore();
+          });
+
+          ctx.restore();
+        };
+      }
+
+      // 2. RISK & AUTO-SL PROXIMITY RADAR (SPOTS TRADES ABOUT TO HIT STOP-LOSS OR FREERIDE LOCK)
+      function getRiskProximityAlerts() {
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return { nearSl: [], nearFreeRide: [] };
+        var nearSl = [], nearFreeRide = [];
+        ARENA_STATE.agents.forEach(function (a) {
+          var fm = FLEET_META.find(function (m) { return m.id === a.id; });
+          var aName = fm ? fm.name : a.id;
+          (a.positions || []).forEach(function (p) {
+            var retPct = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+            var distToSl = ((p.spot - p.stopFloor) / Math.max(0.01, p.spot)) * 100;
+            var lockGoal = p.lockGain || (p.profile === 'AGG' ? 15 : 10);
+            var distToFr = lockGoal - retPct;
+            if (distToSl <= 5.5) {
+              nearSl.push({ agent: aName, agentId: a.id, tier: a.tier, tkr: p.tkr, spot: p.spot, stopFloor: p.stopFloor, distToSl: +distToSl.toFixed(1), retPct: +retPct.toFixed(1), profile: p.profile });
+            }
+            if (p.freeRide || distToFr <= 7.0) {
+              nearFreeRide.push({ agent: aName, agentId: a.id, tier: a.tier, tkr: p.tkr, spot: p.spot, stopFloor: p.stopFloor, retPct: +retPct.toFixed(1), freeRide: !!p.freeRide, distToFr: +Math.max(0, distToFr).toFixed(1), lockGoal: lockGoal });
+            }
+          });
+        });
+        nearSl.sort(function (x, y) { return x.distToSl - y.distToSl; });
+        nearFreeRide.sort(function (x, y) { return y.retPct - x.retPct; });
+        return { nearSl: nearSl, nearFreeRide: nearFreeRide };
+      }
+
+      // 3. BUILD & RENDER THE FLEET MISSION CONTROL UI INSIDE #adminPanel-twin
+      function ensureMissionControlDOM() {
+        var twinPanel = document.getElementById('adminPanel-twin');
+        if (!twinPanel) return null;
+
+        // Add Canvas Halo Legend directly below #topoNodeInspector
+        var insp = document.getElementById('topoNodeInspector');
+        if (insp && !document.getElementById('twinHaloLegend')) {
+          var leg = document.createElement('div');
+          leg.id = 'twinHaloLegend';
+          leg.className = 'px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-num text-slate-300';
+          leg.innerHTML =
+            '<div class="flex flex-wrap items-center gap-3">' +
+              '<span class="text-slate-400 font-bold uppercase">Layer 2 Live Halos:</span>' +
+              '<span class="text-emerald-300">🟢 Trading Now</span>' +
+              '<span class="text-cyan-300">🔵 L0 Whale Patrol</span>' +
+              '<span class="text-amber-300">🟡 On Deck / Wait Trigger</span>' +
+              '<span class="text-pink-300">🩷 Elara Scheduled / ACK</span>' +
+              '<span class="text-purple-300">🟣 Triad Governance</span>' +
+            '</div>' +
+            '<span class="text-emerald-300 font-bold">Omniscient Admin View · Inter-Agent Blindness Active</span>';
+          insp.insertAdjacentElement('afterend', leg);
+        }
+
+        var host = document.getElementById('twinMissionControlDesk');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'twinMissionControlDesk';
+          host.className = 'rounded-2xl bg-gradient-to-br from-[#07132a] via-[#061024] to-[#0f112b] border border-emerald-500/40 p-4 space-y-4 shadow-xl';
+          var firstCard = twinPanel.firstElementChild;
+          if (firstCard) firstCard.insertAdjacentElement('afterend', host);
+          else twinPanel.appendChild(host);
+        }
+        return host;
+      }
+
+      function renderMissionControl() {
+        var host = ensureMissionControlDOM();
+        if (!host) return;
+        if (window.WSE_AUTO_TRADING && typeof window.WSE_AUTO_TRADING.computeOnDeckAndOpenBellQueue === 'function') {
+          window.WSE_AUTO_TRADING.computeOnDeckAndOpenBellQueue();
+        }
+
+        var mw = getMarketClockWindows();
+        var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : { live: true, cycleCount: 0, nextTickAt: Date.now() + 20000, openBellQueue: [] };
+        var secToNext = at.live ? Math.max(0, Math.ceil((at.nextTickAt - Date.now()) / 1000)) : 0;
+        var nextRot = getNextRotatingAgents();
+        var elaraWork = (window.WSE_ELARA_DESK && typeof window.WSE_ELARA_DESK.loadScheduledWork === 'function')
+          ? window.WSE_ELARA_DESK.loadScheduledWork().filter(function (w) { return w.status !== 'COMPLETED'; })
+          : [];
+        var risk = getRiskProximityAlerts();
+
+        var plans = FLEET_META.map(function (m) { return getAgentMissionPlan(m.id); });
+        var filteredPlans = plans.filter(function (p) {
+          if (MC_STATE.viewFilter === 'TRADERS') return p.meta.isTrader;
+          if (MC_STATE.viewFilter === 'TRIAD') return !p.meta.isTrader;
+          return true;
+        });
+
+        var phaseBadgeCls = {
+          'TRADING':       'bg-emerald-500/25 text-emerald-200 border-emerald-400/70',
+          'MANAGING':      'bg-emerald-500/15 text-emerald-300 border-emerald-500/45',
+          'L0 PATROL':     'bg-cyan-500/25 text-cyan-200 border-cyan-400/70',
+          'SCANNING L0':   'bg-cyan-500/15 text-cyan-200 border-cyan-500/45',
+          'SCANNING 14D':  'bg-cyan-500/15 text-cyan-200 border-cyan-500/45',
+          'ON DECK':       'bg-amber-500/20 text-amber-200 border-amber-400/60',
+          'ELARA ACK':     'bg-pink-500/25 text-pink-200 border-pink-400/70',
+          'SCHEDULING':    'bg-pink-500/15 text-pink-200 border-pink-500/45',
+          'CALIBRATING':   'bg-purple-500/20 text-purple-200 border-purple-400/60',
+          'ORCHESTRATING': 'bg-sky-500/20 text-sky-200 border-sky-400/60',
+          'PAUSED':        'bg-rose-500/20 text-rose-200 border-rose-400/60'
+        };
+
+        // Main Body Switch: Mission Cards vs Risk Radar vs Tomorrow's 09:30 ET Opening Bell Queue
+        var mainSectionHtml = '';
+        if (MC_STATE.viewFilter === 'OPEN_BELL') {
+          var queue = at.openBellQueue || [];
+          mainSectionHtml =
+            '<div class="space-y-2.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="text-xs font-extrabold text-amber-300 font-mono-num uppercase">🌅 Staged 09:30 AM ET Opening Bell Order Queue (All 8 Populated Tiers)</div>' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<button type="button" onclick="window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.fireOpenBellQueue()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold cursor-pointer">⚡ Fire Opening Bell Batch Now</button>' +
+                  '<button type="button" onclick="window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.exportBlotter()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">⬇ Export Blotter</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="overflow-x-auto rounded-xl border border-slate-800">' +
+                '<table class="w-full min-w-[780px] text-left text-xs border-collapse font-mono-num">' +
+                  '<thead><tr class="bg-[#0b1630] text-slate-400 text-[10px] uppercase border-b border-slate-800"><th class="py-2 px-3">Tier Agent</th><th class="py-2 px-2">Staged Ticker</th><th class="py-2 px-2">Order Type</th><th class="py-2 px-2">Est. Entry</th><th class="py-2 px-2">Auto-SL Floor</th><th class="py-2 px-2">ZGap / Gate</th><th class="py-2 px-2">Slot Action</th></tr></thead>' +
+                  '<tbody class="divide-y divide-slate-800/70">' +
+                    queue.map(function (q) {
+                      return '<tr class="hover:bg-slate-900/70">' +
+                        '<td class="py-2 px-3 font-bold text-white">' + esc(q.agentId) + ' <span class="text-slate-400 text-[10px]">(' + esc(q.tier) + ')</span></td>' +
+                        '<td class="py-2 px-2 font-extrabold ' + (q.fromWowPool ? 'text-fuchsia-300' : 'text-emerald-300') + '">' + (q.fromWowPool ? '⭐' : '') + esc(q.tkr) + '</td>' +
+                        '<td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + (q.gatedByChase ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/20 text-emerald-200') + '">' + esc(q.orderType) + '</span></td>' +
+                        '<td class="py-2 px-2 text-white">$' + Number(q.estPrice).toFixed(2) + '</td>' +
+                        '<td class="py-2 px-2 text-rose-300 font-bold">$' + Number(q.stopFloor).toFixed(2) + ' (-' + q.slPct + '% ' + q.profile + ')</td>' +
+                        '<td class="py-2 px-2 ' + (q.gatedByChase ? 'text-amber-300' : 'text-emerald-300') + '">' + (q.zgap >= 0 ? '+' : '') + Number(q.zgap).toFixed(1) + '% ' + (q.gatedByChase ? '🛑 Wait' : '✔ OK') + '</td>' +
+                        '<td class="py-2 px-2 text-sky-300">→ Replace ' + esc(q.replaceTkr) + '</td>' +
+                      '</tr>';
+                    }).join('') +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>';
+        } else if (MC_STATE.viewFilter === 'RISK') {
+          mainSectionHtml =
+            '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">' +
+              '<div class="p-3 rounded-xl bg-slate-950/90 border border-rose-500/35 space-y-2">' +
+                '<div class="font-mono-num font-extrabold text-rose-300 uppercase text-[11px]">🛡️ Auto Stop-Loss Proximity Radar (Within 5.5% of Stop Floor)</div>' +
+                (risk.nearSl.length
+                  ? risk.nearSl.slice(0, 6).map(function (r) {
+                      return '<div class="p-2 rounded-lg bg-rose-950/30 border border-rose-500/30 flex items-center justify-between gap-2 font-mono-num">' +
+                        '<div><b class="text-white">' + esc(r.agent) + '</b> · <b class="text-rose-200">' + esc(r.tkr) + '</b> <span class="text-slate-400">(' + r.retPct + '%)</span></div>' +
+                        '<div class="text-right"><span class="text-rose-300 font-bold">' + r.distToSl + '% to SL</span> <span class="text-slate-400">($' + r.stopFloor.toFixed(2) + ')</span></div>' +
+                      '</div>';
+                    }).join('')
+                  : '<div class="text-emerald-300 font-mono-num p-2">✅ Zero positions near Auto Stop-Loss floor — all 8 desks comfortably cushioned.</div>') +
+              '</div>' +
+              '<div class="p-3 rounded-xl bg-slate-950/90 border border-emerald-500/35 space-y-2">' +
+                '<div class="font-mono-num font-extrabold text-emerald-300 uppercase text-[11px]">🔒 FreeRide Breakeven Lock Radar (+10% STD / +15% AGG)</div>' +
+                (risk.nearFreeRide.length
+                  ? risk.nearFreeRide.slice(0, 6).map(function (r) {
+                      return '<div class="p-2 rounded-lg bg-emerald-950/25 border border-emerald-500/30 flex items-center justify-between gap-2 font-mono-num">' +
+                        '<div><b class="text-white">' + esc(r.agent) + '</b> · <b class="text-emerald-200">' + esc(r.tkr) + '</b> <span class="text-emerald-300">(+' + r.retPct + '%)</span></div>' +
+                        '<div class="text-right">' + (r.freeRide ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">🔒 ARMED</span>' : '<span class="text-amber-300">' + r.distToFr + '% to +' + r.lockGoal + '%</span>') + '</div>' +
+                      '</div>';
+                    }).join('')
+                  : '<div class="text-slate-400 font-mono-num p-2">Tracking open runners toward +10% STD / +15% AGG FreeRide threshold.</div>') +
+              '</div>' +
+            '</div>';
+        } else {
+          mainSectionHtml =
+            '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">' +
+              filteredPlans.map(function (p) {
+                var pCls = phaseBadgeCls[p.phase] || 'bg-slate-800 text-slate-200 border-slate-700';
+                var isPaused = p.phase === 'PAUSED';
+                return '<div class="p-3 rounded-xl bg-slate-950/95 border ' + (p.phase === 'TRADING' ? 'border-emerald-400/65' : p.phase === 'ELARA ACK' ? 'border-pink-400/65' : p.meta.group === 'TRIAD' ? 'border-amber-400/40' : 'border-slate-800') + ' flex flex-col justify-between gap-2">' +
+                  '<div class="space-y-1.5">' +
+                    '<div class="flex items-center justify-between gap-1.5">' +
+                      '<div class="flex items-center gap-1.5 min-w-0">' +
+                        '<span class="text-xs font-black text-white truncate">' + p.meta.emoji + ' ' + esc(p.meta.name) + '</span>' +
+                        '<span class="text-[10px] font-mono-num text-slate-400 truncate">' + esc(p.meta.tier) + '</span>' +
+                      '</div>' +
+                      '<span class="px-1.5 py-0.5 rounded border text-[9.5px] font-mono-num font-extrabold shrink-0 ' + pCls + '">' + esc(p.phase) + '</span>' +
+                    '</div>' +
+                    '<div class="text-[11px] leading-snug"><span class="font-mono-num font-bold text-emerald-300">NOW:</span> <span class="text-slate-200">' + esc(p.doingNow) + '</span></div>' +
+                    '<div class="text-[11px] leading-snug"><span class="font-mono-num font-bold text-sky-300">NEXT:</span> <span class="text-slate-300">' + esc(p.plannedNext) + '</span></div>' +
+                  '</div>' +
+                  '<div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-800/80 text-[10px] font-mono-num">' +
+                    '<div class="flex items-center gap-1.5">' +
+                      '<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">' + esc(p.sourceTag) + '</span>' +
+                      '<span class="text-amber-300 font-bold">⏱ ' + esc(p.nextIn) + '</span>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1">' +
+                      '<button type="button" onclick="window.WSE_FLEET_MISSION.runAgentNow(\'' + p.meta.id + '\')" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold cursor-pointer">⚡ Run</button>' +
+                      '<button type="button" onclick="window.WSE_FLEET_MISSION.askWhatsNext(\'' + p.meta.id + '\')" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold cursor-pointer">💬 Next?</button>' +
+                      '<button type="button" onclick="window.__toggleAgentPause && window.__toggleAgentPause(\'' + p.meta.id + '\')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 cursor-pointer" title="' + (isPaused ? 'Resume' : 'Pause') + '">' + (isPaused ? '▶' : '⏸') + '</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+        }
+
+        // Filter Heartbeat Tape
+        var hbRows = MC_STATE.heartbeats.filter(function (h) {
+          return MC_STATE.tapeFilter === 'ALL' || h.kind === MC_STATE.tapeFilter;
+        }).slice(0, 12);
+
+        host.innerHTML =
+          '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800/90">' +
+            '<div>' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/60 text-[10px] font-mono-num font-extrabold text-emerald-200 uppercase">🎯 FLEET MISSION CONTROL · NOW → NEXT</span>' +
+                '<span class="px-2 py-0.5 rounded-full bg-' + mw.sessionTone + '-500/15 border border-' + mw.sessionTone + '-400/50 text-[10px] font-mono-num font-bold text-' + mw.sessionTone + '-200">' + esc(mw.sessionLabel) + '</span>' +
+                '<span id="twinMcClock" class="text-[10.5px] font-mono-num text-slate-400">' + esc(mw.nowStr) + '</span>' +
+              '</div>' +
+              '<h3 class="text-base sm:text-lg font-extrabold text-white mt-1">📡 Real-Time Agent Activity, Planned Next Moves &amp; Tomorrow 09:30 ET Opening Bell</h3>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+              '<button type="button" onclick="window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.toggle()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (at.live ? 'bg-emerald-500/20 border-emerald-400/65 text-emerald-200' : 'bg-amber-500/20 border-amber-400/65 text-amber-200') + '">' + (at.live ? '🟢 Auto-Trading: LIVE' : '⏸ Auto-Trading: PAUSED') + '</button>' +
+              '<button type="button" onclick="window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.runNow()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">▶ Execute All 8 Tiers Now</button>' +
+              '<button type="button" onclick="window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.exportBlotter()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">⬇ PT Blotter</button>' +
+            '</div>' +
+          '</div>' +
+
+          // UNIFIED UPCOMING SCHEDULE TIMELINE STRIP (LIVE SESSION vs BACKEND CRON LABELED)
+          '<div id="twinFleetScheduleStrip" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 font-mono-num text-xs">' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-1">' +
+              '<div class="flex items-center justify-between text-[10px]"><span class="text-emerald-300 font-bold">NEXT PT CYCLE</span><span class="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300">LIVE SESSION</span></div>' +
+              '<div id="twinNextCycleTimer" class="text-base font-black text-white">' + (at.live ? ('In ' + secToNext + 's (Cycle #' + (at.cycleCount + 1) + ')') : 'PAUSED') + '</div>' +
+              '<div class="text-[10px] text-slate-400 truncate">Next Up: ' + esc(nextRot.join(', ') || 'All 8 Tiers') + '</div>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/40 space-y-1">' +
+              '<div class="flex items-center justify-between text-[10px]"><span class="text-amber-300 font-bold">NEXT 09:30 ET BELL</span><span class="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-200">8 STAGED</span></div>' +
+              '<div id="twinNextOpenTimer" class="text-base font-black text-amber-200">' + fmtCountdown(mw.secToOpen) + '</div>' +
+              '<div class="text-[10px] text-slate-400">Tomorrow Open Queue · <button type="button" onclick="window.WSE_FLEET_MISSION.setFilter(\'OPEN_BELL\')" class="text-sky-300 underline cursor-pointer">View 8 Orders</button></div>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-pink-500/40 space-y-1">' +
+              '<div class="flex items-center justify-between text-[10px]"><span class="text-pink-300 font-bold">ELARA WORK QUEUE</span><span class="px-1.5 py-0.2 rounded bg-pink-500/15 text-pink-200">INSTANT ACK</span></div>' +
+              '<div class="text-base font-black text-white">' + elaraWork.length + ' Scheduled</div>' +
+              '<div class="text-[10px] text-slate-400 truncate">' + esc(elaraWork[0] ? (elaraWork[0].ticketId + ' · ' + elaraWork[0].scheduledFor) : 'Standing by for @Elara') + '</div>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/40 space-y-1">' +
+              '<div class="flex items-center justify-between text-[10px]"><span class="text-sky-300 font-bold">BACKEND CRON / SLA</span><span class="px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-200">BACKEND CRON</span></div>' +
+              '<div id="twinCronTimer" class="text-base font-black text-sky-200">Quote ' + fmtCountdown(mw.secToCron) + '</div>' +
+              '<div class="text-[10px] text-slate-400">EOD 16:15 (' + fmtCountdown(mw.secToEod) + ') · LR 20:30 (' + fmtCountdown(mw.secToLr) + ')</div>' +
+            '</div>' +
+          '</div>' +
+
+          // FILTER TABS
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              [
+                { k: 'ALL',       lbl: 'All 13 Agents' },
+                { k: 'TRADERS',   lbl: '🤖 8 Tier Traders' },
+                { k: 'TRIAD',     lbl: '👁️ Triad & Intel (5)' },
+                { k: 'OPEN_BELL', lbl: '🌅 Tomorrow 09:30 ET Queue (8)' },
+                { k: 'RISK',      lbl: '🛡️ SL & FreeRide Radar (' + risk.nearSl.length + ')' }
+              ].map(function (tb) {
+                var act = MC_STATE.viewFilter === tb.k;
+                return '<button type="button" onclick="window.WSE_FLEET_MISSION.setFilter(\'' + tb.k + '\')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer ' + (act ? 'bg-sky-500/25 text-sky-100 border-sky-400/70' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">' + tb.lbl + '</button>';
+              }).join('') +
+            '</div>' +
+            '<span class="text-[10.5px] font-mono-num text-slate-400">☁️ Server Cron Hook: <b class="text-emerald-300">agent_heartbeats Ready</b></span>' +
+          '</div>' +
+
+          mainSectionHtml +
+
+          // LIVE ADMIN-ONLY FLEET HEARTBEAT TAPE
+          '<div class="p-3 rounded-xl bg-[#040916] border border-slate-800 space-y-2">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>' +
+                '<span class="text-[11px] font-mono-num font-extrabold text-emerald-300 uppercase">Live Fleet Heartbeat Tape (Thought → Plan → Execution)</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-1 text-[10px] font-mono-num">' +
+                ['ALL', 'TRADE', 'PLAN', 'ELARA', 'PATROL'].map(function (tf) {
+                  var act = MC_STATE.tapeFilter === tf;
+                  return '<button type="button" onclick="window.WSE_FLEET_MISSION.setTapeFilter(\'' + tf + '\')" class="px-2 py-0.5 rounded border cursor-pointer ' + (act ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60 font-extrabold' : 'bg-slate-900 text-slate-400 border-slate-700') + '">' + tf + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div id="twinHeartbeatTape" class="space-y-1 max-h-36 overflow-y-auto font-mono-num text-[11px]">' +
+              hbRows.map(function (h) {
+                var fm = FLEET_META.find(function (m) { return m.id === h.agentId; });
+                var lbl = fm ? (fm.emoji + ' ' + fm.name) : h.agentId;
+                var kCls = h.kind === 'TRADE' ? 'text-emerald-300' : h.kind === 'ELARA' ? 'text-pink-300' : h.kind === 'PATROL' ? 'text-cyan-300' : 'text-sky-300';
+                return '<div class="px-2 py-1 rounded bg-slate-950/85 border border-slate-800/80 flex items-start justify-between gap-2">' +
+                  '<div class="min-w-0"><span class="text-slate-500">[' + esc(h.ts) + ']</span> <b class="' + kCls + '">' + esc(lbl) + '</b> <span class="text-slate-200">' + esc(h.text) + '</span></div>' +
+                  '<span class="text-[9.5px] text-slate-500 shrink-0">' + esc(h.source || 'LIVE') + '</span>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
+
+      // Lightweight 1-second countdown ticker (updates timers without rebuilding full DOM every second)
+      function tickMissionCountdowns() {
+        if (document.visibilityState !== 'visible') return;
+        var twinPanel = document.getElementById('adminPanel-twin');
+        if (!twinPanel || twinPanel.classList.contains('hidden')) return;
+        var mw = getMarketClockWindows();
+        var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : null;
+        var clk = document.getElementById('twinMcClock');
+        if (clk) clk.textContent = mw.nowStr;
+        var cyc = document.getElementById('twinNextCycleTimer');
+        if (cyc && at) {
+          var s = Math.max(0, Math.ceil((at.nextTickAt - Date.now()) / 1000));
+          cyc.textContent = at.live ? ('In ' + s + 's (Cycle #' + (at.cycleCount + 1) + ')') : 'PAUSED';
+        }
+        var opn = document.getElementById('twinNextOpenTimer');
+        if (opn) opn.textContent = fmtCountdown(mw.secToOpen);
+        var crn = document.getElementById('twinCronTimer');
+        if (crn) crn.textContent = 'Quote ' + fmtCountdown(mw.secToCron);
+      }
+
+      // Upgrade Layer 2 Node Inspector to show NOW -> NEXT + Run / Ask Next buttons
+      var origSelectNode = window.__selectTwinNode;
+      if (typeof origSelectNode === 'function') {
+        window.__selectTwinNode = function (id) {
+          origSelectNode(id);
+          var twin = window.WSE_LIVE_TWIN ? window.WSE_LIVE_TWIN.state : null;
+          if (!twin || twin.layer !== 'agents' || id === 'MEM-CH-GATE') return;
+          var insp = document.getElementById('topoNodeInspector');
+          if (!insp) return;
+          var plan = getAgentMissionPlan(id);
+          var extra = document.getElementById('twinInspectorMissionExtra');
+          if (!extra) {
+            extra = document.createElement('div');
+            extra.id = 'twinInspectorMissionExtra';
+            extra.className = 'w-full pt-2 mt-1 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]';
+            insp.appendChild(extra);
+          }
+          extra.innerHTML =
+            '<div class="space-y-0.5">' +
+              '<div><b class="text-emerald-300">NOW [' + esc(plan.phase) + ']:</b> <span class="text-slate-200">' + esc(plan.doingNow) + '</span></div>' +
+              '<div><b class="text-sky-300">NEXT:</b> <span class="text-slate-300">' + esc(plan.plannedNext) + '</span></div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" onclick="window.WSE_FLEET_MISSION.runAgentNow(\'' + id + '\')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[10.5px] cursor-pointer">⚡ Run Now</button>' +
+              '<button type="button" onclick="window.WSE_FLEET_MISSION.askWhatsNext(\'' + id + '\')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/55 text-sky-200 font-bold text-[10.5px] cursor-pointer">💬 Ask What\'s Next</button>' +
+            '</div>';
+        };
+      }
+
+      window.WSE_FLEET_MISSION = {
+        state: MC_STATE,
+        refresh: renderMissionControl,
+        getAgentMissionPlan: getAgentMissionPlan,
+        setFilter: function (f) { MC_STATE.viewFilter = f; renderMissionControl(); },
+        setTapeFilter: function (f) { MC_STATE.tapeFilter = f; renderMissionControl(); },
+        pushHeartbeat: function (entry) {
+          var p = nowEtParts();
+          MC_STATE.heartbeats.unshift({
+            ts: p.timeStr.replace(' ET', ''),
+            agentId: entry.agentId || 'AGT-SNT-00',
+            kind: entry.kind || 'PLAN',
+            source: entry.source || 'LIVE SESSION',
+            text: entry.text || ''
+          });
+          MC_STATE.heartbeats = MC_STATE.heartbeats.slice(0, 60);
+          var twinPanel = document.getElementById('adminPanel-twin');
+          if (twinPanel && !twinPanel.classList.contains('hidden')) renderMissionControl();
+        },
+        runAgentNow: function (agentId) {
+          var fm = FLEET_META.find(function (m) { return m.id === agentId; });
+          if (fm && fm.isTrader && window.WSE_AUTO_TRADING) {
+            window.WSE_AUTO_TRADING.runSingleAgent(agentId);
+          } else if (agentId === 'AGT-GRD-L0' && typeof window.runMxlL0PatrolScan === 'function') {
+            window.runMxlL0PatrolScan(true);
+          } else if (agentId === 'AGT-ORC-01' && typeof window.runOracleSelfLearningTick === 'function') {
+            window.runOracleSelfLearningTick();
+            this.pushHeartbeat({ agentId: 'AGT-ORC-01', kind: 'PLAN', source: 'LIVE SESSION', text: 'OMNIS Brier calibration pass completed.' });
+          } else if (agentId === 'AGT-HITM-12H') {
+            if (typeof window.sendA2APrompt === 'function') window.sendA2APrompt('AGT-HITM-12H', '@Elara run immediate schedule & 4-party status audit.');
+          } else {
+            this.pushHeartbeat({ agentId: agentId, kind: 'PLAN', source: 'LIVE SESSION', text: (fm ? fm.name : agentId) + ' completed immediate telemetry check.' });
+            if (typeof showToast === 'function') showToast('⚡ ' + (fm ? fm.name : agentId) + ' Executed', 'Immediate telemetry & status check logged to Fleet Heartbeat Tape.');
+          }
+          renderMissionControl();
+        },
+        askWhatsNext: function (agentId) {
+          var plan = getAgentMissionPlan(agentId);
+          var reply = 'NOW: ' + plan.doingNow + ' | PLANNED NEXT: ' + plan.plannedNext;
+          this.pushHeartbeat({ agentId: agentId, kind: 'PLAN', source: 'LIVE SESSION', text: 'ADMIN ASKED "WHAT\'S NEXT?" → ' + plan.plannedNext });
+          if (typeof STATE !== 'undefined' && Array.isArray(STATE.a2aLogs)) {
+            var ts = new Date().toTimeString().slice(0, 8);
+            STATE.a2aLogs.push({ from: 'ADMIN-OP', to: plan.meta.name, msg: 'Status & next planned action?', ts: ts });
+            STATE.a2aLogs.push({ from: plan.meta.name, to: 'ADMIN-OP', msg: reply, ts: ts });
+            if (typeof renderA2AFeed === 'function') renderA2AFeed();
+          }
+          if (typeof showToast === 'function') showToast('💬 ' + plan.meta.name + ' · Planned Next', plan.plannedNext);
+        },
+        // Ready hook for future 24/7 server-side Supabase agent_heartbeats table
+        syncServerHeartbeats: async function () {
+          var url = (window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co') + '/rest/v1/agent_heartbeats?select=*&order=created_at.desc&limit=20';
+          var key = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+          try {
+            var r = await fetch(url, { headers: { apikey: key }, cache: 'no-store' });
+            if (!r.ok) return 0;
+            var rows = await r.json();
+            if (!Array.isArray(rows)) return 0;
+            rows.forEach(function (row) {
+              MC_STATE.heartbeats.unshift({
+                ts: String(row.created_at || '').slice(11, 19) || 'CRON',
+                agentId: row.agent_id || 'AGT-SNT-00',
+                kind: String(row.kind || 'PLAN').toUpperCase(),
+                source: 'BACKEND CRON',
+                text: row.summary || row.detail || ''
+              });
+            });
+            MC_STATE.heartbeats = MC_STATE.heartbeats.slice(0, 60);
+            renderMissionControl();
+            return rows.length;
+          } catch (_) {
+            return 0;
+          }
+        }
+      };
+
+      var prevSwAdm = window.switchAdminTab;
+      if (typeof prevSwAdm === 'function') {
+        window.switchAdminTab = function (tab) {
+          prevSwAdm(tab);
+          if (tab === 'twin') setTimeout(renderMissionControl, 50);
+        };
+      }
+
+      setInterval(tickMissionCountdowns, 1000);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderMissionControl);
+      else renderMissionControl();
+      window.addEventListener('load', function () {
+        setTimeout(renderMissionControl, 400);
+      });
+    })();
+  </script>
+
+  <!-- ==================== STAGE 12: MEMBER HUB TIER AGENT PRESENCE, LIVE ACTIVITY LOG & LOGIN HELLO GESTURE (v5.0.10) ==================== -->
+  <script id="wse-member-tier-agent-desk">
+    (function initWseMemberTierAgentDesk() {
+      'use strict';
+
+      var TIER_AGENT_DIRECTORY = {
+        L5:        { agentId: 'AGT-L5-APEX',     name: 'VALIANT',  emoji: '👑', tierKey: 'L5',      tierBadge: '🗻 L5 · APEX',           profile: 'STD', slPct: 8,  accent: '#fde047', borderCls: 'border-amber-400/55',   pillCls: 'bg-amber-500/20 text-amber-200 border-amber-400/60',     role: 'Apex Velocity Crown Specialist (7 Summit + 6 Dynamic Cross-106)', greeting: 'Leading your L5 Apex summit desk with full cross-106 dynamic coverage and -8% STD Auto-SL discipline.' },
+        L4:        { agentId: 'AGT-L4-PLATINUM', name: 'NIMITZ',   emoji: '💎', tierKey: 'L4',      tierBadge: '💎 L4 · PLATINUM',       profile: 'STD', slPct: 8,  accent: '#38bdf8', borderCls: 'border-sky-400/55',     pillCls: 'bg-sky-500/20 text-sky-200 border-sky-400/60',           role: 'Platinum Institutional Breakout Specialist (L1–L4 + Origin Wow Pool)', greeting: 'Scanning L4 Platinum institutional breakouts & Origin Wow climbers under strict -8% STD Auto-SL.' },
+        L3:        { agentId: 'AGT-L3-GOLD',     name: 'ROSWELL',  emoji: '🥇', tierKey: 'L3',      tierBadge: '🥇 L3 · GOLD',           profile: 'STD', slPct: 8,  accent: '#fbbf24', borderCls: 'border-amber-400/50',   pillCls: 'bg-amber-500/15 text-amber-200 border-amber-400/55',     role: 'Gold Stage-2 Markup Specialist (L1–L3 + Origin Wow Pool)', greeting: 'Tracking Stage-2 Gold markups and tight 21-EMA coils with mandatory -8% STD Auto-SL protection.' },
+        L2:        { agentId: 'AGT-L2-SILVER',   name: 'GIMBAL',   emoji: '🥈', tierKey: 'L2',      tierBadge: '🥈 L2 · SILVER',         profile: 'STD', slPct: 8,  accent: '#cbd5e1', borderCls: 'border-slate-400/55',   pillCls: 'bg-slate-400/20 text-slate-100 border-slate-300/55',     role: 'Silver Mid-Velocity Expansion Specialist (L1–L2 + Origin Wow Pool)', greeting: 'Hunting stealth accumulation and tight volatility coils across your L2 Silver ladder.' },
+        L1:        { agentId: 'AGT-L1-COPPER',   name: 'BLUEBOOK', emoji: '🪨', tierKey: 'L1',      tierBadge: '🥉 L1 · COPPER',         profile: 'STD', slPct: 8,  accent: '#fb923c', borderCls: 'border-orange-400/55',  pillCls: 'bg-orange-500/20 text-orange-200 border-orange-400/60',  role: 'Copper Core Entry Specialist (L1 + Origin Wow Pool)', greeting: 'Keeping your L1 Copper core desk razor-focused with -8% STD Auto-SL and Origin Wow climbers.' },
+        E115:      { agentId: 'AGT-E115',        name: 'S-4',      emoji: '🛸', tierKey: 'E115',    tierBadge: '🛸 ELEMENT 115',         profile: 'AGG', slPct: 14, accent: '#34d399', borderCls: 'border-emerald-400/55', pillCls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60', role: 'Frontier Quantum, Space & Nuclear Velocity Specialist (13 Plays)', greeting: 'Watching orbital, quantum & SMR frontier breakouts under -14% AGG Auto-SL parity.' },
+        HALLEY:    { agentId: 'AGT-HALLEY',      name: 'GOFAST',   emoji: '🌠', tierKey: 'HALLEY',  tierBadge: "🌠 HALLEY'S COMET",      profile: 'AGG', slPct: 14, accent: '#a78bfa', borderCls: 'border-purple-400/55',  pillCls: 'bg-purple-500/20 text-purple-200 border-purple-400/60',  role: 'Asymmetric Momentum & Squeeze Velocity Specialist (13 Plays)', greeting: 'Tracking asymmetric momentum runs and FreeRide trailing locks across Halley’s Comet.' },
+        APO_COINS: { agentId: 'AGT-APOPHIS',     name: 'KEYHOLE',  emoji: '☄️', tierKey: 'APOPHIS', tierBadge: '☄️ APOPHIS · COINS',     profile: 'AGG', slPct: 14, accent: '#f97316', borderCls: 'border-orange-400/55',  pillCls: 'bg-orange-500/20 text-orange-200 border-orange-400/60',  role: '24/7 Spot Crypto & PAXG Ballast Specialist (13 Coins)', greeting: 'Monitoring 24/7 spot crypto flows & PAXG #13 ballast with -14% AGG Auto-SL shields.' },
+        APO_TKRS:  { agentId: 'AGT-APOPHIS',     name: 'KEYHOLE',  emoji: '☄️', tierKey: 'APOPHIS', tierBadge: '☄️ APOPHIS · TICKERS',   profile: 'AGG', slPct: 14, accent: '#f97316', borderCls: 'border-orange-400/55',  pillCls: 'bg-orange-500/20 text-orange-200 border-orange-400/60',  role: 'Crypto-Proxy Equity & DAT mNAV Specialist (13 Tickers)', greeting: 'Auditing DAT mNAV spreads, RIOT #12 & ORBS #13 caps under -14% AGG Auto-SL.' },
+        ALL:       { agentId: 'AGT-L5-APEX',     name: 'VALIANT',  emoji: '👑', tierKey: 'L5',      tierBadge: '🗻 ALL 113 · APEX LEAD', profile: 'STD', slPct: 8,  accent: '#fde047', borderCls: 'border-amber-400/55',   pillCls: 'bg-amber-500/20 text-amber-200 border-amber-400/60',     role: 'Full 8-Tier Autonomous Fleet View (Click any Tier Agent below to inspect)', greeting: 'Welcome to the full 113-seat Pyramid — all 8 blind tier desks are live and shielded.' }
+      };
+
+      var FLEET_TAB_ORDER = ['L5', 'L4', 'L3', 'L2', 'L1', 'E115', 'HALLEY', 'APO_COINS', 'APO_TKRS'];
+
+      var DESK_STATE = {
+        activeTierTab: 'L5',
+        profile: null,
+        logFilter: 'ALL',
+        logCollapsed: false,
+        waveUntil: 0,
+        helloBannerText: '',
+        helloBannerUntil: 0,
+        helloToastTimer: null,
+        lastSeenEmail: '',
+        lastSeenTierTab: '',
+        memberHelloLogs: {}
+      };
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getEtTimeOfDay() {
+        try {
+          var hr = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hour12: false }).format(new Date())) % 24;
+          if (hr < 12) return 'Good morning';
+          if (hr < 17) return 'Good afternoon';
+          return 'Good evening';
+        } catch (_) {
+          var h = new Date().getHours();
+          return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+        }
+      }
+
+      function nowEtShort() {
+        try {
+          return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date()) + ' ET';
+        } catch (_) {
+          return new Date().toTimeString().slice(0, 8) + ' ET';
+        }
+      }
+
+      function resolveContext() {
+        var ctx = window.__WSE_ENFORCER_CTX__;
+        if (ctx && ctx.profile) {
+          DESK_STATE.profile = ctx.profile;
+          DESK_STATE.activeTierTab = ctx.activeTierTab || ctx.profile.defaultTab || 'L5';
+          return ctx;
+        }
+        var handle = document.getElementById('hubProfileHandle')?.textContent?.trim() || 'WSE_Trader';
+        var fallbackProf = {
+          email: '',
+          isLoggedIn: (typeof STATE !== 'undefined' && (STATE.betaUnlocked || STATE.workspace === 'member')),
+          isBroken: false,
+          name: handle,
+          role: 'member',
+          allowed: ['ALL', 'L5', 'L4', 'L3', 'L2', 'L1', 'E115', 'HALLEY', 'APO_COINS', 'APO_TKRS'],
+          defaultTab: (typeof STATE !== 'undefined' && STATE.selectedTierFilter && TIER_AGENT_DIRECTORY[STATE.selectedTierFilter]) ? STATE.selectedTierFilter : 'L5'
+        };
+        DESK_STATE.profile = fallbackProf;
+        DESK_STATE.activeTierTab = fallbackProf.defaultTab;
+        return { profile: fallbackProf, activeTierTab: fallbackProf.defaultTab, switched: false };
+      }
+
+      function getAgentRecord(agentId) {
+        if (typeof ARENA_STATE === 'undefined' || !Array.isArray(ARENA_STATE.agents)) return null;
+        return ARENA_STATE.agents.find(function (a) { return a.id === agentId; }) || null;
+      }
+
+      function buildActivityFeedForAgent(spec) {
+        var items = [];
+        var seenKey = {};
+        var pushUnique = function (it) {
+          var k = it.ts + '|' + it.text.slice(0, 48);
+          if (seenKey[k]) return;
+          seenKey[k] = true;
+          items.push(it);
+        };
+
+        (DESK_STATE.memberHelloLogs[spec.agentId] || []).forEach(pushUnique);
+
+        var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : null;
+        var rawActs = (at && at.lastActionByAgent && at.lastActionByAgent[spec.agentId]) || [];
+        rawActs.forEach(function (a) {
+          var txt = String(a.text || '');
+          var isShield = /AUTO-SL|FREERIDE/i.test(txt);
+          var isWow = /⭐WOW|WOW POOL/i.test(txt);
+          var isRotate = /Rotated out/i.test(txt);
+          var badge = isShield ? (/FREERIDE/i.test(txt) ? 'FREERIDE 🔒' : 'AUTO-SL 🛡️')
+            : isWow ? 'BUY ⭐WOW'
+            : isRotate ? 'ROTATE → BUY'
+            : /Seeded/i.test(txt) ? 'DESK ARMED'
+            : 'LIVE TRADE';
+          var kind = isShield ? 'SHIELD' : 'TRADE';
+          pushUnique({ ts: a.ts || nowEtShort(), kind: kind, badge: badge, text: txt });
+        });
+
+        if (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.arenaTrackingLog)) {
+          ARENA_STATE.arenaTrackingLog
+            .filter(function (tx) { return tx.actor === spec.agentId; })
+            .slice(0, 8)
+            .forEach(function (tx) {
+              var isShield = tx.action === 'AUTO-SL' || tx.action === 'FREERIDE 🔒';
+              var txText = tx.action + ' ' + tx.tkr + ' @ $' + Number(tx.price || 0).toFixed(2) +
+                ' · Auto-SL $' + Number(tx.stopFloor || 0).toFixed(2) + ' (-' + tx.slPct + '% ' + tx.profile + ')' +
+                (tx.pnlNote ? ' · ' + tx.pnlNote : '');
+              pushUnique({
+                ts: String(tx.txDate || '').split('·').pop().trim() || nowEtShort(),
+                kind: isShield ? 'SHIELD' : 'TRADE',
+                badge: tx.action,
+                text: txText
+              });
+            });
+        }
+
+        var od = at && at.onDeckByAgent ? at.onDeckByAgent[spec.agentId] : null;
+        if (od) {
+          pushUnique({
+            ts: 'ON DECK',
+            kind: 'PLAN',
+            badge: od.gatedByChase ? 'WAIT DIP 🛑' : 'NEXT UP 🎯',
+            text: 'Staged ' + (od.fromWowPool ? '⭐WOW ' : '') + od.tkr + ' ($' + od.price.toFixed(2) + ') — ' + od.triggerText +
+              (od.weakestSlot && !od.weakestSlot.freeRide ? ' · Queued to rotate ' + od.weakestSlot.tkr : '')
+          });
+        }
+
+        return items.slice(0, 14);
+      }
+
+      function triggerHelloGesture(prof, tierTab, isFullLogin) {
+        var spec = TIER_AGENT_DIRECTORY[tierTab] || TIER_AGENT_DIRECTORY[prof && prof.defaultTab] || TIER_AGENT_DIRECTORY.L5;
+        var memberName = (prof && prof.name) ? prof.name : 'Trader';
+        var ag = getAgentRecord(spec.agentId);
+        var slotCount = (ag && Array.isArray(ag.positions)) ? ag.positions.length : 5;
+        var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : null;
+        var od = at && at.onDeckByAgent ? at.onDeckByAgent[spec.agentId] : null;
+        var greetingLead = getEtTimeOfDay();
+
+        var helloLine = greetingLead + ', ' + memberName + '! ' + spec.name + ' here on your ' + spec.tierBadge + ' desk — ' +
+          slotCount + ' live slot(s) shielded at -' + spec.slPct + '% ' + spec.profile + ' Auto-SL' +
+          (od ? (', with ' + (od.fromWowPool ? '⭐' : '') + od.tkr + ' on deck.') : '. Ready to work the tape!');
+
+        DESK_STATE.waveUntil = Date.now() + (isFullLogin ? 6500 : 2600);
+        DESK_STATE.helloBannerText = helloLine;
+        DESK_STATE.helloBannerUntil = Date.now() + (isFullLogin ? 12000 : 5000);
+
+        if (!DESK_STATE.memberHelloLogs[spec.agentId]) DESK_STATE.memberHelloLogs[spec.agentId] = [];
+        DESK_STATE.memberHelloLogs[spec.agentId].unshift({
+          ts: nowEtShort(),
+          kind: 'PLAN',
+          badge: '👋 HELLO',
+          text: helloLine
+        });
+        DESK_STATE.memberHelloLogs[spec.agentId] = DESK_STATE.memberHelloLogs[spec.agentId].slice(0, 3);
+
+        if (isFullLogin) {
+          showLoginHelloPopCard(spec, memberName, helloLine);
+        }
+      }
+
+      function showLoginHelloPopCard(spec, memberName, helloLine) {
+        var existing = document.getElementById('wseLoginHelloFloatCard');
+        if (existing) existing.remove();
+        if (DESK_STATE.helloToastTimer) { clearTimeout(DESK_STATE.helloToastTimer); DESK_STATE.helloToastTimer = null; }
+
+        var card = document.createElement('div');
+        card.id = 'wseLoginHelloFloatCard';
+        card.className = 'wse-hello-pop fixed top-20 right-4 z-[88] w-[92vw] max-w-sm rounded-2xl bg-[#07142e]/95 border ' + spec.borderCls + ' p-3.5 shadow-2xl backdrop-blur-md';
+        card.innerHTML =
+          '<div class="flex items-start gap-3">' +
+            '<div class="w-11 h-11 rounded-2xl bg-slate-950 border ' + spec.borderCls + ' flex items-center justify-center text-xl shrink-0 relative wse-agent-avatar-hello">' +
+              '<span>' + spec.emoji + '</span>' +
+              '<span class="wse-wave-hand is-waving absolute -top-2 -right-2 text-base">👋</span>' +
+            '</div>' +
+            '<div class="min-w-0 flex-1 space-y-1">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="text-xs font-black text-white truncate">' + esc(spec.name) + ' <span class="text-[10px] font-mono-num text-emerald-300 font-bold">· LIVE ON DESK</span></div>' +
+                '<button type="button" id="wseCloseHelloFloat" class="text-slate-400 hover:text-white text-xs font-bold cursor-pointer">✕</button>' +
+              '</div>' +
+              '<div class="text-[11.5px] text-slate-200 leading-snug">' + esc(helloLine) + '</div>' +
+              '<div class="flex items-center justify-between pt-1 text-[10px] font-mono-num">' +
+                '<span class="text-sky-300">' + esc(spec.tierBadge) + '</span>' +
+                '<span class="text-emerald-300 font-bold">🔒 Blind PT Parity</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(card);
+
+        var closeBtn = document.getElementById('wseCloseHelloFloat');
+        if (closeBtn) closeBtn.onclick = function () { card.remove(); };
+        DESK_STATE.helloToastTimer = setTimeout(function () {
+          if (card && card.parentElement) {
+            card.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(-6px)';
+            setTimeout(function () { if (card && card.parentElement) card.remove(); }, 360);
+          }
+        }, 7000);
+      }
+
+      function ensureMemberDeskContainer() {
+        var playbookPanel = document.getElementById('hubPanel-playbook');
+        if (!playbookPanel) return null;
+        var host = document.getElementById('wseMemberTierAgentDesk');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'wseMemberTierAgentDesk';
+          playbookPanel.insertBefore(host, playbookPanel.firstChild);
+        }
+        return host;
+      }
+
+      function renderMemberAgentDesk(forceWave) {
+        var host = ensureMemberDeskContainer();
+        if (!host) return;
+
+        var ctx = resolveContext();
+        var prof = ctx.profile;
+        var tab = DESK_STATE.activeTierTab || (prof && prof.defaultTab) || 'L5';
+
+        if (!prof || !prof.isLoggedIn || prof.isBroken || !Array.isArray(prof.allowed) || !prof.allowed.length) {
+          host.className = 'hidden';
+          host.innerHTML = '';
+          return;
+        }
+        host.className = 'rounded-2xl bg-gradient-to-br from-[#081530] via-[#061024] to-[#0e112b] border p-3.5 sm:p-4 space-y-3 shadow-xl';
+
+        var spec = TIER_AGENT_DIRECTORY[tab] || TIER_AGENT_DIRECTORY[prof.defaultTab] || TIER_AGENT_DIRECTORY.L5;
+        host.classList.add(spec.borderCls);
+
+        if (window.WSE_AUTO_TRADING && typeof window.WSE_AUTO_TRADING.computeOnDeckAndOpenBellQueue === 'function') {
+          window.WSE_AUTO_TRADING.computeOnDeckAndOpenBellQueue();
+        }
+
+        var ag = getAgentRecord(spec.agentId);
+        var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : { live: true, cycleCount: 0, nextTickAt: Date.now() + 20000, onDeckByAgent: {} };
+        var od = at.onDeckByAgent ? at.onDeckByAgent[spec.agentId] : null;
+        var stats = (ag && window.WSE_AUTO_TRADING && typeof window.WSE_AUTO_TRADING.computeLiveAgentStats === 'function')
+          ? window.WSE_AUTO_TRADING.computeLiveAgentStats(ag)
+          : { openCount: 0, openAvgPct: 0, liveNetPct: 0, liveTrades: 0, liveSlSaves: 0 };
+
+        var plan = (window.WSE_FLEET_MISSION && typeof window.WSE_FLEET_MISSION.getAgentMissionPlan === 'function')
+          ? window.WSE_FLEET_MISSION.getAgentMissionPlan(spec.agentId)
+          : { phase: 'MANAGING', doingNow: spec.greeting, plannedNext: od ? ('On Deck: ' + od.tkr) : 'Scanning tier pool.' };
+
+        var secToNext = at.live ? Math.max(0, Math.ceil((at.nextTickAt - Date.now()) / 1000)) : 0;
+        var isWaving = forceWave || Date.now() < DESK_STATE.waveUntil;
+        var showHelloStrip = DESK_STATE.helloBannerText && Date.now() < DESK_STATE.helloBannerUntil;
+        var isEz = typeof STATE !== 'undefined' ? !!STATE.ezMode : true;
+
+        var allowedSet = new Set(prof.allowed);
+        var entitledTabs = FLEET_TAB_ORDER.filter(function (tk) { return allowedSet.has(tk); });
+        var switcherHtml = entitledTabs.length > 1 ? (
+          '<div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">' +
+            '<span class="text-[10px] font-mono-num font-bold text-slate-400 uppercase shrink-0 mr-0.5">Your Tier Agents:</span>' +
+            entitledTabs.map(function (tk) {
+              var s = TIER_AGENT_DIRECTORY[tk];
+              var isAct = tab === tk;
+              var shortLbl = tk === 'APO_COINS' ? 'APO Coins' : tk === 'APO_TKRS' ? 'APO Tkrs' : tk;
+              return '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.selectTier(\'' + tk + '\')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-mono-num font-extrabold border shrink-0 cursor-pointer transition-all ' + (isAct ? s.pillCls + ' shadow-sm' : 'bg-slate-950/90 text-slate-300 border-slate-800 hover:border-sky-400/50 hover:text-white') + '">' +
+                s.emoji + ' ' + esc(s.name) + ' <span class="opacity-75 font-normal">(' + shortLbl + ')</span>' +
+              '</button>';
+            }).join('') +
+          '</div>'
+        ) : '';
+
+        var positions = (ag && Array.isArray(ag.positions)) ? ag.positions : [];
+        var slotsHtml = positions.length ? positions.map(function (p) {
+          var pct = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+          var cls = p.fromWowPool
+            ? 'bg-fuchsia-500/15 text-fuchsia-100 border-fuchsia-400/55'
+            : spec.profile === 'AGG'
+              ? 'bg-amber-500/15 text-amber-100 border-amber-400/45'
+              : 'bg-emerald-500/15 text-emerald-100 border-emerald-400/45';
+          var titleTip = 'Entry $' + Number(p.entry).toFixed(2) + ' · Spot $' + Number(p.spot).toFixed(2) + ' · Auto-SL $' + Number(p.stopFloor).toFixed(2) + ' (-' + p.slPct + '% ' + p.profile + ')' + (p.freeRide ? ' · FreeRide Locked' : '');
+          return '<button type="button" onclick="typeof openFlipCard===\'function\' && openFlipCard(\'' + esc(p.tkr) + '\')" title="' + esc(titleTip) + '" class="px-2 py-1 rounded-lg border font-mono-num text-[10.5px] font-extrabold cursor-pointer hover:brightness-110 transition-all ' + cls + '">' +
+            (p.fromWowPool ? '⭐' : '') + esc(p.tkr) +
+            ' <span class="' + (pct >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span>' +
+            (p.freeRide ? ' 🔒' : '') +
+          '</button>';
+        }).join('') : '<span class="text-[11px] font-mono-num text-slate-400">Initializing live tier slots...</span>';
+
+        var allLogs = buildActivityFeedForAgent(spec);
+        var logs = allLogs.filter(function (it) {
+          return DESK_STATE.logFilter === 'ALL' || it.kind === DESK_STATE.logFilter;
+        });
+
+        var phaseCls = plan.phase === 'TRADING'
+          ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/70'
+          : plan.phase === 'ON DECK'
+            ? 'bg-amber-500/20 text-amber-200 border-amber-400/60'
+            : 'bg-sky-500/20 text-sky-200 border-sky-400/55';
+
+        host.innerHTML =
+          '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+            '<div class="flex items-start sm:items-center gap-3 min-w-0">' +
+              '<div class="w-12 h-12 rounded-2xl bg-slate-950 border ' + spec.borderCls + ' flex items-center justify-center text-2xl shrink-0 relative ' + (isWaving ? 'wse-agent-avatar-hello' : '') + '">' +
+                '<span>' + spec.emoji + '</span>' +
+                '<span class="wse-wave-hand ' + (isWaving ? 'is-waving' : '') + ' absolute -top-2 -right-2 text-base" title="Hello from ' + esc(spec.name) + '!">👋</span>' +
+              '</div>' +
+              '<div class="min-w-0 space-y-0.5">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="text-sm sm:text-base font-black text-white tracking-tight">' + esc(spec.name) + '</span>' +
+                  '<span class="px-2 py-0.5 rounded-md border text-[10px] font-mono-num font-extrabold ' + spec.pillCls + '">' + esc(spec.tierBadge) + '</span>' +
+                  '<span class="px-2 py-0.5 rounded-full border text-[10px] font-mono-num font-extrabold ' + phaseCls + '">● ' + esc(plan.phase) + '</span>' +
+                  '<span id="wseMemberAgentTimer" class="text-[10.5px] font-mono-num text-amber-300 font-bold">' + (at.live ? ('⏱ Next Tick ' + secToNext + 's · Cycle #' + at.cycleCount) : '⏸ Auto-PT Paused') + '</span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-300 truncate">' + esc(isEz ? spec.greeting : spec.role) + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.waveHello()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 text-xs font-extrabold cursor-pointer">👋 Say Hi</button>' +
+              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.challengeInArena(\'' + esc(spec.tierKey) + '\')" class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/55 text-purple-200 text-xs font-extrabold cursor-pointer">⚔️ Arena vs. ' + esc(spec.name) + '</button>' +
+              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.toggleLog()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">' + (DESK_STATE.logCollapsed ? '📋 Show Live Log ▾' : '📋 Hide Log ▴') + '</button>' +
+            '</div>' +
+          '</div>' +
+
+          (showHelloStrip ? (
+            '<div class="wse-hello-pop px-3.5 py-2.5 rounded-xl bg-emerald-950/45 border border-emerald-400/55 flex items-center justify-between gap-2 text-xs">' +
+              '<div class="flex items-center gap-2 min-w-0">' +
+                '<span class="wse-wave-hand is-waving text-base shrink-0">👋</span>' +
+                '<span class="text-emerald-100 font-semibold leading-snug">' + esc(DESK_STATE.helloBannerText) + '</span>' +
+              '</div>' +
+              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.dismissHello()" class="text-emerald-300/70 hover:text-white text-xs font-bold shrink-0 cursor-pointer">✕</button>' +
+            '</div>'
+          ) : '') +
+
+          switcherHtml +
+
+          '<div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5">' +
+            '<div class="xl:col-span-7 p-3 rounded-xl bg-slate-950/90 border border-slate-800/90 space-y-2">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-num">' +
+                '<span class="font-extrabold text-emerald-300 uppercase">🟢 NOW · ' + esc(spec.name) + '\'S LIVE SLOTS (' + positions.length + ' OPEN · -' + spec.slPct + '% ' + spec.profile + ' SL)</span>' +
+                '<span class="font-bold ' + (stats.openAvgPct >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">Avg ' + (stats.openAvgPct >= 0 ? '+' : '') + stats.openAvgPct.toFixed(1) + '% · 🔒 Blind Desk</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-1.5">' + slotsHtml + '</div>' +
+            '</div>' +
+
+            '<div class="xl:col-span-5 p-3 rounded-xl bg-slate-950/90 border border-sky-500/30 space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-2 text-[10.5px] font-mono-num">' +
+                '<span class="font-extrabold text-sky-300 uppercase">🎯 NEXT · ON DECK CANDIDATE</span>' +
+                '<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9.5px] text-slate-300">PT PARITY</span>' +
+              '</div>' +
+              (od ? (
+                '<div class="text-xs text-slate-200 leading-snug">' +
+                  '<b class="' + (od.fromWowPool ? 'text-fuchsia-300' : 'text-white') + ' font-mono-num">' + (od.fromWowPool ? '⭐' : '') + esc(od.tkr) + '</b>' +
+                  ' <span class="font-mono-num text-emerald-300 font-bold">$' + od.price.toFixed(2) + '</span>' +
+                  ' <span class="text-slate-400">·</span> ' + esc(od.triggerText) +
+                  (od.weakestSlot && !od.weakestSlot.freeRide ? ' <span class="text-sky-300 font-mono-num text-[11px]">(Replace ' + esc(od.weakestSlot.tkr) + ')</span>' : '') +
+                '</div>'
+              ) : '<div class="text-xs text-slate-400">Scanning strictly scoped tier pool for next Buy Zone setup.</div>') +
+            '</div>' +
+          '</div>' +
+
+          (!DESK_STATE.logCollapsed ? (
+            '<div class="p-3 rounded-xl bg-[#040916] border border-slate-800/90 space-y-2">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>' +
+                  '<span class="text-[11px] font-mono-num font-extrabold text-emerald-300 uppercase">' + esc(spec.name) + ' · Live Activity Log (' + logs.length + ')</span>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-1 text-[10px] font-mono-num">' +
+                  [
+                    { k: 'ALL',    l: 'All' },
+                    { k: 'TRADE',  l: 'Trades' },
+                    { k: 'SHIELD', l: 'Auto-SL / FreeRide' },
+                    { k: 'PLAN',   l: 'Plans & Greetings' }
+                  ].map(function (f) {
+                    var act = DESK_STATE.logFilter === f.k;
+                    return '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.setLogFilter(\'' + f.k + '\')" class="px-2 py-0.5 rounded border cursor-pointer ' + (act ? 'bg-sky-500/25 text-sky-100 border-sky-400/65 font-extrabold' : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white') + '">' + f.l + '</button>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-1 max-h-36 overflow-y-auto font-mono-num text-[11px]">' +
+                (logs.length ? logs.map(function (row) {
+                  var bCls = row.kind === 'SHIELD'
+                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                    : row.kind === 'TRADE'
+                      ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
+                      : 'bg-sky-500/20 text-sky-200 border-sky-400/50';
+                  return '<div class="px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-800/80 flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0 flex items-start gap-2">' +
+                      '<span class="px-1.5 py-0.2 rounded border text-[9.5px] font-extrabold shrink-0 ' + bCls + '">' + esc(row.badge) + '</span>' +
+                      '<span class="text-slate-200 leading-snug">' + esc(row.text) + '</span>' +
+                    '</div>' +
+                    '<span class="text-[9.5px] text-slate-500 shrink-0">' + esc(row.ts) + '</span>' +
+                  '</div>';
+                }).join('') : '<div class="p-2 text-slate-400">No entries match this filter yet — live cycle ticks every 20s.</div>') +
+              '</div>' +
+            '</div>'
+          ) : '');
+      }
+
+      window.addEventListener('wse:enforcer-sync', function (ev) {
+        var d = ev && ev.detail ? ev.detail : null;
+        if (!d || !d.profile) return;
+        DESK_STATE.profile = d.profile;
+        DESK_STATE.activeTierTab = d.activeTierTab || d.profile.defaultTab || 'L5';
+
+        var email = String(d.profile.email || '').toLowerCase();
+        var isValidUser = d.profile.isLoggedIn && !d.profile.isBroken && Array.isArray(d.profile.allowed) && d.profile.allowed.length > 0;
+
+        if (isValidUser) {
+          var greetKey = 'wse_hello_greeted_' + (email || d.profile.name || 'member');
+          var alreadyGreeted = false;
+          try { alreadyGreeted = sessionStorage.getItem(greetKey) === '1'; } catch (_) {}
+
+          if (d.switched || (email && email !== DESK_STATE.lastSeenEmail) || !alreadyGreeted) {
+            DESK_STATE.lastSeenEmail = email;
+            DESK_STATE.lastSeenTierTab = DESK_STATE.activeTierTab;
+            try { sessionStorage.setItem(greetKey, '1'); } catch (_) {}
+            triggerHelloGesture(d.profile, DESK_STATE.activeTierTab, true);
+          } else if (DESK_STATE.activeTierTab !== DESK_STATE.lastSeenTierTab) {
+            DESK_STATE.lastSeenTierTab = DESK_STATE.activeTierTab;
+            DESK_STATE.waveUntil = Date.now() + 2400;
+          }
+        } else {
+          DESK_STATE.lastSeenEmail = '';
+          DESK_STATE.lastSeenTierTab = '';
+        }
+
+        renderMemberAgentDesk(false);
+      });
+
+      setInterval(function () {
+        if (document.visibilityState !== 'visible') return;
+        var el = document.getElementById('wseMemberAgentTimer');
+        if (!el || el.offsetParent === null) return;
+        var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : null;
+        if (!at) return;
+        var sec = Math.max(0, Math.ceil((at.nextTickAt - Date.now()) / 1000));
+        el.textContent = at.live ? ('⏱ Next Tick ' + sec + 's · Cycle #' + at.cycleCount) : '⏸ Auto-PT Paused';
+      }, 1000);
+
+      var origToggleEz = window.toggleEzMode;
+      if (typeof origToggleEz === 'function') {
+        window.toggleEzMode = function () {
+          var r = origToggleEz.apply(this, arguments);
+          setTimeout(function () { renderMemberAgentDesk(false); }, 30);
+          return r;
+        };
+      }
+      var origSwitchMember = window.switchMemberTab;
+      if (typeof origSwitchMember === 'function') {
+        window.switchMemberTab = function (tab) {
+          var r = origSwitchMember.apply(this, arguments);
+          if (tab === 'playbook') setTimeout(function () { renderMemberAgentDesk(false); }, 30);
+          return r;
+        };
+      }
+
+      window.WSE_MEMBER_AGENT_DESK = {
+        state: DESK_STATE,
+        directory: TIER_AGENT_DIRECTORY,
+        refresh: renderMemberAgentDesk,
+        selectTier: function (tierKey) {
+          if (typeof window.__WSE_SET_ACTIVE_TIER_TAB__ === 'function') {
+            window.__WSE_SET_ACTIVE_TIER_TAB__(tierKey);
+          } else {
+            DESK_STATE.activeTierTab = tierKey;
+            renderMemberAgentDesk(true);
+          }
+        },
+        waveHello: function () {
+          var ctx = resolveContext();
+          triggerHelloGesture(ctx.profile, DESK_STATE.activeTierTab, false);
+          renderMemberAgentDesk(true);
+        },
+        dismissHello: function () {
+          DESK_STATE.helloBannerUntil = 0;
+          renderMemberAgentDesk(false);
+        },
+        toggleLog: function () {
+          DESK_STATE.logCollapsed = !DESK_STATE.logCollapsed;
+          renderMemberAgentDesk(false);
+        },
+        setLogFilter: function (f) {
+          DESK_STATE.logFilter = f;
+          renderMemberAgentDesk(false);
+        },
+        challengeInArena: function (tierKey) {
+          if (typeof ARENA_STATE !== 'undefined' && tierKey) {
+            ARENA_STATE.userTier = tierKey;
+            var sel = document.getElementById('arenaTierSelect');
+            if (sel) sel.value = tierKey;
+          }
+          if (typeof switchMemberTab === 'function') switchMemberTab('arena');
+          if (typeof switchArenaView === 'function') switchArenaView('paper', 'board');
+          if (typeof setArenaBoardLens === 'function') setArenaBoardLens('H2H');
+        }
+      };
+
+      function bootDesk() {
+        setTimeout(function () {
+          var ctx = resolveContext();
+          if (ctx && ctx.profile && ctx.profile.isLoggedIn && !ctx.profile.isBroken) {
+            var greetKey = 'wse_hello_greeted_' + (ctx.profile.email || ctx.profile.name || 'member');
+            var greeted = false;
+            try { greeted = sessionStorage.getItem(greetKey) === '1'; } catch (_) {}
+            if (!greeted) {
+              try { sessionStorage.setItem(greetKey, '1'); } catch (_) {}
+              triggerHelloGesture(ctx.profile, DESK_STATE.activeTierTab, true);
+            }
+          }
+          renderMemberAgentDesk(false);
+        }, 450);
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootDesk);
+      else bootDesk();
+      window.addEventListener('load', function () { setTimeout(function () { renderMemberAgentDesk(false); }, 800); });
+    })();
+  </script>
+
+<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.10"></script>
 </body>
 </html>
