@@ -2061,6 +2061,9 @@
           <button onclick="switchAdminTab('vendors')" data-admtab="vendors" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-900 text-slate-300 border-slate-700 hover:text-white">
             🚀 Vendor Stack ($0→Paid)
           </button>
+          <button onclick="switchAdminTab('elara')" data-admtab="elara" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-900 text-pink-200 border-pink-500/40 hover:text-white">
+            ✨ Elara Newsletters &amp; Gaps
+          </button>
           <button onclick="switchAdminTab('compliance')" data-admtab="compliance" class="adm-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-900 text-slate-300 border-slate-700 hover:text-white">
             📜 4-Yr Compliance Log (<span id="admTabCompCount">5</span>)
           </button>
@@ -2654,6 +2657,13 @@
       
       </div>
 
+      <!-- ==================== ADMIN TAB 7: ELARA MONTHLY NEWSLETTERS & 4-PARTY GAPS ==================== -->
+      <div id="adminPanel-elara" class="hidden space-y-4">
+        <div class="rounded-2xl bg-[#071024]/95 border border-pink-500/35 p-5 text-xs text-slate-300 font-mono-num">
+          Loading Elara Monthly Newsletters &amp; 4-Party Process-Gap Desk...
+        </div>
+      </div>
+
     </section>
 
     <!-- ==================== WORKSPACE 4: CFO & CUSTOMER ACQUISITION CONSOLE ==================== -->
@@ -2891,9 +2901,7 @@
               </div>
               <h3 class="text-sm sm:text-base font-extrabold text-white mt-0.5">🏆 WSE 350 Charter Member Campaign Modeler</h3>
             </div>
-            <button type="button" onclick="setCfoSubscribers(350)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-[11px] font-mono-num font-extrabold text-emerald-200">
-              ⚡ Load 350 into CFO
-            </button>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-[10.5px] font-mono-num font-bold text-emerald-200">CA FUNNEL ISOLATED</span>
           </div>
 
           <!-- Offer Structure Selector -->
@@ -3316,12 +3324,22 @@
   <script>
     // 0. 1-STANDARD INTERNAL BUILD METADATA (NEVER RENDERED IN PUBLIC UI HEADERS)
     window.SENTINEL_BUILD_META = {
-      release: '5.0.7',
-      app: '5.0.7',
-      db: '1.5',
+      release: '5.0.8',
+      app: '5.0.8',
+      db: '1.7',
       logic: '14.9.60',
       updated: '2026-12-30'
     };
+
+    // 0B. LOCKED AGENT GOVERNANCE, PT-RULE MANDATE, WSE IP POLICY & CELESTIAL/HITM L0 PATROL (v5.0.8)
+    window.WSE_AGENT_GOVERNANCE = Object.freeze({
+      mandate: 'WIN_BY_PT_RULES',
+      interAgentBlindness: true,
+      defaultWhiteLabelAccess: 'WSE_EXCLUSIVE',
+      l0PatrolSignal: 'NEXT_MXL_2026_TAPE_POP',
+      patrolScope: 'CELESTIAL_AND_HITM_L0_WHALE_LOADING'
+    });
+
 
     // 1. GLOBAL RUNTIME GUARD
     window.onerror = function(msg, src, line, col) {
@@ -11730,9 +11748,7 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
           }
         ],
         actionsTaken: [
-          { ts: '16:25:00', cohort: 'COMP INTEL', count: 350, mrrAtRisk: 20983, msg: 'Logged Banyan Hill VelocityBot Trader ($5,000→$1,995→$1,495 / 350 Charter) & armed WSE 350 Charter Member counter-campaign.' },
-          { ts: '09:40:12', cohort: '30D IDLE', count: 6, mrrAtRisk: 390, msg: 'Triggered automated Daily FLASH MKT Brief + EZ Mode re-engagement email via Resend.' },
-          { ts: '09:44:05', cohort: '60D IDLE', count: 2, mrrAtRisk: 130, msg: 'Sent retention save offer: 1-click step-down to L1 Copper ($29.95 fixed lock) to prevent cancel.' }
+          { ts: 'LIVE', cohort: 'CA DESK', count: 0, mrrAtRisk: 0, msg: 'Live idle-cohort telemetry connected (0 mock rows). Dispatch retention or 350-Charter directives above to log actions.' }
         ]
       };
 
@@ -13253,7 +13269,7 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
 
       window.switchAdminTab = function (tab) {
         ADMIN_EXEC_STATE.activeTab = tab;
-        ['hitm', 'members', 'compliance', 'arenaTrack', 'agents', 'twin', 'vendors'].forEach(id => {
+        ['hitm', 'members', 'compliance', 'arenaTrack', 'agents', 'twin', 'vendors', 'elara'].forEach(id => {
           const p = document.getElementById('adminPanel-' + id);
           if (p) p.classList.toggle('hidden', id !== tab);
         });
@@ -13273,6 +13289,7 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
           if (typeof resizeCanvasById === 'function') setTimeout(() => resizeCanvasById('e2eTopoCanvas'), 25);
         }
         if (tab === 'vendors' && typeof renderAdminVendorStack === 'function') renderAdminVendorStack();
+        if (tab === 'elara' && window.WSE_ELARA_DESK && typeof window.WSE_ELARA_DESK.renderPanel === 'function') window.WSE_ELARA_DESK.renderPanel();
       };
 
       // ==================== ADMIN TAB 1: CLEAN EXECUTIVE HITM_12H TRAY ====================
@@ -17270,6 +17287,234 @@ async function pollDigitalTwinTelemetry(manual) {
       }
 })();
   </script>
-<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.7"></script>
+  <!-- ==================== STAGE 9: CFO PARTNER / WHITE-LABEL (WL) MODEL ==================== -->
+  <script id="wse-cfo-wl-model">
+    (function initWseCfoWlModel() {
+      'use strict';
+
+      var TIERS = [
+        { id: 'promo',  name: 'Small Promo / Affiliate', band: '1–99 seats',    wsePct: 85, partnerPct: 15, defaultPartners: 4, defaultSeats: 50  },
+        { id: 'growth', name: 'Growth Partner',          band: '100–249 seats', wsePct: 80, partnerPct: 20, defaultPartners: 3, defaultSeats: 150 },
+        { id: 'core',   name: 'Core Group WL',           band: '250–499 seats', wsePct: 75, partnerPct: 25, defaultPartners: 2, defaultSeats: 300 },
+        { id: 'top_wl', name: 'Top-Tier WL Ceiling',     band: '500+ seats',    wsePct: 70, partnerPct: 30, defaultPartners: 1, defaultSeats: 500 }
+      ];
+
+      var state = {
+        anchorPrice: 99.95,
+        cogsPerSeat: 4.50,
+        stripePct: 0.036,
+        stripeFixed: 0.30,
+        audience: 10000,
+        convPct: 2.5,
+        activeTierId: 'core',
+        portfolio: {
+          promo:  { partners: 4, seatsEach: 50  },
+          growth: { partners: 3, seatsEach: 150 },
+          core:   { partners: 2, seatsEach: 300 },
+          top_wl: { partners: 1, seatsEach: 500 }
+        }
+      };
+
+      function fmtMoney(n) {
+        return '$' + Math.round(Number(n) || 0).toLocaleString();
+      }
+      function fmtExact(n) {
+        return '$' + (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function calcUnit(seats, wsePct) {
+        var s = Math.max(0, Number(seats) || 0);
+        var gross = s * state.anchorPrice;
+        var stripe = s > 0 ? (gross * state.stripePct + s * state.stripeFixed) : 0;
+        var cogs = s * state.cogsPerSeat;
+        var netPool = Math.max(0, gross - stripe - cogs);
+        var wseNet = netPool * (wsePct / 100);
+        var partnerNet = netPool * ((100 - wsePct) / 100);
+        return { seats: s, gross: gross, stripe: stripe, cogs: cogs, netPool: netPool, wseNet: wseNet, partnerNet: partnerNet };
+      }
+
+      function tierForSeats(seats) {
+        if (seats >= 500) return TIERS[3];
+        if (seats >= 250) return TIERS[2];
+        if (seats >= 100) return TIERS[1];
+        return TIERS[0];
+      }
+
+      function ensureModal() {
+        var el = document.getElementById('wseCfoWlModal');
+        if (el) return el;
+        el = document.createElement('div');
+        el.id = 'wseCfoWlModal';
+        el.className = 'hidden fixed inset-0 z-[9998] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
+        el.addEventListener('click', function (e) {
+          if (e.target === el) close();
+        });
+        document.body.appendChild(el);
+        return el;
+      }
+
+      function render() {
+        var modal = ensureModal();
+        var singleSeats = Math.max(1, Math.round(state.audience * (state.convPct / 100)));
+        var autoTier = tierForSeats(singleSeats);
+        var activeTier = TIERS.find(function (t) { return t.id === state.activeTierId; }) || autoTier;
+        var single = calcUnit(singleSeats, activeTier.wsePct);
+
+        var portSeats = 0, portGross = 0, portStripe = 0, portCogs = 0, portNetPool = 0, portWse = 0, portPartner = 0;
+        var portRows = TIERS.map(function (t) {
+          var cfg = state.portfolio[t.id];
+          var totalSeats = Math.max(0, (Number(cfg.partners) || 0) * (Number(cfg.seatsEach) || 0));
+          var u = calcUnit(totalSeats, t.wsePct);
+          portSeats += u.seats;
+          portGross += u.gross;
+          portStripe += u.stripe;
+          portCogs += u.cogs;
+          portNetPool += u.netPool;
+          portWse += u.wseNet;
+          portPartner += u.partnerNet;
+          return { tier: t, cfg: cfg, u: u };
+        });
+        var blendedWseShare = portNetPool > 0 ? ((portWse / portNetPool) * 100).toFixed(1) : '0.0';
+
+        modal.innerHTML =
+          '<div class="w-[96vw] max-w-5xl rounded-2xl bg-[#071024] border border-emerald-500/45 shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">' +
+            '<div class="px-5 py-3.5 bg-[#0a152e] border-b border-emerald-500/30 flex items-center justify-between gap-2 shrink-0">' +
+              '<div>' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono-num font-extrabold text-emerald-200">CFO DESK ONLY · PARTNER / WHITE-LABEL MODEL</span>' +
+                  '<span class="text-[10.5px] font-mono-num text-slate-400">Stripe 3.6% + $0.30/seat · AI/Data COGS Deducted Off Top · Agent IP: WSE_EXCLUSIVE</span>' +
+                '</div>' +
+                '<h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">🤝 Partner &amp; White-Label Revenue Split Modeler (85/15 → 70/30 Ceiling)</h3>' +
+              '</div>' +
+              '<button type="button" id="wseWlCloseBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer shrink-0">✕ Close</button>' +
+            '</div>' +
+
+            '<div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 text-xs">' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' +
+                '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">' +
+                  '<label class="text-[10.5px] text-slate-400 flex justify-between"><span>Anchor Price / Seat</span><b class="text-emerald-300 font-mono-num">' + fmtExact(state.anchorPrice) + '</b></label>' +
+                  '<input id="wlAnchorInp" type="number" step="1" min="29.95" max="499.95" value="' + state.anchorPrice + '" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono-num font-bold" />' +
+                '</div>' +
+                '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">' +
+                  '<label class="text-[10.5px] text-slate-400 flex justify-between"><span>AI / Data COGS / Seat</span><b class="text-amber-300 font-mono-num">' + fmtExact(state.cogsPerSeat) + '</b></label>' +
+                  '<input id="wlCogsInp" type="number" step="0.50" min="0" max="50" value="' + state.cogsPerSeat + '" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono-num font-bold" />' +
+                '</div>' +
+                '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">' +
+                  '<label class="text-[10.5px] text-slate-400 flex justify-between"><span>Partner Audience Reach</span><b class="text-sky-300 font-mono-num">' + state.audience.toLocaleString() + '</b></label>' +
+                  '<input id="wlAudInp" type="number" step="1000" min="500" max="500000" value="' + state.audience + '" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono-num font-bold" />' +
+                '</div>' +
+                '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">' +
+                  '<label class="text-[10.5px] text-slate-400 flex justify-between"><span>Conversion Rate %</span><b class="text-purple-300 font-mono-num">' + state.convPct.toFixed(1) + '% (' + singleSeats + ' seats)</b></label>' +
+                  '<input id="wlConvInp" type="range" step="0.1" min="0.5" max="10" value="' + state.convPct + '" class="w-full accent-emerald-400 cursor-pointer" />' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="p-4 rounded-2xl bg-[#0a142c] border border-sky-500/35 space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="font-extrabold text-sky-300">🎯 Single Partner Deal Modeler (' + singleSeats + ' Active Seats · Auto Band: ' + autoTier.wsePct + '/' + autoTier.partnerPct + ')</div>' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    [50, 100, 250, 500, 1000].map(function (sb) {
+                      return '<button type="button" data-wl-seatband="' + sb + '" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10.5px] font-mono-num font-bold text-slate-200 cursor-pointer">' + sb + ' seats</button>';
+                    }).join('') +
+                  '</div>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+                  TIERS.map(function (t) {
+                    var act = t.id === activeTier.id;
+                    return '<button type="button" data-wl-tier="' + t.id + '" class="p-2.5 rounded-xl border text-left cursor-pointer ' + (act ? 'bg-emerald-500/20 border-emerald-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-sky-400/50') + '">' +
+                      '<div class="font-extrabold text-[11px]">' + t.name + '</div>' +
+                      '<div class="font-mono-num text-emerald-300 font-black mt-0.5">' + t.wsePct + ' / ' + t.partnerPct + ' Split</div>' +
+                      '<div class="text-[10px] text-slate-400">' + t.band + '</div>' +
+                    '</button>';
+                  }).join('') +
+                '</div>' +
+                '<div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 font-mono-num">' +
+                  '<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[9.5px] text-slate-400">GROSS MRR</div><div class="text-sm font-black text-white">' + fmtMoney(single.gross) + '</div><div class="text-[9.5px] text-slate-500">' + singleSeats + ' × ' + fmtExact(state.anchorPrice) + '</div></div>' +
+                  '<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[9.5px] text-slate-400">STRIPE + COGS</div><div class="text-sm font-black text-amber-300">-' + fmtMoney(single.stripe + single.cogs) + '</div><div class="text-[9.5px] text-slate-500">Fee ' + fmtMoney(single.stripe) + ' · COGS ' + fmtMoney(single.cogs) + '</div></div>' +
+                  '<div class="p-2.5 rounded-xl bg-slate-950 border border-sky-500/35"><div class="text-[9.5px] text-sky-300">NET SPLIT POOL</div><div class="text-sm font-black text-sky-200">' + fmtMoney(single.netPool) + '</div><div class="text-[9.5px] text-slate-500">After off-top deductions</div></div>' +
+                  '<div class="p-2.5 rounded-xl bg-slate-950 border border-emerald-500/45"><div class="text-[9.5px] text-emerald-300">WSE NET (' + activeTier.wsePct + '%)</div><div class="text-sm font-black text-emerald-300">' + fmtMoney(single.wseNet) + '/mo</div><div class="text-[9.5px] text-emerald-200/80">ARR ' + fmtMoney(single.wseNet * 12) + '</div></div>' +
+                  '<div class="p-2.5 rounded-xl bg-slate-950 border border-purple-500/40"><div class="text-[9.5px] text-purple-300">PARTNER (' + activeTier.partnerPct + '%)</div><div class="text-sm font-black text-purple-200">' + fmtMoney(single.partnerNet) + '/mo</div><div class="text-[9.5px] text-slate-400">' + fmtExact(single.partnerNet / Math.max(1, singleSeats)) + '/seat</div></div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="p-4 rounded-2xl bg-[#0a142c] border border-emerald-500/35 space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="font-extrabold text-emerald-300">📈 Seed → Core Group Expansion Portfolio Roll-Up</div>' +
+                  '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 font-mono-num text-[10.5px] font-extrabold text-emerald-200">Blended WSE Share: ' + blendedWseShare + '%</span>' +
+                '</div>' +
+                '<div class="overflow-x-auto rounded-xl border border-slate-800">' +
+                  '<table class="w-full min-w-[680px] text-left border-collapse font-mono-num text-xs">' +
+                    '<thead><tr class="bg-[#0b1630] text-slate-400 text-[10px] uppercase border-b border-slate-800">' +
+                      '<th class="py-2 px-3">Partner Tier</th><th class="py-2 px-3">Split</th><th class="py-2 px-3">Partners</th><th class="py-2 px-3">Seats / Partner</th><th class="py-2 px-3">Total Seats</th><th class="py-2 px-3">WSE Net MRR</th><th class="py-2 px-3">Partner Payout</th>' +
+                    '</tr></thead>' +
+                    '<tbody class="divide-y divide-slate-800/70">' +
+                      portRows.map(function (r) {
+                        return '<tr>' +
+                          '<td class="py-2 px-3 font-sans font-bold text-white">' + r.tier.name + ' <span class="text-[10px] text-slate-400">(' + r.tier.band + ')</span></td>' +
+                          '<td class="py-2 px-3 text-emerald-300 font-bold">' + r.tier.wsePct + '/' + r.tier.partnerPct + '</td>' +
+                          '<td class="py-2 px-3"><input type="number" min="0" max="100" data-wl-pcount="' + r.tier.id + '" value="' + r.cfg.partners + '" class="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-white" /></td>' +
+                          '<td class="py-2 px-3"><input type="number" min="0" max="5000" step="25" data-wl-pseats="' + r.tier.id + '" value="' + r.cfg.seatsEach + '" class="w-20 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-white" /></td>' +
+                          '<td class="py-2 px-3 text-white font-bold">' + r.u.seats.toLocaleString() + '</td>' +
+                          '<td class="py-2 px-3 text-emerald-300 font-extrabold">' + fmtMoney(r.u.wseNet) + '</td>' +
+                          '<td class="py-2 px-3 text-purple-200">' + fmtMoney(r.u.partnerNet) + '</td>' +
+                        '</tr>';
+                      }).join('') +
+                    '</tbody>' +
+                  '</table>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono-num">' +
+                  '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[9.5px] text-slate-400">PORTFOLIO ACTIVE SEATS</div><div class="text-lg font-black text-white">' + portSeats.toLocaleString() + '</div><div class="text-[10px] text-slate-400">Gross ' + fmtMoney(portGross) + '/mo</div></div>' +
+                  '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/35"><div class="text-[9.5px] text-amber-300">TOTAL STRIPE + COGS</div><div class="text-lg font-black text-amber-200">-' + fmtMoney(portStripe + portCogs) + '</div><div class="text-[10px] text-slate-400">Deducted before split</div></div>' +
+                  '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/45"><div class="text-[9.5px] text-emerald-300">WSE NET MRR / ARR</div><div class="text-lg font-black text-emerald-300">' + fmtMoney(portWse) + '/mo</div><div class="text-[10px] text-emerald-200">ARR: ' + fmtMoney(portWse * 12) + '</div></div>' +
+                  '<div class="p-3 rounded-xl bg-slate-950 border border-purple-500/40"><div class="text-[9.5px] text-purple-300">PARTNER PAYOUTS</div><div class="text-lg font-black text-purple-200">' + fmtMoney(portPartner) + '/mo</div><div class="text-[10px] text-slate-400">Annual: ' + fmtMoney(portPartner * 12) + '</div></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        modal.querySelector('#wseWlCloseBtn').onclick = close;
+        modal.querySelector('#wlAnchorInp').onchange = function (e) { state.anchorPrice = Math.max(1, Number(e.target.value) || 99.95); render(); };
+        modal.querySelector('#wlCogsInp').onchange = function (e) { state.cogsPerSeat = Math.max(0, Number(e.target.value) || 0); render(); };
+        modal.querySelector('#wlAudInp').onchange = function (e) { state.audience = Math.max(100, Number(e.target.value) || 10000); render(); };
+        modal.querySelector('#wlConvInp').oninput = function (e) { state.convPct = Number(e.target.value) || 2.5; render(); };
+
+        modal.querySelectorAll('[data-wl-tier]').forEach(function (b) {
+          b.onclick = function () { state.activeTierId = b.getAttribute('data-wl-tier'); render(); };
+        });
+        modal.querySelectorAll('[data-wl-seatband]').forEach(function (b) {
+          b.onclick = function () {
+            var targetSeats = Number(b.getAttribute('data-wl-seatband')) || 100;
+            state.audience = Math.round(targetSeats / (state.convPct / 100));
+            state.activeTierId = tierForSeats(targetSeats).id;
+            render();
+          };
+        });
+        modal.querySelectorAll('[data-wl-pcount]').forEach(function (inp) {
+          inp.onchange = function () { state.portfolio[inp.getAttribute('data-wl-pcount')].partners = Math.max(0, Number(inp.value) || 0); render(); };
+        });
+        modal.querySelectorAll('[data-wl-pseats]').forEach(function (inp) {
+          inp.onchange = function () { state.portfolio[inp.getAttribute('data-wl-pseats')].seatsEach = Math.max(0, Number(inp.value) || 0); render(); };
+        });
+      }
+
+      function open() {
+        var modal = ensureModal();
+        render();
+        modal.classList.remove('hidden');
+      }
+
+      function close() {
+        var modal = document.getElementById('wseCfoWlModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+
+      window.WSE_CFO_WL = { open: open, close: close, render: render, state: state };
+    })();
+  </script>
+<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.8"></script>
 </body>
 </html>

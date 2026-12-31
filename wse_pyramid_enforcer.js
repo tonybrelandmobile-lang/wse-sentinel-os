@@ -1,9 +1,9 @@
-/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.7) */
+/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.8) */
 (function () {
   window.SENTINEL_BUILD_META = Object.assign({
-    release: '5.0.7',
-    app: '5.0.7',
-    db: '1.5',
+    release: '5.0.8',
+    app: '5.0.8',
+    db: '1.7',
     logic: '14.9.60',
     updated: '2026-12-30'
   }, window.SENTINEL_BUILD_META || {});
@@ -1313,6 +1313,234 @@
     getAllMonthlyNewsletters: function () { return ['L5','L4','L3','L2','L1','E115','HALLEY','APOPHIS'].map(k => this.getTierNewsletterReport(k)); }
   };
 
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  window.WSE_GET_AGENT_WOW_POOL = function (tierKey) {
+    var u = String(tierKey || 'L1').toUpperCase();
+    var lvl = MIN_ORD[u] || 0;
+    if (!lvl || lvl >= 5) return [];
+    return canonical113
+      .filter(function (s) {
+        return s.originTier === u && !s.wowRevoked && (MIN_ORD[s.tier] || 0) > lvl && s.rank < s.originRank;
+      })
+      .sort(function (a, b) { return a.rank - b.rank; });
+  };
+
+  window.WSE_ELARA_DESK = (function () {
+    var GAP_STORAGE_KEY = 'wse_elara_4party_gaps_v1';
+    var DEFAULT_GAPS = [
+      { id: 'gap-mem', party: 'MEMBER', status: 'MONITOR', owner: 'Elara / Member Hub', title: 'Monthly Tier Digest + Origin Wow Transparency', detail: 'Ensure every tier subscriber sees Origin Wow climbers cleanly separated from step-downs/revocations.' },
+      { id: 'gap-adm', party: 'ADMIN',  status: 'ACTIVE',  owner: 'Admin Console',      title: 'Single Consolidated Admin Executive Digest', detail: 'Roll all 8 tier monthly newsletters + HITM SLA + 4-party gaps into 1 consolidated Admin email.' },
+      { id: 'gap-cfo', party: 'CFO',    status: 'MONITOR', owner: 'CFO Finance Desk',   title: 'Live Supabase Telemetry vs. Partner/WL Modeling', detail: 'Keep Live Operations strictly on real Supabase counts while Partner/WL & What-If remain isolated.' },
+      { id: 'gap-ca',  party: 'CA',     status: 'MONITOR', owner: 'Customer Acq Desk',  title: 'Zero-Mock Idle Cohorts & 350-Charter Funnel', detail: 'Pull real 30/45/60D idle timestamps with zero fake auto-scaling or CFO financial bleed.' }
+    ];
+
+    function loadGaps() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(GAP_STORAGE_KEY) || 'null');
+        if (Array.isArray(raw) && raw.length) return raw;
+      } catch (_) {}
+      return DEFAULT_GAPS.slice();
+    }
+
+    function saveGaps(list) {
+      try { localStorage.setItem(GAP_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function getMonthlyTierReports() {
+      if (window.WSE_ASSIST_AGENT && typeof window.WSE_ASSIST_AGENT.getAllMonthlyNewsletters === 'function') {
+        return window.WSE_ASSIST_AGENT.getAllMonthlyNewsletters();
+      }
+      return [];
+    }
+
+    function buildAdminConsolidatedDigest() {
+      var reports = getMonthlyTierReports();
+      var gaps = loadGaps();
+      var totalWow = reports.reduce(function (acc, r) { return acc + (r.originWowClimbers ? r.originWowClimbers.length : 0); }, 0);
+      var totalStepDown = reports.reduce(function (acc, r) { return acc + (r.originStepDownsAndRevoked ? r.originStepDownsAndRevoked.length : 0); }, 0);
+      return {
+        digestType: 'ADMIN_CONSOLIDATED_1_EMAIL',
+        owner: 'ELARA (AGT-ASSIST)',
+        buildRelease: window.SENTINEL_BUILD_META.release,
+        generatedAtEst: new Date().toISOString(),
+        subject: '[WSE Executive Digest · ' + window.SENTINEL_BUILD_META.release + '] 8 Tier Newsletters (' + totalWow + ' Wow Climbers) + 4-Party Process Gaps',
+        tierEditionsCount: reports.length,
+        totalOriginWowClimbers: totalWow,
+        totalStepDownsAndRevoked: totalStepDown,
+        tierSummaries: reports.map(function (r) {
+          return {
+            tier: r.editionTier,
+            holdings: r.holdingsCount,
+            wowClimbers: (r.originWowClimbers || []).map(function (s) { return s.tkr + '#' + s.rank; }),
+            stepDowns: (r.originStepDownsAndRevoked || []).length
+          };
+        }),
+        fourPartyProcessGaps: gaps,
+        livePaidSubscribers: liveOpsCache.activePaid,
+        disclosure: 'Internal Executive Digest compiled by Elara. Member newsletters remain impersonal educational publications (15 U.S.C. § 80b-2(a)(11)(D)).'
+      };
+    }
+
+    function addGap(party, title, detail) {
+      var list = loadGaps();
+      list.unshift({
+        id: 'gap-' + Date.now(),
+        party: String(party || 'ADMIN').toUpperCase(),
+        status: 'OPEN',
+        owner: 'Admin / Elara',
+        title: String(title || '').trim(),
+        detail: String(detail || '').trim()
+      });
+      saveGaps(list);
+      renderPanel();
+    }
+
+    function toggleGapStatus(id) {
+      var list = loadGaps();
+      var item = list.find(function (g) { return g.id === id; });
+      if (!item) return;
+      item.status = item.status === 'RESOLVED' ? 'OPEN' : 'RESOLVED';
+      saveGaps(list);
+      renderPanel();
+    }
+
+    function renderPanel() {
+      var host = document.getElementById('adminPanel-elara');
+      if (!host) return;
+      var digest = buildAdminConsolidatedDigest();
+      var gaps = digest.fourPartyProcessGaps;
+      var partyTone = {
+        MEMBER: 'bg-sky-500/20 text-sky-200 border-sky-400/50',
+        ADMIN:  'bg-pink-500/20 text-pink-200 border-pink-400/50',
+        CFO:    'bg-emerald-500/20 text-emerald-200 border-emerald-400/50',
+        CA:     'bg-amber-500/20 text-amber-200 border-amber-400/50'
+      };
+
+      host.innerHTML =
+        '<div class="rounded-2xl bg-[#071024]/95 border border-pink-500/40 p-4 sm:p-5 space-y-4 shadow-xl">' +
+          '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800">' +
+            '<div>' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-400/55 text-[10px] font-mono-num font-extrabold text-pink-200">✨ ELARA DESK · 1-EMAIL ADMIN DIGEST &amp; 4-PARTY GAPS</span>' +
+                '<span class="text-[10.5px] font-mono-num text-emerald-300">Build ' + escHtml(digest.buildRelease) + '</span>' +
+              '</div>' +
+              '<h3 class="text-base sm:text-lg font-extrabold text-white mt-1">📬 Monthly Tier Newsletters (8 Editions) &amp; 4-Party Process-Gap Ledger</h3>' +
+              '<p class="text-xs text-slate-400">Consolidates all 8 tier editions (with Origin Wow climbers) and Member / Admin / CFO / CA process gaps into a single executive digest.</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+              '<button type="button" id="wseElaraCopyDigestBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">📋 Copy 1-Email Admin Digest</button>' +
+              '<button type="button" id="wseElaraExportDigestBtn" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/55 text-sky-200 text-xs font-extrabold cursor-pointer">⬇ Export JSON</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono-num text-xs">' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-pink-500/35"><div class="text-[10px] text-pink-300">MONTHLY EDITIONS</div><div class="text-lg font-black text-white">' + digest.tierEditionsCount + ' Tiers</div><div class="text-[10px] text-slate-400">Rolled into 1 Admin Email</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/35"><div class="text-[10px] text-emerald-300">ORIGIN WOW CLIMBERS</div><div class="text-lg font-black text-emerald-300">' + digest.totalOriginWowClimbers + '</div><div class="text-[10px] text-slate-400">Verified upward vaults</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/35"><div class="text-[10px] text-amber-300">STEP-DOWNS / REVOKED</div><div class="text-lg font-black text-amber-200">' + digest.totalStepDownsAndRevoked + '</div><div class="text-[10px] text-slate-400">Permanently pruned from Wow</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/35"><div class="text-[10px] text-sky-300">4-PARTY PROCESS GAPS</div><div class="text-lg font-black text-sky-200">' + gaps.filter(function (g) { return g.status !== 'RESOLVED'; }).length + ' Active</div><div class="text-[10px] text-slate-400">Member · Admin · CFO · CA</div></div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 xl:grid-cols-12 gap-4">' +
+            '<div class="xl:col-span-6 space-y-2">' +
+              '<div class="text-xs font-extrabold text-sky-300 uppercase font-mono-num">📬 Staged Monthly Tier Newsletters (8 Editions)</div>' +
+              '<div class="overflow-x-auto rounded-xl border border-slate-800">' +
+                '<table class="w-full text-left text-xs border-collapse font-mono-num">' +
+                  '<thead><tr class="bg-[#0b1630] text-slate-400 text-[10px] uppercase border-b border-slate-800"><th class="py-2 px-3">Tier Edition</th><th class="py-2 px-3">Holdings</th><th class="py-2 px-3">Origin Wow Climbers</th><th class="py-2 px-3">Step-Downs</th></tr></thead>' +
+                  '<tbody class="divide-y divide-slate-800/70">' +
+                    digest.tierSummaries.map(function (ts) {
+                      return '<tr class="hover:bg-slate-900/60">' +
+                        '<td class="py-2 px-3 font-extrabold text-white">' + escHtml(ts.tier) + '</td>' +
+                        '<td class="py-2 px-3 text-slate-200">' + ts.holdings + '</td>' +
+                        '<td class="py-2 px-3 text-emerald-300">' + (ts.wowClimbers.length ? escHtml(ts.wowClimbers.join(', ')) : '<span class="text-slate-500">—</span>') + '</td>' +
+                        '<td class="py-2 px-3 text-amber-300">' + ts.stepDowns + '</td>' +
+                      '</tr>';
+                    }).join('') +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="xl:col-span-6 space-y-2.5">' +
+              '<div class="text-xs font-extrabold text-pink-300 uppercase font-mono-num">🧭 4-Party Process-Gap Tracker (Member / Admin / CFO / CA)</div>' +
+              '<div class="space-y-2">' +
+                gaps.map(function (g) {
+                  var cls = partyTone[g.party] || partyTone.ADMIN;
+                  var resolved = g.status === 'RESOLVED';
+                  return '<div class="p-3 rounded-xl bg-slate-950/90 border ' + (resolved ? 'border-slate-800 opacity-70' : 'border-slate-700') + ' flex items-start justify-between gap-2">' +
+                    '<div class="space-y-1 min-w-0">' +
+                      '<div class="flex items-center gap-1.5 flex-wrap font-mono-num text-[10px]">' +
+                        '<span class="px-1.5 py-0.5 rounded border font-extrabold ' + cls + '">' + escHtml(g.party) + '</span>' +
+                        '<span class="text-slate-400">' + escHtml(g.owner) + '</span>' +
+                      '</div>' +
+                      '<div class="text-xs font-bold text-white">' + escHtml(g.title) + '</div>' +
+                      '<div class="text-[11px] text-slate-400 leading-snug">' + escHtml(g.detail) + '</div>' +
+                    '</div>' +
+                    '<button type="button" data-elara-gap-toggle="' + escHtml(g.id) + '" class="px-2 py-1 rounded-lg text-[10px] font-mono-num font-bold border shrink-0 cursor-pointer ' + (resolved ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-slate-900 text-amber-200 border-amber-400/50') + '">' + escHtml(g.status) + '</button>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+              '<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row gap-2">' +
+                '<select id="wseElaraGapParty" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-mono-num">' +
+                  '<option value="MEMBER">MEMBER</option><option value="ADMIN">ADMIN</option><option value="CFO">CFO</option><option value="CA">CA</option>' +
+                '</select>' +
+                '<input id="wseElaraGapTitle" type="text" placeholder="Log new process gap title..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />' +
+                '<button type="button" id="wseElaraAddGapBtn" class="px-3 py-1.5 rounded-lg bg-pink-500 hover:bg-pink-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">+ Log Gap</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      host.querySelectorAll('[data-elara-gap-toggle]').forEach(function (btn) {
+        btn.onclick = function () { toggleGapStatus(btn.getAttribute('data-elara-gap-toggle')); };
+      });
+      var addBtn = document.getElementById('wseElaraAddGapBtn');
+      if (addBtn) {
+        addBtn.onclick = function () {
+          var party = document.getElementById('wseElaraGapParty')?.value || 'ADMIN';
+          var title = document.getElementById('wseElaraGapTitle')?.value || '';
+          if (!title.trim()) return;
+          addGap(party, title, 'Logged from Admin Console Elara Newsletters & Gaps tab.');
+        };
+      }
+      var copyBtn = document.getElementById('wseElaraCopyDigestBtn');
+      if (copyBtn) {
+        copyBtn.onclick = function () {
+          try { navigator.clipboard.writeText(JSON.stringify(digest, null, 2)); } catch (_) {}
+          if (typeof window.showToast === 'function') window.showToast('📋 1-Email Admin Digest Copied', digest.subject);
+        };
+      }
+      var expBtn = document.getElementById('wseElaraExportDigestBtn');
+      if (expBtn) {
+        expBtn.onclick = function () {
+          var blob = new Blob([JSON.stringify(digest, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'wse_elara_consolidated_admin_digest.json';
+          a.click();
+        };
+      }
+    }
+
+    return {
+      owner: 'ELARA',
+      getMonthlyTierReports: getMonthlyTierReports,
+      buildAdminConsolidatedDigest: buildAdminConsolidatedDigest,
+      loadGaps: loadGaps,
+      addGap: addGap,
+      toggleGapStatus: toggleGapStatus,
+      renderPanel: renderPanel
+    };
+  })();
+
   function scheduleDecorate() {
     if (rafPending) return; rafPending = true;
     requestAnimationFrame(() => { rafPending = false; var p = getActiveProfile(); decorateRenderedTables(getEntitledSeatsForTab(p, activeTierTab), p); });
@@ -1384,4 +1612,4 @@
     else syncHeaderAndChrome(p);
   }, 600);
 })();
-/* === END OF wse_pyramid_enforcer.js v5.0.7 === */
+/* === END OF wse_pyramid_enforcer.js v5.0.8 === */
