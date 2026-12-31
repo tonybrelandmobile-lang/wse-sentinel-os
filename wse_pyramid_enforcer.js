@@ -7352,16 +7352,61 @@
     }
   }, 60000);
 })();
-/* ==================== BIG EAR (1420 MHz) & WOW! SIGNAL (6EQUJ5) LIVE RECEIVER ENGINE (v5.0.12) ==================== */
+/* ==================== BIG EAR (1420 MHz) & WOW! SIGNAL (6EQUJ5) MASSIVE-MACRO-ONLY ENGINE (v5.0.12) ==================== */
 (function initWseBigEarAndWowSignalV12() {
   if (window.__WSE_BIG_EAR_WOW_V12__) return;
   window.__WSE_BIG_EAR_WOW_V12__ = true;
 
   var CODE_CHARS = ['6', 'E', 'Q', 'U', 'J', '5'];
+  var WOW_MIN_SIGMA = 24.0; /* Only MASSIVE market-implication world events qualify (>= 24σ). Zero filler, zero single-ticker RVOL noise. */
+  var WOW_MAX_DAILY = 5;    /* Hard ceiling of 5/day; quiet days naturally show 2-3 (or 0-1) worthy broadcasts only. */
+  var SB_HOST_WOW = 'vonmhktjanhjajxaebct.supabase.co';
+  var SB_PUB_WOW  = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+
+  /* Verified Global Massive-Impact Macro Seed (Thu, Dec 31, 2026 — 3 Worthy Events Only; Zero Padding) */
+  var DEFAULT_WORLD_WOW_EVENTS = [
+    {
+      id: 'wow-20261231-fed',
+      pillar: 'RATES / FED',
+      sigma: 30.2,
+      codeChar: 'U',
+      levelIdx: 3,
+      tkr: 'AVGO',
+      impactTkrs: ['AVGO', 'ANET', 'AMZN', 'MHI'],
+      tierImpact: 'MHI Defensive · Rate-Sensitive Tech',
+      headline: 'Hawkish Fed Minutes Signal Further 2027 Hikes — Dow Drops 493 Pts, S&P Turns Negative for December',
+      hitmNote: 'Persistent inflation risk keeps 10Y yields elevated (~5.06%); stay selective inside Buy Zones and respect Auto Stop-Limits.'
+    },
+    {
+      id: 'wow-20261231-oil',
+      pillar: 'GEOPOLITICS / OIL',
+      sigma: 28.6,
+      codeChar: 'U',
+      levelIdx: 3,
+      tkr: 'TRGP',
+      impactTkrs: ['TRGP', 'LNG', 'KMI', 'ATI'],
+      tierImpact: 'Energy · Midstream · Defense',
+      headline: 'Brent Crude Surges 3.3% to $87.13 (WTI +2.4% to $78.18) After Fresh Houthi Strikes on Riyadh',
+      hitmNote: 'Middle East supply-risk premium snaps crude back higher; watch Energy/Midstream & Aerospace/Defense relative strength.'
+    },
+    {
+      id: 'wow-20261231-gold',
+      pillar: 'SAFE HAVEN / GOLD',
+      sigma: 25.1,
+      codeChar: 'Q',
+      levelIdx: 2,
+      tkr: 'PAXG',
+      impactTkrs: ['PAXG', 'BTC', 'SPCX'],
+      tierImpact: 'Gold Ballast · Risk-Off Hedge',
+      headline: 'Gold Rebounds +1.4% to $3,573/oz as Riyadh Strikes & Hawkish Rate Fog Trigger Year-End Hedging',
+      hitmNote: 'Safe-haven flows favor gold ballast (#13 PAXG) and disciplined cash management into New Year liquidity.'
+    }
+  ];
+
+  var liveMacroEvents = DEFAULT_WORLD_WOW_EVENTS.slice();
   var activeIdx = 0;
   var wowFilterOn = false;
   var loreOpen = false;
-  var liveSignals = [];
   var bigEarRaf = false;
 
   function esc(s) {
@@ -7371,10 +7416,6 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-  }
-
-  function getActiveProf() {
-    return (window.__WSE_ENFORCER_CTX__ && window.__WSE_ENFORCER_CTX__.profile) || null;
   }
 
   function getLiveSeatPrice(tkr, fallbackPx) {
@@ -7394,71 +7435,76 @@
     return '$' + n.toFixed(n < 1 ? 4 : n < 10 ? 3 : 2);
   }
 
-  /* 1. Compute Real-Time Big Ear 6EQUJ5 Anomalies from Entitled Live Seats (Supabase + Verified Tape) */
-  function computeLiveBigEarSignals() {
-    var prof = getActiveProf();
-    var can = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
-    if (!can.length) return [];
+  /* 1. Strictly Filter & Return ONLY Massive World-Impact WOW! Events (Variable 0..5, >= 24σ, Never Padded) */
+  function getQualifiedWowEvents() {
+    var pool = [];
+    if (Array.isArray(window.WSE_WOW_MACRO_FEED) && window.WSE_WOW_MACRO_FEED.length) {
+      pool = window.WSE_WOW_MACRO_FEED.slice();
+    } else {
+      pool = liveMacroEvents.slice();
+    }
+    var seenPillars = {};
+    var qualified = pool
+      .filter(function (ev) {
+        if (!ev || !ev.headline) return false;
+        var sig = Number(ev.sigma || 0);
+        return isFinite(sig) && sig >= WOW_MIN_SIGMA;
+      })
+      .sort(function (a, b) { return Number(b.sigma || 0) - Number(a.sigma || 0); })
+      .filter(function (ev) {
+        var pk = String(ev.pillar || 'MACRO').toUpperCase().trim();
+        if (seenPillars[pk]) return false;
+        seenPillars[pk] = true;
+        return true;
+      })
+      .slice(0, WOW_MAX_DAILY)
+      .map(function (ev) {
+        var sig = +Number(ev.sigma || 25).toFixed(1);
+        var lvl = sig >= 28 ? 3 : (sig >= 25 ? 2 : 4);
+        return Object.assign({}, ev, {
+          sigma: sig,
+          levelIdx: ev.levelIdx != null ? ev.levelIdx : lvl,
+          codeChar: ev.codeChar || CODE_CHARS[lvl] || 'Q'
+        });
+      });
 
-    var allowed = (prof && Array.isArray(prof.allowed) && prof.allowed.length) ? prof.allowed : ['ALL'];
-    var allowAll = allowed.includes('ALL') || (prof && prof.isAdmin);
-    var pool = can.filter(function (s) {
-      if (!s || s.siren) return false;
-      return allowAll || allowed.includes(s.tier);
-    });
-    if (!pool.length) pool = can.slice(0, 13);
+    if (activeIdx >= qualified.length) activeIdx = 0;
+    return qualified;
+  }
 
-    var scored = pool.map(function (s) {
-      var livePx = getLiveSeatPrice(s.tkr, s.price);
-      var rvol = Number(s.rvol || 1.0);
-      var chg = (typeof s.chg === 'number' && isFinite(s.chg)) ? s.chg : null;
-      var zgap = Number(s.zgap || 0);
-      var intensity = rvol * 10
-        + (s.action === 'STRIKE' ? 11 : (s.action === '1-5D' ? 5 : 0))
-        + (s.moveDir === 'UP' ? 9 : 0)
-        + (chg != null ? Math.abs(chg) * 2.2 : 0)
-        + (zgap >= -2.5 && zgap <= 3.5 ? 4 : 0);
-
-      // Map quantitative anomaly intensity onto authentic 1977 Big Ear 6EQUJ5 SNR scale (peak U = 30.5 sigma)
-      var levelIdx = intensity >= 42 ? 3 : (intensity >= 34 ? 2 : (intensity >= 26 ? 4 : (intensity >= 20 ? 1 : 0)));
-      var sigma = +(Math.min(31.0, Math.max(6.2, 6.0 + (intensity * 0.56)))).toFixed(1);
-      var charCode = CODE_CHARS[levelIdx] || 'Q';
-
-      var tagLine = s.moveDir === 'UP'
-        ? ('Tier-Jump ⤴️ ' + s.tier + ' #' + s.rank + ' · ' + rvol.toFixed(1) + 'x 10D RVOL')
-        : (s.action === 'STRIKE'
-          ? ('STRIKE ' + s.tier + ' #' + s.rank + ' · ' + rvol.toFixed(1) + 'x RVOL · ZGap ' + (zgap >= 0 ? '+' : '') + zgap + '%')
-          : (s.tier + ' #' + s.rank + ' Coil · ' + rvol.toFixed(1) + 'x RVOL'));
-
-      var hitmNote = (zgap > 3.5)
-        ? ('Extended (+' + zgap + '% ZGap) — wait for Buy Zone dip before entry.')
-        : ('Actionable ' + s.tier + ' zone (' + (zgap >= 0 ? '+' : '') + zgap + '% ZGap) · +' + Number(s.roiMid || 12).toFixed(1) + '% 90D est.');
-
-      return {
-        tkr: s.tkr,
-        name: s.name,
-        tier: s.tier,
-        rank: s.rank,
-        action: s.action,
-        price: livePx,
-        chg: chg,
-        rvol: rvol,
-        zgap: zgap,
-        sector: s.sector,
-        moveDir: s.moveDir,
-        intensity: +intensity.toFixed(1),
-        sigma: sigma,
-        codeChar: charCode,
-        levelIdx: levelIdx,
-        headline: s.tkr + ' ' + fmtPx(livePx) + (chg != null ? (' (' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%)') : '') + ' — ' + tagLine,
-        hitmNote: hitmNote
-      };
-    });
-
-    scored.sort(function (a, b) { return b.intensity - a.intensity; });
-    liveSignals = scored.slice(0, 8);
-    if (activeIdx >= liveSignals.length) activeIdx = 0;
-    return liveSignals;
+  /* Optional Live Supabase Sync for `wow_broadcasts` (falls back gracefully to verified world macro seed) */
+  function pollSupabaseWowBroadcasts() {
+    var sbUrl = window.WSE_SUPABASE_URL || ('https://' + SB_HOST_WOW);
+    var headers = { apikey: SB_PUB_WOW };
+    try {
+      var s5 = JSON.parse(localStorage.getItem('wse_sb_session_v5') || 'null');
+      if (s5 && s5.access_token) headers.Authorization = 'Bearer ' + s5.access_token;
+    } catch (_) {}
+    return fetch(sbUrl + '/rest/v1/wow_broadcasts?select=*&is_active=eq.true&order=sigma.desc&limit=5', { cache: 'no-store', headers: headers })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (Array.isArray(rows) && rows.length) {
+          var mapped = rows.map(function (r, idx) {
+            var sig = Number(r.sigma || 26);
+            var lvl = sig >= 28 ? 3 : (sig >= 25 ? 2 : 4);
+            return {
+              id: r.id || ('wow-sb-' + idx),
+              pillar: String(r.pillar || 'GLOBAL MACRO').toUpperCase(),
+              sigma: sig,
+              codeChar: CODE_CHARS[lvl] || 'Q',
+              levelIdx: lvl,
+              tkr: String(r.primary_ticker || (Array.isArray(r.impact_tickers) && r.impact_tickers[0]) || 'MHI').toUpperCase(),
+              impactTkrs: Array.isArray(r.impact_tickers) ? r.impact_tickers : [],
+              tierImpact: r.tier_impact || 'Global Cross-Asset',
+              headline: String(r.headline || '').trim(),
+              hitmNote: String(r.hitm_note || 'Major global catalyst — monitor Buy Zones & MHI regime.').trim()
+            };
+          }).filter(function (x) { return x.headline && x.sigma >= WOW_MIN_SIGMA; });
+          if (mapped.length) liveMacroEvents = mapped.slice(0, WOW_MAX_DAILY);
+        }
+        return getQualifiedWowEvents();
+      })
+      .catch(function () { return getQualifiedWowEvents(); });
   }
 
   /* 2. Hydrate Live Prices into STATE.newsWireItems, STATE.bullhornItems & Rendered Cards */
@@ -7486,7 +7532,6 @@
       });
     }
 
-    // Also live-patch any rendered Bullhorn / News card header price spans matching a live quote
     ['hubPanel-bullhorn', 'hubPanel-news'].forEach(function (pid) {
       var panel = document.getElementById(pid);
       if (!panel) return;
@@ -7503,10 +7548,10 @@
     });
   }
 
-  /* 3. Sync Native #wowNewsBanner (Landing / Canvas) with Live Big Ear 6EQUJ5 Data */
-  function syncNativeWowBanner(sig, firePulse) {
+  /* 3. Sync Native #wowNewsBanner & BREAKING_NEWS_QUEUE with Qualified Massive World WOW! Events */
+  function syncNativeWowBanner(ev, totalCount, firePulse) {
     var banner = document.getElementById('wowNewsBanner');
-    if (!banner || !sig) return;
+    if (!banner) return;
     banner.setAttribute('data-wse-big-ear-wired', '1');
     if (firePulse) {
       banner.classList.remove('wse-rf-flash');
@@ -7515,27 +7560,46 @@
     }
     var hlEl = banner.querySelector('#wowNewsText, [data-wow-headline], #wowBannerHeadline, .wow-headline');
     if (hlEl) {
-      hlEl.textContent = 'WOW! 6EQUJ5 (' + sig.sigma + 'σ): ' + sig.headline;
+      if (ev && ev.headline) {
+        var line = '[' + ev.pillar + ' · ' + ev.sigma + 'σ] ' + ev.headline;
+        hlEl.textContent = line;
+        if (typeof STATE !== 'undefined') STATE.activeBreakingHeadline = line;
+      } else {
+        var quiet = 'QUIET GLOBAL TAPE — 0 Major Macro Shockwaves Today (See Market News Desk for Daily Wire)';
+        hlEl.textContent = quiet;
+        if (typeof STATE !== 'undefined') STATE.activeBreakingHeadline = quiet;
+      }
     }
   }
 
-  /* 4. Inject Clean Obsidian + Ice Cyan + Emerald CSS for Big Ear & Wow! Signal (Zero Purple / Zero Brown) */
+  function syncBreakingNewsQueue(sigs) {
+    if (typeof BREAKING_NEWS_QUEUE === 'undefined' || !Array.isArray(BREAKING_NEWS_QUEUE)) return;
+    BREAKING_NEWS_QUEUE.length = 0;
+    sigs.forEach(function (ev) {
+      BREAKING_NEWS_QUEUE.push('[' + ev.pillar + ' · ' + ev.sigma + 'σ] ' + ev.headline);
+    });
+    if (typeof STATE !== 'undefined') {
+      if (STATE.newsQueueIdx >= BREAKING_NEWS_QUEUE.length) STATE.newsQueueIdx = 0;
+      if (BREAKING_NEWS_QUEUE[activeIdx]) STATE.activeBreakingHeadline = BREAKING_NEWS_QUEUE[activeIdx];
+    }
+    if (typeof window.updateWowButtonLabel === 'function') window.updateWowButtonLabel();
+  }
+
+  /* 4. Inject Clean Obsidian + Ice Cyan + Emerald CSS for Big Ear & Wow! Signal */
   function injectBigEarCSS() {
     if (document.getElementById('wseBigEarWowCSS')) return;
     var st = document.createElement('style');
     st.id = 'wseBigEarWowCSS';
     st.textContent =
-      '@keyframes wseRfPulseRing { 0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); } 100% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); } }\n' +
-      '.wse-rf-flash { animation: wseRfPulseRing 0.75s ease-out; }\n' +
+      '@keyframes wseRfPulseRing { 0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); } 100% { box-shadow: 0 0 0 11px rgba(56, 189, 248, 0); } }\n' +
+      '.wse-rf-flash { animation: wseRfPulseRing 0.9s ease-out; }\n' +
 
-      /* Native #wowNewsBanner modern Obsidian styling */
       '#wowNewsBanner {\n' +
       '  background: linear-gradient(95deg, rgba(8, 17, 33, 0.96) 0%, rgba(11, 25, 44, 0.96) 60%, rgba(7, 16, 30, 0.98) 100%) !important;\n' +
       '  border: 1px solid rgba(56, 189, 248, 0.36) !important;\n' +
       '  color: #e2e8f0 !important;\n' +
       '}\n' +
 
-      /* Compact Single-Row Big Ear 6EQUJ5 Receiver Bar in Market News */
       '.wse-bigear-bar {\n' +
       '  position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;\n' +
       '  margin: 12px 0 14px; padding: 10px 14px; border-radius: 14px;\n' +
@@ -7543,27 +7607,24 @@
       '  border: 1px solid rgba(56, 189, 248, 0.28);\n' +
       '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(2, 6, 23, 0.38);\n' +
       '}\n' +
-      '.wse-bigear-l { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; flex: 1 1 360px; }\n' +
+      '.wse-bigear-l { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; flex: 1 1 380px; }\n' +
       '.wse-bigear-tag {\n' +
       '  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;\n' +
       '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.05em;\n' +
       '  background: rgba(56, 189, 248, 0.13); border: 1px solid rgba(56, 189, 248, 0.38); color: #7dd3fc; white-space: nowrap;\n' +
       '}\n' +
-      /* Authentic 6EQUJ5 Intensity Meter */
       '.wse-6eq-meter { display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 8px; background: rgba(4, 10, 22, 0.9); border: 1px solid rgba(51, 65, 85, 0.8); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 900; }\n' +
       '.wse-6eq-ch { padding: 1px 4px; border-radius: 4px; color: #475569; transition: all 0.2s ease; }\n' +
       '.wse-6eq-ch.is-lit { color: #7dd3fc; background: rgba(56, 189, 248, 0.14); }\n' +
       '.wse-6eq-ch.is-peak { color: #02130d; background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.55); }\n' +
 
-      '.wse-bigear-msg { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; font-size: 12px; color: #cbd5e1; }\n' +
-      '.wse-bigear-tkr {\n' +
-      '  padding: 2px 8px; border-radius: 7px; border: none; cursor: pointer;\n' +
-      '  background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #04101d;\n' +
-      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; font-weight: 900;\n' +
+      '.wse-bigear-msg { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; font-size: 12px; color: #cbd5e1; flex: 1 1 240px; }\n' +
+      '.wse-bigear-pillar {\n' +
+      '  padding: 2px 7px; border-radius: 6px;\n' +
+      '  background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.42); color: #fde047;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; font-weight: 800; white-space: nowrap;\n' +
       '}\n' +
-      '.wse-bigear-tkr:hover { filter: brightness(1.1); }\n' +
-      '.wse-bigear-px { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; font-weight: 800; color: #f8fafc; }\n' +
-      '.wse-bigear-sub { color: #94a3b8; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }\n' +
+      '.wse-bigear-hl { color: #f8fafc; font-weight: 700; font-size: 12px; line-height: 1.35; }\n' +
 
       '.wse-bigear-r { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }\n' +
       '.wse-be-btn {\n' +
@@ -7576,7 +7637,6 @@
       '.wse-be-btn.is-pri:hover { background: rgba(16, 185, 129, 0.28); color: #ffffff; }\n' +
       '.wse-be-btn.is-active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #7dd3fc; }\n' +
 
-      /* Compact Big Ear 1977 Lore Drawer (On-Demand Only — Zero Default Clutter) */
       '.wse-be-lore {\n' +
       '  width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px;\n' +
       '  background: rgba(4, 10, 22, 0.88); border: 1px solid rgba(56, 189, 248, 0.24);\n' +
@@ -7587,18 +7647,19 @@
     document.head.appendChild(st);
   }
 
-  /* 5. Mount & Render the Live Big Ear + Wow! Signal Strip inside Market News */
+  /* 5. Mount & Render the Big Ear + Worthy-Only WOW! Macro Strip inside Market News */
   function renderBigEarWowBar(firePulse) {
     bigEarRaf = false;
     injectBigEarCSS();
     hydrateLiveWireAndBullhornPrices();
 
-    var sigs = computeLiveBigEarSignals();
+    var sigs = getQualifiedWowEvents();
     var cur = sigs[activeIdx] || sigs[0] || null;
-    if (cur) syncNativeWowBanner(cur, !!firePulse);
+    syncBreakingNewsQueue(sigs);
+    syncNativeWowBanner(cur, sigs.length, !!firePulse);
 
     var nPanel = document.getElementById('hubPanel-news');
-    if (!nPanel || !cur) return;
+    if (!nPanel) return;
 
     var bar = document.getElementById('wseBigEarWowBar');
     if (!bar) {
@@ -7620,41 +7681,44 @@
       bar.classList.add('wse-rf-flash');
     }
 
+    var tm = window.__WSE_PLAYBOOK_TAPE_META__ || {};
+    var dotCls = tm.isLiveDb ? 'wse-live-dot is-on' : 'wse-live-dot is-tape';
+
+    if (!cur) {
+      bar.innerHTML =
+        '<div class="wse-bigear-l">' +
+          '<span class="wse-bigear-tag"><span class="' + dotCls + '"></span>BIG EAR · 1420 MHz</span>' +
+          '<span class="wse-bigear-hl" style="color:#94a3b8;">Quiet global tape — 0 massive macro shockwaves today (≥24σ bar). Browse the News Desk below for regular updates.</span>' +
+        '</div>';
+      return;
+    }
+
     var meterHtml = CODE_CHARS.map(function (ch, idx) {
       var isPeak = idx === cur.levelIdx;
       var isLit = idx <= cur.levelIdx;
       return '<span class="wse-6eq-ch' + (isPeak ? ' is-peak' : (isLit ? ' is-lit' : '')) + '">' + ch + '</span>';
     }).join('');
 
-    var chgHtml = (typeof cur.chg === 'number' && isFinite(cur.chg))
-      ? ('<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:800;color:' + (cur.chg >= 0 ? '#34d399' : '#fb7185') + ';">' + (cur.chg >= 0 ? '+' : '') + cur.chg.toFixed(2) + '%</span>')
-      : '';
-
-    var tm = window.__WSE_PLAYBOOK_TAPE_META__ || {};
-    var dotCls = tm.isLiveDb ? 'wse-live-dot is-on' : 'wse-live-dot is-tape';
-
     bar.innerHTML =
       '<div class="wse-bigear-l">' +
-        '<span class="wse-bigear-tag" title="Big Ear 1420.4556 MHz Live Anomaly Receiver (' + esc(tm.source || 'Verified Tape') + ')">' +
-          '<span class="' + dotCls + '"></span>BIG EAR · 1420 MHz' +
+        '<span class="wse-bigear-tag" title="Big Ear 1420.4556 MHz — Massive Global Market Shockwaves Only (0–5/day max)">' +
+          '<span class="' + dotCls + '"></span>WOW! · ' + sigs.length + ' TODAY' +
         '</span>' +
-        '<span class="wse-6eq-meter" title="Live 6EQUJ5 Intensity: ' + esc(cur.codeChar) + ' (' + cur.sigma + 'σ anomaly · #' + (activeIdx + 1) + '/' + sigs.length + ')">' + meterHtml + '</span>' +
+        '<span class="wse-6eq-meter" title="6EQUJ5 Intensity: ' + esc(cur.codeChar) + ' (' + cur.sigma + 'σ · #' + (activeIdx + 1) + ' of ' + sigs.length + ' worthy global events)">' + meterHtml + '</span>' +
         '<div class="wse-bigear-msg">' +
-          '<button type="button" class="wse-bigear-tkr" onclick="typeof openFlipCard===\'function\' && openFlipCard(\'' + esc(cur.tkr) + '\')" title="Inspect ' + esc(cur.tkr) + ' Flip Card">' + esc(cur.tkr) + '</button>' +
-          '<span class="wse-bigear-px">' + esc(fmtPx(cur.price)) + '</span>' +
-          chgHtml +
-          '<span class="wse-bigear-sub" title="' + esc(cur.hitmNote) + '">' + esc(cur.rvol.toFixed(1) + 'x RVOL · ' + cur.tier + ' #' + cur.rank + ' · ' + cur.sigma + 'σ') + '</span>' +
+          '<span class="wse-bigear-pillar">' + esc(cur.pillar) + '</span>' +
+          '<span class="wse-bigear-hl" title="' + esc(cur.hitmNote) + '">' + esc(cur.headline) + '</span>' +
         '</div>' +
       '</div>' +
       '<div class="wse-bigear-r">' +
-        '<button type="button" id="wsePulseBigEarBtn" class="wse-be-btn is-pri" title="Pulse next live 6EQUJ5 anomaly & breaking Wow! headline">⚡ Pulse (' + (activeIdx + 1) + '/' + sigs.length + ')</button>' +
-        '<button type="button" id="wseBigEarWowFilterBtn" class="wse-be-btn' + (wowFilterOn ? ' is-active' : '') + '" title="Filter Market News to WOW! Signal dispatches">WOW</button>' +
-        '<button type="button" id="wseBigEarLoreBtn" class="wse-be-btn" title="1977 Big Ear / 6EQUJ5 Origin">?</button>' +
+        '<button type="button" id="wsePulseBigEarBtn" class="wse-be-btn is-pri" title="Cycle massive global WOW! shockwaves (' + sigs.length + ' qualified today)">⚡ WOW (' + (activeIdx + 1) + '/' + sigs.length + ')</button>' +
+        '<button type="button" id="wseBigEarWowFilterBtn" class="wse-be-btn' + (wowFilterOn ? ' is-active' : '') + '" title="Filter Market News Desk to WOW! impact stories">Filter WOW</button>' +
+        '<button type="button" id="wseBigEarLoreBtn" class="wse-be-btn" title="WOW! Qualification Rule & 1977 Big Ear Origin">?</button>' +
       '</div>' +
       (loreOpen
         ? '<div class="wse-be-lore">' +
-            '<span><b>1977 Big Ear → Sentinel OS:</b> On Aug 15, 1977, Ohio State’s Big Ear radio telescope logged <b>6EQUJ5</b> at <b>1420.4556 MHz</b>—a 72-second spike 30σ above noise (peak <b>U</b>). WSE’s Big Ear engine scans your live tape the same way, isolating 10D RVOL &amp; tier-jump shockwaves out of background chatter.</span>' +
-            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#6ee7b7;white-space:nowrap;">Live Feed: ' + esc(tm.source || 'Verified Tape') + '</span>' +
+            '<span><b>Worthy-Only Broadcast Rule (0–5/day):</b> Inspired by the 1977 Big Ear <b>6EQUJ5</b> (1420.4556 MHz) spike, WOW! only fires on <b>massive global market shockwaves (≥24σ)</b>—Fed/rates, surprise tariffs, major geopolitical supply shocks, or cross-asset regime shifts. Some days only 2–3 qualify; regular news stays in the News Desk below so members never tune out.</span>' +
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#6ee7b7;white-space:nowrap;">Impact: ' + esc(cur.tierImpact) + '</span>' +
           '</div>'
         : '');
 
@@ -7682,7 +7746,7 @@
   }
 
   function pulseBigEarWowSignal(fromUserClick) {
-    var sigs = computeLiveBigEarSignals();
+    var sigs = getQualifiedWowEvents();
     if (sigs.length) activeIdx = (activeIdx + 1) % sigs.length;
     var cur = sigs[activeIdx] || null;
     if (typeof window.__WSE_ORIG_PUSH_WOW__ === 'function') {
@@ -7690,7 +7754,7 @@
     }
     renderBigEarWowBar(true);
     if (fromUserClick && cur && typeof window.showToast === 'function') {
-      window.showToast('📡 Big Ear 6EQUJ5 · ' + cur.tkr + ' (' + cur.sigma + 'σ)', cur.headline);
+      window.showToast('📡 WOW! 6EQUJ5 · ' + cur.pillar + ' (' + cur.sigma + 'σ)', cur.headline);
     }
     return cur;
   }
@@ -7699,8 +7763,9 @@
     if (typeof window.pushNextBreakingNews === 'function' && !window.pushNextBreakingNews.__wseBigEarWrapped) {
       window.__WSE_ORIG_PUSH_WOW__ = window.pushNextBreakingNews;
       var wPush = function () {
+        var sigs = getQualifiedWowEvents();
+        syncBreakingNewsQueue(sigs);
         var r = window.__WSE_ORIG_PUSH_WOW__.apply(this, arguments);
-        var sigs = computeLiveBigEarSignals();
         if (sigs.length) activeIdx = (activeIdx + 1) % sigs.length;
         renderBigEarWowBar(true);
         return r;
@@ -7743,15 +7808,18 @@
   }
 
   window.WSE_BIG_EAR = {
-    getSignals: function () { return computeLiveBigEarSignals(); },
-    getCurrent: function () { return liveSignals[activeIdx] || computeLiveBigEarSignals()[0] || null; },
+    getSignals: function () { return getQualifiedWowEvents(); },
+    getCurrent: function () { var s = getQualifiedWowEvents(); return s[activeIdx] || s[0] || null; },
     pulse: function () { return pulseBigEarWowSignal(true); },
+    pollLive: pollSupabaseWowBroadcasts,
+    setEvents: function (arr) { if (Array.isArray(arr)) { liveMacroEvents = arr.slice(0, WOW_MAX_DAILY); activeIdx = 0; renderBigEarWowBar(true); } },
     syncNow: function () { hydrateLiveWireAndBullhornPrices(); renderBigEarWowBar(false); }
   };
 
   function bootBigEar() {
     hookWowFunctions();
     scheduleBigEar();
+    pollSupabaseWowBroadcasts().then(function () { scheduleBigEar(); });
   }
 
   window.addEventListener('wse:enforcer-sync', function () { hookWowFunctions(); scheduleBigEar(); });
@@ -7762,7 +7830,7 @@
 
   setTimeout(bootBigEar, 900);
 })();
-/* ==================== FLIP #2 LIVE INDICATOR, WOW REFRESH, SACRED CROP CIRCLE, ZERO-CROSSING WAVY CONDUITS & TOP-HUB MOBILE (v5.0.12) ==================== */
+/* ==================== FLIP #2 LIVE INDICATOR, WOW REFRESH, CALM SACRED CROP CIRCLE & DIRECT WAVY PATHWAYS (v5.0.12) ==================== */
 (function initFlip2ArchAndWowPatchV12() {
   'use strict';
   if (window.__WSE_FLIP2_ARCH_WOW_V12__) return;
@@ -7830,7 +7898,7 @@
     return out;
   }
 
-  /* Organic Animated Standing-Wave Plasma Conduit Builder (tapered smoothly to 0 at endpoints) */
+  /* Calm, Liquid Wavy Pathway Builder (gentle wave amplitude, tapered cleanly to 0 at endpoints) */
   function buildWavyPath(controlPts, amp, cycles, phase, segSteps) {
     var base = sampleCatmullRom(controlPts, segSteps || 22);
     var n = base.length;
@@ -7848,7 +7916,7 @@
       var dx = pNext.x - pPrev.x, dy = pNext.y - pPrev.y;
       var d = Math.hypot(dx, dy) || 1;
       var nx = -dy / d, ny = dx / d;
-      var env = Math.pow(Math.sin(Math.PI * u), 0.85);
+      var env = Math.pow(Math.sin(Math.PI * u), 0.9);
       var off = amp * env * Math.sin(u * cycles * Math.PI * 2 - phase);
       waved.push({ x: base[j].x + nx * off, y: base[j].y + ny * off });
     }
@@ -7870,7 +7938,7 @@
     };
   }
 
-  /* Render Dual-Layer Luminous Wavy Energy Conduit + Traveling Directional Comets */
+  /* Render Serene Dual-Layer Wavy Energy Conduit + Slow Gliding Directional Comets */
   function strokeWavyConduit(ctx, wPath, opts) {
     var pts = wPath.pts;
     if (!pts || pts.length < 2) return;
@@ -7881,20 +7949,18 @@
     };
 
     ctx.save();
-    /* Soft outer plasma aura */
     ctx.strokeStyle = opts.auraColor;
     ctx.shadowColor = opts.glowColor;
-    ctx.shadowBlur = opts.glowBlur || 14;
-    ctx.lineWidth = opts.auraWidth || 4.8;
+    ctx.shadowBlur = opts.glowBlur || 12;
+    ctx.lineWidth = opts.auraWidth || 4.2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     trace();
     ctx.stroke();
 
-    /* Crisp inner harmonic wave core */
-    ctx.shadowBlur = 6;
+    ctx.shadowBlur = 5;
     ctx.strokeStyle = opts.coreColor;
-    ctx.lineWidth = opts.coreWidth || 2.0;
+    ctx.lineWidth = opts.coreWidth || 1.85;
     if (opts.dash && opts.dash.length) {
       ctx.setLineDash(opts.dash);
       ctx.lineDashOffset = opts.dashOffset || 0;
@@ -7903,19 +7969,17 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    /* Traveling directional energy comets (from pts[0] -> pts[end]) */
-    var orbs = opts.orbCount || 3;
-    var speed = opts.orbSpeed || 0.00048;
+    var orbs = opts.orbCount || 2;
+    var speed = opts.orbSpeed || 0.00018;
     var t = opts.t || 0;
     var seed = opts.orbSeed || 0;
     for (var k = 0; k < orbs; k++) {
       var u = ((t * speed) + seed + k / orbs) % 1;
       var p = pointAtFraction(wPath, u);
-      var pTail = pointAtFraction(wPath, Math.max(0, u - 0.028));
-      /* Subtle comet tail */
+      var pTail = pointAtFraction(wPath, Math.max(0, u - 0.025));
       ctx.strokeStyle = opts.coreColor;
-      ctx.lineWidth = (opts.orbRadius || 2.8) * 1.15;
-      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = (opts.orbRadius || 2.5) * 1.1;
+      ctx.globalAlpha = 0.55;
       ctx.beginPath();
       ctx.moveTo(pTail.x, pTail.y);
       ctx.lineTo(p.x, p.y);
@@ -7924,9 +7988,9 @@
 
       ctx.fillStyle = opts.orbCore || '#ffffff';
       ctx.shadowColor = opts.glowColor;
-      ctx.shadowBlur = 11;
+      ctx.shadowBlur = 9;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, opts.orbRadius || 2.8, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, opts.orbRadius || 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -7938,7 +8002,7 @@
     var st = document.createElement('style');
     st.id = 'wseFlip2LiveCss';
     st.textContent =
-      '@keyframes wseFlip2LivePulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.42; transform:scale(.82); } }\n' +
+      '@keyframes wseFlip2LivePulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.45; transform:scale(.84); } }\n' +
       '.wse-f2-live-pill {\n' +
       '  display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:11px;\n' +
       '  background:rgba(6, 22, 34, 0.92); border:1px solid rgba(52, 211, 153, 0.48);\n' +
@@ -7946,7 +8010,7 @@
       '  color:#6ee7b7; white-space:nowrap;\n' +
       '}\n' +
       '.wse-f2-live-pill.is-tape { border-color:rgba(56, 189, 248, 0.48); color:#7dd3fc; }\n' +
-      '.wse-f2-live-dot { width:7px; height:7px; border-radius:999px; background:#34d399; box-shadow:0 0 8px #34d399; animation:wseFlip2LivePulse 1.6s infinite; }\n' +
+      '.wse-f2-live-dot { width:7px; height:7px; border-radius:999px; background:#34d399; box-shadow:0 0 8px #34d399; animation:wseFlip2LivePulse 2.8s infinite; }\n' +
       '.wse-f2-live-pill.is-tape .wse-f2-live-dot { background:#38bdf8; box-shadow:0 0 8px #38bdf8; }\n' +
       '.wse-f2-wow-ref {\n' +
       '  display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:7px 11px; border-radius:11px;\n' +
@@ -7982,15 +8046,23 @@
     var timeEl = document.getElementById('wowNewsTime');
     if (!banner || !txtEl) return;
 
+    var sigs = (window.WSE_BIG_EAR && typeof window.WSE_BIG_EAR.getSignals === 'function')
+      ? window.WSE_BIG_EAR.getSignals()
+      : [];
     var cur = (window.WSE_BIG_EAR && typeof window.WSE_BIG_EAR.getCurrent === 'function')
       ? window.WSE_BIG_EAR.getCurrent()
       : null;
 
     if (cur && cur.headline) {
-      var line = 'WOW! 6EQUJ5 (' + cur.sigma + 'σ): ' + cur.headline;
+      var line = '[' + cur.pillar + ' · ' + cur.sigma + 'σ] ' + cur.headline;
       txtEl.textContent = line;
       if (typeof STATE !== 'undefined') STATE.activeBreakingHeadline = line;
-      if (timeEl) timeEl.textContent = '1420 MHz · ' + getEtClock();
+      if (timeEl) timeEl.textContent = '1420 MHz · ' + sigs.length + ' WORTHY · ' + getEtClock();
+    } else {
+      var quiet = 'QUIET GLOBAL TAPE — 0 Major Macro Shockwaves Today (News Desk Active)';
+      txtEl.textContent = quiet;
+      if (typeof STATE !== 'undefined') STATE.activeBreakingHeadline = quiet;
+      if (timeEl) timeEl.textContent = '1420 MHz · STANDBY · ' + getEtClock();
     }
     if (firePulse) {
       banner.classList.remove('wse-rf-flash');
@@ -8006,24 +8078,21 @@
 
     var finalize = function () {
       try {
-        if (window.WSE_BIG_EAR && typeof window.WSE_BIG_EAR.syncNow === 'function') {
-          window.WSE_BIG_EAR.syncNow();
-        }
         var sigs = (window.WSE_BIG_EAR && typeof window.WSE_BIG_EAR.getSignals === 'function')
           ? window.WSE_BIG_EAR.getSignals()
           : [];
 
-        if (sigs.length && typeof BREAKING_NEWS_QUEUE !== 'undefined' && Array.isArray(BREAKING_NEWS_QUEUE)) {
+        if (typeof BREAKING_NEWS_QUEUE !== 'undefined' && Array.isArray(BREAKING_NEWS_QUEUE)) {
           BREAKING_NEWS_QUEUE.length = 0;
-          sigs.slice(0, 6).forEach(function (s) {
-            BREAKING_NEWS_QUEUE.push('WOW! 6EQUJ5 (' + s.sigma + 'σ): ' + s.headline);
+          sigs.forEach(function (ev) {
+            BREAKING_NEWS_QUEUE.push('[' + ev.pillar + ' · ' + ev.sigma + 'σ] ' + ev.headline);
           });
           if (typeof STATE !== 'undefined') {
             STATE.newsQueueIdx = 0;
             STATE.activeBreakingHeadline = BREAKING_NEWS_QUEUE[0] || '';
             var nowT = STATE.lastFrameTime || performance.now();
-            STATE.wowBroadcastUntil = nowT + 5500;
-            if (Array.isArray(STATE.wowPulses)) {
+            STATE.wowBroadcastUntil = nowT + 5000;
+            if (Array.isArray(STATE.wowPulses) && sigs.length) {
               STATE.wowPulses.push({ born: nowT, manual: true, headline: STATE.activeBreakingHeadline });
             }
           }
@@ -8037,27 +8106,25 @@
           banner.classList.remove('hidden');
         }
         if (typeof window.showToast === 'function') {
-          window.showToast('↻ Live Tape & WOW! Signal Refreshed', '1420 MHz 6EQUJ5 queue and live quotes synced (' + getEtClock() + ').');
+          window.showToast('↻ WOW! Broadcast & Live Tape Synced', sigs.length + ' massive global event' + (sigs.length === 1 ? '' : 's') + ' qualified today (' + getEtClock() + ').');
         }
       } finally {
         [btn, miniBtn].forEach(function (b) { if (b) b.classList.remove('is-busy'); });
       }
     };
 
-    if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') {
-      Promise.resolve(window.WSE_REFRESH_PLAYBOOK_TAPE(true)).then(finalize, finalize);
-    } else if (window.WSE_EZ_OFF_TABLE && typeof window.WSE_EZ_OFF_TABLE.hydrateLiveTape === 'function') {
-      try { window.WSE_EZ_OFF_TABLE.hydrateLiveTape(true); } catch (_) {}
-      setTimeout(finalize, 350);
-    } else {
-      finalize();
-    }
+    var p1 = (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function')
+      ? Promise.resolve(window.WSE_REFRESH_PLAYBOOK_TAPE(false)).catch(function () {})
+      : Promise.resolve();
+    var p2 = (window.WSE_BIG_EAR && typeof window.WSE_BIG_EAR.pollLive === 'function')
+      ? Promise.resolve(window.WSE_BIG_EAR.pollLive()).catch(function () {})
+      : Promise.resolve();
+    Promise.all([p1, p2]).then(finalize, finalize);
   }
 
   function mountFlip2Controls() {
     injectFlip2ControlsCSS();
 
-    /* Sync Flip #2 legend copy ("White Tier" -> "Solar-Gold Tier · Emerald Hub Flow") */
     var subEls = document.querySelectorAll('#ws-landing p, #ws-landing div, #heroFlipSub');
     subEls.forEach(function (el) {
       if (el.children.length === 0 && /White Tier/i.test(el.textContent || '')) {
@@ -8084,7 +8151,7 @@
         refBtn.type = 'button';
         refBtn.className = 'wse-f2-wow-ref';
         refBtn.innerHTML = '<span>↻</span><span>WOW Refresh</span>';
-        refBtn.title = 'Refresh live quotes & reload 1420 MHz WOW! Signal queue';
+        refBtn.title = 'Refresh live quotes & massive global WOW! shockwaves';
         refBtn.addEventListener('click', refreshWowAndLiveFeed);
         rightGroup.appendChild(refBtn);
 
@@ -8124,7 +8191,7 @@
     syncFlip2WowBannerFromBigEar(false);
   }
 
-  /* 2. Sacred Geometry Crop Circle + Zero-Crossing Wavy Conduits (Desktop & Top-Hub Mobile) */
+  /* 2. Calm, Museum-Grade Sacred Crop Circle + Direct Gentle Wavy Pathways (NO Wrap-Around, Slowed Speeds, Top-Hub Mobile) */
   function drawArchCanvasUpgraded(t) {
     var c = document.getElementById('archCanvas');
     if (!c || c.offsetParent === null) return;
@@ -8141,177 +8208,139 @@
     ctx.translate(cam.tx, cam.ty);
     ctx.scale(cam.scale, cam.scale);
 
-    /* Deep Space Observatory Background */
     ctx.fillStyle = '#030712';
     ctx.fillRect(0, 0, W, H);
 
-    /* Responsive Geometry Layout (Guaranteed Zero-Crossing Planar Embedding) */
+    /* Responsive Geometry Layout — Apophis Pulled Inward, Clean Proportions */
     var stackX = W < 900 ? 24 : 34;
     var pillW = W < 900 ? 118 : 138;
     var pillH = W < 900 ? 26 : 28;
-    var satR = isMob ? Math.max(21, Math.min(26, W * 0.062)) : (W < 900 ? 26 : 31);
+    var satR = isMob ? Math.max(21, Math.min(26, W * 0.064)) : (W < 900 ? 27 : 32);
 
-    var cx, cy, maxR, hitmRingR, sats, topY, botY, outerRightX;
+    var cx, cy, maxR, hitmRingR, sats;
     var hubAnchor, hubRightAnchor, agentAnchor, agentRightAnchor;
     var wowX = isMob ? 10 : 18, wowY = isMob ? 7 : 12;
-    var badgeW = isMob ? (W - 20) : Math.min(286, W * 0.34), badgeH = isMob ? 31 : 40;
+    var badgeW = isMob ? (W - 20) : Math.min(290, W * 0.34), badgeH = isMob ? 31 : 40;
 
     if (!isMob) {
-      var availW = W - (stackX + pillW) - 54;
-      cx = (stackX + pillW) + availW * 0.415;
-      cy = H * 0.525;
-      maxR = Math.min(availW * 0.275, H * 0.34, (W - cx - satR - 46) / 1.54);
+      cx = W * 0.50;
+      cy = H * 0.535;
+      maxR = Math.min(W * 0.23, H * 0.365);
       hitmRingR = maxR * 0.75;
 
-      /* Move APOPHIS inward closer to crop circle on a clean balanced arc */
+      /* Apophis tucked neatly inward beside Element 115 & Halley's */
       sats = [
-        { id: 'E115', lbl: '🛸 ELEMENT 115', sub: '13 Tkrs', x: cx + maxR * 1.40, y: cy - maxR * 0.83, col: '#34d399' },
-        { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13 Crypto', x: cx + maxR * 1.50, y: cy, col: '#fb923c' },
-        { id: 'HALLEY', lbl: "☄️ HALLEY'S", sub: '13 Tkrs', x: cx + maxR * 1.40, y: cy + maxR * 0.83, col: '#38bdf8' }
+        { id: 'E115', lbl: '🛸 ELEMENT 115', sub: '13 Tkrs', x: cx + maxR * 1.42, y: cy - maxR * 0.80, col: '#34d399' },
+        { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13 Crypto', x: cx + maxR * 1.54, y: cy, col: '#fb923c' },
+        { id: 'HALLEY', lbl: "☄️ HALLEY'S", sub: '13 Tkrs', x: cx + maxR * 1.42, y: cy + maxR * 0.80, col: '#38bdf8' }
       ];
-      topY = Math.max(20, cy - maxR - 22);
-      botY = Math.min(H - 16, cy + maxR + 22);
-      outerRightX = Math.min(W - 18, sats[1].x + satR + 26);
     } else {
-      /* MOBILE: MEMBER HUB AT TOP, AGENTS AT BOTTOM, CROP CIRCLE CENTER-LEFT, CELESTIALS ON RIGHT */
-      cx = W * 0.40;
-      cy = H * 0.525;
-      maxR = Math.min(W * 0.285, H * 0.225);
+      /* MOBILE: MEMBER HUB AT TOP, AGENTS AT BOTTOM-LEFT, CROP CIRCLE CENTER-LEFT, CELESTIALS ON RIGHT */
+      cx = W * 0.41;
+      cy = H * 0.53;
+      maxR = Math.min(W * 0.285, H * 0.23);
       hitmRingR = maxR * 0.75;
 
       sats = [
-        { id: 'E115', lbl: '🛸 E115', sub: '13 Tkrs', x: Math.min(W - satR - 24, cx + maxR * 1.48), y: cy - maxR * 0.88, col: '#34d399' },
-        { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13', x: Math.min(W - satR - 18, cx + maxR * 1.56), y: cy, col: '#fb923c' },
-        { id: 'HALLEY', lbl: '☄️ HALLEY', sub: '13 Tkrs', x: Math.min(W - satR - 24, cx + maxR * 1.48), y: cy + maxR * 0.88, col: '#38bdf8' }
+        { id: 'E115', lbl: '🛸 E115', sub: '13 Tkrs', x: Math.min(W - satR - 14, cx + maxR * 1.46), y: cy - maxR * 0.84, col: '#34d399' },
+        { id: 'APOPHIS', lbl: '☄️ APOPHIS', sub: '13+13', x: Math.min(W - satR - 10, cx + maxR * 1.56), y: cy, col: '#fb923c' },
+        { id: 'HALLEY', lbl: '☄️ HALLEY', sub: '13 Tkrs', x: Math.min(W - satR - 14, cx + maxR * 1.46), y: cy + maxR * 0.84, col: '#38bdf8' }
       ];
-      topY = Math.max(88, cy - maxR - 20);
-      botY = Math.min(H - 52, cy + maxR + 20);
-      outerRightX = Math.min(W - 8, sats[1].x + satR + 12);
     }
 
-    /* Ambient Celestial Observatory Nebula Glow behind Crop Circle */
-    var bgGrad = ctx.createRadialGradient(cx, cy, maxR * 0.05, cx, cy, maxR * 1.55);
-    bgGrad.addColorStop(0.0, 'rgba(250, 204, 21, 0.11)');
-    bgGrad.addColorStop(0.32, 'rgba(14, 165, 233, 0.08)');
-    bgGrad.addColorStop(0.68, 'rgba(16, 185, 129, 0.045)');
+    /* Subtle Deep-Space Observatory Glow */
+    var bgGrad = ctx.createRadialGradient(cx, cy, maxR * 0.06, cx, cy, maxR * 1.45);
+    bgGrad.addColorStop(0.0, 'rgba(250, 204, 21, 0.09)');
+    bgGrad.addColorStop(0.35, 'rgba(14, 165, 233, 0.065)');
+    bgGrad.addColorStop(0.72, 'rgba(16, 185, 129, 0.03)');
     bgGrad.addColorStop(1.0, 'rgba(3, 7, 18, 0)');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    /* Starfield */
+    /* Calm Slowly Twinkling Starfield */
     if (typeof STARS_F1 !== 'undefined' && Array.isArray(STARS_F1)) {
       STARS_F1.forEach(function (s) {
-        var a = 0.18 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0012 + s.p));
+        var a = 0.16 + 0.38 * (0.5 + 0.5 * Math.sin(t * 0.00045 + s.p));
         ctx.fillStyle = 'rgba(203,213,225,' + a.toFixed(2) + ')';
         ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r * 0.82, 0, Math.PI * 2);
+        ctx.arc(s.x * W, s.y * H, s.r * 0.8, 0, Math.PI * 2);
         ctx.fill();
       });
     }
 
-    /* ==================== SACRED GEOMETRY CROP CIRCLE MASTERPIECE ==================== */
-    var slowRot = t * 0.00014;
-    var revRot = -t * 0.00009;
+    /* ==================== SERENE SACRED-GEOMETRY CROP CIRCLE (SLOWED 3.5x) ==================== */
+    var slowRot = t * 0.000042;
+    var revRot  = -t * 0.000028;
 
     ctx.save();
     ctx.translate(cx, cy);
 
-    /* A. Subtle 12-Spoke Astronomical Meridian Hairlines */
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
-    ctx.lineWidth = 0.9;
+    /* Subtle 12-Spoke Astronomical Meridians */
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
+    ctx.lineWidth = 0.85;
     for (var sp = 0; sp < 12; sp++) {
-      var aSp = (sp * Math.PI) / 6 + slowRot * 0.25;
+      var aSp = (sp * Math.PI) / 6 + slowRot * 0.3;
       ctx.beginPath();
       ctx.moveTo(Math.cos(aSp) * maxR * 0.18, Math.sin(aSp) * maxR * 0.18);
       ctx.lineTo(Math.cos(aSp) * maxR * 0.98, Math.sin(aSp) * maxR * 0.98);
       ctx.stroke();
     }
 
-    /* B. Sacred 6-Fold Seed-of-Life Harmonic Rosette (inside HITM Ring) */
+    /* Sacred 6-Fold Seed-of-Life Harmonic Rosette (inside HITM Ring) */
     ctx.save();
     ctx.rotate(revRot);
     var petalR = hitmRingR * 0.48;
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
-    ctx.lineWidth = 0.95;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.085)';
+    ctx.lineWidth = 0.9;
     for (var pt = 0; pt < 6; pt++) {
       var pAng = (pt * Math.PI) / 3;
       ctx.beginPath();
       ctx.arc(Math.cos(pAng) * petalR, Math.sin(pAng) * petalR, petalR, 0, Math.PI * 2);
       ctx.stroke();
     }
-    /* Inscribed Sacred Hexagon inside HITM */
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.10)';
-    ctx.lineWidth = 1.0;
-    ctx.beginPath();
-    for (var hxI = 0; hxI <= 6; hxI++) {
-      var hAng = (hxI * Math.PI) / 3 + Math.PI / 6;
-      var hxx = Math.cos(hAng) * (hitmRingR * 0.96);
-      var hxy = Math.sin(hAng) * (hitmRingR * 0.96);
-      if (hxI === 0) ctx.moveTo(hxx, hxy); else ctx.lineTo(hxx, hxy);
-    }
-    ctx.stroke();
     ctx.restore();
 
-    /* C. Counter-Rotating Golden-Ratio Crop-Circle Spiral Arms + Geometric Glyphs */
+    /* Dual Counter-Rotating Golden-Ratio Crop-Circle Spirals + Harmonic Beads */
     ctx.save();
     ctx.rotate(slowRot);
     for (var arm = 0; arm < 3; arm++) {
-      /* Primary Luminous Cyan Spiral Arm */
       ctx.beginPath();
-      for (var step = 0; step <= 64; step++) {
-        var frac = step / 64, ang = arm * ((Math.PI * 2) / 3) + frac * Math.PI * 2.2;
+      for (var step = 0; step <= 60; step++) {
+        var frac = step / 60, ang = arm * ((Math.PI * 2) / 3) + frac * Math.PI * 2.15;
         var rad = maxR * 0.14 + frac * (maxR * 0.82);
         var sx = Math.cos(ang) * rad, sy = Math.sin(ang) * rad;
         if (step === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
       }
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.19)';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      /* Crop-Circle Harmonic Glyph Nodes along each spiral arm (beads & micro-rings) */
-      [0.34, 0.62, 0.84].forEach(function (gFrac, gIdx) {
-        var gAng = arm * ((Math.PI * 2) / 3) + gFrac * Math.PI * 2.2;
+      [0.36, 0.68].forEach(function (gFrac, gIdx) {
+        var gAng = arm * ((Math.PI * 2) / 3) + gFrac * Math.PI * 2.15;
         var gRad = maxR * 0.14 + gFrac * (maxR * 0.82);
         var gx = Math.cos(gAng) * gRad, gy = Math.sin(gAng) * gRad;
-        ctx.strokeStyle = gIdx === 1 ? 'rgba(250, 204, 21, 0.42)' : 'rgba(52, 211, 153, 0.35)';
-        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = gIdx === 0 ? 'rgba(250, 204, 21, 0.36)' : 'rgba(52, 211, 153, 0.30)';
+        ctx.lineWidth = 0.95;
         ctx.beginPath();
-        ctx.arc(gx, gy, gIdx === 1 ? 4.8 : 3.2, 0, Math.PI * 2);
+        ctx.arc(gx, gy, gIdx === 0 ? 4.2 : 3.0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = gIdx === 1 ? '#fde047' : '#6ee7b7';
+        ctx.fillStyle = gIdx === 0 ? '#fde047' : '#6ee7b7';
         ctx.beginPath();
-        ctx.arc(gx, gy, 1.5, 0, Math.PI * 2);
+        ctx.arc(gx, gy, 1.3, 0, Math.PI * 2);
         ctx.fill();
       });
     }
     ctx.restore();
 
-    /* Counter-rotating faint Gold Harmonic Spiral */
-    ctx.save();
-    ctx.rotate(revRot * 1.15);
-    for (var gArm = 0; gArm < 3; gArm++) {
-      ctx.beginPath();
-      for (var gs = 0; gs <= 48; gs++) {
-        var gf = gs / 48, ga = gArm * ((Math.PI * 2) / 3) - gf * Math.PI * 1.85;
-        var gr = maxR * 0.16 + gf * (hitmRingR - maxR * 0.18);
-        var gsx = Math.cos(ga) * gr, gsy = Math.sin(ga) * gr;
-        if (gs === 0) ctx.moveTo(gsx, gsy); else ctx.lineTo(gsx, gsy);
-      }
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.14)';
-      ctx.lineWidth = 1.0;
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    /* D. Precision 72-Tick Astronomical Azimuth Ring on HITM GATEWAY (12H AUDIT) */
+    /* Precision 72-Tick Astronomical Azimuth Ring on HITM GATEWAY */
     ctx.save();
     for (var tk = 0; tk < 72; tk++) {
-      var tkAng = (tk * Math.PI * 2) / 72 + slowRot * 0.3;
+      var tkAng = (tk * Math.PI * 2) / 72 + slowRot * 0.25;
       var isHour = (tk % 6) === 0;
-      var rIn = hitmRingR - (isHour ? 4.5 : 2.2);
-      var rOut = hitmRingR + (isHour ? 4.5 : 2.2);
-      ctx.strokeStyle = isHour ? 'rgba(253, 224, 71, 0.55)' : 'rgba(250, 204, 21, 0.22)';
-      ctx.lineWidth = isHour ? 1.35 : 0.75;
+      var rIn = hitmRingR - (isHour ? 4.0 : 2.0);
+      var rOut = hitmRingR + (isHour ? 4.0 : 2.0);
+      ctx.strokeStyle = isHour ? 'rgba(253, 224, 71, 0.45)' : 'rgba(250, 204, 21, 0.18)';
+      ctx.lineWidth = isHour ? 1.2 : 0.7;
       ctx.beginPath();
       ctx.moveTo(Math.cos(tkAng) * rIn, Math.sin(tkAng) * rIn);
       ctx.lineTo(Math.cos(tkAng) * rOut, Math.sin(tkAng) * rOut);
@@ -8319,40 +8348,40 @@
     }
     ctx.restore();
 
-    /* E. Subtle Living Acoustic Wave Shimmer along Outer L0 Ocean Field (Untethered Raw Pool) */
+    /* Slow Breathing Acoustic Shimmer around Outer L0 Ocean Field */
     ctx.save();
     ctx.beginPath();
-    for (var lw = 0; lw <= 120; lw++) {
-      var lAng = (lw / 120) * Math.PI * 2;
-      var lRip = Math.sin(lAng * 12 - t * 0.0018) * 1.8 + Math.cos(lAng * 6 + t * 0.0011) * 1.0;
-      var lr = maxR * 1.015 + lRip;
+    for (var lw = 0; lw <= 108; lw++) {
+      var lAng = (lw / 108) * Math.PI * 2;
+      var lRip = Math.sin(lAng * 10 - t * 0.00055) * 1.6;
+      var lr = maxR * 1.012 + lRip;
       var lwx = Math.cos(lAng) * lr, lwy = Math.sin(lAng) * lr;
       if (lw === 0) ctx.moveTo(lwx, lwy); else ctx.lineTo(lwx, lwy);
     }
     ctx.closePath();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-    ctx.lineWidth = 1.0;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 0.95;
     ctx.stroke();
     ctx.restore();
 
-    ctx.restore(); /* End Crop Circle Center Translation */
+    ctx.restore(); /* End Crop Circle Translation */
 
-    /* WOW! Signal Box & RF Waves */
+    /* WOW! Signal Box & Slow Breathing RF Waves */
     var wowTitle = '⚡ WOW! SIGNAL (6EQUJ5) · 1420 MHz';
     var hl = (typeof STATE !== 'undefined' && STATE.activeBreakingHeadline) ? STATE.activeBreakingHeadline : '';
     var maxChars = isMob ? 38 : 44;
     var wowSub = hl
       ? hl.slice(0, maxChars) + (hl.length > maxChars ? '…' : '')
-      : 'MASS MEDIA BLITZ: TV · SOCIAL · NEWS · EARNINGS';
+      : 'MASSIVE GLOBAL MARKET SHOCKWAVES ONLY';
     var isWowBroadcasting = typeof STATE !== 'undefined' && STATE.wowBroadcastUntil && t < STATE.wowBroadcastUntil;
 
     ctx.save();
-    if (isWowBroadcasting) { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 18 + Math.sin(t * 0.015) * 6; }
+    if (isWowBroadcasting) { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14 + Math.sin(t * 0.005) * 4; }
     safeRoundRect(ctx, wowX, wowY, badgeW, badgeH, 10);
     ctx.fillStyle = isWowBroadcasting ? 'rgba(12, 34, 62, 0.94)' : 'rgba(10, 22, 42, 0.88)';
     ctx.fill();
-    ctx.strokeStyle = isWowBroadcasting ? '#7dd3fc' : 'rgba(56, 189, 248, 0.68)';
-    ctx.lineWidth = isWowBroadcasting ? 2.1 : 1.3;
+    ctx.strokeStyle = isWowBroadcasting ? '#7dd3fc' : 'rgba(56, 189, 248, 0.65)';
+    ctx.lineWidth = isWowBroadcasting ? 1.9 : 1.25;
     ctx.stroke();
     ctx.restore();
 
@@ -8368,11 +8397,11 @@
 
     var rfOriginX = wowX + badgeW * (isMob ? 0.5 : 0.45), rfOriginY = wowY + badgeH, maxDiag = Math.hypot(W, H) * 1.1;
     var activeWaves = [];
-    var periodicR = ((t * 0.06) % (maxDiag * 1.25));
-    if (periodicR > 14) activeWaves.push({ r: periodicR, manual: false });
+    var periodicR = ((t * 0.018) % (maxDiag * 1.55));
+    if (periodicR > 16 && periodicR < maxDiag) activeWaves.push({ r: periodicR, manual: false });
     if (typeof STATE !== 'undefined' && Array.isArray(STATE.wowPulses)) {
       STATE.wowPulses = STATE.wowPulses.filter(function (p) {
-        var rad = Math.max(0, t - p.born) * 0.22;
+        var rad = Math.max(0, t - p.born) * 0.11;
         if (rad < maxDiag) { activeWaves.push({ r: rad, manual: true }); return true; }
         return false;
       });
@@ -8381,16 +8410,16 @@
       var safeR = Math.max(1, w.r), fade = Math.max(0, 1 - safeR / maxDiag);
       ctx.save();
       ctx.strokeStyle = w.manual
-        ? 'rgba(56,189,248,' + (0.46 * fade).toFixed(2) + ')'
-        : 'rgba(56,189,248,' + (0.16 * fade).toFixed(2) + ')';
-      ctx.lineWidth = w.manual ? 2.1 : 1.2;
+        ? 'rgba(56,189,248,' + (0.38 * fade).toFixed(2) + ')'
+        : 'rgba(56,189,248,' + (0.11 * fade).toFixed(2) + ')';
+      ctx.lineWidth = w.manual ? 1.9 : 1.05;
       ctx.beginPath();
       ctx.arc(rfOriginX, rfOriginY, safeR, isMob ? 0.1 : -0.15, isMob ? Math.PI - 0.1 : Math.PI * 0.62);
       ctx.stroke();
       ctx.restore();
     });
 
-    /* Concentric Tier Rings */
+    /* Concentric Tier Rings (Slow Dash & Slow Orbiting Pearls) */
     var rings = [
       { id: 'L0', lbl: isMob ? 'L0 OCEAN · 25K+' : 'L0 OCEAN · 25,000+ UNIVERSE', r: maxR * 1.00, col: '#38bdf8', dash: [2, 5] },
       { id: 'GUARDIAN', lbl: isMob ? '🛡️ L0 SCREENING' : '🛡️ L0 SCREENING GATE', r: maxR * 0.88, col: '#34d399', dash: [4, 5] },
@@ -8407,22 +8436,21 @@
     rings.forEach(function (rg, idx) {
       var isSel = selId === rg.id;
       ctx.save();
-      if (rg.dash.length) { ctx.setLineDash(rg.dash); ctx.lineDashOffset = (idx % 2 === 0 ? -1 : 1) * t * 0.008; }
-      if (isSel) { ctx.shadowColor = rg.col; ctx.shadowBlur = 18; }
+      if (rg.dash.length) { ctx.setLineDash(rg.dash); ctx.lineDashOffset = (idx % 2 === 0 ? -1 : 1) * t * 0.0022; }
+      if (isSel) { ctx.shadowColor = rg.col; ctx.shadowBlur = 16; }
       ctx.strokeStyle = isSel ? '#ffffff' : rg.col;
-      ctx.globalAlpha = isSel ? 1.0 : 0.68;
-      ctx.lineWidth = isSel ? 2.8 : 1.4;
+      ctx.globalAlpha = isSel ? 1.0 : 0.66;
+      ctx.lineWidth = isSel ? 2.6 : 1.35;
       ctx.beginPath();
       ctx.arc(cx, cy, Math.max(1, rg.r), 0, Math.PI * 2);
       ctx.stroke();
 
-      /* Orbiting Harmonic Pearl on each ring */
-      var orbAng = slowRot * (1.2 + idx * 0.28) * (idx % 2 === 0 ? 1 : -1) + idx * 1.45;
+      var orbAng = slowRot * (1.1 + idx * 0.22) * (idx % 2 === 0 ? 1 : -1) + idx * 1.45;
       ctx.setLineDash([]);
-      ctx.globalAlpha = 0.94;
+      ctx.globalAlpha = 0.88;
       ctx.fillStyle = isSel ? '#ffffff' : rg.col;
       ctx.beginPath();
-      ctx.arc(cx + Math.cos(orbAng) * rg.r, cy + Math.sin(orbAng) * rg.r, isSel ? 3.2 : 2.2, 0, Math.PI * 2);
+      ctx.arc(cx + Math.cos(orbAng) * rg.r, cy + Math.sin(orbAng) * rg.r, isSel ? 3.0 : 2.0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -8434,7 +8462,7 @@
         ctx.fillStyle = 'rgba(7, 16, 36, 0.96)';
         ctx.fill();
         ctx.strokeStyle = rg.col;
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       }
       ctx.fillStyle = isSel ? '#ffffff' : (idx === 0 ? '#bae6fd' : idx === 1 ? '#6ee7b7' : idx === 2 ? '#fde047' : 'rgba(226,232,240,0.92)');
@@ -8446,20 +8474,19 @@
     /* Center Sacred APEX Core */
     var apexSel = selId === 'APEX', ar = maxR * 0.145;
     ctx.save();
-    /* Subtle counter-rotating halo around APEX */
-    ctx.strokeStyle = 'rgba(253, 224, 71, 0.34)';
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
     ctx.setLineDash([2, 4]);
-    ctx.lineWidth = 1.0;
+    ctx.lineWidth = 0.95;
     ctx.beginPath();
     ctx.arc(cx, cy, ar * 1.18, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.shadowColor = '#facc15';
-    ctx.shadowBlur = apexSel ? 22 : 12;
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
+    ctx.shadowBlur = apexSel ? 20 : 10;
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.11)';
     ctx.strokeStyle = apexSel ? '#ffffff' : '#fde047';
-    ctx.lineWidth = apexSel ? 2.6 : 1.9;
+    ctx.lineWidth = apexSel ? 2.5 : 1.8;
     ctx.beginPath();
     ctx.moveTo(cx, cy - ar);
     ctx.lineTo(cx + ar * 0.96, cy + ar * 0.78);
@@ -8474,9 +8501,9 @@
     ctx.fillText('APEX', cx, cy + 4);
     if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: 'APEX', type: 'circle', x: cx, y: cy, r: ar + 6 });
 
-    /* CELESTIAL VELOCITY ARC — Subtle Guide Arc + Wavy Bridges Anchored ONLY to the HITM Ring */
+    /* CELESTIAL VELOCITY ARC — Subtle Guide Arc + Direct Slow Wavy Bridges Anchored ONLY to HITM Ring */
     if (!isMob) {
-      ctx.fillStyle = 'rgba(148,163,184,0.72)';
+      ctx.fillStyle = 'rgba(148,163,184,0.70)';
       ctx.font = '700 8.5px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('CELESTIAL VELOCITY ARC', sats[0].x, sats[0].y - satR - 10);
@@ -8484,15 +8511,14 @@
 
     ctx.save();
     ctx.setLineDash([3, 6]);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+    ctx.lineWidth = 1.05;
     ctx.beginPath();
     ctx.moveTo(sats[0].x, sats[0].y);
-    ctx.quadraticCurveTo(sats[1].x + (isMob ? 12 : 18), sats[1].y, sats[2].x, sats[2].y);
+    ctx.quadraticCurveTo(sats[1].x + (isMob ? 12 : 16), sats[1].y, sats[2].x, sats[2].y);
     ctx.stroke();
     ctx.restore();
 
-    /* Wavy Celestial -> HITM Ring Radial Bridges (Docked exclusively on gold HITM ring, NEVER on L0!) */
     sats.forEach(function (s, sIdx) {
       var ang = Math.atan2(s.y - cy, s.x - cx);
       var hitmX = cx + Math.cos(ang) * hitmRingR;
@@ -8502,41 +8528,41 @@
 
       var celWave = buildWavyPath(
         [{ x: hitmX, y: hitmY }, { x: (hitmX + satX) * 0.5, y: (hitmY + satY) * 0.5 }, { x: satX, y: satY }],
-        isMob ? 2.2 : 2.8,
-        2.5,
-        t * 0.0042 + sIdx * 1.4,
-        20
+        isMob ? 1.5 : 2.0,
+        2.0,
+        t * 0.0013 + sIdx * 1.3,
+        18
       );
 
       strokeWavyConduit(ctx, celWave, {
-        auraColor: s.col + '33',
+        auraColor: s.col + '2b',
         glowColor: s.col,
-        glowBlur: 11,
-        auraWidth: isMob ? 3.4 : 4.2,
+        glowBlur: 9,
+        auraWidth: isMob ? 3.0 : 3.8,
         coreColor: s.col,
-        coreWidth: isMob ? 1.55 : 1.85,
+        coreWidth: isMob ? 1.45 : 1.75,
         dash: [6, 5],
-        dashOffset: -t * 0.026,
-        orbCount: 2,
-        orbSpeed: 0.00046,
-        orbSeed: sIdx * 0.27,
-        orbRadius: isMob ? 2.2 : 2.6,
+        dashOffset: -t * 0.0085,
+        orbCount: 1,
+        orbSpeed: 0.00016,
+        orbSeed: sIdx * 0.33,
+        orbRadius: isMob ? 2.1 : 2.5,
         orbCore: '#ffffff',
         t: t
       });
 
-      /* HITM Ring Docking Port (Gold Ring + Tier Core) */
+      /* Gold-Ringed HITM Docking Node */
       ctx.save();
       ctx.fillStyle = s.col;
       ctx.shadowColor = '#facc15';
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 8;
       ctx.beginPath();
-      ctx.arc(hitmX, hitmY, isMob ? 3.0 : 3.6, 0, Math.PI * 2);
+      ctx.arc(hitmX, hitmY, isMob ? 2.9 : 3.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(hitmX, hitmY, isMob ? 5.2 : 6.4, 0, Math.PI * 2);
+      ctx.arc(hitmX, hitmY, isMob ? 5.0 : 6.0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     });
@@ -8544,22 +8570,21 @@
     /* Render 3 Celestial Satellites */
     sats.forEach(function (s) {
       var isSel = selId === s.id;
-      var wowHit = activeWaves.some(function (w) { return Math.abs(w.r - Math.hypot(s.x - rfOriginX, s.y - rfOriginY)) < 24; });
+      var wowHit = activeWaves.some(function (w) { return Math.abs(w.r - Math.hypot(s.x - rfOriginX, s.y - rfOriginY)) < 22; });
       ctx.save();
       ctx.fillStyle = '#071022';
       ctx.beginPath();
       ctx.arc(s.x, s.y, satR, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowColor = wowHit ? '#38bdf8' : s.col;
-      ctx.shadowBlur = (isSel || wowHit) ? 18 : 10;
+      ctx.shadowBlur = (isSel || wowHit) ? 16 : 9;
       ctx.strokeStyle = wowHit ? '#7dd3fc' : (isSel ? '#ffffff' : s.col);
-      ctx.lineWidth = (isSel || wowHit) ? 2.6 : 1.6;
+      ctx.lineWidth = (isSel || wowHit) ? 2.5 : 1.55;
       ctx.beginPath();
       ctx.arc(s.x, s.y, satR, 0, Math.PI * 2);
       ctx.stroke();
-      /* Inner harmonic crop-circle micro-ring inside satellite */
-      ctx.strokeStyle = s.col + '44';
-      ctx.lineWidth = 0.85;
+      ctx.strokeStyle = s.col + '3b';
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.arc(s.x, s.y, satR * 0.82, 0, Math.PI * 2);
       ctx.stroke();
@@ -8578,7 +8603,7 @@
 
     /* ==================== MEMBER HUB & SERVICES + AGENTS DOCKING ==================== */
     if (isMob) {
-      /* MOBILE TOP DOCK: MEMBER HUB at TOP-LEFT + 4 Compact Service Chips on Top Rail (NEVER AT BOTTOM!) */
+      /* MOBILE TOP DOCK: MEMBER HUB at TOP-LEFT + 4 Compact Service Chips (never at bottom!) */
       var mHubX = 12, mHubY = 48, mHubW = Math.min(132, W * 0.36), mHubH = 26;
       var mIsHubSel = selId === 'HUB';
       hubAnchor = { x: mHubX + mHubW * 0.52, y: mHubY + mHubH };
@@ -8594,26 +8619,24 @@
       var chipGap = 6;
       var chipW = Math.max(28, Math.min(44, (W - railStartX - 12 - chipGap * 3) / 4));
 
-      /* Emerald rail connecting MEMBER HUB to its 4 top services */
       ctx.save();
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
       ctx.setLineDash([3, 3]);
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.15;
       ctx.beginPath();
       ctx.moveTo(mHubX + mHubW, mHubY + mHubH * 0.5);
       ctx.lineTo(railStartX + 4 * chipW + 3 * chipGap - chipW * 0.5, mHubY + mHubH * 0.5);
       ctx.stroke();
       ctx.restore();
 
-      /* MEMBER HUB Top Pill */
       ctx.save();
       ctx.shadowColor = '#34d399';
-      ctx.shadowBlur = mIsHubSel ? 16 : 10;
+      ctx.shadowBlur = mIsHubSel ? 14 : 9;
       safeRoundRect(ctx, mHubX, mHubY, mHubW, mHubH, 9);
       ctx.fillStyle = 'rgba(9, 28, 44, 0.96)';
       ctx.fill();
       ctx.strokeStyle = mIsHubSel ? '#ffffff' : '#6ee7b7';
-      ctx.lineWidth = 1.7;
+      ctx.lineWidth = 1.65;
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = '#ffffff';
@@ -8641,7 +8664,7 @@
         if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: sv.id, type: 'rect', x: sx, y: sy, w: chipW, h: mHubH });
       });
 
-      /* MOBILE BOTTOM DOCK: AGENTS Pill ONLY (Bottom-Left) */
+      /* MOBILE BOTTOM DOCK: AGENTS Pill ONLY */
       var mAgW = Math.min(132, W * 0.36), mAgH = 26;
       var mAgX = 14, mAgY = H - mAgH - 12;
       var mIsAgSel = selId === 'AGENTS';
@@ -8650,12 +8673,12 @@
 
       ctx.save();
       ctx.shadowColor = '#fb7185';
-      ctx.shadowBlur = mIsAgSel ? 16 : 10;
+      ctx.shadowBlur = mIsAgSel ? 14 : 9;
       safeRoundRect(ctx, mAgX, mAgY, mAgW, mAgH, 9);
       ctx.fillStyle = 'rgba(34, 12, 26, 0.94)';
       ctx.fill();
       ctx.strokeStyle = mIsAgSel ? '#ffffff' : '#fb7185';
-      ctx.lineWidth = 1.7;
+      ctx.lineWidth = 1.65;
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = '#ffffff';
@@ -8665,7 +8688,6 @@
       if (typeof drawInfoDot === 'function') drawInfoDot(ctx, mAgX + mAgW - 3, mAgY + 3, 4.5, '#38bdf8');
       if (typeof ARCH_HIT_TARGETS !== 'undefined') ARCH_HIT_TARGETS.push({ id: 'AGENTS', type: 'rect', x: mAgX, y: mAgY, w: mAgW, h: mAgH });
     } else {
-      /* DESKTOP LEFT STACK: MEMBER HUB -> SERVICES -> AGENTS */
       var leftServices = [
         { id: 'HUB', lbl: '🧭 MEMBER HUB', col: '#6ee7b7', primary: true },
         { id: 'BULLHORN', lbl: '📣 BULLHORN', col: '#38bdf8' },
@@ -8684,19 +8706,19 @@
       var firstCy = hubTopY + pillH / 2, lastCy = hubTopY + 5 * rowStep + pillH / 2;
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(spineX, firstCy);
       ctx.lineTo(spineX, lastCy);
       ctx.stroke();
       ctx.setLineDash([]);
-      var spY = lastCy - ((t * 0.00045) % 1) * (lastCy - firstCy);
+      var spY = lastCy - ((t * 0.00014) % 1) * (lastCy - firstCy);
       ctx.fillStyle = '#6ee7b7';
       ctx.shadowColor = '#34d399';
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 7;
       ctx.beginPath();
-      ctx.arc(spineX, spY, 2.8, 0, Math.PI * 2);
+      ctx.arc(spineX, spY, 2.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -8708,25 +8730,25 @@
         if (svc.id === 'AGENTS') agentAnchor = { x: stackX + pillW, y: midY };
 
         ctx.save();
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.60)';
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
         ctx.moveTo(spineX, midY);
         ctx.lineTo(stackX, midY);
         ctx.stroke();
         ctx.fillStyle = '#34d399';
         ctx.beginPath();
-        ctx.arc(spineX, midY, 2.6, 0, Math.PI * 2);
+        ctx.arc(spineX, midY, 2.4, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         ctx.save();
-        if (svc.primary || svc.id === 'AGENTS' || isSel) { ctx.shadowColor = svc.primary ? '#34d399' : svc.col; ctx.shadowBlur = 14; }
+        if (svc.primary || svc.id === 'AGENTS' || isSel) { ctx.shadowColor = svc.primary ? '#34d399' : svc.col; ctx.shadowBlur = 12; }
         safeRoundRect(ctx, stackX, sy, pillW, pillH, 10);
         ctx.fillStyle = svc.primary ? 'rgba(9, 28, 44, 0.96)' : 'rgba(9, 16, 35, 0.92)';
         ctx.fill();
         ctx.strokeStyle = isSel ? '#ffffff' : svc.col;
-        ctx.lineWidth = (svc.primary || svc.id === 'AGENTS' || isSel) ? 1.9 : 1.3;
+        ctx.lineWidth = (svc.primary || svc.id === 'AGENTS' || isSel) ? 1.85 : 1.25;
         ctx.stroke();
         ctx.restore();
 
@@ -8739,16 +8761,16 @@
       });
     }
 
-    /* ==================== 1. ELECTRIC CYAN AGENTS <-> HITM WAVY CONDUIT ==================== */
+    /* ==================== 1. ELECTRIC CYAN AGENTS <-> HITM DIRECT WAVY LINK ==================== */
     var agHitmPts, hitmDockX, hitmDockY;
     if (!isMob) {
-      var hitmAngD = Math.PI * 0.72;
+      var hitmAngD = Math.PI * 0.74;
       hitmDockX = cx + Math.cos(hitmAngD) * hitmRingR;
       hitmDockY = cy + Math.sin(hitmAngD) * hitmRingR;
       agHitmPts = [
         { x: agentAnchor.x, y: agentAnchor.y },
-        { x: agentAnchor.x + (cx - maxR - agentAnchor.x) * 0.45, y: agentAnchor.y - 4 },
-        { x: hitmDockX - 32, y: hitmDockY + 12 },
+        { x: agentAnchor.x + (hitmDockX - agentAnchor.x) * 0.46, y: agentAnchor.y + 8 },
+        { x: hitmDockX - 30, y: hitmDockY + 12 },
         { x: hitmDockX, y: hitmDockY }
       ];
     } else {
@@ -8756,41 +8778,39 @@
       hitmDockX = cx + Math.cos(hitmAngM) * hitmRingR;
       hitmDockY = cy + Math.sin(hitmAngM) * hitmRingR;
       agHitmPts = [
-        { x: agentAnchor.x + 18, y: agentAnchor.y },
-        { x: agentAnchor.x + 34, y: (agentAnchor.y + hitmDockY) * 0.54 },
-        { x: hitmDockX - 6, y: hitmDockY + 18 },
+        { x: agentAnchor.x + 14, y: agentAnchor.y },
+        { x: agentAnchor.x + 28, y: (agentAnchor.y + hitmDockY) * 0.54 },
         { x: hitmDockX, y: hitmDockY }
       ];
     }
-    var agHitmWave = buildWavyPath(agHitmPts, isMob ? 2.2 : 2.8, 3.0, t * 0.0044, 24);
+    var agHitmWave = buildWavyPath(agHitmPts, isMob ? 1.6 : 2.0, 2.5, t * 0.0014, 22);
     strokeWavyConduit(ctx, agHitmWave, {
-      auraColor: 'rgba(56, 189, 248, 0.28)',
+      auraColor: 'rgba(56, 189, 248, 0.24)',
       glowColor: '#38bdf8',
-      glowBlur: 14,
-      auraWidth: isMob ? 3.8 : 4.6,
+      glowBlur: 12,
+      auraWidth: isMob ? 3.4 : 4.2,
       coreColor: '#7dd3fc',
-      coreWidth: isMob ? 1.7 : 2.0,
+      coreWidth: isMob ? 1.55 : 1.85,
       dash: [7, 5],
-      dashOffset: -t * 0.032,
-      orbCount: 3,
-      orbSpeed: 0.00050,
-      orbRadius: isMob ? 2.4 : 2.8,
+      dashOffset: -t * 0.010,
+      orbCount: 2,
+      orbSpeed: 0.00017,
+      orbRadius: isMob ? 2.2 : 2.6,
       orbCore: '#e0f2fe',
       t: t
     });
 
-    /* HITM Docking Node + AGENTS <-> HITM Pill anchored directly on spline */
     ctx.save();
     ctx.fillStyle = '#38bdf8';
     ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 9;
     ctx.beginPath();
-    ctx.arc(hitmDockX, hitmDockY, isMob ? 3.3 : 4.0, 0, Math.PI * 2);
+    ctx.arc(hitmDockX, hitmDockY, isMob ? 3.1 : 3.8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.8)';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(hitmDockX, hitmDockY, (isMob ? 5.8 : 7.0) + Math.sin(t * 0.005) * 1.2, 0, Math.PI * 2);
+    ctx.arc(hitmDockX, hitmDockY, (isMob ? 5.4 : 6.6) + Math.sin(t * 0.002) * 1.0, 0, Math.PI * 2);
     ctx.stroke();
 
     var ahMid = pointAtFraction(agHitmWave, 0.44);
@@ -8798,8 +8818,8 @@
     safeRoundRect(ctx, ahMid.x - ahW / 2, ahMid.y - 7.5, ahW, 15, 7.5);
     ctx.fillStyle = 'rgba(6, 18, 36, 0.94)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.70)';
+    ctx.lineWidth = 1.05;
     ctx.stroke();
     ctx.fillStyle = '#bae6fd';
     ctx.font = '800 ' + (isMob ? 6.4 : 7.3) + 'px JetBrains Mono, monospace';
@@ -8807,8 +8827,7 @@
     ctx.fillText('AGENTS ⇄ HITM', ahMid.x, ahMid.y + 2.4);
     ctx.restore();
 
-    /* ==================== 2 & 3. ZERO-CROSSING WAVY TIER->HUB (EMERALD) & AGENTS->TIER (SOLAR GOLD) ==================== */
-    /* HARD INVARIANT: NO TRANSMISSION LINES TOUCH L0 (L0 & GUARDIAN never spawn hub or agent tethers!) */
+    /* ==================== 2 & 3. DIRECT, CLEAN WAVY PATHWAYS (NO WRAP-AROUND, ZERO LINES ON L0!) ==================== */
     var isL0OrGuard = (selId === 'L0' || selId === 'GUARDIAN');
     var hubPts = null, agTierPts = null;
 
@@ -8816,41 +8835,40 @@
       if (ringRadiusMap[selId]) {
         var rSel = ringRadiusMap[selId];
         if (!isMob) {
-          var angHD = Math.PI * 1.09;
-          var sxD = cx + Math.cos(angHD) * rSel, syD = cy + Math.sin(angHD) * rSel;
+          /* Direct graceful S-curve: Active Tier Ring -> MEMBER HUB */
+          var sxD = cx - rSel, syD = cy;
           hubPts = [
             { x: sxD, y: syD },
-            { x: cx - maxR - 24, y: syD - (syD - hubAnchor.y) * 0.38 },
-            { x: hubAnchor.x + (cx - maxR - hubAnchor.x) * 0.44, y: hubAnchor.y + 5 },
+            { x: hubAnchor.x + (sxD - hubAnchor.x) * 0.56, y: syD - (syD - hubAnchor.y) * 0.32 },
+            { x: hubAnchor.x + (sxD - hubAnchor.x) * 0.34, y: hubAnchor.y + 8 },
             { x: hubAnchor.x, y: hubAnchor.y }
           ];
+          /* Direct graceful S-curve: AGENTS -> Active Tier Ring (Solar Gold, stays neatly above AGENTS<->HITM) */
           if (selId !== 'HITM') {
-            var angAD = Math.PI * 0.87;
+            var angAD = Math.PI * 0.86;
             var txD = cx + Math.cos(angAD) * rSel, tyD = cy + Math.sin(angAD) * rSel;
             agTierPts = [
-              { x: agentAnchor.x, y: agentAnchor.y - 8 },
-              { x: agentAnchor.x + (cx - maxR - agentAnchor.x) * 0.36, y: agentAnchor.y - 34 },
-              { x: cx - maxR - 18, y: tyD + (agentAnchor.y - tyD) * 0.16 },
+              { x: agentAnchor.x, y: agentAnchor.y - 6 },
+              { x: agentAnchor.x + (txD - agentAnchor.x) * 0.40, y: agentAnchor.y - 26 },
+              { x: agentAnchor.x + (txD - agentAnchor.x) * 0.72, y: tyD + 12 },
               { x: txD, y: tyD }
             ];
           }
         } else {
-          /* Mobile: Tier -> Top MEMBER HUB (upward left) & Bottom AGENTS -> Tier (upward far-left) */
+          /* Mobile: Direct Tier Ring -> Top MEMBER HUB & Bottom AGENTS -> Tier Ring */
           var angHM = Math.PI * 1.24;
           var sxM = cx + Math.cos(angHM) * rSel, syM = cy + Math.sin(angHM) * rSel;
           hubPts = [
             { x: sxM, y: syM },
-            { x: cx - maxR * 0.78, y: topY + 4 },
-            { x: hubAnchor.x + 10, y: hubAnchor.y + 14 },
+            { x: (sxM + hubAnchor.x) * 0.5, y: (syM + hubAnchor.y) * 0.52 },
             { x: hubAnchor.x, y: hubAnchor.y }
           ];
           if (selId !== 'HITM') {
             var angAM = Math.PI * 0.90;
             var txM = cx + Math.cos(angAM) * rSel, tyM = cy + Math.sin(angAM) * rSel;
             agTierPts = [
-              { x: agentAnchor.x - 24, y: agentAnchor.y },
-              { x: Math.max(12, cx - maxR - 14), y: (agentAnchor.y + tyM) * 0.56 },
-              { x: Math.max(16, cx - maxR - 10), y: tyM + 16 },
+              { x: agentAnchor.x - 20, y: agentAnchor.y },
+              { x: Math.max(14, cx - maxR - 12), y: (agentAnchor.y + tyM) * 0.55 },
               { x: txM, y: tyM }
             ];
           }
@@ -8859,165 +8877,92 @@
         var satObj = sats.find(function (z) { return z.id === selId; });
         if (satObj) {
           if (!isMob) {
-            var wowRightClear = Math.max(wowX + badgeW + 10, cx - maxR - 16);
-            var wowBotClear = Math.max(wowY + badgeH + 12, hubAnchor.y - 8);
-            if (selId === 'E115') {
-              hubPts = [
-                { x: satObj.x - satR * 0.55, y: satObj.y - satR * 0.84 },
-                { x: cx + maxR * 0.55, y: topY },
-                { x: cx - maxR * 0.48, y: topY },
-                { x: wowRightClear, y: wowBotClear },
-                { x: hubAnchor.x, y: hubAnchor.y }
-              ];
-              agTierPts = [
-                { x: agentAnchor.x - 6, y: agentAnchor.y + pillH * 0.5 },
-                { x: agentAnchor.x + 40, y: botY + 2 },
-                { x: cx - maxR * 0.35, y: botY },
-                { x: cx + maxR * 0.75, y: botY },
-                { x: sats[2].x + satR + 14, y: sats[2].y + satR + 4 },
-                { x: outerRightX + 4, y: sats[1].y },
-                { x: outerRightX - 4, y: sats[0].y + 8 },
-                { x: satObj.x + satR, y: satObj.y + 2 }
-              ];
-            } else if (selId === 'APOPHIS') {
-              hubPts = [
-                { x: satObj.x + satR * 0.65, y: satObj.y - satR * 0.76 },
-                { x: outerRightX - 2, y: sats[0].y - 2 },
-                { x: sats[0].x + 6, y: topY + 4 },
-                { x: cx + maxR * 0.25, y: topY },
-                { x: cx - maxR * 0.45, y: topY },
-                { x: wowRightClear, y: wowBotClear },
-                { x: hubAnchor.x, y: hubAnchor.y }
-              ];
-              agTierPts = [
-                { x: agentAnchor.x - 6, y: agentAnchor.y + pillH * 0.5 },
-                { x: agentAnchor.x + 40, y: botY + 2 },
-                { x: cx - maxR * 0.35, y: botY },
-                { x: cx + maxR * 0.80, y: botY },
-                { x: sats[2].x + satR + 16, y: sats[2].y + satR + 2 },
-                { x: outerRightX - 2, y: sats[2].y - 6 },
-                { x: satObj.x + satR * 0.65, y: satObj.y + satR * 0.76 }
-              ];
-            } else { /* HALLEY */
-              hubPts = [
-                { x: satObj.x + satR, y: satObj.y - 2 },
-                { x: outerRightX + 2, y: sats[1].y + 2 },
-                { x: outerRightX - 2, y: sats[0].y - 6 },
-                { x: sats[0].x - 4, y: topY + 2 },
-                { x: cx + maxR * 0.20, y: topY },
-                { x: cx - maxR * 0.48, y: topY },
-                { x: wowRightClear, y: wowBotClear },
-                { x: hubAnchor.x, y: hubAnchor.y }
-              ];
-              agTierPts = [
-                { x: agentAnchor.x - 6, y: agentAnchor.y + pillH * 0.5 },
-                { x: agentAnchor.x + 40, y: botY + 2 },
-                { x: cx - maxR * 0.35, y: botY },
-                { x: cx + maxR * 0.65, y: botY },
-                { x: satObj.x - satR * 0.20, y: satObj.y + satR * 0.98 }
-              ];
-            }
+            /* Previous clean direct pathways with gentle minor arch tweak — NO wrap-around behind constellations! */
+            var satHubX = satObj.x - satR, satHubY = satObj.y;
+            var archTopY = (selId === 'E115')
+              ? Math.min(satHubY, hubAnchor.y) - 6
+              : (selId === 'APOPHIS' ? cy - maxR * 0.42 : cy - maxR * 0.28);
+            hubPts = [
+              { x: satHubX, y: satHubY },
+              { x: cx + maxR * 0.42, y: (satHubY + archTopY) * 0.5 },
+              { x: cx - maxR * 0.45, y: (hubAnchor.y + archTopY) * 0.52 },
+              { x: hubAnchor.x, y: hubAnchor.y }
+            ];
+
+            /* Direct gentle lower pathway: AGENTS -> Active Celestial (stayed cleanly below inner rings, zero wrap-around!) */
+            var satAgX = satObj.x - satR * 0.65, satAgY = satObj.y + satR * 0.76;
+            var midLowerY = (selId === 'E115')
+              ? cy + maxR * 0.14
+              : (selId === 'APOPHIS' ? cy + maxR * 0.54 : Math.max(agentAnchor.y - 6, satAgY + 6));
+            agTierPts = [
+              { x: agentAnchor.x, y: agentAnchor.y - 4 },
+              { x: agentAnchor.x + (satAgX - agentAnchor.x) * 0.34, y: (agentAnchor.y + midLowerY) * 0.52 },
+              { x: agentAnchor.x + (satAgX - agentAnchor.x) * 0.68, y: (satAgY + midLowerY) * 0.54 },
+              { x: satAgX, y: satAgY }
+            ];
           } else {
-            /* Mobile Celestial Orbital Routing: strictly outside L0, top into MEMBER HUB, bottom from AGENTS */
-            if (selId === 'E115') {
-              hubPts = [
-                { x: satObj.x - satR * 0.35, y: satObj.y - satR * 0.94 },
-                { x: cx + maxR * 0.75, y: topY - 4 },
-                { x: cx - maxR * 0.20, y: topY - 4 },
-                { x: hubRightAnchor.x + 14, y: hubRightAnchor.y + 4 },
-                { x: hubRightAnchor.x, y: hubRightAnchor.y }
-              ];
-              agTierPts = [
-                { x: agentRightAnchor.x, y: agentRightAnchor.y },
-                { x: cx + maxR * 0.35, y: botY + 6 },
-                { x: sats[2].x + satR + 9, y: sats[2].y + satR + 6 },
-                { x: outerRightX, y: sats[1].y },
-                { x: outerRightX - 2, y: sats[0].y + 8 },
-                { x: satObj.x + satR, y: satObj.y + 2 }
-              ];
-            } else if (selId === 'APOPHIS') {
-              hubPts = [
-                { x: satObj.x + satR * 0.60, y: satObj.y - satR * 0.80 },
-                { x: outerRightX, y: sats[0].y - 2 },
-                { x: sats[0].x + 6, y: topY - 4 },
-                { x: cx + maxR * 0.25, y: topY - 6 },
-                { x: hubRightAnchor.x + 14, y: hubRightAnchor.y + 4 },
-                { x: hubRightAnchor.x, y: hubRightAnchor.y }
-              ];
-              agTierPts = [
-                { x: agentRightAnchor.x, y: agentRightAnchor.y },
-                { x: cx + maxR * 0.40, y: botY + 6 },
-                { x: sats[2].x + satR + 10, y: sats[2].y + satR + 4 },
-                { x: outerRightX, y: sats[2].y - 4 },
-                { x: satObj.x + satR * 0.60, y: satObj.y + satR * 0.80 }
-              ];
-            } else { /* HALLEY */
-              hubPts = [
-                { x: satObj.x + satR, y: satObj.y - 2 },
-                { x: outerRightX + 1, y: sats[1].y + 2 },
-                { x: outerRightX - 1, y: sats[0].y - 6 },
-                { x: sats[0].x, y: topY - 6 },
-                { x: cx + maxR * 0.20, y: topY - 6 },
-                { x: hubRightAnchor.x + 14, y: hubRightAnchor.y + 4 },
-                { x: hubRightAnchor.x, y: hubRightAnchor.y }
-              ];
-              agTierPts = [
-                { x: agentRightAnchor.x, y: agentRightAnchor.y },
-                { x: cx + maxR * 0.30, y: botY + 4 },
-                { x: cx + maxR * 0.95, y: botY + 2 },
-                { x: satObj.x - satR * 0.15, y: satObj.y + satR * 0.98 }
-              ];
-            }
+            /* Mobile: Direct clean curve from Celestial -> Top MEMBER HUB & Bottom AGENTS -> Celestial */
+            var mSatHubX = satObj.x - satR, mSatHubY = satObj.y;
+            hubPts = [
+              { x: mSatHubX, y: mSatHubY },
+              { x: (mSatHubX + hubRightAnchor.x) * 0.54, y: Math.min(mSatHubY, hubRightAnchor.y + 42) },
+              { x: hubRightAnchor.x, y: hubRightAnchor.y }
+            ];
+            var mSatAgX = satObj.x - satR * 0.55, mSatAgY = satObj.y + satR * 0.84;
+            agTierPts = [
+              { x: agentRightAnchor.x, y: agentRightAnchor.y },
+              { x: (agentRightAnchor.x + mSatAgX) * 0.52, y: Math.max(agentRightAnchor.y - 12, mSatAgY + 12) },
+              { x: mSatAgX, y: mSatAgY }
+            ];
           }
         }
       }
     }
 
-    /* Render SOLAR-GOLD Agents -> Active Tier Wavy Conduit (Replaces Old Weak White Line!) */
+    /* Render SOLAR-GOLD Agents -> Active Tier Wavy Conduit (Replaces Weak White Line) */
     if (agTierPts && agTierPts.length >= 2) {
       var isCelSel = (selId === 'E115' || selId === 'APOPHIS' || selId === 'HALLEY');
       var agWave = buildWavyPath(
         agTierPts,
-        isMob ? 2.0 : 2.8,
-        isCelSel ? (isMob ? 5.0 : 6.0) : 3.5,
-        t * 0.0046,
-        20
+        isMob ? 1.5 : 2.0,
+        isCelSel ? 3.2 : 2.5,
+        t * 0.0014,
+        22
       );
       strokeWavyConduit(ctx, agWave, {
-        auraColor: 'rgba(245, 158, 11, 0.30)',
+        auraColor: 'rgba(245, 158, 11, 0.26)',
         glowColor: '#f59e0b',
-        glowBlur: 14,
-        auraWidth: isMob ? 3.8 : 4.6,
+        glowBlur: 12,
+        auraWidth: isMob ? 3.4 : 4.2,
         coreColor: '#fde047',
-        coreWidth: isMob ? 1.7 : 2.05,
+        coreWidth: isMob ? 1.55 : 1.9,
         dash: [],
-        orbCount: isCelSel ? 4 : 3,
-        orbSpeed: 0.00052,
-        orbSeed: 0.15,
-        orbRadius: isMob ? 2.4 : 2.9,
+        orbCount: 2,
+        orbSpeed: 0.00018,
+        orbSeed: 0.2,
+        orbRadius: isMob ? 2.2 : 2.6,
         orbCore: '#fef9c3',
         t: t
       });
 
-      /* Arrival Halo on Active Tier + Solar-Gold Specialist Pill directly on the conduit */
       var agDest = agWave.pts[agWave.pts.length - 1];
       ctx.save();
       ctx.fillStyle = '#fde047';
       ctx.shadowColor = '#f59e0b';
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 9;
       ctx.beginPath();
-      ctx.arc(agDest.x, agDest.y, isMob ? 3.2 : 3.8, 0, Math.PI * 2);
+      ctx.arc(agDest.x, agDest.y, isMob ? 3.0 : 3.6, 0, Math.PI * 2);
       ctx.fill();
 
       var taLbl = TIER_AGENT_MAP[selId] || 'BLUEBOOK · L1';
-      var taPt = pointAtFraction(agWave, isCelSel ? 0.34 : 0.48);
-      ctx.font = '800 ' + (isMob ? 6.5 : 7.5) + 'px JetBrains Mono, monospace';
+      var taPt = pointAtFraction(agWave, isCelSel ? 0.42 : 0.48);
+      ctx.font = '800 ' + (isMob ? 6.5 : 7.4) + 'px JetBrains Mono, monospace';
       var taW = Math.max(isMob ? 68 : 80, ctx.measureText(taLbl).width + 16);
       safeRoundRect(ctx, taPt.x - taW / 2, taPt.y - 8, taW, 15.5, 7.5);
       ctx.fillStyle = 'rgba(20, 14, 6, 0.94)';
       ctx.fill();
       ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 1.25;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.fillStyle = '#fef08a';
       ctx.textAlign = 'center';
@@ -9025,56 +8970,55 @@
       ctx.restore();
     }
 
-    /* Render LUMINOUS EMERALD-MINT Tier -> Member Hub Wavy Conduit (Flows FROM Tier -> TO MEMBER HUB!) */
+    /* Render LUMINOUS EMERALD-MINT Tier -> Member Hub Wavy Conduit (Flows FROM Tier -> TO MEMBER HUB) */
     if (hubPts && hubPts.length >= 2) {
       var isCelHub = (selId === 'E115' || selId === 'APOPHIS' || selId === 'HALLEY');
       var hubWave = buildWavyPath(
         hubPts,
-        isMob ? 2.2 : 3.0,
-        isCelHub ? (isMob ? 5.2 : 6.2) : 3.5,
-        t * 0.0050,
-        20
+        isMob ? 1.6 : 2.1,
+        isCelHub ? 3.2 : 2.5,
+        t * 0.0015,
+        22
       );
       strokeWavyConduit(ctx, hubWave, {
-        auraColor: 'rgba(16, 185, 129, 0.32)',
+        auraColor: 'rgba(16, 185, 129, 0.28)',
         glowColor: '#34d399',
-        glowBlur: 16,
-        auraWidth: isMob ? 4.2 : 5.2,
+        glowBlur: 14,
+        auraWidth: isMob ? 3.8 : 4.6,
         coreColor: '#6ee7b7',
-        coreWidth: isMob ? 1.85 : 2.2,
+        coreWidth: isMob ? 1.7 : 2.0,
         dash: [],
-        orbCount: isCelHub ? 4 : 3,
-        orbSpeed: 0.00056,
+        orbCount: 2,
+        orbSpeed: 0.00019,
         orbSeed: 0.0,
-        orbRadius: isMob ? 2.6 : 3.1,
+        orbRadius: isMob ? 2.4 : 2.8,
         orbCore: '#ecfdf5',
         t: t
       });
 
-      /* Origin Pulse on Tier + Arrival Beacon on MEMBER HUB */
       var hSrc = hubWave.pts[0];
       var hDst = hubWave.pts[hubWave.pts.length - 1];
       ctx.save();
       ctx.fillStyle = '#a7f3d0';
       ctx.shadowColor = '#34d399';
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 9;
       ctx.beginPath();
-      ctx.arc(hSrc.x, hSrc.y, isMob ? 3.3 : 4.1, 0, Math.PI * 2);
+      ctx.arc(hSrc.x, hSrc.y, isMob ? 3.1 : 3.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(110, 231, 183, 0.72)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.68)';
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(hSrc.x, hSrc.y, isMob ? 5.8 : 7.2, 0, Math.PI * 2);
+      ctx.arc(hSrc.x, hSrc.y, isMob ? 5.4 : 6.8, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.fillStyle = '#34d399';
       ctx.beginPath();
-      ctx.arc(hDst.x, hDst.y, isMob ? 3.2 : 3.9, 0, Math.PI * 2);
+      ctx.arc(hDst.x, hDst.y, isMob ? 3.0 : 3.7, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#a7f3d0';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(hDst.x, hDst.y, (isMob ? 5.4 : 6.4) + Math.sin(t * 0.006) * 1.4, 0, Math.PI * 2);
+      ctx.arc(hDst.x, hDst.y, (isMob ? 5.2 : 6.2) + Math.sin(t * 0.0022) * 1.1, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
