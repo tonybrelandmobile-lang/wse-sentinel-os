@@ -1,8 +1,8 @@
-/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.11) */
+/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.12) */
 (function () {
   window.SENTINEL_BUILD_META = Object.assign({
-    release: '5.0.11',
-    app: '5.0.11',
+    release: '5.0.12',
+    app: '5.0.12',
     db: '1.7',
     logic: '14.9.60',
     updated: '2026-12-30'
@@ -708,15 +708,15 @@
       }
     }
 
-    // 4. Deduplicate Row 3 Member Hub Profile Card & Row 3 Log Out; keep ONE clean Topbar Identity + Log Out
-    var hubHandle = document.getElementById('hubProfileHandle');
-    var row3Card = hubHandle ? hubHandle.closest('div.rounded-2xl, div.rounded-xl, div.border') : null;
-    var row3GearBtn = row3Card ? row3Card.querySelector('button') : null;
-    if (row3Card) {
-      row3Card.style.display = 'none';
-      if (row3Card.parentElement) {
-        Array.from(row3Card.parentElement.querySelectorAll('button')).forEach(b => {
-          if (/\bLog\s*Out\b/i.test((b.textContent || '').trim())) b.style.display = 'none';
+    // 4. Deduplicate ONLY the duplicate Member Hub Profile Button & Row 3 Log Out (NEVER hide the Member Hub Command Header / Nav Bar!)
+    var hubProfBtn = document.getElementById('hubProfileBtn');
+    if (hubProfBtn) {
+      hubProfBtn.style.display = 'none';
+      var hubHdrCard = hubProfBtn.closest('div.rounded-2xl');
+      if (hubHdrCard) hubHdrCard.style.display = '';
+      if (hubProfBtn.parentElement) {
+        Array.from(hubProfBtn.parentElement.querySelectorAll('button')).forEach(b => {
+          if (b !== hubProfBtn && /\bLog\s*Out\b/i.test((b.textContent || '').trim())) b.style.display = 'none';
         });
       }
     }
@@ -815,6 +815,15 @@
       var navBtns = Array.from(wsContainer.querySelectorAll('button'));
       var landingPill = navBtns.find(b => /^Landing$/i.test((b.textContent || '').trim()));
       var memberPill = navBtns.find(b => /^Member Hub$/i.test((b.textContent || '').trim()));
+      if (memberPill && !memberPill.dataset.wseHomeBound) {
+        memberPill.dataset.wseHomeBound = '1';
+        memberPill.onclick = function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (typeof STATE !== 'undefined') STATE.memberTab = 'playbook';
+          activateWseWorkspace('member');
+          if (typeof window.switchMemberTab === 'function') window.switchMemberTab('playbook');
+        };
+      }
 
       if (cfoPill) {
         cfoPill.innerHTML = '💰 CFO';
@@ -1138,7 +1147,7 @@
     var wow = canonical113.filter(s => s.originTier === activeTierTab && !s.wowRevoked && (MIN_ORD[s.tier] || 0) > origLvl && s.rank < s.originRank).sort((a, b) => a.rank - b.rank);
     panel.style.display = 'block';
     panel.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/90"><div><div class="text-xs sm:text-sm font-extrabold text-emerald-300 tracking-wide">🏆 ' + tLbl + ' WOW LIST — ORIGIN PLAYS THAT TIER-JUMPED UP THE PYRAMID (' + wow.length + ')</div><div class="text-[11px] text-slate-400 mt-0.5">Plays that originally landed in ' + tLbl + ' and climbed higher. Permanently removed if a play ever falls below its original landing rank.</div></div><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">📬 Monthly Tier Digest Owned by AGT-ASSIST</span></div>' +
-      (!wow.length ? '<div class="py-4 text-xs text-slate-400">No active upward tier-jumpers from ' + tLbl + ' right now — AGT-' + activeTierTab + ' is monitoring incumbents.</div>'
+      (!wow.length ? '<div class="py-4 text-xs text-slate-400">No active upward tier-jumpers from ' + tLbl + ' right now — AGT-' + (prof.defaultTab || activeTierTab) + ' is monitoring incumbents.</div>'
       : '<div class="overflow-x-auto mt-3"><table class="w-full text-left border-collapse text-xs"><thead><tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800"><th class="py-2 pr-3">TKR💲RANK</th><th class="py-2 px-3">ASCENT CLASS</th><th class="py-2 px-3">ORIGIN SEAT</th><th class="py-2 px-3">CURRENT TIER &amp; VAULT</th><th class="py-2 px-3">SINCE ORIGIN</th><th class="py-2 pl-3">LIVE SIGNAL ACCESS</th></tr></thead><tbody class="divide-y divide-slate-800/60">' +
         wow.map(s => {
           var d = s.originRank - s.rank, td = (MIN_ORD[s.tier] || 0) - origLvl, dst = TIER_META[s.tier]?.badge || s.tier;
@@ -1839,4 +1848,4 @@
     else syncHeaderAndChrome(p);
   }, 600);
 })();
-/* === END OF wse_pyramid_enforcer.js v5.0.11 === */
+/* === END OF wse_pyramid_enforcer.js v5.0.12 === */

@@ -719,7 +719,7 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 8px; padding: 6px 10px;
       background: rgba(13, 27, 52, 0.9);
-      cursor: pointer;
+      cursor: default;
     }
     .wse-agent-dialog.is-expanded .wse-agent-hdr {
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
@@ -1387,7 +1387,7 @@
         </div>
       </div>
 
-      <!-- ==================== MEMBER HUB: COMPACT SM-SPACE LIVE AGENT BAR (EXPANDABLE) ==================== -->
+      <!-- ==================== MEMBER HUB: COMPACT READ-ONLY SOVEREIGN AGENT BROADCAST BAR ==================== -->
       <section id="wseAgentDialog" class="wse-agent-dialog" hidden>
         <div class="wse-agent-hdr" id="wseAgentHdrBar">
           <div class="wse-agent-status">
@@ -1397,11 +1397,6 @@
           </div>
           <div id="wseActiveAgentPills" class="wse-agent-pills"></div>
         </div>
-        <div id="wseAgentFeed" class="wse-agent-feed"></div>
-        <form id="wseAgentForm" class="wse-agent-inputbar">
-          <input id="wseAgentInput" type="text" placeholder="Ask about sector shift, dark flow, or a ticker..." autocomplete="off" />
-          <button type="submit">Send</button>
-        </form>
       </section>
 
       <!-- ==================== HUB PANEL 1: NEWS WIRE (BRIGHT MORNING EDITION) ==================== -->
@@ -3591,8 +3586,8 @@
   <script>
     // 0. 1-STANDARD INTERNAL BUILD METADATA (NEVER RENDERED IN PUBLIC UI HEADERS)
     window.SENTINEL_BUILD_META = {
-      release: '5.0.11',
-      app: '5.0.11',
+      release: '5.0.12',
+      app: '5.0.12',
       db: '1.7',
       logic: '14.9.60',
       updated: '2026-12-30'
@@ -13277,23 +13272,14 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
       };
 
       const TIER_TO_AGENT_OPTIONS = {
-        L1:      [{ id:'AGT-L1-COPPER',   lbl:'🤖 AGT-TR1-COP · L1 Copper Agent' }],
-        L2:      [{ id:'AGT-L2-SILVER',   lbl:'🤖 AGT-TR2-SLV · L2 Silver Agent' }, { id:'AGT-L1-COPPER', lbl:'🤖 AGT-TR1-COP · L1 Copper Agent' }],
-        L3:      [{ id:'AGT-L3-GOLD',     lbl:'🤖 AGT-TR3-GLD · L3 Gold Agent' }, { id:'AGT-L2-SILVER', lbl:'🤖 AGT-TR2-SLV · L2 Silver Agent' }, { id:'AGT-L1-COPPER', lbl:'🤖 AGT-TR1-COP · L1 Copper Agent' }],
-        L4:      [{ id:'AGT-L4-PLATINUM', lbl:'🤖 AGT-TR4-PLT · L4 Platinum Agent' }, { id:'AGT-L3-GOLD', lbl:'🤖 AGT-TR3-GLD · L3 Gold Agent' }, { id:'AGT-L2-SILVER', lbl:'🤖 AGT-TR2-SLV · L2 Silver Agent' }, { id:'AGT-L1-COPPER', lbl:'🤖 AGT-TR1-COP · L1 Copper Agent' }],
-        L5:      [
-          { id:'AGT-L5-APEX',     lbl:'🤖 AGT-TR5-APX · L5 Apex Agent (Full Array)' },
-          { id:'AGT-L4-PLATINUM', lbl:'🤖 AGT-TR4-PLT · L4 Platinum Agent' },
-          { id:'AGT-L3-GOLD',     lbl:'🤖 AGT-TR3-GLD · L3 Gold Agent' },
-          { id:'AGT-L2-SILVER',   lbl:'🤖 AGT-TR2-SLV · L2 Silver Agent' },
-          { id:'AGT-L1-COPPER',   lbl:'🤖 AGT-TR1-COP · L1 Copper Agent' },
-          { id:'AGT-E115',        lbl:'🛸 AGT-E115 · Element 115 Agent' },
-          { id:'AGT-HALLEY',      lbl:"🌠 AGT-HALLEY · Halley's Comet Agent" },
-          { id:'AGT-APOPHIS',     lbl:'☄️ AGT-APOPHIS · Apophis Crypto Agent' }
-        ],
-        E115:    [{ id:'AGT-E115',    lbl:'🛸 AGT-E115 · Element 115 Frontier Agent' }],
-        HALLEY:  [{ id:'AGT-HALLEY',  lbl:"🌠 AGT-HALLEY · Halley's Comet Agent" }],
-        APOPHIS: [{ id:'AGT-APOPHIS', lbl:'☄️ AGT-APOPHIS · Apophis Crypto Agent' }]
+        L1:      [{ id:'AGT-L1-COPPER',   lbl:'🤖 AGT-L1-COPPER · Bluebook (L1 Copper)' }],
+        L2:      [{ id:'AGT-L2-SILVER',   lbl:'🤖 AGT-L2-SILVER · Gimbal (L2 Silver · L1–L2)' }],
+        L3:      [{ id:'AGT-L3-GOLD',     lbl:'🤖 AGT-L3-GOLD · Roswell (L3 Gold · L1–L3)' }],
+        L4:      [{ id:'AGT-L4-PLATINUM', lbl:'🤖 AGT-L4-PLATINUM · Nimitz (L4 Platinum · L1–L4)' }],
+        L5:      [{ id:'AGT-L5-APEX',     lbl:'🤖 AGT-L5-APEX · Valiant (L5 Apex · Full Pyramid)' }],
+        E115:    [{ id:'AGT-E115',        lbl:'🛸 AGT-E115 · S-4 (Element 115 Frontier)' }],
+        HALLEY:  [{ id:'AGT-HALLEY',      lbl:"🌠 AGT-HALLEY · Gofast (Halley's Comet)" }],
+        APOPHIS: [{ id:'AGT-APOPHIS',     lbl:'☄️ AGT-APOPHIS · Keyhole (Apophis Crypto)' }]
       };
 
       const TIER_PRETTY = {
@@ -19926,8 +19912,16 @@ async function pollDigitalTwinTelemetry(manual) {
         return items.slice(0, 14);
       }
 
+      function resolveSovereignTierKey(prof) {
+        var t = (prof && prof.defaultTab && prof.defaultTab !== 'ALL' && prof.defaultTab !== 'NONE')
+          ? String(prof.defaultTab).toUpperCase()
+          : 'L5';
+        return TIER_AGENT_DIRECTORY[t] ? t : 'L5';
+      }
+
       function triggerHelloGesture(prof, tierTab, isFullLogin) {
-        var spec = TIER_AGENT_DIRECTORY[tierTab] || TIER_AGENT_DIRECTORY[prof && prof.defaultTab] || TIER_AGENT_DIRECTORY.L5;
+        var sovKey = resolveSovereignTierKey(prof);
+        var spec = TIER_AGENT_DIRECTORY[sovKey] || TIER_AGENT_DIRECTORY.L5;
         var memberName = (prof && prof.name) ? prof.name : 'Trader';
         var ag = getAgentRecord(spec.agentId);
         var slotCount = (ag && Array.isArray(ag.positions)) ? ag.positions.length : 5;
@@ -19952,9 +19946,7 @@ async function pollDigitalTwinTelemetry(manual) {
         });
         DESK_STATE.memberHelloLogs[spec.agentId] = DESK_STATE.memberHelloLogs[spec.agentId].slice(0, 3);
 
-        if (isFullLogin) {
-          showLoginHelloPopCard(spec, memberName, helloLine);
-        }
+        // Member-to-bot chat & canned hello popups disabled (read-only sovereign broadcast mode)
       }
 
       function showLoginHelloPopCard(spec, memberName, helloLine) {
@@ -20015,7 +20007,7 @@ async function pollDigitalTwinTelemetry(manual) {
 
         var ctx = resolveContext();
         var prof = ctx.profile;
-        var tab = DESK_STATE.activeTierTab || (prof && prof.defaultTab) || 'L5';
+        var sovKey = resolveSovereignTierKey(prof);
 
         if (!prof || !prof.isLoggedIn || prof.isBroken || !Array.isArray(prof.allowed) || !prof.allowed.length) {
           host.className = 'hidden';
@@ -20024,7 +20016,7 @@ async function pollDigitalTwinTelemetry(manual) {
         }
         host.className = 'rounded-xl bg-gradient-to-r from-[#081530] via-[#061024] to-[#0d1229] border px-2.5 py-2 sm:px-3 sm:py-2.5 space-y-2 shadow-lg';
 
-        var spec = TIER_AGENT_DIRECTORY[tab] || TIER_AGENT_DIRECTORY[prof.defaultTab] || TIER_AGENT_DIRECTORY.L5;
+        var spec = TIER_AGENT_DIRECTORY[sovKey] || TIER_AGENT_DIRECTORY.L5;
         host.classList.add(spec.borderCls);
 
         if (window.WSE_AUTO_TRADING && typeof window.WSE_AUTO_TRADING.computeOnDeckAndOpenBellQueue === 'function') {
@@ -20095,7 +20087,6 @@ async function pollDigitalTwinTelemetry(manual) {
             '</div>' +
 
             '<div class="flex items-center gap-1 shrink-0">' +
-              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.waveHello()" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-extrabold cursor-pointer" title="Open live market read">💬<span class="hidden sm:inline"> Read</span></button>' +
               '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.challengeInArena(\'' + esc(spec.tierKey) + '\')" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-purple-200 text-[10.5px] font-extrabold cursor-pointer" title="Challenge ' + esc(spec.name) + ' in Arena">⚔️<span class="hidden sm:inline"> Arena</span></button>' +
               '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.toggleDesk()" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10.5px] font-bold cursor-pointer">' + (isExpanded ? '▴ Less' : '▾ Live') + '</button>' +
             '</div>' +
@@ -20176,12 +20167,8 @@ async function pollDigitalTwinTelemetry(manual) {
 
           if (d.switched || (email && email !== DESK_STATE.lastSeenEmail) || !alreadyGreeted) {
             DESK_STATE.lastSeenEmail = email;
-            DESK_STATE.lastSeenTierTab = DESK_STATE.activeTierTab;
+            DESK_STATE.lastSeenTierTab = resolveSovereignTierKey(d.profile);
             try { sessionStorage.setItem(greetKey, '1'); } catch (_) {}
-            triggerHelloGesture(d.profile, DESK_STATE.activeTierTab, true);
-          } else if (DESK_STATE.activeTierTab !== DESK_STATE.lastSeenTierTab) {
-            DESK_STATE.lastSeenTierTab = DESK_STATE.activeTierTab;
-            DESK_STATE.waveUntil = Date.now() + 2400;
           }
         } else {
           DESK_STATE.lastSeenEmail = '';
@@ -20614,20 +20601,6 @@ async function pollDigitalTwinTelemetry(manual) {
       return null;
     }
 
-    function appendMsg(feedEl, role, text, meta) {
-      const box = document.createElement('div');
-      box.className = `wse-agent-msg ${role}`;
-      const m = document.createElement('div');
-      m.className = 'wse-agent-meta';
-      m.textContent = meta;
-      const b = document.createElement('div');
-      b.textContent = text;
-      box.appendChild(m);
-      box.appendChild(b);
-      feedEl.appendChild(box);
-      feedEl.scrollTop = feedEl.scrollHeight;
-    }
-
     function renderMemberDialog(prof, activeTierTab, forcedGreetingId) {
       const oldFloat = document.getElementById('wseLoginHelloFloatCard');
       if (oldFloat) oldFloat.remove();
@@ -20635,11 +20608,8 @@ async function pollDigitalTwinTelemetry(manual) {
       const dialog = document.getElementById('wseAgentDialog');
       const titleEl = document.getElementById('wseAgentTitle');
       const pillsEl = document.getElementById('wseActiveAgentPills');
-      const feedEl = document.getElementById('wseAgentFeed');
-      const formEl = document.getElementById('wseAgentForm');
-      const inputEl = document.getElementById('wseAgentInput');
       const tierDesk = document.getElementById('wseMemberTierAgentDesk');
-      if (!dialog || !feedEl) return;
+      if (!dialog) return;
 
       // Fail-closed for guests, broken@ Billing Hold, or Master Fleet OFF
       if (!prof || !prof.isLoggedIn || prof.isBroken || !agentState.masterEnabled) {
@@ -20648,12 +20618,14 @@ async function pollDigitalTwinTelemetry(manual) {
         return;
       }
 
-      const tierKey = (activeTierTab && activeTierTab !== 'ALL' && activeTierTab !== 'NONE')
-        ? activeTierTab
-        : prof.defaultTab;
-      const hostAgent = resolveTierAgent(tierKey);
+      // STRICT SOVEREIGN TIER AGENT RULE: member's OWN subscribed tier agent rules ALL sub-tiers
+      // (Gold rules L1–L3, Silver rules L1–L2, Platinum rules L1–L4, Apex rules L1–L5; zero lower-tier agent bleed)
+      const sovereignTierKey = (prof.defaultTab && prof.defaultTab !== 'ALL' && prof.defaultTab !== 'NONE')
+        ? prof.defaultTab
+        : 'L5';
+      const hostAgent = resolveTierAgent(sovereignTierKey);
 
-      // Hide both wide dialog AND Stage 12 Tier Desk cleanly if this agent or its group is OFF
+      // Hide both broadcast bar AND Stage 12 Tier Desk cleanly if this sovereign agent or its group is OFF
       if (!hostAgent || !isAgentActive(hostAgent.id)) {
         dialog.hidden = true;
         if (tierDesk) tierDesk.classList.add('hidden');
@@ -20668,70 +20640,23 @@ async function pollDigitalTwinTelemetry(manual) {
       }
 
       dialog.hidden = false;
+      dialog.classList.remove('is-expanded');
       const previewEl = document.getElementById('wseAgentPreview');
-      const hdrEl = document.getElementById('wseAgentHdrBar');
       const badge = (WSE_GREETING_CATEGORIES[opening.cat] && WSE_GREETING_CATEGORIES[opening.cat].badge) || 'LIVE TAPE';
 
-      if (forcedGreetingId) dialog.classList.add('is-expanded');
-      if (titleEl) titleEl.textContent = `${hostAgent.name} ·`;
+      if (titleEl) titleEl.textContent = `${hostAgent.name} (${hostAgent.tier}) ·`;
       if (previewEl) previewEl.textContent = opening.text;
 
-      if (hdrEl && !hdrEl.dataset.boundToggle) {
-        hdrEl.dataset.boundToggle = '1';
-        hdrEl.addEventListener('click', e => {
-          if (e.target.closest('button')) return;
-          dialog.classList.toggle('is-expanded');
-          const tBtn = document.getElementById('wseAgentExpandBtn');
-          if (tBtn) tBtn.textContent = dialog.classList.contains('is-expanded') ? '▴' : '💬';
-        });
-      }
-
+      // Strictly read-only one-way broadcast bar (no member-to-bot chat input or canned replies)
       if (pillsEl) {
-        const isOpen = dialog.classList.contains('is-expanded');
-        pillsEl.innerHTML = `<span class="wse-agent-chip">${badge}</span><button type="button" id="wseAgentRefreshRead" class="wse-agent-cycle-btn" title="Next market read">↻</button><button type="button" id="wseAgentExpandBtn" class="wse-agent-cycle-btn" title="Expand or collapse chat">${isOpen ? '▴' : '💬'}</button>`;
+        pillsEl.innerHTML = `<span class="wse-agent-chip">${badge}</span><button type="button" id="wseAgentRefreshRead" class="wse-agent-cycle-btn" title="Next market read">↻</button>`;
         const refBtn = document.getElementById('wseAgentRefreshRead');
         if (refBtn) {
           refBtn.addEventListener('click', e => {
             e.stopPropagation();
-            feedEl.dataset.seededAgent = '';
-            renderMemberDialog(prof, activeTierTab);
+            renderMemberDialog(prof, sovereignTierKey);
           });
         }
-        const expBtn = document.getElementById('wseAgentExpandBtn');
-        if (expBtn) {
-          expBtn.addEventListener('click', e => {
-            e.stopPropagation();
-            dialog.classList.toggle('is-expanded');
-            expBtn.textContent = dialog.classList.contains('is-expanded') ? '▴' : '💬';
-          });
-        }
-      }
-
-      if (forcedGreetingId || feedEl.dataset.seededAgent !== hostAgent.id) {
-        feedEl.innerHTML = '';
-        appendMsg(feedEl, 'agent', opening.text, `${hostAgent.name} · ${badge} (${opening.id})`);
-        feedEl.dataset.seededAgent = hostAgent.id;
-      }
-
-      if (formEl && !formEl.dataset.bound) {
-        formEl.dataset.bound = '1';
-        formEl.addEventListener('submit', e => {
-          e.preventDefault();
-          const q = (inputEl.value || '').trim();
-          if (!q) return;
-          inputEl.value = '';
-          const eff = resolveEffectiveCtx(lastCtx);
-          const curTier = (eff.activeTierTab && eff.activeTierTab !== 'ALL') ? eff.activeTierTab : (eff.profile && eff.profile.defaultTab) || 'L5';
-          const ag = resolveTierAgent(curTier);
-          appendMsg(feedEl, 'user', q, 'You');
-          const next = pickOpeningGreeting(readLiveTelemetry(), ag);
-          if (next) {
-            const b = (WSE_GREETING_CATEGORIES[next.cat] && WSE_GREETING_CATEGORIES[next.cat].badge) || 'LIVE READ';
-            appendMsg(feedEl, 'agent', next.text, `${ag.name} · ${b} (${next.id})`);
-            const pEl = document.getElementById('wseAgentPreview');
-            if (pEl) pEl.textContent = next.text;
-          }
-        });
       }
     }
 
@@ -20968,11 +20893,7 @@ async function pollDigitalTwinTelemetry(manual) {
         }
         window.WSE_MEMBER_AGENT_DESK.waveHello = function () {
           const eff = resolveEffectiveCtx(lastCtx);
-          const dlg = document.getElementById('wseAgentDialog');
-          const feedEl = document.getElementById('wseAgentFeed');
-          if (dlg) dlg.classList.toggle('is-expanded');
-          if (feedEl) feedEl.dataset.seededAgent = '';
-          renderMemberDialog(eff.profile, eff.activeTierTab);
+          renderMemberDialog(eff.profile, eff.profile && eff.profile.defaultTab);
         };
       }
     }
@@ -21005,6 +20926,6 @@ async function pollDigitalTwinTelemetry(manual) {
   })();
   </script>
 
-<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.11"></script>
+<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.12"></script>
 </body>
 </html>
