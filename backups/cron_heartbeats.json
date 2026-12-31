@@ -1,9 +1,9 @@
 {
   "service_version": "SVC v3.5.0",
-  "updated_at_utc": "2026-12-31T01:16:44.941184+00:00",
+  "updated_at_utc": "2026-12-31T01:47:49.934903+00:00",
   "latest": {
-    "slot_et": "03:30 PM ET",
-    "cron_expr": "30 20 * * 1-5",
+    "slot_et": "04:25 PM ET",
+    "cron_expr": "25 21 * * 1-5",
     "ring": "active",
     "flags": [
       "--ring",
@@ -13,17 +13,41 @@
       "--hist-mode",
       "trading",
       "--emit-heartbeat",
+      "--settle-lr",
       "--commit"
     ],
     "owner_agent": "AGT-SNT-00",
     "status": "SUCCESS",
-    "duration_ms": 22721,
+    "duration_ms": 17678,
     "failover_used": false,
     "records_synced": 111,
-    "tape_sha256": "c1e078f25affa021f169d0dc5414943306ba3540feb77073f67708fadbdef69d",
-    "recorded_at_utc": "2026-12-31T01:16:44.941184+00:00"
+    "tape_sha256": "60b0f80d991c24d7ad545df5d00b609eb3a425550b65c0001f185cb98868aff4",
+    "recorded_at_utc": "2026-12-31T01:47:49.934903+00:00"
   },
   "recent_runs": [
+    {
+      "slot_et": "04:25 PM ET",
+      "cron_expr": "25 21 * * 1-5",
+      "ring": "active",
+      "flags": [
+        "--ring",
+        "active",
+        "--roster",
+        "index.html",
+        "--hist-mode",
+        "trading",
+        "--emit-heartbeat",
+        "--settle-lr",
+        "--commit"
+      ],
+      "owner_agent": "AGT-SNT-00",
+      "status": "SUCCESS",
+      "duration_ms": 17678,
+      "failover_used": false,
+      "records_synced": 111,
+      "tape_sha256": "60b0f80d991c24d7ad545df5d00b609eb3a425550b65c0001f185cb98868aff4",
+      "recorded_at_utc": "2026-12-31T01:47:49.934903+00:00"
+    },
     {
       "slot_et": "03:30 PM ET",
       "cron_expr": "30 20 * * 1-5",
@@ -1175,31 +1199,6 @@
       "records_synced": 111,
       "tape_sha256": "1ed30d3983d0735aaf244e91a7a791fc7e3325356ebc2279c29e8abb836564a7",
       "recorded_at_utc": "2026-12-23T21:12:24.280961+00:00"
-    },
-    {
-      "slot_et": "12:30 PM ET",
-      "cron_expr": "30 17 * * 1-5",
-      "ring": "active",
-      "flags": [
-        "--ring",
-        "active",
-        "--roster",
-        "index.html",
-        "--hist-mode",
-        "trading",
-        "--mhi",
-        "--bullhorn",
-        "mid",
-        "--emit-heartbeat",
-        "--commit"
-      ],
-      "owner_agent": "AGT-SNT-00",
-      "status": "SUCCESS",
-      "duration_ms": 25781,
-      "failover_used": false,
-      "records_synced": 111,
-      "tape_sha256": "fe73838707e22227cb0593a08e1f64f0d21d1959b3dc96db7de876ec8c8ffb84",
-      "recorded_at_utc": "2026-12-23T18:10:40.970523+00:00"
     }
   ]
 }
