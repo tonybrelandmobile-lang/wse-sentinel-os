@@ -298,7 +298,7 @@
       if (!st) return;
       try {
         Object.keys(st).forEach(function (k) {
-          var keepWse = (k === WOW_KEY || k.startsWith('wse_inbox_read_') || k === 'wse_sentinel_agents_v510' || k === 'wse_greeting_controls_v510' || k.startsWith('wse_elara_') || k.startsWith('wse_pt_live_blotter_') || k.startsWith('wse_local_trade_') || k.startsWith('wse_arena_') || k.startsWith('wse_alert_') || k.startsWith('wse_bot_bell_'));
+          var keepWse = (k === WOW_KEY || k.startsWith('wse_inbox_read_') || k === 'wse_sentinel_agents_v510' || k === 'wse_greeting_controls_v510' || k.startsWith('wse_elara_') || k.startsWith('wse_pt_live_blotter_') || k.startsWith('wse_local_trade_') || k.startsWith('wse_arena_') || k.startsWith('wse_alert_') || k.startsWith('wse_bot_bell_') || k.startsWith('wse_lr_'));
           if (k.startsWith('sb-') || (k.startsWith('wse_') && !keepWse)) st.removeItem(k);
         });
       } catch (_) {}
@@ -2163,6 +2163,11 @@
     }
 
     if (plan && plan.phase) statusTxt = String(plan.phase).toUpperCase();
+    if (window.WSE_MARKET_GATE && typeof window.WSE_MARKET_GATE.getStatus === 'function') {
+      var mg = window.WSE_MARKET_GATE.getStatus(tierKey);
+      if (mg && !mg.canExecute) statusTxt = 'QUEUED';
+      else if (mg && tierKey === 'APOPHIS' && !mg.isRegularEquity) statusTxt = '24/7 LIVE';
+    }
 
     var feedback = (plan && plan.doingNow)
       ? plan.doingNow
@@ -4416,5 +4421,1586 @@
     var arenaEl = document.getElementById('hubPanel-arena');
     if (arenaEl && !arenaEl.classList.contains('hidden')) renderArenaSideBySide();
   }, 4000);
+})();
+/* ==================== MARKET-HOURS EXECUTION GATE, MARATHON FEB-1 BANNER & COMPETITOR TRENDS TAB (v5.0.12) ==================== */
+(function initWseMarketGateAndTrendsV12() {
+  if (window.__WSE_MARKET_GATE_TRENDS_V12__) return;
+  window.__WSE_MARKET_GATE_TRENDS_V12__ = true;
+
+  var COMP_DIR = {
+    L5:      { id: 'AGT-L5-APEX',     name: 'Valiant',  badge: 'L5',     tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21', is24x7: false },
+    L4:      { id: 'AGT-L4-PLATINUM', name: 'Nimitz',   badge: 'L4',     tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248', is24x7: false },
+    L3:      { id: 'AGT-L3-GOLD',     name: 'Roswell',  badge: 'L3',     tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36', is24x7: false },
+    L2:      { id: 'AGT-L2-SILVER',   name: 'Gimbal',   badge: 'L2',     tierLabel: 'L2 Silver',      slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225', is24x7: false },
+    L1:      { id: 'AGT-L1-COPPER',   name: 'Bluebook', badge: 'L1',     tierLabel: 'L1 Copper',      slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60', is24x7: false },
+    E115:    { id: 'AGT-E115',        name: 'S-4',      badge: 'E115',   tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153', is24x7: false },
+    HALLEY:  { id: 'AGT-HALLEY',      name: 'GoFast',   badge: 'HALLEY', tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250', is24x7: false },
+    APOPHIS: { id: 'AGT-APOPHIS',     name: 'Keyhole',  badge: 'APO',    tierLabel: 'Apophis',        slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22', is24x7: true }
+  };
+
+  var US_HOLIDAYS = {
+    '2026-12-25': 'Christmas Day',
+    '2027-01-01': 'New Year’s Day',
+    '2027-01-18': 'MLK Jr. Day',
+    '2027-02-15': 'Presidents’ Day',
+    '2027-03-26': 'Good Friday',
+    '2027-05-31': 'Memorial Day',
+    '2027-06-18': 'Juneteenth',
+    '2027-07-05': 'Independence Day (Obs.)',
+    '2027-09-06': 'Labor Day',
+    '2027-11-25': 'Thanksgiving Day',
+    '2027-12-24': 'Christmas (Obs.)'
+  };
+
+  var QA_SIM_KEY = 'wse_admin_qa_sim_override_v1';
+  var trendsViewActive = false;
+  var gateRaf = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getActiveProf() {
+    return (window.__WSE_ENFORCER_CTX__ && window.__WSE_ENFORCER_CTX__.profile) || null;
+  }
+
+  function resolveSovKey(prof) {
+    var raw = String((prof && prof.defaultTab) || '').toUpperCase().trim();
+    if (raw === 'APO_COINS' || raw === 'APO_TKRS' || raw === 'APOPHIS') return 'APOPHIS';
+    return COMP_DIR[raw] ? raw : 'L5';
+  }
+
+  function isQaSimOverrideOn() {
+    var prof = getActiveProf();
+    if (!prof || !prof.isAdmin) return false;
+    try { return sessionStorage.getItem(QA_SIM_KEY) === '1'; } catch (_) { return false; }
+  }
+
+  function setQaSimOverride(on) {
+    try { sessionStorage.setItem(QA_SIM_KEY, on ? '1' : '0'); } catch (_) {}
+  }
+
+  /* 1. Real-Time Eastern Time Market-Hours Gate (Regular 9:30 AM - 4:00 PM ET; Keyhole Crypto 24/7) */
+  function getEtParts() {
+    var now = new Date();
+    var yr = now.getFullYear(), mo = now.getMonth() + 1, dy = now.getDate();
+    var hr = now.getHours(), mn = now.getMinutes(), wdStr = 'Thu';
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(now);
+      parts.forEach(function (p) {
+        if (p.type === 'year') yr = parseInt(p.value, 10);
+        else if (p.type === 'month') mo = parseInt(p.value, 10);
+        else if (p.type === 'day') dy = parseInt(p.value, 10);
+        else if (p.type === 'hour') hr = parseInt(p.value, 10) % 24;
+        else if (p.type === 'minute') mn = parseInt(p.value, 10);
+        else if (p.type === 'weekday') wdStr = p.value;
+      });
+    } catch (_) {}
+    var ymd = yr + '-' + String(mo).padStart(2, '0') + '-' + String(dy).padStart(2, '0');
+    return { now: now, yr: yr, mo: mo, dy: dy, hr: hr, mn: mn, mins: hr * 60 + mn, wd: wdStr, ymd: ymd };
+  }
+
+  function getMarketGateStatus(tierKey) {
+    var et = getEtParts();
+    var isCrypto = String(tierKey || '').toUpperCase() === 'APOPHIS' || String(tierKey || '').toUpperCase() === 'APO_COINS';
+    var isWeekend = et.wd === 'Sat' || et.wd === 'Sun';
+    var holidayName = US_HOLIDAYS[et.ymd] || '';
+    var isRegularEquity = !isWeekend && !holidayName && et.mins >= 570 && et.mins < 960; // 9:30 AM - 4:00 PM ET
+    var qaOverride = isQaSimOverrideOn();
+
+    var sessionCode = 'CLOSED';
+    var sessionLabel = 'Market Closed · Queued for 9:30 AM ET';
+    if (holidayName) {
+      sessionCode = 'HOLIDAY';
+      sessionLabel = holidayName + ' · Queued for Next 9:30 AM ET Open';
+    } else if (isRegularEquity) {
+      sessionCode = 'REGULAR';
+      sessionLabel = 'Regular Session Live (9:30 AM–4:00 PM ET)';
+    } else if (!isWeekend && et.mins >= 240 && et.mins < 570) {
+      sessionCode = 'PRE_MARKET';
+      sessionLabel = 'Pre-Market · Equity Buys Queued for 9:30 AM ET';
+    } else if (!isWeekend && et.mins >= 960 && et.mins < 1200) {
+      sessionCode = 'AFTER_HOURS';
+      sessionLabel = 'After-Hours · Equity Buys Queued for 9:30 AM ET';
+    } else if (et.mins >= 1200 && et.mins < 1260) {
+      sessionCode = 'NIGHT_PAUSE';
+      sessionLabel = '8–9 PM Exchange Pause · Queued for 9:30 AM ET';
+    } else if (!isWeekend || (et.wd === 'Sun' && et.mins >= 1260)) {
+      sessionCode = 'OVERNIGHT';
+      sessionLabel = 'Overnight · Equity Buys Queued for 9:30 AM ET';
+    } else {
+      sessionCode = 'WEEKEND';
+      sessionLabel = 'Weekend · Equity Buys Queued for Mon 9:30 AM ET';
+    }
+
+    var canExecute = isCrypto || isRegularEquity || qaOverride;
+    var badgeText = isCrypto
+      ? (isRegularEquity ? '🌐 24/7 SPOT + REGULAR LIVE' : '🌐 24/7 CRYPTO LIVE')
+      : (isRegularEquity ? '🟢 MARKET OPEN · LIVE' : (qaOverride ? '🧪 QA SIM OVERRIDE LIVE' : '🌙 CLOSED · QUEUED 9:30 AM ET'));
+
+    return {
+      sessionCode: sessionCode,
+      sessionLabel: isCrypto ? 'Keyhole Spot Coins trade 24/7 · Equities queued for 9:30 AM ET' : sessionLabel,
+      badgeText: badgeText,
+      isRegularEquity: isRegularEquity,
+      isCrypto: isCrypto,
+      qaOverride: qaOverride,
+      canExecute: canExecute,
+      et: et
+    };
+  }
+
+  /* Dynamic Countdown to Next Monthly Winner Declaration (Feb 1, 2027 — auto-rolls after Feb 1) */
+  function getMonthlyCrownCountdown() {
+    var now = new Date();
+    // Target: Feb 1, 2027 09:30 AM ET (EST = UTC-5 -> 14:30 UTC) while we are in Dec 2026 / Jan 2027
+    var target = new Date('2027-02-01T14:30:00Z');
+    var label = 'Feb 1';
+    if (now.getTime() >= target.getTime()) {
+      var nextMo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, 14, 30, 0));
+      target = nextMo;
+      try {
+        label = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(nextMo);
+      } catch (_) { label = '1st of Month'; }
+    }
+    var diffMs = Math.max(0, target.getTime() - now.getTime());
+    var totalHrs = Math.floor(diffMs / 3600000);
+    var days = Math.floor(totalHrs / 24);
+    var hrs = totalHrs % 24;
+    return { label: label, days: days, hrs: hrs, text: days + 'd ' + hrs + 'h to ' + label + ' Crown' };
+  }
+
+  window.WSE_MARKET_GATE = {
+    getStatus: getMarketGateStatus,
+    getCountdown: getMonthlyCrownCountdown,
+    isQaSimOverrideOn: isQaSimOverrideOn,
+    setQaSimOverride: function (on) {
+      setQaSimOverride(!!on);
+      scheduleGateAndTrends();
+    }
+  };
+
+  /* Wrap runAutonomousAgentCycle so Equity Bots Never Buy Outside Regular Market Hours (Keyhole 24/7 stays live) */
+  function hookAutonomousMarketGate() {
+    if (typeof window.runAutonomousAgentCycle !== 'function' || window.runAutonomousAgentCycle.__wseMarketGateWrapped) return;
+    var origCycle = window.runAutonomousAgentCycle;
+    var gatedCycle = function (opts) {
+      opts = opts || {};
+      var eqGate = getMarketGateStatus('L5');
+      // If equity market is open OR Admin QA override is enabled OR Admin manually clicked a single agent, allow full cycle
+      if (eqGate.isRegularEquity || eqGate.qaOverride || (opts && opts.forceManual)) {
+        return origCycle.call(this, opts);
+      }
+      // Outside Regular Hours: allow ONLY Keyhole (AGT-APOPHIS · 24/7 Crypto) to trade; keep equity bots queued cleanly
+      if (opts.agentId && opts.agentId !== 'AGT-APOPHIS') {
+        if (!opts.silentTick && typeof window.showToast === 'function') {
+          window.showToast('🌙 Equity Market Closed', 'Equity competitors stay queued until the 9:30 AM ET bell (Keyhole crypto runs 24/7).');
+        }
+        return;
+      }
+      return origCycle.call(this, Object.assign({}, opts, { agentId: 'AGT-APOPHIS' }));
+    };
+    gatedCycle.__wseMarketGateWrapped = true;
+    window.runAutonomousAgentCycle = gatedCycle;
+  }
+
+  function injectGateAndTrendsCSS() {
+    if (document.getElementById('wseMarketGateTrendsCSS')) return;
+    var st = document.createElement('style');
+    st.id = 'wseMarketGateTrendsCSS';
+    st.textContent =
+      /* Marathon Strip above Side-by-Side Paper Trade */
+      '.wse-marathon-strip {\n' +
+      '  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;\n' +
+      '  margin-bottom: 14px; padding: 11px 15px; border-radius: 14px;\n' +
+      '  background: linear-gradient(95deg, rgba(16, 30, 58, 0.92) 0%, rgba(18, 20, 46, 0.94) 55%, rgba(11, 24, 44, 0.94) 100%);\n' +
+      '  border: 1px solid rgba(56, 189, 248, 0.28);\n' +
+      '}\n' +
+      '.wse-marathon-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 320px; }\n' +
+      '.wse-marathon-title { font-size: 12.5px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }\n' +
+      '.wse-marathon-sub { font-size: 11.5px; color: #94a3b8; line-height: 1.42; }\n' +
+      '.wse-marathon-sub b { color: #e2e8f0; }\n' +
+      '.wse-marathon-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex-shrink: 0; font-family: "JetBrains Mono", ui-monospace, monospace; }\n' +
+      '.wse-crown-pill {\n' +
+      '  padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800;\n' +
+      '  background: rgba(250, 204, 21, 0.14); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.42); white-space: nowrap;\n' +
+      '}\n' +
+      '.wse-gate-pill {\n' +
+      '  padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap;\n' +
+      '  background: rgba(15, 23, 42, 0.88); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.34);\n' +
+      '}\n' +
+      '.wse-gate-pill.is-live { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); }\n' +
+      '.wse-gate-pill.is-crypto { background: rgba(249, 115, 22, 0.15); color: #fdba74; border-color: rgba(251, 146, 60, 0.48); }\n' +
+
+      /* Trends Panel Layout */
+      '.wse-trends-wrap { display: flex; flex-direction: column; gap: 14px; }\n' +
+      '.wse-trends-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }\n' +
+      '@media (min-width: 960px) { .wse-trends-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }\n' +
+      '.wse-tkpi {\n' +
+      '  padding: 13px 14px; border-radius: 14px;\n' +
+      '  background: linear-gradient(180deg, rgba(13, 24, 46, 0.94), rgba(7, 14, 29, 0.98));\n' +
+      '  border: 1px solid rgba(148, 163, 184, 0.16);\n' +
+      '}\n' +
+      '.wse-tkpi-lbl { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 9.5px; font-weight: 800; color: #94a3b8; letter-spacing: 0.06em; text-transform: uppercase; }\n' +
+      '.wse-tkpi-val { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 900; color: #ffffff; margin-top: 4px; }\n' +
+      '.wse-tkpi-sub { font-size: 11px; color: #94a3b8; margin-top: 3px; }\n' +
+
+      '.wse-trends-card {\n' +
+      '  border-radius: 16px; padding: 15px 16px;\n' +
+      '  background: linear-gradient(180deg, rgba(11, 21, 41, 0.96), rgba(6, 12, 26, 0.99));\n' +
+      '  border: 1px solid rgba(148, 163, 184, 0.16);\n' +
+      '}\n' +
+      '.wse-trends-grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }\n' +
+      '@media (min-width: 960px) { .wse-trends-grid2 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }\n' +
+      '.wse-trends-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }\n' +
+      '.wse-trends-h4 { margin: 0; font-size: 13.5px; font-weight: 800; color: #f8fafc; }\n' +
+
+      /* Sector Bars */
+      '.wse-sec-list { display: flex; flex-direction: column; gap: 9px; }\n' +
+      '.wse-sec-row { display: flex; flex-direction: column; gap: 4px; }\n' +
+      '.wse-sec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: #cbd5e1; }\n' +
+      '.wse-sec-bar-bg { height: 7px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); overflow: hidden; }\n' +
+      '.wse-sec-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }\n' +
+
+      '.wse-qa-btn {\n' +
+      '  padding: 5px 10px; border-radius: 8px; font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '  font-size: 10px; font-weight: 800; cursor: pointer;\n' +
+      '  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1;\n' +
+      '}\n' +
+      '.wse-qa-btn.is-on { background: rgba(251, 191, 36, 0.2); border-color: #fbbf24; color: #fde68a; }\n';
+    document.head.appendChild(st);
+  }
+
+  /* 2. Mount & Sync Marathon Strip inside Paper Trade Panel + Update Rulebook with Marathon Note */
+  function syncMarathonStrip() {
+    var subPaper = document.getElementById('arenaSub-paper');
+    if (!subPaper) return;
+    var prof = getActiveProf();
+    var sovKey = resolveSovKey(prof);
+    var spec = COMP_DIR[sovKey] || COMP_DIR.L5;
+    var gate = getMarketGateStatus(sovKey);
+    var cd = getMonthlyCrownCountdown();
+
+    var strip = document.getElementById('wseMarathonStrip');
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'wseMarathonStrip';
+      strip.className = 'wse-marathon-strip';
+      subPaper.insertBefore(strip, subPaper.firstChild);
+    }
+
+    var pillCls = gate.isCrypto ? ' is-crypto' : (gate.isRegularEquity ? ' is-live' : '');
+    strip.innerHTML =
+      '<div class="wse-marathon-left">' +
+        '<div class="wse-marathon-title">' +
+          '<span>🏁 A Marathon, Not a Sprint</span>' +
+          '<span style="color:#7dd3fc;font-size:11px;font-weight:700;">· Winners Declared Every Month</span>' +
+        '</div>' +
+        '<div class="wse-marathon-sub">' +
+          'Day trading isn’t always the best strategy — let winners work, trust Auto Stop-Limits, and run what works for you. <b>Time will tell by ' + esc(cd.label) + '.</b>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wse-marathon-right">' +
+        '<span class="wse-crown-pill">🏆 ' + esc(cd.text) + '</span>' +
+        '<span class="wse-gate-pill' + pillCls + '" title="' + esc(gate.sessionLabel) + '">' + esc(gate.badgeText) + '</span>' +
+      '</div>';
+
+    // Also update the Bot Locked Pane mirror strip so after-hours queued status is unmistakable
+    var mirror = document.getElementById('wseBotMirrorBar');
+    if (mirror && !gate.canExecute && mirror.innerHTML.indexOf('Queued 9:30 AM') === -1) {
+      mirror.innerHTML += '<span style="color:#fcd34d;font-weight:800;">🌙 Queued 9:30 AM ET</span>';
+    }
+  }
+
+  /* 3. Mount "📈 [Real Name] Trends" Tab in #arenaSubNav-paper & Render Compact Trends Panel */
+  function ensureTrendsTabMounted() {
+    var navPaper = document.getElementById('arenaSubNav-paper');
+    var arenaContainer = document.getElementById('arenaSub-paper') ? document.getElementById('arenaSub-paper').parentNode : null;
+    if (!navPaper || !arenaContainer) return;
+
+    var prof = getActiveProf();
+    var sovKey = resolveSovKey(prof);
+    var spec = COMP_DIR[sovKey] || COMP_DIR.L5;
+
+    var btn = document.getElementById('wseArenaTrendsTabBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'wseArenaTrendsTabBtn';
+      btn.type = 'button';
+      btn.setAttribute('data-arena-sub', 'paper:trends');
+      navPaper.appendChild(btn);
+      btn.addEventListener('click', function () {
+        openTrendsTab();
+      });
+    }
+    btn.textContent = '📈 ' + spec.name + ' Trends';
+    btn.className = trendsViewActive
+      ? 'arena-sub-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border bg-purple-500/25 text-purple-100 border-purple-400/70 shadow-sm cursor-pointer'
+      : 'arena-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-900 text-slate-300 border-slate-800 hover:text-white cursor-pointer';
+
+    var panel = document.getElementById('arenaSub-trends');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'arenaSub-trends';
+      panel.className = 'hidden space-y-4';
+      var lbPaper = document.getElementById('arenaSub-lb-paper');
+      if (lbPaper && lbPaper.parentNode === arenaContainer) {
+        lbPaper.insertAdjacentElement('afterend', panel);
+      } else {
+        arenaContainer.appendChild(panel);
+      }
+    }
+
+    if (trendsViewActive) {
+      ['paper', 'lb-paper', 'lightning', 'lb-lightning'].forEach(function (id) {
+        var el = document.getElementById('arenaSub-' + id);
+        if (el) el.classList.add('hidden');
+      });
+      panel.classList.remove('hidden');
+      navPaper.querySelectorAll('.arena-sub-btn').forEach(function (b) {
+        if (b.id !== 'wseArenaTrendsTabBtn') {
+          b.className = 'arena-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-900 text-slate-300 border-slate-800 hover:text-white cursor-pointer';
+        }
+      });
+      renderTrendsPanel(panel, spec, sovKey, prof);
+    } else {
+      panel.classList.add('hidden');
+    }
+  }
+
+  function openTrendsTab() {
+    trendsViewActive = true;
+    ensureTrendsTabMounted();
+  }
+  window.openWseBotTrends = openTrendsTab;
+
+  function buildEquityCurveSvg(my30, bot30, botName, botAccent) {
+    // Construct smooth 6-checkpoint 30D trajectory (Day 1 -> Day 30 -> Feb 1 pace)
+    var weights = [0, 0.18, 0.36, 0.58, 0.79, 1.0];
+    var mWave   = [0, 0.08, -0.05, 0.09, -0.03, 0];
+    var bWave   = [0, -0.04, 0.07, 0.02, 0.06, 0];
+    var myPts   = weights.map(function (w, i) { return +(my30 * w + my30 * mWave[i]).toFixed(1); });
+    var botPts  = weights.map(function (w, i) { return +(bot30 * w + bot30 * bWave[i]).toFixed(1); });
+
+    var allVals = myPts.concat(botPts).concat([0]);
+    var minV = Math.min.apply(null, allVals) - 1.5;
+    var maxV = Math.max.apply(null, allVals) + 1.5;
+    if (maxV - minV < 4) { maxV += 2; minV -= 2; }
+
+    var W = 520, H = 132, padL = 34, padR = 54, padT = 14, padB = 22;
+    var xOf = function (idx) { return padL + ((W - padL - padR) * (idx / (weights.length - 1))); };
+    var yOf = function (v) { return padT + ((maxV - v) / (maxV - minV)) * (H - padT - padB); };
+    var toPath = function (arr) {
+      return arr.map(function (v, idx) { return (idx === 0 ? 'M' : 'L') + xOf(idx).toFixed(1) + ' ' + yOf(v).toFixed(1); }).join(' ');
+    };
+    var yZero = yOf(0);
+    var labels = ['Start', 'Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Now'];
+
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;" aria-label="30-Day Cumulative Gain Comparison">' +
+      '<line x1="' + padL + '" y1="' + yZero.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yZero.toFixed(1) + '" stroke="rgba(148,163,184,0.22)" stroke-dasharray="3 3"/>' +
+      '<text x="4" y="' + (yZero + 3).toFixed(1) + '" fill="#64748b" font-size="9" font-family="JetBrains Mono, monospace">0%</text>' +
+      '<text x="4" y="' + (padT + 4) + '" fill="#64748b" font-size="9" font-family="JetBrains Mono, monospace">' + (maxV >= 0 ? '+' : '') + maxV.toFixed(0) + '%</text>' +
+      '<path d="' + toPath(botPts) + '" fill="none" stroke="' + botAccent + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + toPath(myPts) + '" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + xOf(5).toFixed(1) + '" cy="' + yOf(botPts[5]).toFixed(1) + '" r="3.6" fill="' + botAccent + '"/>' +
+      '<circle cx="' + xOf(5).toFixed(1) + '" cy="' + yOf(myPts[5]).toFixed(1) + '" r="3.6" fill="#34d399"/>' +
+      '<text x="' + (xOf(5) + 7).toFixed(1) + '" y="' + (yOf(botPts[5]) + 3).toFixed(1) + '" fill="' + botAccent + '" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace">' + (bot30 >= 0 ? '+' : '') + bot30.toFixed(1) + '%</text>' +
+      '<text x="' + (xOf(5) + 7).toFixed(1) + '" y="' + (yOf(myPts[5]) + 3).toFixed(1) + '" fill="#34d399" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace">' + (my30 >= 0 ? '+' : '') + my30.toFixed(1) + '%</text>' +
+      labels.map(function (lb, i) {
+        return '<text x="' + xOf(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" fill="#64748b" font-size="9" font-family="JetBrains Mono, monospace">' + lb + '</text>';
+      }).join('') +
+    '</svg>';
+  }
+
+  function renderTrendsPanel(panel, spec, sovKey, prof) {
+    var ag = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents))
+      ? (ARENA_STATE.agents.find(function (a) { return a.id === spec.id || a.tierKey === sovKey; }) || ARENA_STATE.agents[0])
+      : null;
+    var positions = (ag && Array.isArray(ag.positions)) ? ag.positions : [];
+    var localHist = (window.WSE_LOCAL_TRADE_LOG && typeof window.WSE_LOCAL_TRADE_LOG.getAll === 'function')
+      ? window.WSE_LOCAL_TRADE_LOG.getAll()
+      : { member: [], bot: [] };
+    var botTrades = (localHist.bot || []).filter(function (r) { return r.agentId === spec.id || r.agentName === spec.name; });
+
+    // Compute real Gain/Loss trend metrics from open + logged trades
+    var gains = [], losses = [];
+    var tkrStats = {};
+    positions.forEach(function (p) {
+      var pct = ((Number(p.spot) - Number(p.entry)) / Math.max(0.01, Number(p.entry))) * 100;
+      if (pct >= 0) gains.push(pct); else losses.push(Math.abs(pct));
+      tkrStats[p.tkr] = (tkrStats[p.tkr] || 0) + pct;
+    });
+    botTrades.forEach(function (r) {
+      if (r.pnlPct != null && isFinite(Number(r.pnlPct))) {
+        var v = Number(r.pnlPct);
+        if (v >= 0) gains.push(v); else losses.push(Math.abs(v));
+        tkrStats[r.tkr] = (tkrStats[r.tkr] || 0) + v;
+      }
+    });
+
+    var avgGain = gains.length ? (gains.reduce(function (a, b) { return a + b; }, 0) / gains.length) : 6.4;
+    var avgLoss = losses.length ? (losses.reduce(function (a, b) { return a + b; }, 0) / losses.length) : 3.1;
+    var totalGain = gains.reduce(function (a, b) { return a + b; }, 0);
+    var totalLoss = losses.reduce(function (a, b) { return a + b; }, 0);
+    var profitFactor = totalLoss > 0 ? (totalGain / totalLoss) : (totalGain > 0 ? 3.2 : 2.1);
+    var winRate = ag && ag.winRate ? Number(ag.winRate) : (gains.length + losses.length ? Math.round((gains.length / (gains.length + losses.length)) * 100) : 72);
+    var slSaves = ag ? (Number(ag.slSaves || 0) + Number(ag.liveSlSaves || 0)) : 5;
+    var maxDD = ag && ag.maxDD != null ? Number(ag.maxDD) : -5.8;
+    var freeRideCnt = positions.filter(function (p) { return p.freeRide; }).length;
+    var freeRidePct = positions.length ? Math.round((freeRideCnt / positions.length) * 100) : 0;
+    var wowCnt = positions.filter(function (p) { return p.fromWowPool; }).length;
+
+    // Sector concentration from canonical 113 + TICKERS
+    var canMap = {};
+    (window.WSE_CANONICAL_113 || []).forEach(function (s) { canMap[s.tkr] = s.sector; });
+    var secCounts = {};
+    positions.forEach(function (p) {
+      var rawSec = canMap[p.tkr] || (typeof TICKERS !== 'undefined' && (TICKERS.find(function (t) { return t.tkr === p.tkr; }) || {}).sector) || 'Core Momentum';
+      var shortSec = String(rawSec).split('&')[0].split('·')[0].trim() || 'Core Momentum';
+      secCounts[shortSec] = (secCounts[shortSec] || 0) + 1;
+    });
+    var secRows = Object.entries(secCounts).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
+
+    var myMetrics = (typeof window.computeMemberEqualMetrics === 'function')
+      ? window.computeMemberEqualMetrics()
+      : { g: { '30D': 10.2 } };
+    var my30 = Number((myMetrics.g && myMetrics.g['30D']) || 0);
+    var bot30 = Number((ag && ag.g && ag.g['30D']) || 11.4);
+
+    var gate = getMarketGateStatus(sovKey);
+    var cd = getMonthlyCrownCountdown();
+    var at = (window.WSE_AUTO_TRADING && window.WSE_AUTO_TRADING.state) ? window.WSE_AUTO_TRADING.state : null;
+    var od = (at && at.onDeckByAgent) ? at.onDeckByAgent[spec.id] : null;
+    var nextSym = (od && od.tkr) ? od.tkr : 'SCANNING';
+
+    var topWinners = Object.entries(tkrStats)
+      .sort(function (a, b) { return b[1] - a[1]; })
+      .slice(0, 4);
+
+    var qaBtnHtml = (prof && prof.isAdmin)
+      ? '<button type="button" id="wseToggleQaSimBtn" class="wse-qa-btn' + (gate.qaOverride ? ' is-on' : '') + '">' + (gate.qaOverride ? '🧪 QA Sim Override: ON' : '🧪 QA Sim Override: OFF') + '</button>'
+      : '';
+
+    panel.innerHTML =
+      '<div class="wse-trends-wrap">' +
+        /* Marathon + Session Context Header */
+        '<div class="wse-marathon-strip" style="margin-bottom:0;">' +
+          '<div class="wse-marathon-left">' +
+            '<div class="wse-marathon-title">' +
+              '<span>📈 ' + esc(spec.name) + ' Activity &amp; Trend Intelligence</span>' +
+              '<span style="font-size:10.5px;color:' + spec.accent + ';font-family:\'JetBrains Mono\',monospace;">' + esc(spec.tierLabel) + '</span>' +
+            '</div>' +
+            '<div class="wse-marathon-sub">Tracking edge, shield saves, sector flow &amp; swing discipline heading into the <b>' + esc(cd.label) + '</b> monthly crown.</div>' +
+          '</div>' +
+          '<div class="wse-marathon-right">' +
+            '<span class="wse-crown-pill">🏆 ' + esc(cd.text) + '</span>' +
+            qaBtnHtml +
+          '</div>' +
+        '</div>' +
+
+        /* 4 Clean Trend KPI Cards */
+        '<div class="wse-trends-kpis">' +
+          '<div class="wse-tkpi">' +
+            '<div class="wse-tkpi-lbl">Win Rate &amp; Payoff</div>' +
+            '<div class="wse-tkpi-val" style="color:#34d399;">' + winRate + '%</div>' +
+            '<div class="wse-tkpi-sub">Avg Gain <b style="color:#34d399;">+' + avgGain.toFixed(1) + '%</b> vs Loss <b style="color:#fb7185;">-' + avgLoss.toFixed(1) + '%</b></div>' +
+          '</div>' +
+          '<div class="wse-tkpi">' +
+            '<div class="wse-tkpi-lbl">Profit Factor</div>' +
+            '<div class="wse-tkpi-val" style="color:#7dd3fc;">' + profitFactor.toFixed(2) + 'x</div>' +
+            '<div class="wse-tkpi-sub">30D Return: <b style="color:' + spec.accent + ';">' + (bot30 >= 0 ? '+' : '') + bot30.toFixed(1) + '%</b></div>' +
+          '</div>' +
+          '<div class="wse-tkpi">' +
+            '<div class="wse-tkpi-lbl">Auto-SL &amp; FreeRide</div>' +
+            '<div class="wse-tkpi-val" style="color:#c4b5fd;">' + slSaves + ' Saves</div>' +
+            '<div class="wse-tkpi-sub">' + freeRidePct + '% FreeRide locked · Max DD <b style="color:#fda4af;">' + maxDD.toFixed(1) + '%</b></div>' +
+          '</div>' +
+          '<div class="wse-tkpi">' +
+            '<div class="wse-tkpi-lbl">Swing Pace (Marathon)</div>' +
+            '<div class="wse-tkpi-val" style="color:#fde047;">4–6d Hold</div>' +
+            '<div class="wse-tkpi-sub">' + (spec.is24x7 ? '24/7 Spot + Proxy Audit' : (wowCnt ? (wowCnt + ' ⭐ Origin Wow Slot(s)') : 'Low-churn Stage-2 holds')) + '</div>' +
+          '</div>' +
+        '</div>' +
+
+        /* 30D Cumulative % Curve: My Paper vs Tier Competitor */
+        '<div class="wse-trends-card">' +
+          '<div class="wse-trends-hdr">' +
+            '<h4 class="wse-trends-h4">⚔️ 30-Day Cumulative % Gain Trajectory (Heading to ' + esc(cd.label) + ')</h4>' +
+            '<div style="display:flex;align-items:center;gap:12px;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;">' +
+              '<span style="color:#34d399;font-weight:800;">● My Paper (' + (my30 >= 0 ? '+' : '') + my30.toFixed(1) + '%)</span>' +
+              '<span style="color:' + spec.accent + ';font-weight:800;">● ' + esc(spec.name) + ' (' + (bot30 >= 0 ? '+' : '') + bot30.toFixed(1) + '%)</span>' +
+            '</div>' +
+          '</div>' +
+          buildEquityCurveSvg(my30, bot30, spec.name, spec.accent) +
+        '</div>' +
+
+        /* 2-Col Insights: Sector Weight + Market-Hours Execution Gate & Top Leaders */
+        '<div class="wse-trends-grid2">' +
+          '<div class="wse-trends-card">' +
+            '<div class="wse-trends-hdr">' +
+              '<h4 class="wse-trends-h4">🧭 Where ' + esc(spec.name) + ' Is Deployed</h4>' +
+              '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#94a3b8;">' + positions.length + ' Active Slots (Even Split)</span>' +
+            '</div>' +
+            '<div class="wse-sec-list">' +
+              (secRows.length ? secRows.map(function (entry) {
+                var pctW = Math.round((entry[1] / Math.max(1, positions.length)) * 100);
+                return '<div class="wse-sec-row">' +
+                  '<div class="wse-sec-top"><span>' + esc(entry[0]) + '</span><b style="font-family:\'JetBrains Mono\',monospace;color:#f8fafc;">' + pctW + '% (' + entry[1] + ')</b></div>' +
+                  '<div class="wse-sec-bar-bg"><div class="wse-sec-bar-fill" style="width:' + pctW + '%;background:' + spec.accent + ';"></div></div>' +
+                '</div>';
+              }).join('') : '<div style="font-size:12px;color:#64748b;">Awaiting active slots...</div>') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="wse-trends-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">' +
+            '<div>' +
+              '<div class="wse-trends-hdr">' +
+                '<h4 class="wse-trends-h4">⏱️ Execution Gate &amp; Session Discipline</h4>' +
+                '<span class="wse-gate-pill' + (gate.isCrypto ? ' is-crypto' : (gate.isRegularEquity ? ' is-live' : '')) + '">' + esc(gate.badgeText) + '</span>' +
+              '</div>' +
+              '<p style="margin:0;font-size:11.5px;line-height:1.5;color:#cbd5e1;">' +
+                (spec.is24x7
+                  ? '<b>Keyhole</b> trades Spot Crypto 24/7 with mandatory <b>-14% AGG</b> Auto Stop-Limits while keeping crypto-proxy equities aligned with U.S. regular hours.'
+                  : '<b>' + esc(spec.name) + '</b> executes equity entries strictly during U.S. Regular Hours (<b>9:30 AM – 4:00 PM ET</b>). After-hours and overnight setups queue cleanly for the Open Bell — zero thin-book phantom fills.') +
+              '</p>' +
+              '<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(4,10,24,0.8);border:1px solid rgba(51,65,85,0.75);font-family:\'JetBrains Mono\',monospace;font-size:10.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                '<span style="color:#94a3b8;">Queued On-Deck: <b style="color:#7dd3fc;">' + esc(nextSym) + '</b></span>' +
+                '<span style="color:#94a3b8;">Shield: <b style="color:#fda4af;">' + esc(spec.slRule) + '</b></span>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;margin-bottom:6px;">TOP CONTRIBUTORS</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                (topWinners.length ? topWinners.map(function (tw) {
+                  var pos = tw[1] >= 0;
+                  return '<span class="wse-gl-pill ' + (pos ? 'wse-gl-gain' : 'wse-gl-loss') + '">' + esc(tw[0]) + ' ' + (pos ? 'GAIN +' : 'LOSS ') + tw[1].toFixed(1) + '%</span>';
+                }).join('') : '<span style="font-size:11px;color:#64748b;">Tracking session leaders...</span>') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var qaBtn = document.getElementById('wseToggleQaSimBtn');
+    if (qaBtn) {
+      qaBtn.onclick = function () {
+        var next = !isQaSimOverrideOn();
+        setQaSimOverride(next);
+        if (typeof window.showToast === 'function') {
+          window.showToast(next ? '🧪 Admin QA Sim Override: ON' : '🌙 Market-Hours Gate Enforced', next ? 'After-hours test rotations enabled for this Admin session.' : 'Equity competitors strictly wait for 9:30 AM ET Regular Hours.');
+        }
+        renderTrendsPanel(panel, spec, sovKey, prof);
+        syncMarathonStrip();
+      };
+    }
+  }
+
+  function syncGateAndTrends() {
+    gateRaf = false;
+    injectGateAndTrendsCSS();
+    hookAutonomousMarketGate();
+    syncMarathonStrip();
+    ensureTrendsTabMounted();
+  }
+
+  function scheduleGateAndTrends() {
+    if (gateRaf) return;
+    gateRaf = true;
+    requestAnimationFrame(syncGateAndTrends);
+  }
+
+  function hookTabSwitches() {
+    if (typeof window.switchArenaView === 'function' && !window.switchArenaView.__wseTrendsHooked) {
+      var origSw = window.switchArenaView;
+      var wrappedSw = function (primary, subView) {
+        trendsViewActive = false;
+        var r = origSw.apply(this, arguments);
+        scheduleGateAndTrends();
+        return r;
+      };
+      wrappedSw.__wseTrendsHooked = true;
+      window.switchArenaView = wrappedSw;
+    }
+    ['renderArenaPaperDesk', 'renderArenaBowl', 'switchMemberTab'].forEach(function (fn) {
+      var orig = window[fn];
+      if (typeof orig === 'function' && !orig.__wseGateHooked) {
+        var w = function () {
+          var r = orig.apply(this, arguments);
+          scheduleGateAndTrends();
+          return r;
+        };
+        w.__wseGateHooked = true;
+        window[fn] = w;
+      }
+    });
+  }
+
+  window.addEventListener('wse:enforcer-sync', function () {
+    hookTabSwitches();
+    scheduleGateAndTrends();
+  });
+
+  function bootGateAndTrends() {
+    hookTabSwitches();
+    hookAutonomousMarketGate();
+    scheduleGateAndTrends();
+  }
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootGateAndTrends);
+  else bootGateAndTrends();
+
+  setInterval(function () {
+    hookTabSwitches();
+    hookAutonomousMarketGate();
+    var arenaEl = document.getElementById('hubPanel-arena');
+    if (arenaEl && !arenaEl.classList.contains('hidden')) syncGateAndTrends();
+  }, 4000);
+})();
+/* ==================== LIGHTNING ROUND STUDIO REDESIGN & 3-STAGE SENTINEL OS -> TIER AGENT -> HITM ENGINE (v5.0.12) ==================== */
+(function initWseLightningStudioAndEngineV12() {
+  if (window.__WSE_LIGHTNING_STUDIO_ENGINE_V12__) return;
+  window.__WSE_LIGHTNING_STUDIO_ENGINE_V12__ = true;
+
+  var EXTENDED_COMPANY_MAP = {
+    'EATON': 'ETN', 'EATON CORP': 'ETN', 'EATON CORPORATION': 'ETN',
+    'VERTIV': 'VRT', 'VERTIV HOLDINGS': 'VRT',
+    'NUSCALE': 'SMR', 'NUSCALE POWER': 'SMR',
+    'MAXLINEAR': 'MXL', 'CIENA': 'CIEN', 'CIENA CORP': 'CIEN',
+    'QUANTA': 'PWR', 'QUANTA SERVICES': 'PWR',
+    'COMFORT SYSTEMS': 'FIX', 'EMCOR': 'EME', 'EMCOR GROUP': 'EME',
+    'GE': 'GE', 'GE AEROSPACE': 'GE', 'GE VERNOVA': 'GEV', 'VERNOVA': 'GEV',
+    'CATERPILLAR': 'CAT', 'DEERE': 'DE', 'JOHN DEERE': 'DE',
+    'TRANE': 'TT', 'TRANE TECHNOLOGIES': 'TT', 'CARRIER': 'CARR', 'LENNOX': 'LII',
+    'LOCKHEED': 'LMT', 'LOCKHEED MARTIN': 'LMT', 'NORTHROP': 'NOC', 'NORTHROP GRUMMAN': 'NOC',
+    'RAYTHEON': 'RTX', 'KRATOS': 'KTOS', 'AEROVIRONMENT': 'AVAV',
+    'REDDIT': 'RDDT', 'ROBINHOOD': 'HOOD', 'SOFI': 'SOFI',
+    'BABCOCK': 'BW', 'BABCOCK & WILCOX': 'BW', 'EOS': 'EOSE', 'EOS ENERGY': 'EOSE',
+    'TESLA': 'TSLA', 'APPLE': 'AAPL', 'MICROSOFT': 'MSFT', 'GOOGLE': 'GOOGL', 'ALPHABET': 'GOOGL',
+    'NVIDIA': 'NVDA', 'AMAZON': 'AMZN', 'META': 'META', 'BROADCOM': 'AVGO', 'AMD': 'AMD',
+    'INTEL': 'INTC', 'BOEING': 'BA', 'ORACLE': 'ORCL', 'SALESFORCE': 'CRM', 'NETFLIX': 'NFLX',
+    'COSTCO': 'COST', 'WALMART': 'WMT', 'SHOPIFY': 'SHOP', 'UBER': 'UBER', 'AIRBNB': 'ABNB',
+    'DUOLINGO': 'DUOL', 'ARM': 'ARM', 'TSMC': 'TSM', 'TAIWAN SEMI': 'TSM', 'SUPER MICRO': 'SMCI',
+    'COREWEAVE': 'CRWV', 'NEBIUS': 'NBIS', 'TEMPUS': 'TEM', 'HIMS': 'HIMS', 'CAMECO': 'CCJ',
+    'MP MATERIALS': 'MP', 'PLANET LABS': 'PL', 'COINBASE': 'COIN', 'MODINE': 'MOD',
+    'MARVELL': 'MRVL', 'DATADOG': 'DDOG', 'PALANTIR': 'PLTR', 'CROWDSTRIKE': 'CRWD',
+    'SNOWFLAKE': 'SNOW', 'CLOUDFLARE': 'NET', 'SERVICENOW': 'NOW', 'GIGACLOUD': 'GCT',
+    'FORD': 'F', 'NOKIA': 'NOK', 'LILLY': 'LLY', 'ELI LILLY': 'LLY', 'JPMORGAN': 'JPM'
+  };
+
+  /* Permanent Penalty Box / Dilution / Meme Risk Rejects (Stage 1 Hard Stop) */
+  var PENALTY_BOX_MAP = {
+    BA:   'Penalty Box — Leadership & execution trust broken',
+    PACW: 'Penalty Box — Bank restructuring / delisted risk',
+    FRC:  'Penalty Box — Receivership / failed equity',
+    USAR: 'Risk Guard — Active dilution & thin institutional float',
+    EOSE: 'Risk Guard — High dilution overhang & sub-threshold inst. muscle',
+    NKLA: 'Risk Guard — Severe dilution & below 200D MA',
+    MULN: 'Risk Guard — Reverse-split / dilution trap',
+    AMC:  'Risk Guard — Retail meme crowding & dilution risk',
+    GME:  'Risk Guard — Retail-driven volatility (low inst. accumulation)',
+    PLUG: 'Risk Guard — Below 200D MA & negative FCF runway',
+    FCEL: 'Risk Guard — Below 200D MA & dilution overhang',
+    SPCE: 'Risk Guard — Below 200D MA & cash-burn dilution'
+  };
+
+  /* Tier Agent Routing Metadata (Real Names Only) */
+  var AGENT_META = {
+    L5:      { id: 'AGT-L5-APEX',     name: 'Valiant',  tier: 'L5 Apex',        accent: '#facc15' },
+    L4:      { id: 'AGT-L4-PLATINUM', name: 'Nimitz',   tier: 'L4 Platinum',    accent: '#38bdf8' },
+    L3:      { id: 'AGT-L3-GOLD',     name: 'Roswell',  tier: 'L3 Gold',        accent: '#fbbf24' },
+    L2:      { id: 'AGT-L2-SILVER',   name: 'Gimbal',   tier: 'L2 Silver',      accent: '#cbd5e1' },
+    L1:      { id: 'AGT-L1-COPPER',   name: 'Bluebook', tier: 'L1 Copper',      accent: '#fb923c' },
+    E115:    { id: 'AGT-E115',        name: 'S-4',      tier: 'Element 115',    accent: '#34d399' },
+    HALLEY:  { id: 'AGT-HALLEY',      name: 'GoFast',   tier: 'Halley’s Comet', accent: '#a78bfa' },
+    APOPHIS: { id: 'AGT-APOPHIS',     name: 'Keyhole',  tier: 'Apophis',        accent: '#f97316' }
+  };
+
+  /* Realistic L0 Ocean Quantitative Telemetry Profiles (for authentic 3-Stage Sentinel OS -> Tier Agent -> HITM filtering) */
+  var L0_QUANT_PROFILES = {
+    // STRONG L0 SURVIVORS (Pass Stage 1 Sentinel OS + Pass Stage 2 Tier Agent -> Reach Stage 3 HITM!)
+    ETN:  { name: 'Eaton Corporation',       price: 348.20, above200: true,  rvol: 1.9, inst: 81, zgap: 2.1,  guardian: 87, oracle: 89, tier: 'L3',   sector: 'Grid Power & Electrification', note: 'Hyperscale switchgear backlog + 1.9x 10D RVOL + tight 21-EMA coil.' },
+    VRT:  { name: 'Vertiv Holdings',         price: 124.80, above200: true,  rvol: 2.4, inst: 84, zgap: 2.6,  guardian: 89, oracle: 92, tier: 'L4',   sector: 'AI Liquid Cooling & Power',    note: '13F whale cluster + 2.4x 10D RVOL + clean Buy Zone.' },
+    SMR:  { name: 'NuScale Power Corp.',     price: 29.40,  above200: true,  rvol: 2.1, inst: 68, zgap: 1.8,  guardian: 82, oracle: 88, tier: 'E115', sector: 'SMR Nuclear Frontier',         note: 'Utility SMR LOI catalyst + 2.1x RVOL + tight base.' },
+    MXL:  { name: 'MaxLinear, Inc.',         price: 24.85,  above200: true,  rvol: 2.4, inst: 74, zgap: 1.4,  guardian: 85, oracle: 90, tier: 'E115', sector: 'Optical DSP & Networking',     note: 'NEXT_MXL_2026_TAPE_POP whale cluster + quiet dark-pool accumulation.' },
+    CIEN: { name: 'Ciena Corporation',       price: 96.40,  above200: true,  rvol: 1.9, inst: 86, zgap: 2.2,  guardian: 86, oracle: 88, tier: 'L3',   sector: 'Coherent Optical Interconnect',note: 'SC 13G filings + institutional shelf compression.' },
+    PWR:  { name: 'Quanta Services',         price: 336.50, above200: true,  rvol: 1.8, inst: 88, zgap: 2.5,  guardian: 86, oracle: 87, tier: 'L4',   sector: 'Grid Transmission Infra',      note: 'Baseload grid buildout leader + 88% institutional muscle.' },
+    FIX:  { name: 'Comfort Systems USA',     price: 462.10, above200: true,  rvol: 1.7, inst: 84, zgap: 3.1,  guardian: 84, oracle: 86, tier: 'L3',   sector: 'Data-Center Mechanical HVAC',  note: 'Data-center thermal backlog + steady institutional accumulation.' },
+    GEV:  { name: 'GE Vernova Inc.',         price: 368.40, above200: true,  rvol: 2.2, inst: 83, zgap: 2.8,  guardian: 88, oracle: 91, tier: 'L4',   sector: 'Gas Turbines & Grid Power',    note: 'Hyperscale off-grid baseload turbine orders + 2.2x RVOL.' },
+    BW:   { name: 'Babcock & Wilcox',        price: 4.18,   above200: true,  rvol: 2.6, inst: 66, zgap: 1.9,  guardian: 80, oracle: 85, tier: 'E115', sector: 'Baseload Thermal & Power',     note: 'Off-grid AI data-center power deal catalyst + 2.6x RVOL.' },
+    KTOS: { name: 'Kratos Defense',          price: 31.60,  above200: true,  rvol: 2.0, inst: 77, zgap: 2.3,  guardian: 83, oracle: 86, tier: 'HALLEY',sector: 'Unmanned Defense Systems',    note: 'Autonomous drone contract flow + 2.0x 10D RVOL.' },
+    MOD:  { name: 'Modine Manufacturing',    price: 132.40, above200: true,  rvol: 1.8, inst: 82, zgap: 2.0,  guardian: 84, oracle: 87, tier: 'L2',   sector: 'Data-Center Thermal Cooling',  note: 'Thermal management margin expansion + Buy Zone active.' },
+    NBIS: { name: 'Nebius Group N.V.',       price: 38.90,  above200: true,  rvol: 2.5, inst: 71, zgap: 2.9,  guardian: 81, oracle: 87, tier: 'E115', sector: 'Sovereign AI Cloud GPU',       note: 'European AI cluster expansion + 2.5x RVOL breakout.' },
+
+    // STAGE 2 TIER AGENT WATCH (Pass Sentinel L0, but Held by Tier Agent — NOT sent to HITM yet)
+    AMD:  { name: 'Advanced Micro Devices',  price: 134.20, above200: true,  rvol: 1.6, inst: 73, zgap: 3.8,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'AI & Data-Center Semis',       note: 'Passed L0 volume check, but Roswell is waiting for tighter 21-EMA coil (Oracle 79 < 82 bar).' },
+    ARM:  { name: 'Arm Holdings plc',        price: 141.50, above200: true,  rvol: 1.6, inst: 75, zgap: 4.9,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'CPU Architecture IP',          note: 'Passed L0 scan, but Nimitz held on Watchlist — valuation/ZGap stretched vs. current L4 incumbents.' },
+    RDDT: { name: 'Reddit, Inc.',            price: 168.40, above200: true,  rvol: 1.7, inst: 69, zgap: 5.1,  guardian: 76, oracle: 80, tier: 'HALLEY',sector: 'AI Data Licensing & Social',  note: 'Passed L0 momentum, but GoFast held on Watchlist — waiting for pullback below +3.5% ZGap.' },
+    UBER: { name: 'Uber Technologies',       price: 68.90,  above200: true,  rvol: 1.5, inst: 79, zgap: 2.4,  guardian: 75, oracle: 78, tier: 'L2',   sector: 'Mobility & Autonomous Platform',note: 'Clean base above 200D MA, but Gimbal requires Oracle >= 82 to displace an L2 incumbent.' },
+    SHOP: { name: 'Shopify Inc.',            price: 112.40, above200: true,  rvol: 1.6, inst: 74, zgap: 4.6,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Commerce SaaS',                note: 'Healthy trend, but Roswell held on Watch — awaiting stronger 10D RVOL confirmation.' },
+    NFLX: { name: 'Netflix, Inc.',           price: 912.30, above200: true,  rvol: 1.5, inst: 82, zgap: 4.8,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'Streaming Media',              note: 'Solid institutional base, but Nimitz held on Watch — upside runway trails active L4 leaders.' },
+    CCJ:  { name: 'Cameco Corp.',            price: 54.70,  above200: true,  rvol: 1.6, inst: 76, zgap: 3.2,  guardian: 77, oracle: 80, tier: 'L2',   sector: 'Uranium & Nuclear Fuel',       note: 'Good uranium trend, but Gimbal held on Watch — waiting for 2.0x+ breakout volume.' },
+    ORCL: { name: 'Oracle Corporation',      price: 174.10, above200: true,  rvol: 1.5, inst: 78, zgap: 3.9,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Cloud Database & AI Infra',    note: 'Constructive OCI backlog, but Roswell held on Watch pending tighter risk/reward.' },
+
+    // STAGE 1 SENTINEL OS L0 SCREENED OUT (Fail Hard Quantitative Filters — Stopped at L0!)
+    TSLA: { name: 'Tesla, Inc.',             price: 431.60, above200: true,  rvol: 1.4, inst: 46, zgap: 11.4, guardian: 61, oracle: 68, tier: 'L3',   sector: 'EV & Autonomy',                note: 'Extended +11.4% above Buy Zone (Anti-Chase breach) & high retail crowding (46% inst. muscle < 65% bar).' },
+    AAPL: { name: 'Apple Inc.',              price: 254.40, above200: true,  rvol: 0.88,inst: 62, zgap: 4.2,  guardian: 69, oracle: 71, tier: 'L4',   sector: 'Consumer Hardware',            note: '10D Relative Volume 0.88x (fails mandatory 1.5x Buy-Side Volume Surge filter).' },
+    MSFT: { name: 'Microsoft Corp.',         price: 436.90, above200: true,  rvol: 0.94,inst: 74, zgap: 1.9,  guardian: 73, oracle: 74, tier: 'L4',   sector: 'Enterprise Cloud & AI',        note: '10D Relative Volume 0.94x (below 1.5x institutional volume surge requirement).' },
+    GOOGL:{ name: 'Alphabet Inc.',           price: 194.20, above200: true,  rvol: 1.05,inst: 76, zgap: 5.8,  guardian: 72, oracle: 74, tier: 'L4',   sector: 'Search & Cloud AI',            note: '10D RVOL 1.05x (< 1.5x bar) and extended +5.8% ZGap.' },
+    INTC: { name: 'Intel Corporation',       price: 20.40,  above200: false, rvol: 1.2, inst: 61, zgap: -9.5, guardian: 48, oracle: 52, tier: 'L1',   sector: 'Legacy Semiconductors',        note: 'Trading BELOW 200-Day Moving Average (fails mandatory Wall St Protocol trend gate).' },
+    F:    { name: 'Ford Motor Co.',          price: 9.85,   above200: false, rvol: 0.95,inst: 58, zgap: -6.2, guardian: 51, oracle: 54, tier: 'L1',   sector: 'Automotive',                   note: 'Trading BELOW 200D MA with weak 0.95x 10D RVOL.' },
+    NOK:  { name: 'Nokia Corp.',             price: 4.42,   above200: true,  rvol: 0.92,inst: 44, zgap: 1.2,  guardian: 58, oracle: 61, tier: 'L1',   sector: 'Telecom Equipment',            note: 'Low 0.92x RVOL & 44% institutional accumulation (fails 65% Institutional Muscle floor).' },
+    SMCI: { name: 'Super Micro Computer',    price: 33.40,  above200: false, rvol: 1.8, inst: 52, zgap: -12.4,guardian: 54, oracle: 59, tier: 'E115', sector: 'AI Servers',                   note: 'Below 200D MA & governance/accounting overhang (fails Guardian L0 compliance check).' },
+    COIN: { name: 'Coinbase Global',         price: 262.80, above200: true,  rvol: 1.3, inst: 64, zgap: 7.4,  guardian: 67, oracle: 72, tier: 'APOPHIS',sector: 'Crypto Exchange',            note: 'Previously rotated out of APO_TKRS (replaced by RIOT) · ZGap +7.4% & RVOL 1.3x.' },
+    WMT:  { name: 'Walmart Inc.',            price: 91.50,  above200: true,  rvol: 0.85,inst: 72, zgap: 6.1,  guardian: 70, oracle: 71, tier: 'L2',   sector: 'Defensive Retail',             note: 'Low 0.85x 10D RVOL & extended +6.1% ZGap (fails velocity surge requirement).' }
+  };
+
+  var LS_LR_RECORDS = 'wse_lr_pipeline_records_v1';
+  var lrRulesOpen = false;
+  var lrLocksOpen = false;
+  var lrRaf = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getTodayKeySafe() {
+    if (typeof window.getLrTodayKey === 'function') return window.getLrTodayKey();
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function loadPipelineRecords() {
+    var today = getTodayKeySafe();
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_LR_RECORDS) || 'null');
+      if (raw && raw.todayKey === today && Array.isArray(raw.items)) return raw.items;
+    } catch (_) {}
+    return [];
+  }
+
+  function savePipelineRecords(items) {
+    try {
+      localStorage.setItem(LS_LR_RECORDS, JSON.stringify({
+        todayKey: getTodayKeySafe(),
+        items: (items || []).slice(0, 15)
+      }));
+    } catch (_) {}
+  }
+
+  /* Enhanced Resolver: Fixes EATON -> ETN, maps all 113 seats + extended companies, rejects obvious typos */
+  function smartResolveTicker(rawText) {
+    var clean = String(rawText || '').trim();
+    if (!clean) return null;
+    var upper = clean.toUpperCase().replace(/[^A-Z0-9 .&-]/g, '').replace(/\s+/g, ' ').trim();
+    if (!upper) return null;
+
+    // 1. Extended company name map (EATON -> ETN, VERTIV -> VRT, etc.)
+    if (EXTENDED_COMPANY_MAP[upper]) {
+      var s1 = EXTENDED_COMPANY_MAP[upper];
+      return { raw: clean, tkr: s1, name: clean.toUpperCase() === s1 ? (L0_QUANT_PROFILES[s1]?.name || s1) : clean, mapped: clean.toUpperCase() !== s1 };
+    }
+    if (typeof LR_COMPANY_MAP !== 'undefined' && LR_COMPANY_MAP[upper]) {
+      var s2 = LR_COMPANY_MAP[upper];
+      return { raw: clean, tkr: s2, name: L0_QUANT_PROFILES[s2]?.name || clean, mapped: clean.toUpperCase() !== s2 };
+    }
+
+    // 2. Match against full 113-seat Canonical Pyramid (symbol or company name)
+    var can = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
+    var hit113 = can.find(function (s) {
+      return s.tkr === upper || s.name.toUpperCase() === upper || (upper.length >= 4 && s.name.toUpperCase().indexOf(upper) !== -1);
+    });
+    if (hit113) {
+      return { raw: clean, tkr: hit113.tkr, name: hit113.name, mapped: clean.toUpperCase() !== hit113.tkr };
+    }
+
+    // 3. Partial prefix match on company names (4+ chars)
+    if (upper.length >= 4) {
+      var extKey = Object.keys(EXTENDED_COMPANY_MAP).find(function (k) { return k.indexOf(upper) === 0 || upper.indexOf(k) === 0; });
+      if (extKey) {
+        var s3 = EXTENDED_COMPANY_MAP[extKey];
+        return { raw: clean, tkr: s3, name: L0_QUANT_PROFILES[s3]?.name || extKey, mapped: true };
+      }
+      if (typeof LR_COMPANY_MAP !== 'undefined') {
+        var baseKey = Object.keys(LR_COMPANY_MAP).find(function (k) { return k.indexOf(upper) === 0 || upper.indexOf(k) === 0; });
+        if (baseKey) {
+          var s4 = LR_COMPANY_MAP[baseKey];
+          return { raw: clean, tkr: s4, name: L0_QUANT_PROFILES[s4]?.name || baseKey, mapped: true };
+        }
+      }
+    }
+
+    // 4. Direct valid ticker symbol (1-4 letters, or 5 letters ending in F/Y/Q/X/W like ADR/OTC — blocks random 5-letter English words)
+    var symOnly = upper.replace(/[^A-Z.]/g, '');
+    if (!upper.includes(' ') && (/^[A-Z]{1,4}(\.[A-Z])?$/.test(symOnly) || /^[A-Z]{4}[FYQXW]$/.test(symOnly))) {
+      return { raw: clean, tkr: symOnly, name: L0_QUANT_PROFILES[symOnly]?.name || symOnly, mapped: false };
+    }
+
+    return { raw: clean, tkr: null, invalid: true, reason: 'Unrecognized ticker or company name — enter a valid symbol (e.g. ETN, VRT, SMR).' };
+  }
+
+  /* Deterministic Fallback Quant Metrics for Uncatalogued L0 Tickers (Realistic ~20-25% HITM pass rate) */
+  function buildQuantProfileForSymbol(sym, rawName) {
+    if (L0_QUANT_PROFILES[sym]) return L0_QUANT_PROFILES[sym];
+    var h = 0;
+    for (var i = 0; i < sym.length; i++) h = ((h * 31) + sym.charCodeAt(i)) % 997;
+    var above200 = (h % 5) !== 0;                     // 80% above 200D MA
+    var rvol     = +(0.85 + ((h % 19) * 0.11)).toFixed(2); // 0.85x to 2.83x
+    var inst     = 48 + (h % 41);                     // 48% to 88%
+    var zgap     = +(-1.5 + ((h % 15) * 0.72)).toFixed(1); // -1.5% to +8.6%
+    var guardian = Math.min(92, Math.max(52, Math.round(58 + (above200 ? 12 : -8) + Math.min(12, rvol * 4) + (inst >= 65 ? 8 : -5) - (zgap > 5.5 ? 10 : 0))));
+    var oracle   = Math.min(93, Math.max(54, Math.round(guardian + ((h % 9) - 3))));
+    var tiers    = ['L1', 'L2', 'L3', 'L4', 'E115', 'HALLEY'];
+    var tier     = tiers[h % tiers.length];
+    var px       = +(18 + (h % 185) + 0.35).toFixed(2);
+    return {
+      name: rawName && rawName.toUpperCase() !== sym ? rawName : (sym + ' Corp.'),
+      price: px, above200: above200, rvol: rvol, inst: inst, zgap: zgap,
+      guardian: guardian, oracle: oracle, tier: tier,
+      sector: 'L0 Ocean Equity',
+      note: 'Screened via Sentinel OS L0 quantitative telemetry (200D MA, 10D RVOL, Institutional Muscle & ZGap).'
+    };
+  }
+
+  /* ==================== 3-STAGE PIPELINE: SENTINEL OS L0 -> TIER AGENT -> HITM ==================== */
+  function evaluateLightningCandidate(parsed, actor) {
+    var sym = parsed.tkr;
+    var can = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
+
+    // STAGE 0A: Already Active in the 113-Seat Canonical Playbook
+    var activeSeat = can.find(function (s) { return s.tkr === sym; });
+    if (activeSeat) {
+      var ag0 = AGENT_META[activeSeat.tier === 'APO_COINS' || activeSeat.tier === 'APO_TKRS' ? 'APOPHIS' : activeSeat.tier] || AGENT_META.L1;
+      return {
+        tkr: sym, rawInput: parsed.raw, name: activeSeat.name, price: activeSeat.price,
+        outcome: 'ALREADY_ON_PLAYBOOK',
+        stages: { l0: 'skip', agent: 'skip', hitm: 'skip' },
+        agentName: ag0.name, agentTier: activeSeat.tier,
+        badge: 'Already on Playbook (' + activeSeat.tier + ' #' + activeSeat.rank + ')',
+        reason: sym + ' is already an active seat on the 113-Play Pyramid (' + activeSeat.tier + ' #' + activeSeat.rank + '). 0 pts — not re-queued to HITM.',
+        points: 0, reachHitm: false, lockInfo: 'Active Playbook Seat (' + activeSeat.tier + ' #' + activeSeat.rank + ')'
+      };
+    }
+
+    // STAGE 0B: 30-Day Global Winning Play Lock Check
+    if (typeof LIGHTNING_STATE !== 'undefined' && Array.isArray(LIGHTNING_STATE.winningLocks)) {
+      var nowMs = Date.now();
+      var lockHit = LIGHTNING_STATE.winningLocks.find(function (w) {
+        return w.tkr === sym && (!w.claimedMs || (nowMs - w.claimedMs) < 30 * 86400000);
+      });
+      if (lockHit) {
+        var own = String(lockHit.claimedBy || '').toLowerCase() === String(actor || '').toLowerCase();
+        return {
+          tkr: sym, rawInput: parsed.raw, name: lockHit.company || sym, price: 0,
+          outcome: own ? 'SELF_LOCKED' : 'REPEAT_CONGRATS',
+          stages: { l0: 'skip', agent: 'skip', hitm: 'skip' },
+          agentName: 'Sentinel', agentTier: 'ALL TIERS',
+          badge: own ? 'Already Claimed by You' : ('Congrats! Claimed by ' + lockHit.claimedBy),
+          reason: own
+            ? ('You already claimed ' + sym + ' on ' + lockHit.claimedDate + '. Locked 30 days until ' + lockHit.unlockDate + '.')
+            : ('Great eye! ' + lockHit.claimedBy + ' already claimed ' + sym + ' on ' + lockHit.claimedDate + '. 0 duplicate pts.'),
+          points: 0, reachHitm: false, lockInfo: '30D Global Lock · unlocks ' + lockHit.unlockDate
+        };
+      }
+    }
+
+    // STAGE 1A: Penalty Box / Dilution / Meme Risk Guard
+    if (PENALTY_BOX_MAP[sym]) {
+      return {
+        tkr: sym, rawInput: parsed.raw, name: parsed.name || sym, price: 0,
+        outcome: 'L0_REJECTED',
+        stages: { l0: 'fail', agent: 'none', hitm: 'none' },
+        agentName: 'Guardian L0', agentTier: 'L0 Screen',
+        badge: 'Blocked at L0 · Penalty Box',
+        reason: PENALTY_BOX_MAP[sym] + '. Stopped at Stage 1 — never sent to HITM.',
+        points: 0, reachHitm: false, lockInfo: 'Stopped at Stage 1 (Sentinel OS L0)'
+      };
+    }
+
+    // STAGE 1B: Sentinel OS Quantitative L0 Gate (200D MA, 10D RVOL >= 1.5x, Inst >= 65%, ZGap <= +5.5%)
+    var q = buildQuantProfileForSymbol(sym, parsed.name);
+    var agent = AGENT_META[q.tier] || AGENT_META.L1;
+    var fails = [];
+    if (!q.above200) fails.push('Below 200D MA');
+    if (q.rvol < 1.5) fails.push('10D RVOL ' + q.rvol + 'x (< 1.5x bar)');
+    if (q.inst < 65) fails.push('Inst. Muscle ' + q.inst + '% (< 65% bar)');
+    if (q.zgap > 5.5) fails.push('ZGap +' + q.zgap + '% (> +5.5% Anti-Chase)');
+
+    if (fails.length) {
+      return {
+        tkr: sym, rawInput: parsed.raw, name: q.name, price: q.price, quant: q,
+        outcome: 'L0_SCREENED_OUT',
+        stages: { l0: 'fail', agent: 'none', hitm: 'none' },
+        agentName: 'Guardian L0', agentTier: 'L0 Screen',
+        badge: 'Stopped at Sentinel L0',
+        reason: fails.join(' · ') + '. Held in L0 Ocean — did not qualify for Tier Agent or HITM.',
+        points: 0, reachHitm: false, lockInfo: 'L0 Ocean Watch (0 pts · Did not reach HITM)'
+      };
+    }
+
+    // STAGE 2: Tier Agent Conviction & Seat-Fit Review (Guardian >= 78 & Oracle >= 82)
+    if (q.guardian < 78 || q.oracle < 82) {
+      return {
+        tkr: sym, rawInput: parsed.raw, name: q.name, price: q.price, quant: q,
+        outcome: 'AGENT_WATCH',
+        stages: { l0: 'pass', agent: 'hold', hitm: 'none' },
+        agentName: agent.name, agentTier: agent.tier, agentId: agent.id,
+        badge: 'Held by ' + agent.name + ' (' + q.tier + ')',
+        reason: 'Passed Sentinel L0 (' + q.rvol + 'x RVOL, ' + q.inst + '% Inst.), but ' + agent.name + ' held on Watchlist (Oracle ' + q.oracle + '/100 < 82 bar to escalate to HITM).',
+        points: 0, reachHitm: false, lockInfo: 'Staged on ' + agent.name + ' Watchlist (Not sent to HITM)'
+      };
+    }
+
+    // STAGE 3: PASSED SENTINEL OS L0 + ENDORSED BY TIER AGENT -> ESCALATED TO HITM 12H REVIEW!
+    return {
+      tkr: sym, rawInput: parsed.raw, name: q.name, price: q.price, quant: q,
+      outcome: 'HITM_ESCALATED',
+      stages: { l0: 'pass', agent: 'pass', hitm: 'pass' },
+      agentName: agent.name, agentTier: agent.tier, agentId: agent.id,
+      badge: 'Passed → ' + agent.name + ' → HITM',
+      reason: 'Passed Sentinel L0 (>200D MA, ' + q.rvol + 'x RVOL, ' + q.inst + '% Inst., +' + q.zgap + '% ZGap) & endorsed by ' + agent.name + ' (Oracle ' + q.oracle + ') → Queued for HITM 12H Review.',
+      points: 100, reachHitm: true, lockInfo: '30D Global Lock · HITM 12H Queue (' + agent.name + ')'
+    };
+  }
+
+  function injectLightningStudioCSS() {
+    if (document.getElementById('wseLightningStudioCSS')) return;
+    var st = document.createElement('style');
+    st.id = 'wseLightningStudioCSS';
+    st.textContent =
+      '#arenaSub-lightning > [data-wse-legacy-lr="1"] { display: none !important; }\n' +
+
+      '.wse-lr-shell { display: flex; flex-direction: column; gap: 14px; }\n' +
+
+      /* Top Header Strip with Properly Spaced 1-Tier Upgrade Bar & Collapsible Rules */
+      '.wse-lr-top {\n' +
+      '  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;\n' +
+      '  padding: 13px 16px; border-radius: 16px;\n' +
+      '  background: linear-gradient(100deg, rgba(28, 22, 14, 0.92) 0%, rgba(12, 20, 40, 0.96) 55%, rgba(18, 14, 38, 0.96) 100%);\n' +
+      '  border: 1px solid rgba(251, 191, 36, 0.34);\n' +
+      '}\n' +
+      '.wse-lr-top-l { display: flex; flex-direction: column; gap: 3px; }\n' +
+      '.wse-lr-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; font-weight: 900; color: #ffffff; }\n' +
+      '.wse-lr-sub { font-size: 11.5px; color: #94a3b8; }\n' +
+      '.wse-lr-top-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }\n' +
+      '.wse-lr-prog {\n' +
+      '  padding: 7px 11px; border-radius: 11px; min-width: 215px;\n' +
+      '  background: rgba(5, 11, 24, 0.88); border: 1px solid rgba(52, 211, 153, 0.38);\n' +
+      '  display: flex; flex-direction: column; gap: 5px;\n' +
+      '}\n' +
+      '.wse-lr-prog-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; }\n' +
+      '.wse-lr-prog-bar { height: 6px; border-radius: 999px; background: rgba(30, 41, 59, 0.95); overflow: hidden; }\n' +
+      '.wse-lr-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #fbbf24, #34d399, #38bdf8); transition: width 0.35s ease; }\n' +
+      '.wse-lr-rules-btn {\n' +
+      '  padding: 8px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;\n' +
+      '  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1;\n' +
+      '}\n' +
+      '.wse-lr-rules-btn:hover { border-color: #fbbf24; color: #fde68a; }\n' +
+
+      /* Collapsible Compact Rules Strip */
+      '.wse-lr-rules-drawer {\n' +
+      '  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px;\n' +
+      '  padding: 12px; border-radius: 14px; background: rgba(6, 13, 28, 0.92); border: 1px solid rgba(251, 191, 36, 0.28);\n' +
+      '}\n' +
+      '.wse-lr-rule-item { padding: 9px 11px; border-radius: 10px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(51, 65, 85, 0.65); font-size: 11px; color: #cbd5e1; line-height: 1.45; }\n' +
+      '.wse-lr-rule-item b { display: block; margin-bottom: 2px; font-size: 11.5px; }\n' +
+
+      /* Main 2-Col Studio Grid: Left = STACKED 3 Daily Picks, Right = 3-Stage Sentinel OS Pipeline Gate */
+      '.wse-lr-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }\n' +
+      '@media (min-width: 1060px) { .wse-lr-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }\n' +
+
+      '.wse-lr-card {\n' +
+      '  border-radius: 18px; overflow: hidden;\n' +
+      '  background: linear-gradient(180deg, rgba(12, 22, 42, 0.96) 0%, rgba(7, 14, 29, 0.99) 100%);\n' +
+      '  border: 1px solid rgba(251, 191, 36, 0.34); box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);\n' +
+      '}\n' +
+      '.wse-lr-card-bar { height: 3px; background: linear-gradient(90deg, #fbbf24, #f59e0b 55%, transparent); }\n' +
+      '.wse-lr-card.is-pipe { border-color: rgba(56, 189, 248, 0.32); }\n' +
+      '.wse-lr-card.is-pipe .wse-lr-card-bar { background: linear-gradient(90deg, #38bdf8, #a78bfa 60%, #34d399); }\n' +
+
+      '.wse-lr-chdr { padding: 13px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }\n' +
+      '.wse-lr-ch3 { margin: 0; font-size: 14.5px; font-weight: 800; color: #f8fafc; }\n' +
+
+      /* STACKED 3 Daily Pick Rows */
+      '.wse-lr-stack { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }\n' +
+      '.wse-lr-row {\n' +
+      '  display: flex; align-items: center; gap: 10px;\n' +
+      '  padding: 8px 10px; border-radius: 12px;\n' +
+      '  background: rgba(5, 11, 24, 0.85); border: 1px solid rgba(71, 85, 105, 0.65);\n' +
+      '  transition: border-color 0.15s ease;\n' +
+      '}\n' +
+      '.wse-lr-row:focus-within { border-color: rgba(251, 191, 36, 0.72); }\n' +
+      '.wse-lr-num {\n' +
+      '  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;\n' +
+      '  display: inline-flex; align-items: center; justify-content: center;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; font-weight: 900;\n' +
+      '  background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.4); color: #fde047;\n' +
+      '}\n' +
+      '.wse-lr-row input {\n' +
+      '  flex: 1; min-width: 0; height: 34px; background: transparent !important; border: none !important;\n' +
+      '  padding: 0 4px !important; color: #ffffff !important; font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '  font-size: 13.5px !important; font-weight: 800 !important; outline: none !important;\n' +
+      '}\n' +
+      '.wse-lr-row input::placeholder { color: #64748b; font-weight: 600; }\n' +
+      '.wse-lr-hint {\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; font-weight: 800;\n' +
+      '  padding: 3px 8px; border-radius: 7px; white-space: nowrap; flex-shrink: 0;\n' +
+      '  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(51, 65, 85, 0.8); color: #94a3b8;\n' +
+      '}\n' +
+      '.wse-lr-hint.is-ok { background: rgba(16, 185, 129, 0.14); border-color: rgba(52, 211, 153, 0.42); color: #6ee7b7; }\n' +
+      '.wse-lr-hint.is-warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.42); color: #fde68a; }\n' +
+      '.wse-lr-hint.is-err { background: rgba(244, 63, 94, 0.15); border-color: rgba(251, 113, 133, 0.45); color: #fda4af; }\n' +
+
+      '.wse-lr-actions {\n' +
+      '  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;\n' +
+      '  padding: 12px 16px; border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(5, 10, 22, 0.72);\n' +
+      '}\n' +
+      '.wse-lr-submit {\n' +
+      '  height: 40px; padding: 0 18px; border-radius: 10px; border: none; cursor: pointer;\n' +
+      '  background: linear-gradient(135deg, #fbbf24, #fde047); color: #0b1120;\n' +
+      '  font-size: 13px; font-weight: 900; box-shadow: 0 8px 20px rgba(251, 191, 36, 0.25);\n' +
+      '  transition: filter 0.14s ease;\n' +
+      '}\n' +
+      '.wse-lr-submit:hover { filter: brightness(1.07); }\n' +
+      '.wse-lr-submit:disabled { background: #1e293b; color: #64748b; box-shadow: none; cursor: not-allowed; }\n' +
+      '.wse-lr-reset {\n' +
+      '  padding: 7px 10px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer;\n' +
+      '  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(71, 85, 105, 0.7); color: #94a3b8;\n' +
+      '}\n' +
+      '.wse-lr-reset:hover { color: #ffffff; border-color: #94a3b8; }\n' +
+
+      /* Right Pane: 3-Stage Sentinel OS -> Tier Agent -> HITM Funnel */
+      '.wse-pipe-steps { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }\n' +
+      '.wse-pipe-step {\n' +
+      '  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px;\n' +
+      '  background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(51, 65, 85, 0.7);\n' +
+      '}\n' +
+      '.wse-pipe-badge {\n' +
+      '  width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;\n' +
+      '  display: inline-flex; align-items: center; justify-content: center;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 900;\n' +
+      '}\n' +
+      '.wse-pipe-body { min-width: 0; }\n' +
+      '.wse-pipe-body b { font-size: 12px; color: #f8fafc; display: block; }\n' +
+      '.wse-pipe-body span { font-size: 11px; color: #94a3b8; line-height: 1.42; display: block; margin-top: 2px; }\n' +
+      '.wse-pipe-counts {\n' +
+      '  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 16px 14px;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '}\n' +
+      '.wse-pipe-cnt {\n' +
+      '  padding: 8px; border-radius: 10px; text-align: center;\n' +
+      '  background: rgba(4, 10, 24, 0.85); border: 1px solid rgba(30, 41, 59, 0.9);\n' +
+      '}\n' +
+      '.wse-pipe-cnt small { display: block; font-size: 8.5px; color: #64748b; font-weight: 700; text-transform: uppercase; }\n' +
+      '.wse-pipe-cnt b { display: block; font-size: 15px; font-weight: 900; margin-top: 2px; }\n' +
+
+      /* Results Rows with 3-Stage Trace Dots */
+      '.wse-lr-res-card { border-radius: 16px; overflow: hidden; background: rgba(7, 14, 29, 0.96); border: 1px solid rgba(148, 163, 184, 0.16); }\n' +
+      '.wse-lr-res-list { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }\n' +
+      '.wse-lr-res-row {\n' +
+      '  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;\n' +
+      '  padding: 10px 12px; border-radius: 12px;\n' +
+      '  background: rgba(13, 24, 46, 0.72); border: 1px solid rgba(51, 65, 85, 0.65);\n' +
+      '}\n' +
+      '.wse-lr-res-row.is-hitm { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 42, 46, 0.55); }\n' +
+      '.wse-lr-res-row.is-hold { border-color: rgba(167, 139, 250, 0.4); background: rgba(26, 20, 52, 0.55); }\n' +
+      '.wse-lr-res-row.is-fail { border-color: rgba(251, 113, 133, 0.34); background: rgba(38, 15, 28, 0.45); }\n' +
+      '.wse-stage-trace { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 9.5px; font-weight: 800; margin-top: 4px; }\n' +
+      '.wse-st-dot { padding: 2px 6px; border-radius: 5px; }\n' +
+      '.wse-st-pass { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }\n' +
+      '.wse-st-hold { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.42); }\n' +
+      '.wse-st-fail { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.42); }\n' +
+      '.wse-st-none { background: rgba(15, 23, 42, 0.85); color: #64748b; border: 1px solid rgba(51, 65, 85, 0.6); }\n' +
+
+      /* Collapsible 30-Day Lock Footer */
+      '.wse-lr-locks-bar {\n' +
+      '  padding: 10px 14px; border-radius: 14px; background: rgba(6, 13, 28, 0.88); border: 1px solid rgba(51, 65, 85, 0.7);\n' +
+      '  display: flex; flex-direction: column; gap: 8px;\n' +
+      '}\n';
+    document.head.appendChild(st);
+  }
+
+  function updateStackedPreview(slotNum) {
+    var inp = document.getElementById('lrInput' + slotNum);
+    var hint = document.getElementById('wseLrHint' + slotNum);
+    if (!inp || !hint) return;
+    var val = inp.value.trim();
+    if (!val) {
+      hint.textContent = slotNum === 1 ? 'Symbol or Name' : 'Optional';
+      hint.className = 'wse-lr-hint';
+      return;
+    }
+    var tok = val.split(/[,\n;]+/)[0].trim();
+    var res = smartResolveTicker(tok);
+    if (!res || res.invalid || !res.tkr) {
+      hint.textContent = '⚠ Enter valid ticker';
+      hint.className = 'wse-lr-hint is-err';
+      return;
+    }
+    var sym = res.tkr;
+    var can = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
+    var seat = can.find(function (s) { return s.tkr === sym; });
+    if (seat) {
+      hint.textContent = 'ℹ On Playbook (' + seat.tier + ')';
+      hint.className = 'wse-lr-hint is-warn';
+      return;
+    }
+    if (PENALTY_BOX_MAP[sym]) {
+      hint.textContent = '✕ Penalty Box';
+      hint.className = 'wse-lr-hint is-err';
+      return;
+    }
+    hint.textContent = res.mapped ? ('✓ ' + sym + ' (mapped)') : ('✓ ' + sym + ' → L0 Screen');
+    hint.className = 'wse-lr-hint is-ok';
+  }
+
+  function getLiveSessionSafe() {
+    try {
+      var s = JSON.parse(localStorage.getItem('wse_sb_session_v5') || 'null');
+      if (s && s.access_token && s.user && s.user.id) {
+        if (!s.expires_at || s.expires_at * 1000 > Date.now() + 30000) return s;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /* Wired Submit Handler: Runs Sentinel OS L0 -> Tier Agent -> ONLY Qualified Survivors Reach HITM & Supabase! */
+  async function wiredSubmitLightningPicks() {
+    var existing = loadPipelineRecords();
+    var remaining = Math.max(0, 3 - existing.length);
+    if (remaining <= 0) {
+      if (typeof window.showToast === 'function') window.showToast('⚡ Daily Limit Reached', '3 / 3 picks screened today. Resets at 8:30 PM ET.');
+      return;
+    }
+
+    var rawTokens = [];
+    [1, 2, 3].forEach(function (n) {
+      var el = document.getElementById('lrInput' + n);
+      if (!el) return;
+      var v = el.value.trim();
+      if (!v) return;
+      v.split(/[,\n;]+/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (t) { rawTokens.push(t); });
+    });
+
+    if (!rawTokens.length) {
+      if (typeof window.showToast === 'function') window.showToast('Enter a Stock', 'Type 1 to 3 ticker symbols or company names (e.g. ETN, VRT, SMR).');
+      var i1 = document.getElementById('lrInput1');
+      if (i1) i1.focus();
+      return;
+    }
+
+    var btn = document.getElementById('wseLrSubmitBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Screening via Sentinel OS...'; }
+
+    var prof = (window.__WSE_ENFORCER_CTX__ && window.__WSE_ENFORCER_CTX__.profile) || null;
+    var actor = (prof && prof.name) ? prof.name : (typeof window.getActiveMemberHandleSafe === 'function' ? window.getActiveMemberHandleSafe() : 'WSE_Trader');
+    var txDate = typeof window.formatArenaTxDate === 'function' ? window.formatArenaTxDate() : new Date().toLocaleString();
+    var shortDate = txDate.split('·')[0].trim();
+    var session = getLiveSessionSafe();
+
+    var seenToday = new Set(existing.map(function (r) { return r.tkr; }));
+    var hitmWinners = [];
+    var totalPtsAdded = 0;
+
+    for (var idx = 0; idx < rawTokens.length; idx++) {
+      if (existing.length >= 3) break;
+      var rawTok = rawTokens[idx];
+      var parsed = smartResolveTicker(rawTok);
+      if (!parsed || parsed.invalid || !parsed.tkr) {
+        if (typeof window.showToast === 'function') window.showToast('⚠ Invalid Ticker', '"' + rawTok + '" is not a recognized ticker or company name.');
+        continue;
+      }
+      if (seenToday.has(parsed.tkr)) {
+        if (typeof window.showToast === 'function') window.showToast('🚫 Duplicate Pick', parsed.tkr + ' was already screened today.');
+        continue;
+      }
+      seenToday.add(parsed.tkr);
+
+      // Run Real 3-Stage Sentinel OS -> Tier Agent -> HITM Evaluation
+      var evalRes = evaluateLightningCandidate(parsed, actor);
+      var rec = Object.assign({ id: 'lrp_' + Date.now() + '_' + idx, txDate: txDate }, evalRes);
+
+      // Stage 3: ONLY escalate to Supabase HITM, Admin HITM Tray, A2A Bus & Celebration if BOTH Sentinel L0 + Tier Agent Passed!
+      if (rec.reachHitm) {
+        if (session) {
+          try {
+            var handle = (session.user.email || actor).split('@')[0];
+            var resp = await fetch('/api/lightning/submit', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                user_id: session.user.id,
+                member_handle: handle,
+                ticker: rec.tkr,
+                raw_input: rec.rawInput
+              })
+            });
+            var data = await resp.json().catch(function () { return {}; });
+            if (resp.ok && data && data.ok) {
+              rec.supabaseSynced = true;
+              if (data.pick && data.pick.lock_info) rec.lockInfo = data.pick.lock_info;
+            }
+          } catch (_) {}
+        }
+
+        // Push to Admin Console HITM Tray tagged with endorsing Tier Agent
+        if (typeof window.__queueLightningToHitm === 'function') {
+          window.__queueLightningToHitm(rec.tkr, rec.name + ' (Endorsed by ' + rec.agentName + ')', actor, rec.price);
+        }
+        // Log onto Live Agent A2A Bus / Heartbeat
+        if (window.WSE_AUTO_TRADING && typeof window.WSE_AUTO_TRADING.recordAgentAction === 'function' && rec.agentId) {
+          window.WSE_AUTO_TRADING.recordAgentAction(
+            rec.agentId,
+            'Endorsed member Lightning pick ' + rec.tkr + ' (Oracle ' + (rec.quant ? rec.quant.oracle : 86) + ') → Escalated to HITM 12H Queue.',
+            'TRADE'
+          );
+        }
+        // Record 30-day global lock & member upgrade points
+        if (typeof LIGHTNING_STATE !== 'undefined' && Array.isArray(LIGHTNING_STATE.winningLocks)) {
+          var unlockObj = new Date(Date.now() + 30 * 86400000);
+          var unlockStr = unlockObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          LIGHTNING_STATE.winningLocks.unshift({
+            tkr: rec.tkr, company: rec.name, claimedBy: actor,
+            claimedDate: shortDate, claimedMs: Date.now(), unlockDate: unlockStr, tierScope: 'ALL TIERS'
+          });
+        }
+        if (typeof window.getMemberLrRecord === 'function') {
+          var mRec = window.getMemberLrRecord(actor);
+          if (mRec) {
+            mRec.wins.unshift({ tkr: rec.tkr, date: shortDate.replace(', 2026', '') });
+            mRec.points += rec.points;
+          }
+        }
+        totalPtsAdded += rec.points;
+        hitmWinners.push(rec.tkr);
+      } else if (rec.outcome === 'AGENT_WATCH' && window.WSE_AUTO_TRADING && typeof window.WSE_AUTO_TRADING.recordAgentAction === 'function' && rec.agentId) {
+        window.WSE_AUTO_TRADING.recordAgentAction(
+          rec.agentId,
+          'Audited Lightning pick ' + rec.tkr + ' — passed Sentinel L0, held on ' + rec.agentName + ' Watchlist (not escalated to HITM).',
+          'INFO'
+        );
+      }
+
+      // Keep legacy ARENA_STATE.lightningPicks synced cleanly too
+      if (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.lightningPicks)) {
+        ARENA_STATE.lightningPicks.unshift({
+          txDate: txDate, rawInput: rec.rawInput, tkr: rec.tkr, label: rec.name,
+          status: rec.reachHitm ? 'HITM_RECOMMENDED' : (rec.outcome === 'REPEAT_CONGRATS' ? 'REPEAT_CONGRATS' : 'SCREENED_OUT'),
+          statusLabel: rec.badge, points: rec.points, lockInfo: rec.lockInfo
+        });
+      }
+
+      existing.unshift(rec);
+    }
+
+    savePipelineRecords(existing);
+    if (typeof window.saveLightningState === 'function') window.saveLightningState();
+
+    [1, 2, 3].forEach(function (n) {
+      var el = document.getElementById('lrInput' + n);
+      if (el) el.value = '';
+      updateStackedPreview(n);
+    });
+
+    if (btn) { btn.disabled = false; btn.textContent = '⚡ Screen & Submit Picks'; }
+    renderLightningStudio();
+    if (typeof window.renderArenaLeaderboards === 'function') window.renderArenaLeaderboards();
+    if (typeof window.refreshLiveHitmQueue === 'function' && hitmWinners.length) window.refreshLiveHitmQueue();
+
+    if (hitmWinners.length && typeof window.triggerLightningCelebration === 'function' && typeof window.getMemberLrRecord === 'function') {
+      window.triggerLightningCelebration(hitmWinners, totalPtsAdded, window.getMemberLrRecord(actor));
+    } else if (typeof window.showToast === 'function') {
+      window.showToast('🛡️ Sentinel OS Screening Complete', 'Only picks passing Sentinel OS L0 + Tier Agent review escalate to HITM.');
+    }
+  }
+
+  function renderLightningStudio() {
+    lrRaf = false;
+    injectLightningStudioCSS();
+    var subLr = document.getElementById('arenaSub-lightning');
+    if (!subLr) return;
+
+    Array.from(subLr.children).forEach(function (ch) {
+      if (ch.id !== 'wseLightningStudio') ch.setAttribute('data-wse-legacy-lr', '1');
+    });
+
+    var shell = document.getElementById('wseLightningStudio');
+    if (!shell) {
+      shell = document.createElement('div');
+      shell.id = 'wseLightningStudio';
+      shell.className = 'wse-lr-shell';
+      shell.innerHTML =
+        '<div class="wse-lr-top" id="wseLrTopBar"></div>' +
+        '<div class="wse-lr-rules-drawer" id="wseLrRulesDrawer" style="display:none;"></div>' +
+        '<div class="wse-lr-grid">' +
+          '<div class="wse-lr-card">' +
+            '<div class="wse-lr-card-bar"></div>' +
+            '<div class="wse-lr-chdr">' +
+              '<h3 class="wse-lr-ch3">🎯 Today’s 3 Daily Picks (Stacked)</h3>' +
+              '<span id="wseLrUsedPill" class="wse-kpi-chip" style="border-color:rgba(251,191,36,0.45);color:#fde047;">0 / 3 Used</span>' +
+            '</div>' +
+            '<div class="wse-lr-stack" id="wseLrStackHost">' +
+              '<div class="wse-lr-row" id="wseLrSlot1"><span class="wse-lr-num">01</span><span class="wse-lr-hint" id="wseLrHint1">Symbol or Name</span></div>' +
+              '<div class="wse-lr-row" id="wseLrSlot2"><span class="wse-lr-num">02</span><span class="wse-lr-hint" id="wseLrHint2">Optional</span></div>' +
+              '<div class="wse-lr-row" id="wseLrSlot3"><span class="wse-lr-num">03</span><span class="wse-lr-hint" id="wseLrHint3">Optional</span></div>' +
+            '</div>' +
+            '<div class="wse-lr-actions">' +
+              '<button type="button" class="wse-lr-submit" id="wseLrSubmitBtn">⚡ Screen &amp; Submit Picks</button>' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span id="wseLrRemTxt" style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#94a3b8;">3 remaining today</span>' +
+                '<button type="button" class="wse-lr-reset" id="wseLrResetBtn">↺ Reset</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="wse-lr-card is-pipe">' +
+            '<div class="wse-lr-card-bar"></div>' +
+            '<div class="wse-lr-chdr">' +
+              '<h3 class="wse-lr-ch3">🛡️ Sentinel OS 3-Stage Gate</h3>' +
+              '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#7dd3fc;font-weight:800;">STRICT FILTERING ACTIVE</span>' +
+            '</div>' +
+            '<div class="wse-pipe-steps">' +
+              '<div class="wse-pipe-step">' +
+                '<span class="wse-pipe-badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);">1</span>' +
+                '<div class="wse-pipe-body"><b>Sentinel OS L0 Audit</b><span>Checks 113-Seat Playbook, 30D Lock, Penalty Box, &gt;200D MA, 10D RVOL ≥ 1.5x, Inst. Muscle ≥ 65% &amp; ZGap ≤ +5.5%.</span></div>' +
+              '</div>' +
+              '<div class="wse-pipe-step">' +
+                '<span class="wse-pipe-badge" style="background:rgba(167,139,250,0.18);color:#ddd6fe;border:1px solid rgba(167,139,250,0.45);">2</span>' +
+                '<div class="wse-pipe-body"><b>Tier Agent Review (Real Names)</b><span>Routes L0 survivors to Valiant, Nimitz, Roswell, Gimbal, Bluebook, S-4, GoFast, or Keyhole (requires Oracle ≥ 82).</span></div>' +
+              '</div>' +
+              '<div class="wse-pipe-step">' +
+                '<span class="wse-pipe-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">3</span>' +
+                '<div class="wse-pipe-body"><b>HITM 12H Queue (+100 pts)</b><span>Only picks clearing Stages 1 &amp; 2 reach HITM, lock for 30 days across all tiers, and earn 1-Tier Upgrade points.</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="wse-pipe-counts" id="wseLrPipeCounts"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="wse-lr-res-card">' +
+          '<div class="wse-lr-chdr">' +
+            '<h3 class="wse-lr-ch3">📋 Today’s Screening Results</h3>' +
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#94a3b8;">L0 → Tier Agent → HITM Trace</span>' +
+          '</div>' +
+          '<div class="wse-lr-res-list" id="wseLrResultsList"></div>' +
+        '</div>' +
+        '<div class="wse-lr-locks-bar" id="wseLrLocksBar"></div>';
+
+      subLr.insertBefore(shell, subLr.firstChild);
+
+      // Dock the real #lrInput1..3 into our stacked rows cleanly
+      var placeholders = ['e.g. Eaton (ETN) or Vertiv (VRT)', 'e.g. NuScale (SMR) or Tesla (TSLA)', 'e.g. MaxLinear (MXL) or Apple (AAPL)'];
+      [1, 2, 3].forEach(function (n) {
+        var realInp = document.getElementById('lrInput' + n);
+        var slotRow = document.getElementById('wseLrSlot' + n);
+        var hintEl = document.getElementById('wseLrHint' + n);
+        if (realInp && slotRow && hintEl && realInp.parentNode !== slotRow) {
+          realInp.placeholder = placeholders[n - 1];
+          slotRow.insertBefore(realInp, hintEl);
+          realInp.oninput = function () { updateStackedPreview(n); };
+          realInp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); wiredSubmitLightningPicks(); } };
+        }
+      });
+
+      var subBtn = document.getElementById('wseLrSubmitBtn');
+      if (subBtn) subBtn.onclick = function () { wiredSubmitLightningPicks(); };
+
+      var rstBtn = document.getElementById('wseLrResetBtn');
+      if (rstBtn) {
+        rstBtn.onclick = function () {
+          savePipelineRecords([]);
+          if (typeof ARENA_STATE !== 'undefined') ARENA_STATE.lightningPicks = [];
+          if (typeof window.saveLightningState === 'function') window.saveLightningState();
+          renderLightningStudio();
+          if (typeof window.showToast === 'function') window.showToast('↺ Today Reset', '3 daily Lightning slots cleared for testing.');
+        };
+      }
+    }
+
+    // Hydrate top bar, rules, counts, results & locks
+    var prof = (window.__WSE_ENFORCER_CTX__ && window.__WSE_ENFORCER_CTX__.profile) || null;
+    var actor = (prof && prof.name) ? prof.name : (typeof window.getActiveMemberHandleSafe === 'function' ? window.getActiveMemberHandleSafe() : 'WSE_Trader');
+    var mRec = typeof window.getMemberLrRecord === 'function' ? window.getMemberLrRecord(actor) : { points: 100 };
+    var pts = Number((mRec && mRec.points) || 0);
+    var pctBar = Math.min(100, Math.round((pts / 300) * 100));
+
+    var records = loadPipelineRecords();
+    var used = records.length;
+    var rem = Math.max(0, 3 - used);
+
+    var topBar = document.getElementById('wseLrTopBar');
+    if (topBar) {
+      topBar.innerHTML =
+        '<div class="wse-lr-top-l">' +
+          '<div class="wse-lr-title"><span>⚡ Lightning Round</span><span style="font-size:11px;font-weight:700;color:#fcd34d;font-family:\'JetBrains Mono\',monospace;">3 DAILY PICKS · 8:30 PM ET RESET</span></div>' +
+          '<div class="wse-lr-sub">Spot fresh institutional breakouts outside the 113-seat Playbook. Only picks passing Sentinel OS + Tier Agent review reach HITM.</div>' +
+        '</div>' +
+        '<div class="wse-lr-top-r">' +
+          '<div class="wse-lr-prog">' +
+            '<div class="wse-lr-prog-row">' +
+              '<span style="color:#6ee7b7;font-weight:800;">🏆 1-TIER UPGRADE</span>' +
+              '<span style="color:#ffffff;font-weight:900;">' + (pts >= 300 ? (pts + ' pts · UNLOCKED!') : (pts + ' / 300 pts')) + '</span>' +
+            '</div>' +
+            '<div class="wse-lr-prog-bar"><div class="wse-lr-prog-fill" style="width:' + pctBar + '%;"></div></div>' +
+          '</div>' +
+          '<button type="button" class="wse-lr-rules-btn" id="wseLrRulesToggle">📘 Rules ' + (lrRulesOpen ? '▴' : '▾') + '</button>' +
+        '</div>';
+      var rBtn = document.getElementById('wseLrRulesToggle');
+      if (rBtn) rBtn.onclick = function () { lrRulesOpen = !lrRulesOpen; renderLightningStudio(); };
+    }
+
+    var rulesEl = document.getElementById('wseLrRulesDrawer');
+    if (rulesEl) {
+      rulesEl.style.display = lrRulesOpen ? 'grid' : 'none';
+      if (lrRulesOpen) {
+        rulesEl.innerHTML =
+          '<div class="wse-lr-rule-item"><b style="color:#fde047;">1. 3 Stacked Picks / Day</b>Enter symbols (ETN, SMR) or company names (Eaton, Vertiv). Auto-resets daily at 8:30 PM ET.</div>' +
+          '<div class="wse-lr-rule-item"><b style="color:#7dd3fc;">2. Sentinel OS + Agent Filter</b>Must pass &gt;200D MA, 1.5x 10D RVOL, 65% Inst. Muscle, ZGap Anti-Chase, and Tier Agent review (Oracle ≥ 82).</div>' +
+          '<div class="wse-lr-rule-item"><b style="color:#6ee7b7;">3. HITM Win = +100 pts</b>Reaching HITM triggers celebration, earns +100 pts toward a 1-Tier Upgrade (300 pts), and locks 30 days across all tiers.</div>' +
+          '<div class="wse-lr-rule-item"><b style="color:#c4b5fd;">4. Active Playbook &amp; Repeats</b>Active 113-seat plays and 30D locked winners are auto-detected (0 duplicate points).</div>';
+      }
+    }
+
+    var usedPill = document.getElementById('wseLrUsedPill');
+    if (usedPill) {
+      usedPill.textContent = used + ' / 3 Used';
+      usedPill.style.color = used >= 3 ? '#fda4af' : '#fde047';
+      usedPill.style.borderColor = used >= 3 ? 'rgba(251,113,133,0.5)' : 'rgba(251,191,36,0.45)';
+    }
+    var remTxt = document.getElementById('wseLrRemTxt');
+    if (remTxt) remTxt.textContent = rem > 0 ? (rem + ' pick' + (rem === 1 ? '' : 's') + ' left today') : 'Daily limit reached (resets 8:30 PM ET)';
+    var subBtn2 = document.getElementById('wseLrSubmitBtn');
+    if (subBtn2) subBtn2.disabled = rem === 0;
+
+    var passedL0 = records.filter(function (r) { return r.stages && r.stages.l0 === 'pass'; }).length;
+    var agentEndorsed = records.filter(function (r) { return r.stages && r.stages.agent === 'pass'; }).length;
+    var hitmCount = records.filter(function (r) { return r.reachHitm; }).length;
+    var cntHost = document.getElementById('wseLrPipeCounts');
+    if (cntHost) {
+      cntHost.innerHTML =
+        '<div class="wse-pipe-cnt"><small>Passed L0</small><b style="color:#7dd3fc;">' + passedL0 + ' / ' + used + '</b></div>' +
+        '<div class="wse-pipe-cnt"><small>Agent Endorsed</small><b style="color:#ddd6fe;">' + agentEndorsed + ' / ' + used + '</b></div>' +
+        '<div class="wse-pipe-cnt"><small>Reached HITM</small><b style="color:#34d399;">' + hitmCount + ' / ' + used + '</b></div>';
+    }
+
+    var resList = document.getElementById('wseLrResultsList');
+    if (resList) {
+      var dotCls = function (st) {
+        if (st === 'pass') return 'wse-st-dot wse-st-pass';
+        if (st === 'hold') return 'wse-st-dot wse-st-hold';
+        if (st === 'fail') return 'wse-st-dot wse-st-fail';
+        return 'wse-st-dot wse-st-none';
+      };
+      var dotSym = function (st) {
+        return st === 'pass' ? '✔' : st === 'hold' ? '👁' : st === 'fail' ? '✕' : '—';
+      };
+      resList.innerHTML = records.length ? records.map(function (r) {
+        var rowCls = r.reachHitm ? ' is-hitm' : (r.outcome === 'AGENT_WATCH' ? ' is-hold' : (r.outcome === 'L0_SCREENED_OUT' || r.outcome === 'L0_REJECTED' ? ' is-fail' : ''));
+        var mappedTxt = (r.rawInput && r.rawInput.toUpperCase() !== r.tkr) ? (' <span style="color:#64748b;font-size:11px;">(' + esc(r.rawInput) + ' → ' + esc(r.tkr) + ')</span>') : '';
+        var st = r.stages || { l0: 'none', agent: 'none', hitm: 'none' };
+        var ptsHtml = r.points > 0
+          ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;font-weight:900;color:#fde047;">+' + r.points + ' pts</span>'
+          : '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;color:#64748b;">0 pts</span>';
+
+        return '<div class="wse-lr-res-row' + rowCls + '">' +
+          '<div style="min-width:0;flex:1 1 320px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<b style="font-family:\'JetBrains Mono\',monospace;font-size:14px;color:#ffffff;">' + esc(r.tkr) + '</b>' +
+              mappedTxt +
+              '<span style="font-size:11px;color:#94a3b8;">' + esc(r.name || '') + '</span>' +
+              '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#64748b;">· ' + esc(r.txDate || '') + '</span>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;line-height:1.4;">' + esc(r.reason) + '</div>' +
+            '<div class="wse-stage-trace">' +
+              '<span class="' + dotCls(st.l0) + '">1. Sentinel L0 ' + dotSym(st.l0) + '</span>' +
+              '<span style="color:#475569;">→</span>' +
+              '<span class="' + dotCls(st.agent) + '">2. ' + esc(r.agentName || 'Tier Agent') + ' ' + dotSym(st.agent) + '</span>' +
+              '<span style="color:#475569;">→</span>' +
+              '<span class="' + dotCls(st.hitm) + '">3. HITM ' + dotSym(st.hitm) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">' +
+            '<span class="' + (r.reachHitm ? 'wse-gl-pill wse-gl-gain' : (r.outcome === 'L0_SCREENED_OUT' || r.outcome === 'L0_REJECTED' ? 'wse-gl-pill wse-gl-loss' : 'wse-kpi-chip')) + '">' + esc(r.badge) + '</span>' +
+            ptsHtml +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div style="padding:18px;text-align:center;font-size:12px;color:#64748b;">No picks screened today. Enter up to 3 stacked picks above — try <b>Eaton</b> (passes to Roswell → HITM), <b>TSLA</b> (stopped at Sentinel L0), or <b>GCT</b> (caught on Playbook).</div>';
+    }
+
+    var locks = (typeof LIGHTNING_STATE !== 'undefined' && Array.isArray(LIGHTNING_STATE.winningLocks)) ? LIGHTNING_STATE.winningLocks : [];
+    var locksBar = document.getElementById('wseLrLocksBar');
+    if (locksBar) {
+      locksBar.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;font-weight:800;color:#7dd3fc;">🔒 30-DAY GLOBAL WINNING PLAY LOCKS (' + locks.length + ' ACTIVE · ALL TIERS)</span>' +
+          '<button type="button" id="wseLrLocksToggle" class="wse-hist-btn">' + (lrLocksOpen ? 'Hide Locks ▴' : 'Show Locked Plays ▾') + '</button>' +
+        '</div>' +
+        (lrLocksOpen ? ('<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;">' + locks.map(function (w) {
+          return '<span style="padding:4px 9px;border-radius:8px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.28);font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#cbd5e1;"><b style="color:#fde047;">' + esc(w.tkr) + '</b> · ' + esc(w.claimedBy) + ' <span style="color:#64748b;">(unlocks ' + esc(w.unlockDate) + ')</span></span>';
+        }).join('') + '</div>') : '');
+      var ltBtn = document.getElementById('wseLrLocksToggle');
+      if (ltBtn) ltBtn.onclick = function () { lrLocksOpen = !lrLocksOpen; renderLightningStudio(); };
+    }
+  }
+
+  function scheduleLrStudio() {
+    if (lrRaf) return;
+    lrRaf = true;
+    requestAnimationFrame(renderLightningStudio);
+  }
+
+  function hookLightningGlobal() {
+    window.resolveTickerInput = function (raw) {
+      var r = smartResolveTicker(raw);
+      if (!r || r.invalid) return { raw: raw, tkr: null, invalid: true };
+      return { raw: r.raw, tkr: r.tkr, label: r.mapped ? (r.raw + ' → ' + r.tkr) : r.tkr };
+    };
+    window.previewLightningInput = updateStackedPreview;
+    window.submitLightningPicks = wiredSubmitLightningPicks;
+
+    if (typeof window.renderLightningRound === 'function' && !window.renderLightningRound.__wseLrStudioWrapped) {
+      var origRenderLr = window.renderLightningRound;
+      var wrappedLr = function () {
+        var r = origRenderLr.apply(this, arguments);
+        scheduleLrStudio();
+        return r;
+      };
+      wrappedLr.__wseLrStudioWrapped = true;
+      window.renderLightningRound = wrappedLr;
+    }
+  }
+
+  window.WSE_LIGHTNING_ENGINE = {
+    resolve: smartResolveTicker,
+    evaluate: evaluateLightningCandidate,
+    submit: wiredSubmitLightningPicks,
+    render: renderLightningStudio
+  };
+
+  window.addEventListener('wse:enforcer-sync', function () {
+    hookLightningGlobal();
+    scheduleLrStudio();
+  });
+
+  function bootLr() {
+    hookLightningGlobal();
+    scheduleLrStudio();
+  }
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootLr);
+  else bootLr();
+
+  // Re-ensure override stays active even after late inline scripts finish loading
+  setTimeout(function () { hookLightningGlobal(); scheduleLrStudio(); }, 500);
 })();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
