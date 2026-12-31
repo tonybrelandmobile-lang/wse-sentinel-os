@@ -1284,17 +1284,44 @@
     } finally { isInSync = false; }
   }
 
-  function hydrateCanonical113() {
-    var urls = ['./backups/verified_tape.json', 'https://raw.githubusercontent.com/tonybrelandmobile-lang/wse-sentinel-os/main/backups/verified_tape.json'], idx = 0;
-    var apply = raw => {
-      if (!raw || typeof raw !== 'object') return;
-      var map = {}, rev = loadRevoked(), chg = false;
+  var playbookTapeMeta = {
+    isLiveDb: false,
+    source: 'Baseline 113',
+    liveCount: 0,
+    tapeCount: 0,
+    lastSyncEt: '',
+    lastSyncMs: 0,
+    refreshing: false
+  };
+  window.__WSE_PLAYBOOK_TAPE_META__ = playbookTapeMeta;
+
+  function fmtEtShortLocal() {
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true
+      }).format(new Date()) + ' ET';
+    } catch (_) {
+      return new Date().toTimeString().slice(0, 5) + ' ET';
+    }
+  }
+
+  function hydrateCanonical113(opts) {
+    opts = opts || {};
+    var notify = !!opts.notify;
+    playbookTapeMeta.refreshing = true;
+    try { window.dispatchEvent(new CustomEvent('wse:tape-status-change', { detail: playbookTapeMeta })); } catch (_) {}
+
+    var apply = function (raw, srcKind) {
+      if (!raw || typeof raw !== 'object') return 0;
+      var map = {}, rev = loadRevoked(), chg = false, hits = 0;
       (Array.isArray(raw) ? raw : Object.keys(raw).map(k => Object.assign({ tkr: k }, raw[k]))).forEach(it => {
-        var s = String(it?.tkr || it?.ticker || it?.symbol || '').toUpperCase().trim(); if (s) map[s] = it;
+        var s = String(it?.tkr || it?.ticker || it?.symbol || '').toUpperCase().replace(/\/USD$/, '').replace(/^\^/, '').trim();
+        if (s) map[s] = it;
       });
       canonical113.forEach(seat => {
         var q = map[seat.tkr]; if (!q) return;
-        var p = Number(q.price ?? q.spot ?? q.close ?? q.last ?? q.last_price); if (isFinite(p) && p > 0) seat.price = p;
+        var p = Number(q.price ?? q.spot ?? q.close ?? q.last ?? q.last_price);
+        if (isFinite(p) && p > 0) { seat.price = p; hits++; }
         var rawChg = q.chg ?? q.change_pct ?? q.pct_change ?? q.change_1d_pct;
         if (rawChg !== undefined && rawChg !== null && rawChg !== '' && isFinite(Number(rawChg))) seat.chg = Number(rawChg);
         if (isFinite(Number(q.zgap))) seat.zgap = Number(q.zgap);
@@ -1308,21 +1335,65 @@
         if (MIN_ORD[seat.tier] && seat.originRank && seat.rank > seat.originRank && !seat.wowRevoked) { seat.wowRevoked = true; rev.add(seat.tkr); chg = true; }
       });
       if (chg) saveRevoked(rev);
-      syncAllViews(false);
-    };
-    var next = () => {
-      if (idx >= urls.length) {
-        var tok = getStoredAccessToken();
-        if (!tok) return;
-        var u = window.WSE_SUPABASE_URL || ('https://' + SB_HOST);
-        fetch(u + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: { apikey: SB_PUB_KEY, Authorization: 'Bearer ' + tok } })
-          .then(r => r.ok ? r.json() : []).then(apply).catch(() => {});
-        return;
+      if (hits > 0) {
+        if (srcKind === 'supabase') {
+          playbookTapeMeta.isLiveDb = true;
+          playbookTapeMeta.liveCount = Math.max(playbookTapeMeta.liveCount, hits);
+          playbookTapeMeta.source = 'Live Supabase';
+        } else {
+          playbookTapeMeta.tapeCount = Math.max(playbookTapeMeta.tapeCount, hits);
+          if (!playbookTapeMeta.isLiveDb) playbookTapeMeta.source = 'Verified Tape';
+        }
       }
-      fetch(urls[idx++], { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => apply(d && (d.quotes || d.plays || d))).catch(next);
+      return hits;
     };
-    next();
+
+    // 1. Load verified_tape.json metadata baseline first (local -> GitHub fallback)
+    var pTape = fetch('./backups/verified_tape.json', { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw 0; return r.json(); })
+      .catch(() => fetch('https://raw.githubusercontent.com/tonybrelandmobile-lang/wse-sentinel-os/main/backups/verified_tape.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null))
+      .then(d => d ? apply(d.quotes || d.plays || d, 'tape') : 0)
+      .catch(() => 0);
+
+    // 2. Always overlay live Supabase `live_quotes` + `playbook_tickers` on top so Worker prices win
+    var u = window.WSE_SUPABASE_URL || ('https://' + SB_HOST);
+    var tok = getStoredAccessToken();
+    var sbHeaders = { apikey: SB_PUB_KEY };
+    if (tok) sbHeaders.Authorization = 'Bearer ' + tok;
+
+    var pSbLive = fetch(u + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: sbHeaders })
+      .then(r => r.ok ? r.json() : null)
+      .catch(() => null);
+
+    var pSbPlaybook = fetch(u + '/rest/v1/playbook_tickers?select=ticker,price,updated_at&limit=150', { cache: 'no-store', headers: sbHeaders })
+      .then(r => r.ok ? r.json() : null)
+      .catch(() => null);
+
+    return Promise.all([pTape, pSbLive, pSbPlaybook]).then(function (results) {
+      var liveRows = results[1];
+      var pbRows = results[2];
+      var sbHits = 0;
+      if (Array.isArray(pbRows) && pbRows.length) sbHits += apply(pbRows, 'supabase');
+      if (Array.isArray(liveRows) && liveRows.length) sbHits += apply(liveRows, 'supabase');
+      playbookTapeMeta.lastSyncEt = fmtEtShortLocal();
+      playbookTapeMeta.lastSyncMs = Date.now();
+      playbookTapeMeta.refreshing = false;
+      syncAllViews(false);
+      if (window.WSE_LIVE_MTM && typeof window.WSE_LIVE_MTM.applyNow === 'function') {
+        window.WSE_LIVE_MTM.applyNow();
+      }
+      try { window.dispatchEvent(new CustomEvent('wse:tape-status-change', { detail: playbookTapeMeta })); } catch (_) {}
+      if (notify && typeof window.showToast === 'function') {
+        var cnt = playbookTapeMeta.isLiveDb ? playbookTapeMeta.liveCount : (playbookTapeMeta.tapeCount || canonical113.length);
+        window.showToast(
+          playbookTapeMeta.isLiveDb ? '🟢 Live Tape Refreshed' : '📡 Verified Tape Synced',
+          playbookTapeMeta.source + ' · ' + cnt + ' quotes updated at ' + playbookTapeMeta.lastSyncEt
+        );
+      }
+      return playbookTapeMeta;
+    });
   }
+  window.WSE_REFRESH_PLAYBOOK_TAPE = function (notify) { return hydrateCanonical113({ notify: notify !== false }); };
 
   window.WSE_ASSIST_AGENT = {
     owner: 'AGT-ASSIST',
@@ -2481,32 +2552,49 @@
     return { hr: hr, min: min, minsTotal: hr * 60 + min, timeStr: timeStr, dateStr: dateStr, fullStamp: fullStamp };
   }
 
-  function formatBoughtDay(rawDateStr, fallbackDaysAgo) {
+  var CLOSED_MKT_MD = { '12-25': true, '01-01': true, '01-18': true, '02-15': true, '05-31': true, '06-18': true, '07-05': true, '09-06': true, '11-25': true };
+  function isTradingDateObj(dObj) {
+    var wd = dObj.getDay();
+    if (wd === 0 || wd === 6) return false;
+    var md = String(dObj.getMonth() + 1).padStart(2, '0') + '-' + String(dObj.getDate()).padStart(2, '0');
+    return !CLOSED_MKT_MD[md];
+  }
+  function snapDateToValidTradingDay(dObj, allowTodayPreOpen) {
+    var d = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate(), 12, 0, 0);
+    var clk = getEtClock();
+    // If snapping to today before 9:30 AM ET (570 mins) on an equity slot, step back to prior trading day
+    if (!allowTodayPreOpen && clk.minsTotal < 570) {
+      var todayStr = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date());
+      var dStr = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(d);
+      if (dStr === todayStr) d.setDate(d.getDate() - 1);
+    }
+    var guard = 0;
+    while (!isTradingDateObj(d) && guard < 10) {
+      d.setDate(d.getDate() - 1);
+      guard++;
+    }
+    return d;
+  }
+  function formatBoughtDay(rawDateStr, fallbackDaysAgo, isCrypto) {
+    var fmt = function (dt) {
+      try { return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(dt); }
+      catch (_) { return 'Dec ' + dt.getDate(); }
+    };
     if (rawDateStr) {
       var s = String(rawDateStr).trim();
-      if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+[A-Z][a-z]{2}\s+\d{1,2}/.test(s)) {
-        return s.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+[A-Z][a-z]{2}\s+\d{1,2}/)[0];
-      }
       var datePart = s.split('·')[0].trim();
-      var parsed = new Date(datePart);
+      var parsed = new Date(datePart + (/202\d/.test(datePart) ? '' : ', 2026'));
       if (!isNaN(parsed.getTime())) {
-        try {
-          return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(parsed);
-        } catch (_) { return datePart; }
+        return fmt(isCrypto ? parsed : snapDateToValidTradingDay(parsed, false));
       }
-      if (datePart) return datePart;
     }
-    var d = new Date();
+    var d = snapDateToValidTradingDay(new Date(), !!isCrypto);
     var back = Number(fallbackDaysAgo || 1);
     while (back > 0) {
       d.setDate(d.getDate() - 1);
-      if (d.getDay() !== 0 && d.getDay() !== 6) back--;
+      if (isCrypto || isTradingDateObj(d)) back--;
     }
-    try {
-      return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(d);
-    } catch (_) {
-      return 'Dec ' + d.getDate();
-    }
+    return fmt(d);
   }
 
   /* ==================== GAIN % / LOSS % FORMATTER (POSTED ON EVERY TRANSACTION) ==================== */
@@ -3222,7 +3310,7 @@
     if (Array.isArray(ARENA_STATE.positions)) {
       ARENA_STATE.positions.forEach(function (p) {
         p.alloc = memSlice;
-        if (!p.boughtDay) p.boughtDay = formatBoughtDay(p.txDate, 2);
+        p.boughtDay = formatBoughtDay(p.boughtDay || p.txDate, 2, false);
       });
     }
     saveMemberPositions();
@@ -3239,14 +3327,13 @@
         pos.forEach(function (bp, idx) {
           bp.alloc = botSlice;
           var key = ag.id + ':' + bp.tkr;
-          if (!bp.boughtDay) {
-            if (botDates[key]) {
-              bp.boughtDay = botDates[key];
-            } else {
-              bp.boughtDay = formatBoughtDay(bp.txDate, (idx % 5) + 1);
-              botDates[key] = bp.boughtDay;
-              datesDirty = true;
-            }
+          var isApoCoin = ag.tierKey === 'APOPHIS';
+          var rawDay = bp.boughtDay || botDates[key] || bp.txDate;
+          var cleanDay = formatBoughtDay(rawDay, (idx % 5) + 1, isApoCoin);
+          if (bp.boughtDay !== cleanDay || botDates[key] !== cleanDay) {
+            bp.boughtDay = cleanDay;
+            botDates[key] = cleanDay;
+            datesDirty = true;
           }
         });
       });
@@ -3340,6 +3427,13 @@
         });
         histDirty = true;
       } else if (prevBotSnapshots[ag.id]) {
+        var isEqClosedBlock = (ag.tierKey !== 'APOPHIS' && ag.id !== 'AGT-APOPHIS') && window.WSE_MARKET_GATE && !window.WSE_MARKET_GATE.getStatus('L5').canExecute;
+        if (isEqClosedBlock) {
+          if (window.__WSE_CLOSED_MKT_SNAPSHOTS__ && window.__WSE_CLOSED_MKT_SNAPSHOTS__[ag.id]) {
+            ag.positions = window.__WSE_CLOSED_MKT_SNAPSHOTS__[ag.id].map(function (p) { return Object.assign({}, p); });
+          }
+          return;
+        }
         var prev = prevBotSnapshots[ag.id];
         // Live Competitor BUY -> Log & Dispatch Alert
         Object.keys(curMap).forEach(function (tkr) {
@@ -3542,6 +3636,19 @@
       '.wse-tod-emblem { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: rgba(6, 13, 28, 0.72); border: 1px solid rgba(148, 163, 184, 0.24); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 18px rgba(2, 6, 23, 0.45); }\n' +
       '.wse-tod-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; }\n' +
       '.wse-tod-clock { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 600; color: #94a3b8; }\n' +
+      '@keyframes wseLiveDotPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); } 50% { box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); } }\n' +
+      '@keyframes wseSpinIco { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }\n' +
+      '.wse-pb-live-bar { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n' +
+      '.wse-pb-live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.4); color: #7dd3fc; }\n' +
+      '.wse-pb-live-pill.is-live { background: rgba(16, 185, 129, 0.14); border-color: rgba(52, 211, 153, 0.52); color: #6ee7b7; }\n' +
+      '.wse-live-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }\n' +
+      '.wse-live-dot.is-on { background: #34d399; animation: wseLiveDotPulse 2s ease-in-out infinite; }\n' +
+      '.wse-live-dot.is-tape { background: #38bdf8; }\n' +
+      '.wse-refresh-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 800; cursor: pointer; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.36); color: #e2e8f0; transition: all 0.14s ease; }\n' +
+      '.wse-refresh-btn:hover { border-color: #34d399; color: #ffffff; background: rgba(16, 185, 129, 0.18); }\n' +
+      '.wse-refresh-btn.is-subtle { padding: 4px 9px; font-size: 10px; border-color: rgba(148, 163, 184, 0.28); color: #cbd5e1; }\n' +
+      '.wse-refresh-btn.is-busy { opacity: 0.72; cursor: wait; }\n' +
+      '.wse-refresh-btn.is-busy .wse-ref-ico { display: inline-block; animation: wseSpinIco 0.9s linear infinite; }\n' +
 
       '#arenaSub-paper > [data-wse-legacy-paper="1"] { display: none !important; }\n' +
       '.wse-arena-split { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }\n' +
@@ -3786,7 +3893,46 @@
     var pbPanel = document.getElementById('hubPanel-playbook');
     if (pbPanel) {
       var pbH3 = pbPanel.querySelector('h3');
-      if (pbH3) pbH3.textContent = '📊 Playbook Roster';
+      if (pbH3) {
+        pbH3.textContent = '📊 Playbook Roster';
+        var pbHdrRow = pbH3.parentElement;
+        if (pbHdrRow) {
+          pbHdrRow.style.display = 'flex';
+          pbHdrRow.style.flexWrap = 'wrap';
+          pbHdrRow.style.alignItems = 'center';
+          pbHdrRow.style.justifyContent = 'space-between';
+          pbHdrRow.style.gap = '10px';
+          var liveBar = document.getElementById('wsePlaybookLiveControls');
+          if (!liveBar) {
+            liveBar = document.createElement('div');
+            liveBar.id = 'wsePlaybookLiveControls';
+            liveBar.className = 'wse-pb-live-bar';
+            pbHdrRow.appendChild(liveBar);
+          }
+          var tm = window.__WSE_PLAYBOOK_TAPE_META__ || {};
+          var isLive = !!tm.isLiveDb;
+          var isBusy = !!tm.refreshing;
+          var dotCls = isLive ? 'wse-live-dot is-on' : 'wse-live-dot is-tape';
+          var lblTxt = isLive
+            ? ('LIVE · ' + (tm.liveCount || 113) + ' Quotes')
+            : (tm.tapeCount ? ('TAPE · ' + tm.tapeCount + '/113') : 'TAPE READY');
+          var tsTxt = tm.lastSyncEt ? (' · ' + tm.lastSyncEt) : '';
+          liveBar.innerHTML =
+            '<span class="wse-pb-live-pill' + (isLive ? ' is-live' : '') + '" title="Playbook quote feed (' + esc(tm.source || 'Verified Tape') + ')">' +
+              '<span class="' + dotCls + '"></span>' +
+              '<span>' + esc(lblTxt + tsTxt) + '</span>' +
+            '</span>' +
+            '<button type="button" id="wsePlaybookRefreshBtn" class="wse-refresh-btn' + (isBusy ? ' is-busy' : '') + '" ' + (isBusy ? 'disabled' : '') + ' title="Refresh live quotes across Playbook & EZ Mode">' +
+              '<span class="wse-ref-ico">↻</span><span>' + (isBusy ? 'Syncing…' : 'Refresh') + '</span>' +
+            '</button>';
+          var pbRefBtn = document.getElementById('wsePlaybookRefreshBtn');
+          if (pbRefBtn) {
+            pbRefBtn.onclick = function () {
+              if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') window.WSE_REFRESH_PLAYBOOK_TAPE(true);
+            };
+          }
+        }
+      }
       var pbP = pbPanel.querySelector('p.text-xs');
       if (pbP) pbP.style.display = 'none';
     }
@@ -3817,7 +3963,16 @@
             '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(tod.newsNote) + '</div>' +
           '</div>' +
         '</div>' +
-        '<span class="wse-tod-clock" style="color:#5eead4;font-weight:700;">' + esc(tod.clock) + '</span>';
+        '<div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">' +
+          '<span class="wse-tod-clock" style="color:#5eead4;font-weight:700;">' + esc(tod.clock) + '</span>' +
+          '<button type="button" id="wseNewsRefreshBtn" class="wse-refresh-btn is-subtle" title="Refresh News headlines & ticker quotes"><span class="wse-ref-ico">↻</span><span>Refresh</span></button>' +
+        '</div>';
+      var nRef = document.getElementById('wseNewsRefreshBtn');
+      if (nRef) nRef.onclick = function () {
+        if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') window.WSE_REFRESH_PLAYBOOK_TAPE(false);
+        if (typeof window.renderMemberNews === 'function') window.renderMemberNews();
+        if (typeof window.showToast === 'function') window.showToast('📰 News Refreshed', 'Curated headlines & ticker quotes synced (' + getEtClock().timeStr + ').');
+      };
     }
     var nPanel = document.getElementById('hubPanel-news');
     if (nPanel) {
@@ -3843,7 +3998,16 @@
             '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + esc(tod.bullhornNote) + '</div>' +
           '</div>' +
         '</div>' +
-        '<span class="wse-tod-clock" style="color:#fcd34d;font-weight:700;">' + esc(tod.date) + ' · ' + esc(tod.clock) + '</span>';
+        '<div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">' +
+          '<span class="wse-tod-clock" style="color:#fcd34d;font-weight:700;">' + esc(tod.date) + ' · ' + esc(tod.clock) + '</span>' +
+          '<button type="button" id="wseBullhornRefreshBtn" class="wse-refresh-btn is-subtle" title="Refresh 6-Day Bullhorn catalysts & ticker quotes"><span class="wse-ref-ico">↻</span><span>Refresh</span></button>' +
+        '</div>';
+      var bRef = document.getElementById('wseBullhornRefreshBtn');
+      if (bRef) bRef.onclick = function () {
+        if (typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') window.WSE_REFRESH_PLAYBOOK_TAPE(false);
+        if (typeof window.renderBullhornFeed === 'function') window.renderBullhornFeed();
+        if (typeof window.showToast === 'function') window.showToast('📣 Bullhorn Refreshed', '6-Day catalyst radar & ticker quotes synced (' + getEtClock().timeStr + ').');
+      };
     }
     var bPanel = document.getElementById('hubPanel-bullhorn');
     if (bPanel) {
@@ -3875,7 +4039,11 @@
     syncBotHistoryDiffs();
 
     Array.from(subPaper.children).forEach(function (ch) {
-      if (ch.id !== 'wseArenaSideBySide') ch.setAttribute('data-wse-legacy-paper', '1');
+      if (ch.id === 'wseArenaSideBySide' || ch.id === 'wseMarathonStrip') {
+        ch.removeAttribute('data-wse-legacy-paper');
+      } else {
+        ch.setAttribute('data-wse-legacy-paper', '1');
+      }
     });
 
     var grid = document.getElementById('wseArenaSideBySide');
@@ -4439,6 +4607,9 @@
     hookNativeRenderers();
     scheduleStudio();
   });
+  window.addEventListener('wse:tape-status-change', function () {
+    scheduleStudio();
+  });
 
   function bootStudio() {
     hookNativeRenderers();
@@ -4747,6 +4918,11 @@
         '<span class="wse-crown-pill">🏆 ' + esc(cd.text) + '</span>' +
         '<span class="wse-gate-pill' + pillCls + '" title="' + esc(gate.sessionLabel) + '">' + esc(gate.badgeText) + '</span>' +
       '</div>';
+
+    strip.removeAttribute('data-wse-legacy-paper');
+    if (window.WSE_LIVE_MTM && typeof window.WSE_LIVE_MTM.renderBadge === 'function') {
+      window.WSE_LIVE_MTM.renderBadge();
+    }
 
     // Also update the Bot Locked Pane mirror strip so after-hours queued status is unmistakable
     var mirror = document.getElementById('wseBotMirrorBar');
@@ -6624,7 +6800,8 @@
       pill.onclick = function () { hydrateMhiFromLiveSources(true); };
       lockBtn.parentElement.appendChild(pill);
     }
-    pill.textContent = '↻ ' + MHI_LIVE.sourceLabel + (MHI_LIVE.syncedAtEt ? (' · ' + MHI_LIVE.syncedAtEt) : '');
+    var mhiLiveOn = MHI_LIVE.liveSymbolsHit && MHI_LIVE.liveSymbolsHit.length > 0;
+    pill.innerHTML = '<span class="wse-live-dot ' + (mhiLiveOn ? 'is-on' : 'is-tape') + '"></span><span>' + MHI_LIVE.sourceLabel + (MHI_LIVE.syncedAtEt ? (' · ' + MHI_LIVE.syncedAtEt) : '') + '</span><span style="margin-left:3px;opacity:0.9;">↻</span>';
     pill.title = 'Click to pull fresh live index & macro stats from Supabase / Tape';
   }
 
@@ -6891,16 +7068,35 @@
       }
     }
 
-    // C. Mark-to-Market All 8 Real-Named Competitors' Open Slots (Strict Real Prices, Zero Drift)
+    // C. Hard After-Hours Freeze + Live Mark-to-Market Across All 8 Real-Named Competitors
+    //    Blocks index.html's internal un-gated setInterval from rotating equity bots (Valiant..GoFast) overnight!
+    var eqCanTrade = !window.WSE_MARKET_GATE || window.WSE_MARKET_GATE.getStatus('L5').canExecute;
+    if (!window.__WSE_CLOSED_MKT_SNAPSHOTS__) window.__WSE_CLOSED_MKT_SNAPSHOTS__ = {};
     if (Array.isArray(ARENA_STATE.agents)) {
       ARENA_STATE.agents.forEach(function (ag) {
         if (!Array.isArray(ag.positions)) return;
+        var isCryptoAgent = ag.tierKey === 'APOPHIS' || ag.id === 'AGT-APOPHIS';
+        if (!isCryptoAgent && !eqCanTrade) {
+          if (!window.__WSE_CLOSED_MKT_SNAPSHOTS__[ag.id] && ag.positions.length) {
+            window.__WSE_CLOSED_MKT_SNAPSHOTS__[ag.id] = ag.positions.map(function (p) { return Object.assign({}, p); });
+          } else if (window.__WSE_CLOSED_MKT_SNAPSHOTS__[ag.id]) {
+            var snap = window.__WSE_CLOSED_MKT_SNAPSHOTS__[ag.id];
+            var snapTkrs = snap.map(function (p) { return p.tkr; }).join(',');
+            var curTkrs  = ag.positions.map(function (p) { return p.tkr; }).join(',');
+            if (snapTkrs && snapTkrs !== curTkrs) {
+              // Restore frozen closing positions so overnight internal timers cannot churn equity slots
+              ag.positions = snap.map(function (p) { return Object.assign({}, p); });
+            }
+          }
+        } else if (!isCryptoAgent && eqCanTrade) {
+          delete window.__WSE_CLOSED_MKT_SNAPSHOTS__[ag.id];
+        }
+
         ag.positions.forEach(function (bp) {
           var realPx = getRealPriceForTicker(bp.tkr, bp.spot || bp.entry);
           if (realPx > 0) {
             bp.spot = realPx;
             if (typeof window.evaluateAutoStopLoss === 'function') {
-              // Keeps FreeRide breakeven lock accurate on live rallies without random jitter
               window.evaluateAutoStopLoss(bp, realPx, realPx);
             }
           }
@@ -6927,9 +7123,10 @@
       pill.onclick = function () { pollLiveQuotesForArena(true); };
       rightBox.appendChild(pill);
     }
-    pill.textContent = mtmMeta.liveHits > 0
-      ? ('📡 Live MTM (' + mtmMeta.liveHits + ' · 0% Jitter)')
-      : '📡 Tape MTM (0% Jitter)';
+    var mtmIsLive = mtmMeta.liveHits > 0;
+    pill.innerHTML = '<span class="wse-live-dot ' + (mtmIsLive ? 'is-on' : 'is-tape') + '" style="margin-right:5px;"></span>' +
+      (mtmIsLive ? ('Live MTM (' + mtmMeta.liveHits + ' · 0% Jitter)') : 'Tape MTM (0% Jitter)') +
+      ' <span style="margin-left:4px;opacity:0.85;">↻</span>';
     pill.title = 'Live Mark-to-Market active (' + mtmMeta.source + (mtmMeta.lastSyncEt ? ' · ' + mtmMeta.lastSyncEt : '') + '). Click to refresh quotes now.';
   }
 
@@ -6968,7 +7165,8 @@
     getQuote: getRealPriceForTicker,
     getMeta: function () { return Object.assign({}, mtmMeta); },
     syncNow: pollLiveQuotesForArena,
-    applyNow: applyLiveMarkToMarketToArena
+    applyNow: applyLiveMarkToMarketToArena,
+    renderBadge: renderMtmBadge
   };
 
   function bootMtm() {
@@ -6990,6 +7188,10 @@
   setInterval(function () {
     hookEvaluateAutoStopLoss();
     pollLiveQuotesForArena(false);
+    var pbEl = document.getElementById('hubPanel-playbook');
+    if (pbEl && !pbEl.classList.contains('hidden') && typeof window.WSE_REFRESH_PLAYBOOK_TAPE === 'function') {
+      window.WSE_REFRESH_PLAYBOOK_TAPE(false);
+    }
   }, 60000);
 })();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
