@@ -1,8 +1,8 @@
-/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.10) */
+/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.11) */
 (function () {
   window.SENTINEL_BUILD_META = Object.assign({
-    release: '5.0.10',
-    app: '5.0.10',
+    release: '5.0.11',
+    app: '5.0.11',
     db: '1.7',
     logic: '14.9.60',
     updated: '2026-12-30'
@@ -298,7 +298,8 @@
       if (!st) return;
       try {
         Object.keys(st).forEach(function (k) {
-          if (k.startsWith('sb-') || (k.startsWith('wse_') && k !== WOW_KEY && !k.startsWith('wse_inbox_read_'))) st.removeItem(k);
+          var keepWse = (k === WOW_KEY || k.startsWith('wse_inbox_read_') || k === 'wse_sentinel_agents_v510' || k === 'wse_greeting_controls_v510' || k.startsWith('wse_elara_') || k.startsWith('wse_pt_live_blotter_'));
+          if (k.startsWith('sb-') || (k.startsWith('wse_') && !keepWse)) st.removeItem(k);
         });
       } catch (_) {}
     });
@@ -1838,4 +1839,4 @@
     else syncHeaderAndChrome(p);
   }, 600);
 })();
-/* === END OF wse_pyramid_enforcer.js v5.0.10 === */
+/* === END OF wse_pyramid_enforcer.js v5.0.11 === */
