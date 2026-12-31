@@ -689,6 +689,72 @@
     .wse-hello-pop {
       animation: wseHelloSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    /* ==================== STAGE 13: WIDE MEMBER AGENT DIALOG & ADMIN FLEET SWITCHES ==================== */
+    #wseLoginHelloFloatCard { display: none !important; }
+    .wse-agent-dialog {
+      width: 100%;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(13, 23, 44, 0.98), rgba(7, 14, 28, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+      overflow: hidden;
+    }
+    .wse-agent-dialog[hidden] { display: none !important; }
+    .wse-agent-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; padding: 10px 16px;
+      background: rgba(15, 32, 58, 0.9);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .wse-agent-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #f8fafc; }
+    .wse-agent-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+    .wse-agent-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .wse-agent-chip {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .wse-agent-cycle-btn {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85); color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3); cursor: pointer;
+    }
+    .wse-agent-cycle-btn:hover { border-color: #38bdf8; color: #fff; }
+    .wse-agent-feed {
+      padding: 12px 16px; max-height: 220px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .wse-agent-msg { padding: 10px 14px; border-radius: 10px; font-size: 13.5px; line-height: 1.5; max-width: 94%; }
+    .wse-agent-msg.agent { align-self: flex-start; background: rgba(15, 29, 54, 0.94); border-left: 3px solid #38bdf8; color: #f1f5f9; }
+    .wse-agent-msg.user { align-self: flex-end; background: rgba(14, 116, 144, 0.34); border: 1px solid rgba(56, 189, 248, 0.38); color: #f8fafc; }
+    .wse-agent-meta { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #38bdf8; margin-bottom: 4px; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .wse-agent-inputbar { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.16); background: rgba(6, 12, 26, 0.94); }
+    .wse-agent-inputbar input { flex: 1; background: #0b1428; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 9px; padding: 8px 12px; font-size: 13px; }
+    .wse-agent-inputbar input:focus { outline: none; border-color: #38bdf8; }
+    .wse-agent-inputbar button { background: #0284c7; color: #fff; border: none; border-radius: 9px; padding: 0 16px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .wse-agent-inputbar button:hover { background: #0369a1; }
+
+    /* Admin Console Agent Fleet Control Deck */
+    .wse-adm-agents { background: rgba(7, 16, 36, 0.96); border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 16px; padding: 16px; color: #e2e8f0; }
+    .wse-adm-btn { background: #0f172a; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .wse-adm-btn:hover:not(:disabled) { border-color: #38bdf8; color: #fff; }
+    .wse-adm-btn.danger:hover:not(:disabled) { border-color: #fb7185; color: #fecdd3; }
+    .wse-adm-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .wse-adm-agent-row { display: grid; grid-template-columns: 26px 165px 155px 1fr 66px 40px; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 12px; }
+    .wse-adm-agent-row.is-off { opacity: 0.42; }
+    .wse-adm-greet-row { display: grid; grid-template-columns: 48px 110px 1fr 68px 36px; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 11.5px; }
+    .wse-adm-greet-row.is-off { opacity: 0.42; }
+    @media (max-width: 768px) {
+      .wse-adm-agent-row { grid-template-columns: 24px 1fr 64px 36px; }
+      .wse-adm-agent-row .wse-adm-hide-mob { display: none; }
+      .wse-adm-greet-row { grid-template-columns: 44px 1fr 34px; }
+      .wse-adm-greet-row .wse-adm-hide-mob { display: none; }
+    }
+    .wse-state-pill { font-size: 10.5px; font-weight: 800; text-align: center; padding: 2px 7px; border-radius: 999px; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .wse-state-pill.on { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .wse-state-pill.off { background: rgba(251, 113, 133, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
@@ -1286,6 +1352,22 @@
           </button>
         </div>
       </div>
+
+      <!-- ==================== MEMBER HUB: WIDE LIVE AGENT DIALOG (50 MARKET-FINDING GREETINGS) ==================== -->
+      <section id="wseAgentDialog" class="wse-agent-dialog" hidden>
+        <div class="wse-agent-hdr">
+          <div class="wse-agent-status">
+            <span class="wse-agent-dot"></span>
+            <span id="wseAgentTitle">Sentinel Live Agent</span>
+          </div>
+          <div id="wseActiveAgentPills" class="wse-agent-pills"></div>
+        </div>
+        <div id="wseAgentFeed" class="wse-agent-feed"></div>
+        <form id="wseAgentForm" class="wse-agent-inputbar">
+          <input id="wseAgentInput" type="text" placeholder="Ask about today's sector shift, dark-pool flow, geopolitical radar, Wow! catalysts, or a ticker..." autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </section>
 
       <!-- ==================== HUB PANEL 1: NEWS WIRE (BRIGHT MORNING EDITION) ==================== -->
       <div id="hubPanel-news" class="hidden space-y-4">
@@ -2402,6 +2484,9 @@
 
       <!-- ==================== ADMIN TAB 4: AGENT OVERSIGHT & AUTO-SL ==================== -->
       <div id="adminPanel-agents" class="hidden space-y-4">
+        <!-- ==================== ADMIN CONSOLE: AGENT FLEET KILL SWITCHES (ALL / SOME / JUST 1) ==================== -->
+        <section id="wseAdminAgentsPanel" class="wse-adm-agents"></section>
+
         <!-- EXCLUSIVE AUTONOMOUS AGENT LEADERBOARD & SENTINEL OVERSIGHT -->
       <div class="rounded-2xl bg-[#071024]/95 border border-purple-500/35 p-4 space-y-4 shadow-xl">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -19674,6 +19759,684 @@ async function pollDigitalTwinTelemetry(manual) {
       else bootDesk();
       window.addEventListener('load', function () { setTimeout(function () { renderMemberAgentDesk(false); }, 800); });
     })();
+  </script>
+
+  <!-- ==================== STAGE 13: SENTINEL AGENT FLEET KILL SWITCHES & 50 MARKET-FINDING GREETINGS ==================== -->
+  <script id="wse-agent-fleet-module">
+  (function () {
+    'use strict';
+
+    const WSE_GREETING_CATEGORIES = {
+      sector_rotation:    { label: 'Sector Rotation',       badge: 'SECTOR SHIFT' },
+      dark_institutional: { label: 'Dark Pool & Whales',    badge: 'DARK FLOW' },
+      geopolitical:       { label: 'Geopolitical & Macro',  badge: 'GEO RADAR' },
+      wow_news:           { label: 'Wow! Signal & News',    badge: 'WOW! WIRE' },
+      tape_regime:        { label: 'Tape & Momentum Edge',  badge: 'LIVE TAPE' }
+    };
+
+    const WSE_GREETING_BANK = [
+      // 1. EQUITY SECTOR SHIFTS & HUGE ROTATION (G01-G10)
+      { id: 'G01', cat: 'sector_rotation', scope: 'equity', text: 'Huge rotational shift underway—capital is sliding out of crowded mega-cap tech and pouring into Energy, Industrials, and Defense.' },
+      { id: 'G02', cat: 'sector_rotation', scope: 'equity', text: "Money isn't leaving equities today, it's changing lanes fast—we've surfaced the sectors capturing fresh institutional inflows." },
+      { id: 'G03', cat: 'sector_rotation', scope: 'equity', text: 'Semis and AI infrastructure are catching a fresh bid while defensives cool off—prime setup to track where leadership is re-accelerating.' },
+      { id: 'G04', cat: 'sector_rotation', scope: 'equity', text: 'Utilities and baseload power names are quietly outperforming the tape—grid-scarcity rotation is alive and well today.' },
+      { id: 'G05', cat: 'sector_rotation', scope: 'equity', text: "A sharp hand-off from growth into value and financials is reshaping today's leaderboard—staying aligned with the new leaders pays." },
+      { id: 'G06', cat: 'sector_rotation', scope: 'equity', text: 'Healthcare and biotech breadth just perked up across our scan—early sector rotations reward traders who notice before headlines catch up.' },
+      { id: 'G07', cat: 'sector_rotation', scope: 'equity', text: 'Small- and mid-cap cyclicals are flashing rare relative strength against the big indexes—broadening leadership is a healthy sign.' },
+      { id: 'G08', cat: 'sector_rotation', scope: 'equity', text: 'Refiners, commodities, and hard-asset equities are moving in lockstep today—when sector correlation tightens like this, focus wins.' },
+      { id: 'G09', cat: 'sector_rotation', scope: 'equity', text: "Yesterday's laggards are waking up with real volume—huge rotational pivots like this are where next month's winners usually start." },
+      { id: 'G10', cat: 'sector_rotation', scope: 'equity', text: "Sector dispersion is wide open right now, which is a stock-picker's dream—our filters already separated the surging lanes from the drag." },
+
+      // 2. DARK-POOL & INSTITUTIONAL FLOW (G11-G20)
+      { id: 'G11', cat: 'dark_institutional', scope: 'all', text: 'Heavy dark-pool prints just lit up the scan—institutions are quietly positioning size off-exchange before the crowd notices.' },
+      { id: 'G12', cat: 'dark_institutional', scope: 'all', text: 'Unusual block accumulation is climbing across our top tiers—smart money leaves footprints when it builds with conviction.' },
+      { id: 'G13', cat: 'dark_institutional', scope: 'all', text: 'Off-exchange volume is running well above baseline today; when dark-pool flow aligns with clean price action, pay close attention.' },
+      { id: 'G14', cat: 'dark_institutional', scope: 'all', text: 'Institutional muscle is anchoring the leaderboard right now—steady hands behind the bid turn choppy charts into durable trends.' },
+      { id: 'G15', cat: 'dark_institutional', scope: 'all', text: "Repeated sweep activity and stacked dark-pool blocks are signaling serious appetite—we've ranked the cleanest setups right at the top." },
+      { id: 'G16', cat: 'dark_institutional', scope: 'all', text: "Big funds aren't waiting for confirmation headlines—stealth accumulation is already pushing fresh candidates up the Sentinel ladder." },
+      { id: 'G17', cat: 'dark_institutional', scope: 'all', text: 'Relative volume just exploded against the 10-day baseline—real institutional liquidity is separating true breakouts from head-fakes.' },
+      { id: 'G18', cat: 'dark_institutional', scope: 'all', text: "Silent buying pressure is absorbing every dip in our top-ranked plays—that's classic whale accumulation in action." },
+      { id: 'G19', cat: 'dark_institutional', scope: 'all', text: 'High-conviction block flow is clustering in a tight group of standouts—great session to ride institutional tailwinds with discipline.' },
+      { id: 'G20', cat: 'dark_institutional', scope: 'all', text: "Dark-pool sentiment is tilting decisively buy-side today—let's focus on names where big capital is already doing the heavy lifting." },
+
+      // 3. GEOPOLITICAL & MACRO SHOCKWAVES (G21-G30)
+      { id: 'G21', cat: 'geopolitical', scope: 'equity', text: 'Geopolitical risk is spiking—stay sharp and optimistic, because Defense, Energy, and Precious Metals thrive when global tensions heat up.' },
+      { id: 'G22', cat: 'geopolitical', scope: 'all', text: 'Cross-border headlines are moving macro desks fast today; our defensive and commodity filters are locked in to keep you ahead of the curve.' },
+      { id: 'G23', cat: 'geopolitical', scope: 'equity', text: 'Global supply-chain headlines are putting a real bid under domestic industrials and strategic materials—opportunity hides inside macro noise.' },
+      { id: 'G24', cat: 'geopolitical', scope: 'all', text: 'Elevated geopolitical radar always shakes loose nervous hands—disciplined positioning turns macro turbulence into high-clarity setups.' },
+      { id: 'G25', cat: 'geopolitical', scope: 'all', text: 'Currency, rates, and sovereign headlines are rippling through the tape—hard assets and high-conviction hedges are showing crisp relative strength.' },
+      { id: 'G26', cat: 'geopolitical', scope: 'equity', text: 'Energy corridors and defense budgets are front and center on Wall Street today—our War Trade filters have already surfaced the top beneficiaries.' },
+      { id: 'G27', cat: 'geopolitical', scope: 'all', text: 'Macro volatility is elevated, which creates mispricings faster than calm sessions ever do—stay nimble and watch what refuses to sell off.' },
+      { id: 'G28', cat: 'geopolitical', scope: 'all', text: 'Policy shifts and tariff chatter are redrawing sector winners in real time—tracking live tape reaction beats guessing the next headline.' },
+      { id: 'G29', cat: 'geopolitical', scope: 'all', text: 'Safe-haven flows into gold, energy, and select quality leaders are picking up speed—staying proactive keeps the odds tilted in your favor.' },
+      { id: 'G30', cat: 'geopolitical', scope: 'all', text: "Global headlines are loud today, but price action stays honest—we've filtered the macro shockwaves down to the cleanest actionable reads." },
+
+      // 4. WOW! SIGNAL & BREAKING NEWS DEVELOPMENTS (G31-G40)
+      { id: 'G31', cat: 'wow_news', scope: 'all', text: 'Wow! Signal alert—a surprise breaking catalyst just jolted the wire, and early volume is already pricing in a fresh narrative.' },
+      { id: 'G32', cat: 'wow_news', scope: 'all', text: 'Major breaking news is lighting up the 6-Day Bullhorn—staying ahead of scheduled and sudden catalysts keeps every move intentional.' },
+      { id: 'G33', cat: 'wow_news', scope: 'equity', text: "Blockbuster earnings and guidance surprises are driving crisp re-ratings across the board—let's separate durable momentum from headline hype." },
+      { id: 'G34', cat: 'wow_news', scope: 'all', text: 'A rare news-and-volume convergence just hit the feed—when a big story meets real buy-side tape, trends can run further than expected.' },
+      { id: 'G35', cat: 'wow_news', scope: 'equity', text: "Hyperscale deals, regulatory green lights, and executive appearances are packing today's wire—plenty of fresh catalysts to work with." },
+      { id: 'G36', cat: 'wow_news', scope: 'all', text: "High-visibility media coverage is amplifying momentum in several top-ranked plays—knowing what's driving the buzz gives you an instant edge." },
+      { id: 'G37', cat: 'wow_news', scope: 'all', text: "Unexpected developments just flipped sentiment in a hurry—our scan caught the velocity shift early so you're never trading yesterday's news." },
+      { id: 'G38', cat: 'wow_news', scope: 'all', text: 'Catalyst density is peaking across the watchlist—big events create wide range, and preparation turns that energy into clean opportunity.' },
+      { id: 'G39', cat: 'wow_news', scope: 'all', text: 'A standout Wow! headline just sparked heavy tape response—check the top ranks to see where real capital is backing the story.' },
+      { id: 'G40', cat: 'wow_news', scope: 'all', text: "Fresh corporate and macro news is hitting the tape fast—we've cut through the noise so only market-moving developments reach your deck." },
+
+      // 5. BROAD TAPE MOMENTUM & DEFENSIVE EDGE (G41-G50)
+      { id: 'G41', cat: 'tape_regime', scope: 'all', text: 'Breadth is expanding across the board—buyers are stepping up early, defending higher ground, and giving top setups room to run.' },
+      { id: 'G42', cat: 'tape_regime', scope: 'all', text: "Risk appetite is humming and trend continuation is clean—the edge today isn't chasing everything green, it's backing the strongest leaders." },
+      { id: 'G43', cat: 'tape_regime', scope: 'all', text: "Fresh Strike signals are firing across the upper tiers—momentum has real fuel behind it, so let's keep entries sharp and disciplined." },
+      { id: 'G44', cat: 'tape_regime', scope: 'all', text: 'Steady accumulation under the hood tells a better story than surface chatter—constructive setups are lining up cleanly on schedule.' },
+      { id: 'G45', cat: 'tape_regime', scope: 'all', text: 'A balanced, selective tape rewards patience—no need to force trades when high-probability breakouts are coiling right in front of us.' },
+      { id: 'G46', cat: 'tape_regime', scope: 'all', text: "Volatility is shaking the tree today—stay upbeat, because healthy pullbacks are where the next cycle's best entries are quietly born." },
+      { id: 'G47', cat: 'tape_regime', scope: 'all', text: "Red on the broad screen isn't the enemy, sloppy risk is—our defensive filters are active and highlighting the names holding firm." },
+      { id: 'G48', cat: 'tape_regime', scope: 'all', text: "When the crowd gets cautious, true relative strength shines brightest—we're tracking the standouts refusing to give back ground." },
+      { id: 'G49', cat: 'tape_regime', scope: 'all', text: "Tight stops, calm focus, and clear tape signals keep you in the driver's seat—let's protect gains and spot fresh leadership early." },
+      { id: 'G50', cat: 'tape_regime', scope: 'all', text: 'Momentum and discipline are a tough combo to beat—the pipeline is live, scrubbed, and ready for your highest-conviction plays today.' }
+    ];
+
+    const WSE_AGENT_GROUPS = {
+      mineral_ladder:  'Earth | Mineral Ladder (L1-L5)',
+      celestial_suite: 'Celestial Velocity Suite',
+      ops_desks:       'Operations & Comms'
+    };
+
+    const WSE_AGENT_ROSTER = [
+      { id: 'valiant',  twinId: 'AGT-L5-APEX',     name: 'Valiant',  tier: 'L5 Apex',        group: 'mineral_ladder',  scope: 'equity', role: 'L5 Apex summit roster & dynamic cross-106 rotation' },
+      { id: 'nimitz',   twinId: 'AGT-L4-PLATINUM', name: 'Nimitz',   tier: 'L4 Platinum',    group: 'mineral_ladder',  scope: 'equity', role: 'L4 Platinum roster & institutional volume expansion' },
+      { id: 'roswell',  twinId: 'AGT-L3-GOLD',     name: 'Roswell',  tier: 'L3 Gold',        group: 'mineral_ladder',  scope: 'equity', role: 'L3 Gold Stage-2 leaders & tight 21-EMA coils' },
+      { id: 'gimbal',   twinId: 'AGT-L2-SILVER',   name: 'Gimbal',   tier: 'L2 Silver',      group: 'mineral_ladder',  scope: 'equity', role: 'L2 Silver dark-pool accumulation & relative-strength pivots' },
+      { id: 'bluebook', twinId: 'AGT-L1-COPPER',   name: 'Bluebook', tier: 'L1 Copper',      group: 'mineral_ladder',  scope: 'equity', role: 'L1 Copper foundational HITM setups & entry timing' },
+      { id: 's4',       twinId: 'AGT-E115',        name: 'S-4',      tier: 'Element 115',    group: 'celestial_suite', scope: 'equity', role: 'Element 115 frontier velocity & catalyst scout' },
+      { id: 'gofast',   twinId: 'AGT-HALLEY',      name: 'Gofast',   tier: "Halley's Comet", group: 'celestial_suite', scope: 'equity', role: "Halley's Comet asymmetric momentum & squeeze scout" },
+      { id: 'keyhole',  twinId: 'AGT-APOPHIS',     name: 'Keyhole',  tier: 'Apophis',        group: 'celestial_suite', scope: 'crypto', role: 'Apophis dual-sleeve scout (APO_COINS & APO_TKRS; crypto/ETF/mNAV only)' },
+      { id: 'elara',    twinId: 'AGT-HITM-12H',    name: 'Elara',    tier: 'Ops Desk',       group: 'ops_desks',       scope: 'all',    role: 'Monthly tier newsletters, 4-party governance & scheduled comms' }
+    ];
+
+    const AGENT_CONFIG_KEY  = 'sentinel_agents';
+    const GREET_CONFIG_KEY  = 'member_hub_greetings';
+    const AGENT_LOCAL_CACHE = 'wse_sentinel_agents_v510';
+    const GREET_LOCAL_CACHE = 'wse_greeting_controls_v510';
+    const SB_URL = (typeof WSE_SUPABASE_URL !== 'undefined' && WSE_SUPABASE_URL) || 'https://vonmhktjanhjajxaebct.supabase.co';
+    const SB_KEY = (typeof WSE_SUPABASE_ANON_KEY !== 'undefined' && WSE_SUPABASE_ANON_KEY) || window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+
+    let agentState = { masterEnabled: true, disabledGroups: [], disabledAgentIds: [] };
+    let greetState = { masterEnabled: true, disabledCategories: [], disabledIds: [] };
+    let selectedIds = new Set();
+    let showGreetDrawer = false;
+    let greetSearch = '';
+    let greetCatFilter = 'all';
+    let configLoaded = false;
+    let lastCtx = null;
+    let lastSaveStatus = '';
+
+    function getJwt() {
+      if (window.WSE_PROD_SESSION && window.WSE_PROD_SESSION.session && window.WSE_PROD_SESSION.session.access_token) {
+        return window.WSE_PROD_SESSION.session.access_token;
+      }
+      try {
+        const s5 = JSON.parse(localStorage.getItem('wse_sb_session_v5') || 'null');
+        if (s5 && s5.access_token) return s5.access_token;
+        const jwt = localStorage.getItem('wse_sb_jwt');
+        if (jwt) return jwt;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            const d = JSON.parse(localStorage.getItem(k) || '{}');
+            return (d && (d.access_token || (d.currentSession && d.currentSession.access_token) || (d.session && d.session.access_token))) || '';
+          }
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function resolveEffectiveCtx(ctx) {
+      if (ctx && ctx.profile) return ctx;
+      if (window.__WSE_ENFORCER_CTX__ && window.__WSE_ENFORCER_CTX__.profile) return window.__WSE_ENFORCER_CTX__;
+      const isAdmin = typeof STATE !== 'undefined' && !!STATE.isAdminSession;
+      const isLoggedIn = typeof STATE !== 'undefined' && !!(STATE.betaUnlocked || STATE.isAdminSession || STATE.workspace === 'member' || STATE.workspace === 'admin');
+      const tier = (typeof STATE !== 'undefined' && (STATE.userTier || STATE.selectedTierFilter)) || 'L5';
+      return {
+        profile: { isLoggedIn, isAdmin, isBroken: false, defaultTab: tier === 'ALL' ? 'L5' : tier },
+        activeTierTab: tier
+      };
+    }
+
+    function normAgents(r) {
+      r = r || {};
+      return {
+        masterEnabled: r.masterEnabled !== false,
+        disabledGroups: Array.isArray(r.disabledGroups) ? Array.from(new Set(r.disabledGroups)) : [],
+        disabledAgentIds: Array.isArray(r.disabledAgentIds) ? Array.from(new Set(r.disabledAgentIds)) : []
+      };
+    }
+
+    function normGreets(r) {
+      r = r || {};
+      return {
+        masterEnabled: r.masterEnabled !== false,
+        disabledCategories: Array.isArray(r.disabledCategories) ? Array.from(new Set(r.disabledCategories)) : [],
+        disabledIds: Array.isArray(r.disabledIds) ? Array.from(new Set(r.disabledIds)) : []
+      };
+    }
+
+    function isAgentActive(agentId) {
+      const a = WSE_AGENT_ROSTER.find(x => x.id === agentId);
+      if (!a || !agentState.masterEnabled) return false;
+      if (agentState.disabledGroups.includes(a.group)) return false;
+      if (agentState.disabledAgentIds.includes(a.id)) return false;
+      return true;
+    }
+
+    function isGreetingActive(g) {
+      if (!g || !greetState.masterEnabled) return false;
+      if (greetState.disabledCategories.includes(g.cat)) return false;
+      if (greetState.disabledIds.includes(g.id)) return false;
+      return true;
+    }
+
+    function getActiveAgents() {
+      return WSE_AGENT_ROSTER.filter(a => isAgentActive(a.id));
+    }
+
+    function resolveTierAgent(tierInput) {
+      const t = String(tierInput || '').toLowerCase().trim();
+      if (t.includes('apo'))                        return WSE_AGENT_ROSTER.find(a => a.id === 'keyhole');
+      if (t.includes('e115') || t.includes('115'))  return WSE_AGENT_ROSTER.find(a => a.id === 's4');
+      if (t.includes('halley'))                     return WSE_AGENT_ROSTER.find(a => a.id === 'gofast');
+      if (t.includes('l5') || t.includes('apex'))   return WSE_AGENT_ROSTER.find(a => a.id === 'valiant');
+      if (t.includes('l4') || t.includes('plat'))   return WSE_AGENT_ROSTER.find(a => a.id === 'nimitz');
+      if (t.includes('l3') || t.includes('gold'))   return WSE_AGENT_ROSTER.find(a => a.id === 'roswell');
+      if (t.includes('l2') || t.includes('silv'))   return WSE_AGENT_ROSTER.find(a => a.id === 'gimbal');
+      if (t.includes('l1') || t.includes('copp'))   return WSE_AGENT_ROSTER.find(a => a.id === 'bluebook');
+      return WSE_AGENT_ROSTER.find(a => a.id === 'valiant');
+    }
+
+    function syncPausedAgentsWithTwin() {
+      const twin = window.WSE_LIVE_TWIN && window.WSE_LIVE_TWIN.state;
+      if (!twin || !twin.pausedAgents) return;
+      WSE_AGENT_ROSTER.forEach(a => {
+        if (!a.twinId) return;
+        if (isAgentActive(a.id)) twin.pausedAgents.delete(a.twinId);
+        else twin.pausedAgents.add(a.twinId);
+      });
+    }
+
+    function readLiveTelemetry() {
+      const latestMhi = (typeof MHI_STATE !== 'undefined' && Array.isArray(MHI_STATE.series) && MHI_STATE.series.length)
+        ? MHI_STATE.series[MHI_STATE.series.length - 1]
+        : null;
+      const news = (typeof STATE !== 'undefined' && Array.isArray(STATE.newsWireItems)) ? STATE.newsWireItems : [];
+      const bh = (typeof STATE !== 'undefined' && Array.isArray(STATE.bullhornItems)) ? STATE.bullhornItems : [];
+      const wowCount = news.filter(n => n && (n.cat === 'WOW' || /WOW/i.test(String(n.badge || '')))).length;
+      const seats = Array.isArray(window.WSE_CANONICAL_113) ? window.WSE_CANONICAL_113 : [];
+      const highRvol = seats.filter(s => Number(s.rvol) >= 2.0).length;
+      const moversUp = seats.filter(s => s.moveDir === 'UP').length;
+      return {
+        vix: latestMhi ? Number(latestMhi.vix || 0) : 15.68,
+        y10: latestMhi ? Number(latestMhi.y10 || 0) : 5.03,
+        wowNewsCount: wowCount,
+        bullhornCount: bh.length,
+        darkPoolSignals: highRvol,
+        sectorShiftScore: moversUp >= 5 ? 80 : 55
+      };
+    }
+
+    async function loadConfig(force) {
+      if (configLoaded && !force) return { agentState, greetState };
+      try {
+        const ca = JSON.parse(localStorage.getItem(AGENT_LOCAL_CACHE) || 'null');
+        if (ca) agentState = normAgents(ca);
+        const cg = JSON.parse(localStorage.getItem(GREET_LOCAL_CACHE) || 'null');
+        if (cg) greetState = normGreets(cg);
+      } catch (_) {}
+
+      const jwt = getJwt();
+      if (jwt) {
+        try {
+          const res = await fetch(
+            `${SB_URL}/rest/v1/wse_admin_config?select=config_key,config_value&config_key=in.(${AGENT_CONFIG_KEY},${GREET_CONFIG_KEY})`,
+            { cache: 'no-store', headers: { apikey: SB_KEY, Authorization: `Bearer ${jwt}` } }
+          );
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows)) {
+              rows.forEach(r => {
+                if (r.config_key === AGENT_CONFIG_KEY && r.config_value) {
+                  agentState = normAgents(r.config_value);
+                  localStorage.setItem(AGENT_LOCAL_CACHE, JSON.stringify(agentState));
+                }
+                if (r.config_key === GREET_CONFIG_KEY && r.config_value) {
+                  greetState = normGreets(r.config_value);
+                  localStorage.setItem(GREET_LOCAL_CACHE, JSON.stringify(greetState));
+                }
+              });
+            }
+          }
+        } catch (_) {}
+      }
+      configLoaded = true;
+      syncPausedAgentsWithTwin();
+      return { agentState, greetState };
+    }
+
+    async function saveConfigKey(key, value, cacheKey) {
+      localStorage.setItem(cacheKey, JSON.stringify(value));
+      syncPausedAgentsWithTwin();
+      const jwt = getJwt();
+      lastSaveStatus = 'Saved locally';
+      if (jwt) {
+        try {
+          const res = await fetch(`${SB_URL}/rest/v1/wse_admin_config?on_conflict=config_key`, {
+            method: 'POST',
+            headers: {
+              apikey: SB_KEY,
+              Authorization: `Bearer ${jwt}`,
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates,return=representation'
+            },
+            body: JSON.stringify({ config_key: key, config_value: value, updated_at: new Date().toISOString() })
+          });
+          lastSaveStatus = res.ok ? 'Synced to Supabase' : `Supabase HTTP ${res.status} (local cache)`;
+        } catch (err) {
+          lastSaveStatus = `Offline cache (${err.message})`;
+        }
+      }
+      syncFromEnforcer(lastCtx);
+    }
+
+    function pickOpeningGreeting(telemetry, agent, forcedId) {
+      if (forcedId) {
+        return WSE_GREETING_BANK.find(g => g.id === forcedId) || null;
+      }
+      if (!greetState.masterEnabled) return null;
+
+      const priority = [];
+      if (telemetry.vix >= 22 || telemetry.y10 >= 5.05) priority.push('geopolitical');
+      if (telemetry.wowNewsCount >= 1 || telemetry.bullhornCount >= 4) priority.push('wow_news');
+      if (telemetry.darkPoolSignals >= 10) priority.push('dark_institutional');
+      if (telemetry.sectorShiftScore >= 60) priority.push('sector_rotation');
+      for (const c of ['sector_rotation', 'dark_institutional', 'wow_news', 'geopolitical', 'tape_regime']) {
+        if (!priority.includes(c)) priority.push(c);
+      }
+
+      const scopeOk = g => (agent.scope === 'crypto' ? g.scope === 'all' : true);
+      const storageKey = `wse_last_greet_${agent.id}`;
+      const lastId = sessionStorage.getItem(storageKey);
+
+      for (const cat of priority) {
+        let pool = WSE_GREETING_BANK.filter(g => g.cat === cat && scopeOk(g) && isGreetingActive(g));
+        if (!pool.length) continue;
+        if (pool.length > 1 && lastId) pool = pool.filter(g => g.id !== lastId);
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        sessionStorage.setItem(storageKey, chosen.id);
+        return chosen;
+      }
+      return null;
+    }
+
+    function appendMsg(feedEl, role, text, meta) {
+      const box = document.createElement('div');
+      box.className = `wse-agent-msg ${role}`;
+      const m = document.createElement('div');
+      m.className = 'wse-agent-meta';
+      m.textContent = meta;
+      const b = document.createElement('div');
+      b.textContent = text;
+      box.appendChild(m);
+      box.appendChild(b);
+      feedEl.appendChild(box);
+      feedEl.scrollTop = feedEl.scrollHeight;
+    }
+
+    function renderMemberDialog(prof, activeTierTab, forcedGreetingId) {
+      const oldFloat = document.getElementById('wseLoginHelloFloatCard');
+      if (oldFloat) oldFloat.remove();
+
+      const dialog = document.getElementById('wseAgentDialog');
+      const titleEl = document.getElementById('wseAgentTitle');
+      const pillsEl = document.getElementById('wseActiveAgentPills');
+      const feedEl = document.getElementById('wseAgentFeed');
+      const formEl = document.getElementById('wseAgentForm');
+      const inputEl = document.getElementById('wseAgentInput');
+      const tierDesk = document.getElementById('wseMemberTierAgentDesk');
+      if (!dialog || !feedEl) return;
+
+      // Fail-closed for guests, broken@ Billing Hold, or Master Fleet OFF
+      if (!prof || !prof.isLoggedIn || prof.isBroken || !agentState.masterEnabled) {
+        dialog.hidden = true;
+        if (tierDesk && !agentState.masterEnabled) tierDesk.classList.add('hidden');
+        return;
+      }
+
+      const tierKey = (activeTierTab && activeTierTab !== 'ALL' && activeTierTab !== 'NONE')
+        ? activeTierTab
+        : prof.defaultTab;
+      const hostAgent = resolveTierAgent(tierKey);
+
+      // Hide both wide dialog AND Stage 12 Tier Desk cleanly if this agent or its group is OFF
+      if (!hostAgent || !isAgentActive(hostAgent.id)) {
+        dialog.hidden = true;
+        if (tierDesk) tierDesk.classList.add('hidden');
+        return;
+      }
+      if (tierDesk) tierDesk.classList.remove('hidden');
+
+      const opening = pickOpeningGreeting(readLiveTelemetry(), hostAgent, forcedGreetingId);
+      if (!opening && !forcedGreetingId) {
+        dialog.hidden = true;
+        return;
+      }
+
+      dialog.hidden = false;
+      if (titleEl) titleEl.textContent = `${hostAgent.name} · ${hostAgent.tier} Agent`;
+      if (pillsEl) {
+        const scopeTag = hostAgent.scope === 'crypto' ? 'APO CRYPTO / ETF / mNAV' : 'EQUITY & MACRO LIVE';
+        pillsEl.innerHTML = `<span class="wse-agent-chip">${scopeTag}</span><button type="button" id="wseAgentRefreshRead" class="wse-agent-cycle-btn">↻ Next Market Read</button>`;
+        const refBtn = document.getElementById('wseAgentRefreshRead');
+        if (refBtn) {
+          refBtn.addEventListener('click', () => {
+            feedEl.dataset.seededAgent = '';
+            renderMemberDialog(prof, activeTierTab);
+          });
+        }
+      }
+
+      if (forcedGreetingId || feedEl.dataset.seededAgent !== hostAgent.id) {
+        feedEl.innerHTML = '';
+        const badge = (WSE_GREETING_CATEGORIES[opening.cat] && WSE_GREETING_CATEGORIES[opening.cat].badge) || 'LIVE TAPE';
+        appendMsg(feedEl, 'agent', opening.text, `${hostAgent.name} · ${badge} (${opening.id})`);
+        feedEl.dataset.seededAgent = hostAgent.id;
+      }
+
+      if (formEl && !formEl.dataset.bound) {
+        formEl.dataset.bound = '1';
+        formEl.addEventListener('submit', e => {
+          e.preventDefault();
+          const q = (inputEl.value || '').trim();
+          if (!q) return;
+          inputEl.value = '';
+          const eff = resolveEffectiveCtx(lastCtx);
+          const curTier = (eff.activeTierTab && eff.activeTierTab !== 'ALL') ? eff.activeTierTab : (eff.profile && eff.profile.defaultTab) || 'L5';
+          const ag = resolveTierAgent(curTier);
+          appendMsg(feedEl, 'user', q, 'You');
+          const next = pickOpeningGreeting(readLiveTelemetry(), ag);
+          if (next) {
+            const b = (WSE_GREETING_CATEGORIES[next.cat] && WSE_GREETING_CATEGORIES[next.cat].badge) || 'LIVE READ';
+            appendMsg(feedEl, 'agent', next.text, `${ag.name} · ${b} (${next.id})`);
+          }
+        });
+      }
+    }
+
+    function renderAdminControls(prof) {
+      const root = document.getElementById('wseAdminAgentsPanel');
+      if (!root) return;
+      const isAdmin = !!(prof && prof.isAdmin) || (typeof STATE !== 'undefined' && !!STATE.isAdminSession);
+      if (!isAdmin) {
+        root.innerHTML = '';
+        root.style.display = 'none';
+        return;
+      }
+      root.style.display = 'block';
+      const activeCount = getActiveAgents().length;
+      const totalCount = WSE_AGENT_ROSTER.length;
+      const liveGreets = WSE_GREETING_BANK.filter(isGreetingActive).length;
+
+      const filteredGreets = WSE_GREETING_BANK.filter(g => {
+        const mc = greetCatFilter === 'all' || g.cat === greetCatFilter;
+        const mq = !greetSearch.trim() || g.id.toLowerCase().includes(greetSearch.toLowerCase()) || g.text.toLowerCase().includes(greetSearch.toLowerCase());
+        return mc && mq;
+      });
+
+      root.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#fff;">Sentinel Agent Fleet Controls (All / Some / Just 1)</div>
+            <div style="font-size:11.5px;color:#94a3b8;font-family:'JetBrains Mono',monospace;">
+              ${activeCount}/${totalCount} Agents LIVE · ${liveGreets}/50 Greetings Active ${lastSaveStatus ? '· ' + lastSaveStatus : ''}
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="admAgentMaster" ${agentState.masterEnabled ? 'checked' : ''} />
+              Master Fleet (${agentState.masterEnabled ? 'ON' : 'ALL OFF'})
+            </label>
+            <button type="button" class="wse-adm-btn" id="admAgentsAllOn">All 9 ON</button>
+            <button type="button" class="wse-adm-btn danger" id="admAgentsAllOff">All OFF</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:12px;">
+          ${Object.entries(WSE_AGENT_GROUPS).map(([gKey, gLabel]) => {
+            const gOn = !agentState.disabledGroups.includes(gKey);
+            const gLive = WSE_AGENT_ROSTER.filter(a => a.group === gKey && isAgentActive(a.id)).length;
+            const gTot = WSE_AGENT_ROSTER.filter(a => a.group === gKey).length;
+            return `
+              <label style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);font-size:12px;cursor:pointer;">
+                <span>${gLabel} <small style="color:#94a3b8;">(${gLive}/${gTot})</small></span>
+                <input type="checkbox" data-group-toggle="${gKey}" ${gOn ? 'checked' : ''} />
+              </label>`;
+          }).join('')}
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="wse-adm-btn" id="admSelEnable" ${selectedIds.size ? '' : 'disabled'}>Turn ON Selected (${selectedIds.size})</button>
+            <button type="button" class="wse-adm-btn danger" id="admSelDisable" ${selectedIds.size ? '' : 'disabled'}>Turn OFF Selected (${selectedIds.size})</button>
+            <button type="button" class="wse-adm-btn" id="admSelClear" ${selectedIds.size ? '' : 'disabled'}>Clear</button>
+          </div>
+          <button type="button" class="wse-adm-btn" id="admToggleGreetDrawer">
+            ${showGreetDrawer ? '▴ Hide 50 Market Greetings' : `▾ 50 Market Greetings (${liveGreets}/50 ON)`}
+          </button>
+        </div>
+
+        <div style="border:1px solid rgba(148,163,184,0.18);border-radius:10px;overflow:hidden;">
+          ${WSE_AGENT_ROSTER.map(a => {
+            const indivOn = !agentState.disabledAgentIds.includes(a.id);
+            const live = isAgentActive(a.id);
+            return `
+              <div class="wse-adm-agent-row ${live ? '' : 'is-off'}">
+                <input type="checkbox" title="Select for batch toggle" data-agent-select="${a.id}" ${selectedIds.has(a.id) ? 'checked' : ''} />
+                <div><strong>${a.name}</strong><div style="font-size:10.5px;color:#94a3b8;">${a.tier}</div></div>
+                <span class="wse-adm-hide-mob" style="color:#38bdf8;font-size:11px;">${WSE_AGENT_GROUPS[a.group]}</span>
+                <span class="wse-adm-hide-mob" style="color:#cbd5e1;">${a.role}</span>
+                <span class="wse-state-pill ${live ? 'on' : 'off'}">${live ? 'LIVE' : 'OFF'}</span>
+                <input type="checkbox" title="Toggle ${a.name}" data-agent-toggle="${a.id}" ${indivOn ? 'checked' : ''} />
+              </div>`;
+          }).join('')}
+        </div>
+
+        ${showGreetDrawer ? `
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.2);">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <strong style="font-size:13px;color:#7dd3fc;">50 Market-Finding Greetings (All / Category / Just 1)</strong>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="admGreetMaster" ${greetState.masterEnabled ? 'checked' : ''} />
+                  Greetings (${greetState.masterEnabled ? 'ON' : 'OFF'})
+                </label>
+                <button type="button" class="wse-adm-btn" id="admGreetAllOn">All 50 ON</button>
+                <button type="button" class="wse-adm-btn danger" id="admGreetAllOff">All OFF</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;margin-bottom:10px;">
+              ${Object.entries(WSE_GREETING_CATEGORIES).map(([ck, cm]) => {
+                const cOn = !greetState.disabledCategories.includes(ck);
+                const cLive = WSE_GREETING_BANK.filter(g => g.cat === ck && isGreetingActive(g)).length;
+                return `<label style="display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.18);font-size:11.5px;cursor:pointer;">
+                  <span>${cm.label} <small style="color:#94a3b8;">(${cLive}/10)</small></span>
+                  <input type="checkbox" data-gcat-toggle="${ck}" ${cOn ? 'checked' : ''} />
+                </label>`;
+              }).join('')}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <input id="admGreetSearch" type="text" value="${greetSearch.replace(/"/g, '&quot;')}" placeholder="Search G01-G50 or keyword..." style="flex:1;min-width:170px;background:#0f172a;color:#fff;border:1px solid rgba(148,163,184,0.3);border-radius:6px;padding:5px 9px;font-size:12px;" />
+              <select id="admGreetCatSel" style="background:#0f172a;color:#fff;border:1px solid rgba(148,163,184,0.3);border-radius:6px;padding:5px 9px;font-size:12px;">
+                <option value="all" ${greetCatFilter === 'all' ? 'selected' : ''}>All 5 Categories</option>
+                ${Object.entries(WSE_GREETING_CATEGORIES).map(([ck, cm]) => `<option value="${ck}" ${greetCatFilter === ck ? 'selected' : ''}>${cm.label}</option>`).join('')}
+              </select>
+            </div>
+            <div style="max-height:260px;overflow-y:auto;border:1px solid rgba(148,163,184,0.16);border-radius:8px;">
+              ${filteredGreets.map(g => {
+                const on = !greetState.disabledIds.includes(g.id);
+                const live = isGreetingActive(g);
+                return `<div class="wse-adm-greet-row ${live ? '' : 'is-off'}">
+                  <strong>${g.id}</strong>
+                  <span class="wse-adm-hide-mob" style="color:#38bdf8;font-size:10.5px;">${WSE_GREETING_CATEGORIES[g.cat].badge}</span>
+                  <span>${g.text}</span>
+                  <button type="button" class="wse-adm-btn wse-adm-hide-mob" data-gpreview="${g.id}">Preview</button>
+                  <input type="checkbox" data-gid-toggle="${g.id}" ${on ? 'checked' : ''} />
+                </div>`;
+              }).join('')}
+            </div>
+          </div>` : ''}
+      `;
+
+      // Bind Agent Fleet Controls (ALL / SOME / JUST 1)
+      root.querySelector('#admAgentMaster').addEventListener('change', async e => {
+        agentState.masterEnabled = e.target.checked;
+        await saveConfigKey(AGENT_CONFIG_KEY, agentState, AGENT_LOCAL_CACHE);
+      });
+      root.querySelector('#admAgentsAllOn').addEventListener('click', async () => {
+        agentState = { masterEnabled: true, disabledGroups: [], disabledAgentIds: [] };
+        await saveConfigKey(AGENT_CONFIG_KEY, agentState, AGENT_LOCAL_CACHE);
+      });
+      root.querySelector('#admAgentsAllOff').addEventListener('click', async () => {
+        agentState.masterEnabled = false;
+        await saveConfigKey(AGENT_CONFIG_KEY, agentState, AGENT_LOCAL_CACHE);
+      });
+      root.querySelectorAll('[data-group-toggle]').forEach(cb => cb.addEventListener('change', async e => {
+        const g = e.target.dataset.groupToggle;
+        if (e.target.checked) agentState.disabledGroups = agentState.disabledGroups.filter(x => x !== g);
+        else if (!agentState.disabledGroups.includes(g)) agentState.disabledGroups.push(g);
+        await saveConfigKey(AGENT_CONFIG_KEY, agentState, AGENT_LOCAL_CACHE);
+      }));
+      root.querySelectorAll('[data-agent-select]').forEach(cb => cb.addEventListener('change', e => {
+        const id = e.target.dataset.agentSelect;
+        if (e.target.checked) selectedIds.add(id); else selectedIds.delete(id);
+        renderAdminControls(prof);
+      }));
+      root.querySelector('#admSelEnable').addEventListener('click', async () => {
+        agentState.masterEnabled = true;
+        agentState.disabledAgentIds = agentState.disabledAgentIds.filter(id => !selectedIds.has(id));
+        const gs = new Set(WSE_AGENT_ROSTER.filter(a => selectedIds.has(a.id)).map(a => a.group));
+        agentState.disabledGroups = agentState.disabledGroups.filter(g => !gs.has(g));
+        selectedIds.clear();
+        await saveConfigKey(AGENT_CONFIG_KEY, agentState, AGENT_LOCAL_CACHE);
+      });
+      root.querySelector('#admSelDisable').addEventListener('click', async () => {
+        agentState.disabledAgentIds = Array.from(new Set([...agentState.disabledAgentIds, ...selectedIds]));
+        selectedIds.clear();
+        await saveConfigKey(AGENT_CONFIG_KEY, agentState, AGENT_LOCAL_CACHE);
+      });
+      root.querySelector('#admSelClear').addEventListener('click', () => { selectedIds.clear(); renderAdminControls(prof); });
+      root.querySelectorAll('[data-agent-toggle]').forEach(cb => cb.addEventListener('change', async e => {
+        const id = e.target.dataset.agentToggle;
+        if (e.target.checked) agentState.disabledAgentIds = agentState.disabledAgentIds.filter(x => x !== id);
+        else if (!agentState.disabledAgentIds.includes(id)) agentState.disabledAgentIds.push(id);
+        await saveConfigKey(AGENT_CONFIG_KEY, agentState, AGENT_LOCAL_CACHE);
+      }));
+
+      // Bind Secondary Greeting Drawer
+      root.querySelector('#admToggleGreetDrawer').addEventListener('click', () => {
+        showGreetDrawer = !showGreetDrawer;
+        renderAdminControls(prof);
+      });
+      if (showGreetDrawer) {
+        root.querySelector('#admGreetMaster').addEventListener('change', async e => {
+          greetState.masterEnabled = e.target.checked;
+          await saveConfigKey(GREET_CONFIG_KEY, greetState, GREET_LOCAL_CACHE);
+        });
+        root.querySelector('#admGreetAllOn').addEventListener('click', async () => {
+          greetState = { masterEnabled: true, disabledCategories: [], disabledIds: [] };
+          await saveConfigKey(GREET_CONFIG_KEY, greetState, GREET_LOCAL_CACHE);
+        });
+        root.querySelector('#admGreetAllOff').addEventListener('click', async () => {
+          greetState.masterEnabled = false;
+          await saveConfigKey(GREET_CONFIG_KEY, greetState, GREET_LOCAL_CACHE);
+        });
+        root.querySelectorAll('[data-gcat-toggle]').forEach(cb => cb.addEventListener('change', async e => {
+          const c = e.target.dataset.gcatToggle;
+          if (e.target.checked) greetState.disabledCategories = greetState.disabledCategories.filter(x => x !== c);
+          else if (!greetState.disabledCategories.includes(c)) greetState.disabledCategories.push(c);
+          await saveConfigKey(GREET_CONFIG_KEY, greetState, GREET_LOCAL_CACHE);
+        }));
+        root.querySelectorAll('[data-gid-toggle]').forEach(cb => cb.addEventListener('change', async e => {
+          const id = e.target.dataset.gidToggle;
+          if (e.target.checked) greetState.disabledIds = greetState.disabledIds.filter(x => x !== id);
+          else if (!greetState.disabledIds.includes(id)) greetState.disabledIds.push(id);
+          await saveConfigKey(GREET_CONFIG_KEY, greetState, GREET_LOCAL_CACHE);
+        }));
+        root.querySelectorAll('[data-gpreview]').forEach(btn => btn.addEventListener('click', () => {
+          const eff = resolveEffectiveCtx(lastCtx);
+          if (eff && eff.profile) renderMemberDialog(eff.profile, eff.activeTierTab, btn.dataset.gpreview);
+          if (typeof showToast === 'function') showToast('Preview Loaded', `Loaded ${btn.dataset.gpreview} into Member Hub wide dialog.`);
+        }));
+        root.querySelector('#admGreetSearch').addEventListener('input', e => {
+          greetSearch = e.target.value;
+          renderAdminControls(prof);
+          const inp = root.querySelector('#admGreetSearch');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        });
+        root.querySelector('#admGreetCatSel').addEventListener('change', e => {
+          greetCatFilter = e.target.value;
+          renderAdminControls(prof);
+        });
+      }
+    }
+
+    async function syncFromEnforcer(ctx) {
+      lastCtx = resolveEffectiveCtx(ctx);
+      await loadConfig(false);
+      renderMemberDialog(lastCtx.profile, lastCtx.activeTierTab);
+      renderAdminControls(lastCtx.profile);
+    }
+
+    // Hook Stage 12 Desk so redundant "Good morning..." hello banner stays off & "Say Hi" surfaces a live market read
+    function hookStage12Desk() {
+      if (window.WSE_MEMBER_AGENT_DESK && !window.WSE_MEMBER_AGENT_DESK.__marketGreetingHooked) {
+        window.WSE_MEMBER_AGENT_DESK.__marketGreetingHooked = true;
+        if (window.WSE_MEMBER_AGENT_DESK.state) {
+          window.WSE_MEMBER_AGENT_DESK.state.helloBannerUntil = 0;
+        }
+        window.WSE_MEMBER_AGENT_DESK.waveHello = function () {
+          const eff = resolveEffectiveCtx(lastCtx);
+          const feedEl = document.getElementById('wseAgentFeed');
+          if (feedEl) feedEl.dataset.seededAgent = '';
+          renderMemberDialog(eff.profile, eff.activeTierTab);
+          document.getElementById('wseAgentDialog')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+      }
+    }
+
+    // Also sync cleanly when Admin Console or Member Hub workspace switches in local/beta mode
+    const prevSwitchWs = window.switchWorkspace;
+    if (typeof prevSwitchWs === 'function') {
+      window.switchWorkspace = function (ws) {
+        const res = prevSwitchWs.apply(this, arguments);
+        if (ws === 'member' || ws === 'admin') {
+          hookStage12Desk();
+          syncFromEnforcer(window.__WSE_ENFORCER_CTX__ || null);
+        }
+        return res;
+      };
+    }
+
+    window.WSE_GREETING_BANK = WSE_GREETING_BANK;
+    window.WSE_AGENT_ROSTER = WSE_AGENT_ROSTER;
+    window.WseAgentFleet = { loadConfig, isAgentActive, isGreetingActive, getActiveAgents, resolveTierAgent, syncFromEnforcer };
+
+    window.addEventListener('wse:enforcer-sync', e => {
+      hookStage12Desk();
+      syncFromEnforcer(e.detail);
+    });
+    window.addEventListener('load', () => {
+      hookStage12Desk();
+      syncFromEnforcer(window.__WSE_ENFORCER_CTX__ || null);
+    });
+  })();
   </script>
 
 <script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.10"></script>
