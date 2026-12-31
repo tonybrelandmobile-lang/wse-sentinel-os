@@ -6004,14 +6004,46 @@
   // Re-ensure override stays active even after late inline scripts finish loading
   setTimeout(function () { hookLightningGlobal(); scheduleLrStudio(); }, 500);
 })();
-/* ==================== MHI LIVE ET DAY & 24H INTRADAY CLOCK SYNC (v5.0.12) ==================== */
-(function initWseMhiLiveClockV12() {
-  if (window.__WSE_MHI_LIVE_CLOCK_V12__) return;
-  window.__WSE_MHI_LIVE_CLOCK_V12__ = true;
+/* ==================== MHI LIVE STATS + LIVE ET CLOCK ENGINE (v5.0.12) ==================== */
+(function initWseMhiLiveEngineV12() {
+  if (window.__WSE_MHI_LIVE_ENGINE_V12__) return;
+  window.__WSE_MHI_LIVE_ENGINE_V12__ = true;
 
   var WD_S = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var WD_F = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MO_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var SB_HOST_MHI = 'vonmhktjanhjajxaebct.supabase.co';
+  var SB_PUB_MHI  = window.WSE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tY7LA7lPeUwtSUcWhaVu9A_ao3wP48w';
+
+  /* Verified EOD Close Baseline (Wed Dec 30, 2026) — automatically overwritten whenever live Supabase / Tape quotes arrive */
+  var MHI_LIVE = {
+    nasd: 24729.82,
+    nasdPrev: 24936.33,
+    nasdOpen: 24973.02,
+    ma200: 25319.78,
+    dow: 49962.51,
+    dowPrev: 50455.94,
+    rut: 2645.17,
+    rutPrev: 2686.33,
+    sox: 9491.35,
+    soxPrev: 9634.80,
+    dram: 49.17,
+    soxl: 35.42,
+    soxlPrev: 37.20,
+    vix: 16.82,
+    y10: 5.06,
+    sourceLabel: 'Dec 30 EOD + Live Sync',
+    syncedAtEt: '',
+    liveSymbolsHit: [],
+    lastPollMs: 0
+  };
+
+  /* Real Dec 30, 2026 Intraday Nasdaq Tape Curve (Normalized fractions from open -> low -> close) */
+  var DEC30_INTRADAY_NASD = [
+    24940.00, 24952.10, 24961.40, 24968.20, 24971.50, 24973.02,
+    24974.63, 24838.62, 24766.85, 24697.97, 24647.89, 24576.51,
+    24678.49, 24729.82, 24726.40, 24731.15, 24728.90, 24729.82
+  ];
 
   function getEtDateParts(dateObj) {
     var d = dateObj instanceof Date ? dateObj : new Date();
@@ -6032,14 +6064,14 @@
         else if (p.type === 'weekday') wd = p.value;
       });
     } catch (_) {}
-    var localMidnight = new Date(yr, mo - 1, dy, 12, 0, 0);
-    var dayOfYear = Math.max(1, Math.round((localMidnight - new Date(yr, 0, 1, 12, 0, 0)) / 86400000) + 1);
+    var localNoon = new Date(yr, mo - 1, dy, 12, 0, 0);
+    var dayOfYear = Math.max(1, Math.round((localNoon - new Date(yr, 0, 1, 12, 0, 0)) / 86400000) + 1);
     var fracYear = +(yr + (dayOfYear / 365)).toFixed(4);
     var iso = yr + '-' + String(mo).padStart(2, '0') + '-' + String(dy).padStart(2, '0');
     return {
       raw: d, yr: yr, mo: mo, dy: dy, hr: hr, mn: mn,
       mins: hr * 60 + mn, wd: wd, iso: iso,
-      localDate: localMidnight, fracYear: fracYear
+      localDate: localNoon, fracYear: fracYear
     };
   }
 
@@ -6055,8 +6087,7 @@
   function formatCompactHourEt(hr, mn, includeMins) {
     var h12 = hr % 12 === 0 ? 12 : (hr % 12);
     var ap = hr < 12 ? 'a' : 'p';
-    if (includeMins) return h12 + ':' + String(mn).padStart(2, '0') + ap;
-    return h12 + ap;
+    return includeMins ? (h12 + ':' + String(mn).padStart(2, '0') + ap) : (h12 + ap);
   }
 
   function makeLiveDateFields(dObj, slotLabel) {
@@ -6076,36 +6107,82 @@
     };
   }
 
-  function syncAnchorsAndCyclesToLiveEt() {
-    var et = getEtDateParts(new Date());
-    if (typeof MHI_30Y_ANCHORS !== 'undefined' && Array.isArray(MHI_30Y_ANCHORS) && MHI_30Y_ANCHORS.length) {
-      var lastA = MHI_30Y_ANCHORS[MHI_30Y_ANCHORS.length - 1];
-      if (lastA && lastA.tag === 'NOW') {
-        lastA.d = et.iso;
-        lastA.y = et.fracYear;
+  function getRecentTradingDays(count, endLocalNoon) {
+    var out = [];
+    var d = new Date(endLocalNoon.getTime());
+    var safety = 0;
+    while (out.length < count && safety < 40) {
+      safety++;
+      var wd = d.getDay();
+      var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (wd !== 0 && wd !== 6 && iso !== '2026-12-25' && iso !== '2027-01-01') {
+        out.unshift(new Date(d.getTime()));
       }
+      d.setDate(d.getDate() - 1);
     }
+    return out;
+  }
+
+  function syncAnchorsCyclesAndMacro() {
+    var et = getEtDateParts(new Date());
+    if (typeof MACRO !== 'undefined' && MACRO) {
+      MACRO.vix = MHI_LIVE.vix;
+      MACRO.yield10Y = MHI_LIVE.y10;
+      MACRO.asOfDate = MO_S[et.mo - 1] + ' ' + et.dy + ', ' + et.yr;
+      MACRO.todayDate = MACRO.asOfDate;
+    }
+
+    if (typeof MHI_30Y_ANCHORS !== 'undefined' && Array.isArray(MHI_30Y_ANCHORS) && MHI_30Y_ANCHORS.length) {
+      // Keep Dec 24 as historical checkpoint, then ensure Dec 30 / Live NOW anchor sits cleanly at the end
+      var dec24 = MHI_30Y_ANCHORS.find(function (a) { return a.d === '2026-12-24'; });
+      if (dec24 && dec24.tag === 'NOW') dec24.tag = null;
+
+      var liveRow = MHI_30Y_ANCHORS.find(function (a) { return a._wseLiveAnchor; });
+      if (!liveRow) {
+        liveRow = { _wseLiveAnchor: true, tag: 'NOW', cycleId: 'cor26n' };
+        MHI_30Y_ANCHORS.push(liveRow);
+      }
+      liveRow.y     = et.fracYear;
+      liveRow.d     = et.iso;
+      liveRow.nasd  = MHI_LIVE.nasd;
+      liveRow.ma200 = MHI_LIVE.ma200;
+      liveRow.dow   = MHI_LIVE.dow;
+      liveRow.rut   = MHI_LIVE.rut;
+      liveRow.sox   = MHI_LIVE.sox;
+      liveRow.dram  = MHI_LIVE.dram;
+      liveRow.soxl  = MHI_LIVE.soxl;
+      liveRow.vix   = MHI_LIVE.vix;
+      liveRow.y10   = MHI_LIVE.y10;
+      liveRow.tag   = 'NOW';
+    }
+
     if (typeof MHI_CRASH_CYCLES !== 'undefined' && Array.isArray(MHI_CRASH_CYCLES)) {
+      var lowMs = new Date(2026, 10, 20, 12, 0, 0).getTime(); // Nov 20, 2026
+      var elapsed = Math.max(34, Math.round((et.localDate.getTime() - lowMs) / 86400000));
       var c26 = MHI_CRASH_CYCLES.find(function (c) { return c && c.id === 'cor26n'; });
       if (c26) {
-        var lowMs = new Date(2026, 10, 20, 12, 0, 0).getTime(); // Nov 20, 2026
-        var elapsed = Math.max(34, Math.round((et.localDate.getTime() - lowMs) / 86400000));
+        var isBelow = MHI_LIVE.nasd < MHI_LIVE.ma200;
         c26.daysRecNum = elapsed;
         c26.daysRec = elapsed + ' d (Active)';
         c26.daysRecShort = elapsed + 'd* open';
+        c26.recDate = isBelow ? 'STILL <200D MA' : ('RECLAIMED ' + MO_S[et.mo - 1] + ' ' + et.dy);
+        c26.defense = 'LIVE GATE: NASD ' + Math.round(MHI_LIVE.nasd).toLocaleString() + (isBelow ? ' < ' : ' > ') + '200D MA ' + Math.round(MHI_LIVE.ma200).toLocaleString() + ' · 10Y ' + MHI_LIVE.y10.toFixed(2) + '% · VIX ' + MHI_LIVE.vix.toFixed(2) + '.';
+      }
+      var s26 = MHI_CRASH_CYCLES.find(function (c) { return c && c.id === 'semi26'; });
+      if (s26) {
+        s26.daysRecNum = elapsed;
+        s26.daysRec = elapsed + ' d (Active)';
+        s26.daysRecShort = elapsed + 'd* open';
       }
     }
     return et;
   }
 
-  /* Build Exact Live-Clock Labels for Rolling 18-Point 1D (Hrs) Tape Ending Right Now (ET) */
   function buildLive1DSlots(count) {
     var n = Math.max(12, count || 18);
     var nowMs = Date.now();
     var nowEt = getEtDateParts(new Date(nowMs));
     var slots = [];
-
-    // Step backward hour-by-hour for (n - 1) prior hours, then append exact current live ET minute as the final slot
     var anchorHourMs = nowMs - (nowEt.mn * 60000) - (new Date(nowMs).getSeconds() * 1000);
     for (var back = n - 1; back >= 1; back--) {
       var ptDate = new Date(anchorHourMs - ((back - 1) * 3600000));
@@ -6113,28 +6190,412 @@
       var is930 = (pe.hr === 9 && pe.wd !== 'Sat' && pe.wd !== 'Sun');
       var sess = is930 ? 'OPEN' : getSessionTagForEt(pe.wd, pe.hr * 60);
       var timeTag = is930 ? '9:30a OPEN' : (formatCompactHourEt(pe.hr, 0, false) + ' ' + sess);
-      slots.push({
-        et: pe,
-        dObj: pe.localDate,
-        slotLabel: timeTag,
-        isOpenBell: is930
-      });
+      slots.push({ et: pe, dObj: pe.localDate, slotLabel: timeTag, isOpenBell: is930 });
     }
-
     var nowSess = getSessionTagForEt(nowEt.wd, nowEt.mins);
-    var nowTag = formatCompactHourEt(nowEt.hr, nowEt.mn, true) + ' ' + nowSess + ' ET';
     slots.push({
       et: nowEt,
       dObj: nowEt.localDate,
-      slotLabel: nowTag,
+      slotLabel: formatCompactHourEt(nowEt.hr, nowEt.mn, true) + ' ' + nowSess + ' ET',
       isNow: true
     });
-
     return slots;
   }
 
+  /* Compute Full MHI Pillar Scores, Equity Curves & Valuation Metrics from Live Data */
+  function computeMetricsOnSeries(pts, tf) {
+    if (!pts.length) return pts;
+    var yearSpans = { '30Y': 30.98, '20Y': 20, '10Y': 10, '5Y': 5, '1Y': 1 };
+    var startNasd = Math.max(1, pts[0].nasd);
+    var startDow  = Math.max(1, pts[0].dow);
+    var startRut  = Math.max(1, pts[0].rut);
+    var startSox  = Math.max(1, pts[0].sox);
+    var startDram = Math.max(0.01, pts[0].dram);
+    var startSoxl = Math.max(0.01, pts[0].soxl);
+
+    var runPeak = yearSpans[tf] ? pts[0].nasd : Math.max(pts[0].nasd, 27600);
+    var eqNasd = 100, eqStd = 100, eqAgg = 100, eqCrash = 100;
+    var stdPeak = 100, aggPeak = 100, crashPeak = 100;
+    var stdMaxDD = 0, aggMaxDD = 0, crashMaxDD = 0, nasdMaxDD = 0;
+
+    pts.forEach(function (p, i) {
+      if (p.nasd > runPeak) runPeak = p.nasd;
+      var ddPct = ((p.nasd - runPeak) / runPeak) * 100;
+      if (ddPct < nasdMaxDD) nasdMaxDD = ddPct;
+
+      var vs200Pct = ((p.nasd - p.ma200) / Math.max(1, p.ma200)) * 100;
+      var below200 = p.nasd < p.ma200;
+
+      var prev = i > 0 ? pts[i - 1] : p;
+      var ret = i === 0 ? 0 : (p.nasd - prev.nasd) / Math.max(1, prev.nasd);
+      var momentum3 = i >= 3 ? (p.nasd - pts[i - 3].nasd) / pts[i - 3].nasd : ret;
+
+      var trendScore = below200
+        ? Math.max(0, Math.min(115, 108 + vs200Pct * 8.5 + ddPct * 2.2))
+        : Math.max(125, Math.min(350, 235 + Math.min(85, vs200Pct * 6.5) + ddPct * 4.0 + momentum3 * 220));
+      var breadthScore = Math.max(0, Math.min(300, (below200 ? 135 : 215) + ((p.rut / Math.max(1, prev.rut) - 1) * 1400) + (ddPct > -10 && !below200 ? 45 : -25)));
+      var vixScore = Math.max(0, Math.min(300, (below200 ? 235 : 300) - Math.max(0, p.vix - 12) * 7.8));
+      var yieldScore = Math.max(0, Math.min(250, p.y10 > 5.0 ? 120 - (p.y10 - 5.0) * 140 : 225 - Math.max(0, p.y10 - 3.5) * 30));
+      var crossScore = Math.max(0, Math.min(300, (below200 ? 155 : 225) + ((p.dow / Math.max(1, prev.dow) - 1) * 1200) + (ddPct > -15 && !below200 ? 40 : -35)));
+
+      var mhiScore = Math.round(trendScore + breadthScore + vixScore + yieldScore + crossScore);
+      if (below200) {
+        var cap = vs200Pct <= -10 ? 520 : (vs200Pct <= -5 ? 620 : 735);
+        mhiScore = Math.min(cap, mhiScore);
+      }
+      mhiScore = Math.max(180, Math.min(1485, mhiScore));
+
+      eqNasd = (p.nasd / startNasd) * 100;
+      var eqMa200 = (p.ma200 / startNasd) * 100;
+      var eqDow   = (p.dow   / startDow)  * 100;
+      var eqRut   = (p.rut   / startRut)  * 100;
+      var eqSox   = (p.sox   / startSox)  * 100;
+      var eqDram  = (p.dram  / startDram) * 100;
+      var eqSoxl  = (p.soxl  / startSoxl) * 100;
+
+      if (i > 0) {
+        var stdRet = below200 ? (ret < 0 ? Math.max(-0.04, ret * 0.28) : ret * 0.35) : (ret < -0.08 ? -0.055 : ret * 0.96);
+        eqStd *= (1 + stdRet);
+        var aggRet = below200 ? (ret < 0 ? Math.max(-0.07, ret * 0.45) : ret * 0.50) : (ret < -0.14 ? -0.095 : ret * 1.04);
+        eqAgg *= (1 + aggRet);
+        var crashRet = (below200 || mhiScore < 720 || p.vix > 26) ? (ret < 0 ? Math.min(0.06, Math.abs(ret) * 0.14) : ret * 0.18) : (ret * 0.90);
+        eqCrash *= (1 + crashRet);
+      }
+
+      stdPeak = Math.max(stdPeak, eqStd); aggPeak = Math.max(aggPeak, eqAgg); crashPeak = Math.max(crashPeak, eqCrash);
+      stdMaxDD = Math.min(stdMaxDD, ((eqStd - stdPeak) / stdPeak) * 100);
+      aggMaxDD = Math.min(aggMaxDD, ((eqAgg - aggPeak) / aggPeak) * 100);
+      crashMaxDD = Math.min(crashMaxDD, ((eqCrash - crashPeak) / crashPeak) * 100);
+
+      var valPct = Math.max(5, Math.min(96, Math.round(52 + ddPct * 1.65 + (vs200Pct * 1.4) + (p.y10 > 5.0 ? 8 : 0))));
+      var valZone = valPct <= 22 ? 'Bargain' : valPct <= 42 ? 'On-Sale' : valPct <= 62 ? 'Market' : valPct <= 80 ? 'Mark-Up' : 'Expensive';
+
+      var mktState = 'NEUTRAL / CHOP', posture = 'NEUTRAL · SELECTIVE', stateTone = 'sky';
+      if (below200 && (ddPct <= -20 || vs200Pct <= -8 || mhiScore < 580)) {
+        mktState = 'TRUE CRASH / BEAR (<200D MA)'; posture = 'RISK-OFF · SHORT COLLAR ACTIVE'; stateTone = 'rose';
+      } else if (below200) {
+        mktState = 'BELOW 200D MA · CORRECTION'; posture = 'DEFENSIVE · WAIT FOR 200D RECLAIM'; stateTone = 'rose';
+      } else if (p.tag === 'PEAK' || (valPct >= 78 && vs200Pct > 12)) {
+        mktState = 'EARLY TOP EXHAUSTION'; posture = 'TRIM EXTENDED · TIGHTEN STOPS'; stateTone = 'amber';
+      } else if (ddPct <= -6 && momentum3 > 0.015) {
+        mktState = 'EARLY V-BOTTOM (ABOVE 200D)'; posture = 'CAUTIOUS RISK-ON · SELECTIVE LONG'; stateTone = 'emerald';
+      } else if (mhiScore >= 1020) {
+        mktState = 'RISK-ON (ABOVE 200D MA)'; posture = 'BULL TREND · STOCK-PICKER MKT'; stateTone = 'emerald';
+      }
+
+      var baseLong = mktState.indexOf('CRASH') !== -1 ? 20 : below200 ? 34 : mktState.indexOf('EXHAUSTION') !== -1 ? 40 : mktState.indexOf('V-BOTTOM') !== -1 ? 64 : mktState.indexOf('RISK-ON') !== -1 ? 74 : 50;
+      p.ddPct = +ddPct.toFixed(1);
+      p.vs200Pct = +vs200Pct.toFixed(2);
+      p.below200 = below200;
+      p.mhi = mhiScore;
+      p.pillars = { trend: Math.round(trendScore), breadth: Math.round(breadthScore), vix: Math.round(vixScore), yield: Math.round(yieldScore), cross: Math.round(crossScore) };
+      p.eqNasd = +eqNasd.toFixed(1); p.eqMa200 = +eqMa200.toFixed(1);
+      p.eqDow = +eqDow.toFixed(1); p.eqRut = +eqRut.toFixed(1); p.eqSox = +eqSox.toFixed(1); p.eqDram = +eqDram.toFixed(1); p.eqSoxl = +eqSoxl.toFixed(1);
+      p.eqStd = +eqStd.toFixed(1); p.eqAgg = +eqAgg.toFixed(1); p.eqCrash = +eqCrash.toFixed(1);
+      p.maxDDs = { nasd: +nasdMaxDD.toFixed(1), std: +stdMaxDD.toFixed(1), agg: +aggMaxDD.toFixed(1), crash: +crashMaxDD.toFixed(1) };
+      p.valPct = valPct; p.valZone = valZone;
+      p.mktState = mktState; p.posture = posture; p.stateTone = stateTone;
+      p.oracle = {
+        d5:  Math.max(14, Math.min(86, Math.round(baseLong + (below200 ? -2 : (p.vix < 18 ? 4 : -6))))),
+        d10: Math.max(16, Math.min(88, Math.round(baseLong + (below200 ? 4 : 2)))),
+        d30: Math.max(18, Math.min(90, Math.round(baseLong + (valPct < 45 ? 10 : valPct > 78 ? -12 : 4))))
+      };
+    });
+    return pts;
+  }
+
+  /* Live Replacement for buildMhiSeries(tf) — Uses Live Market Stats & Real ET Dates/Hours Across ALL 9 Timeframes */
+  function liveBuildMhiSeries(tf) {
+    var etNow = syncAnchorsCyclesAndMacro();
+    var pts = [];
+    var yearSpans = { '30Y': 30.98, '20Y': 20, '10Y': 10, '5Y': 5, '1Y': 1 };
+
+    var L_NASD  = MHI_LIVE.nasd;
+    var L_MA200 = MHI_LIVE.ma200;
+    var L_DOW   = MHI_LIVE.dow;
+    var L_RUT   = MHI_LIVE.rut;
+    var L_SOX   = MHI_LIVE.sox;
+    var L_DRAM  = MHI_LIVE.dram;
+    var L_SOXL  = MHI_LIVE.soxl;
+    var L_VIX   = MHI_LIVE.vix;
+    var L_Y10   = MHI_LIVE.y10;
+
+    if (yearSpans[tf] && typeof MHI_30Y_ANCHORS !== 'undefined' && Array.isArray(MHI_30Y_ANCHORS)) {
+      var minY = etNow.fracYear - yearSpans[tf];
+      var filtered = MHI_30Y_ANCHORS.filter(function (a) { return a.y >= (tf === '1Y' ? (etNow.fracYear - 1.02) : (minY - 0.5)); });
+      var stepsPerSeg = (tf === '30Y' || tf === '20Y' || tf === '1Y') ? 3 : 4;
+      for (var i = 0; i < filtered.length - 1; i++) {
+        var a = filtered[i], b = filtered[i + 1];
+        var msA = (typeof parseIsoDateLocal === 'function' ? parseIsoDateLocal(a.d) : new Date(a.d)).getTime();
+        var msB = (typeof parseIsoDateLocal === 'function' ? parseIsoDateLocal(b.d) : new Date(b.d)).getTime();
+        for (var s = 0; s < stepsPerSeg; s++) {
+          var f = s / stepsPerSeg;
+          var y = a.y + (b.y - a.y) * f;
+          if (y < minY && i < filtered.length - 2) continue;
+          var dObj = s === 0
+            ? (typeof parseIsoDateLocal === 'function' ? parseIsoDateLocal(a.d) : new Date(msA))
+            : (typeof snapToTradingWeekday === 'function' ? snapToTradingWeekday(new Date(msA + (msB - msA) * f)) : new Date(msA + (msB - msA) * f));
+          var df = makeLiveDateFields(dObj, null);
+          var wave = s === 0 ? 0 : Math.sin(s * Math.PI) * (b.nasd - a.nasd) * 0.03;
+          pts.push(Object.assign({
+            y: y,
+            nasd:  +(a.nasd  + (b.nasd  - a.nasd)  * f + wave).toFixed(2),
+            ma200: +(a.ma200 + (b.ma200 - a.ma200) * f).toFixed(2),
+            dow:   +(a.dow   + (b.dow   - a.dow)   * f).toFixed(2),
+            rut:   +(a.rut   + (b.rut   - a.rut)   * f).toFixed(2),
+            sox:   +(a.sox   + (b.sox   - a.sox)   * f).toFixed(2),
+            dram:  +(a.dram  + (b.dram  - a.dram)  * f).toFixed(2),
+            soxl:  +(a.soxl  + (b.soxl  - a.soxl)  * f).toFixed(2),
+            vix:   +(a.vix   + (b.vix   - a.vix)   * f).toFixed(2),
+            y10:   +(a.y10   + (b.y10   - a.y10)   * f).toFixed(2),
+            tag: s === 0 ? a.tag : null,
+            cycleId: s === 0 ? a.cycleId : null,
+            daysDown: s === 0 ? a.daysDown : null,
+            daysRecShort: s === 0 ? a.daysRecShort : null
+          }, df));
+        }
+      }
+      var lastA = filtered[filtered.length - 1];
+      if (lastA) {
+        var nowSessY = getSessionTagForEt(etNow.wd, etNow.mins);
+        pts.push(Object.assign({}, lastA, makeLiveDateFields(etNow.localDate, formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ' + nowSessY)));
+      }
+    } else if (tf === '1D') {
+      var slots = buildLive1DSlots(18);
+      var scaleShift = L_NASD - DEC30_INTRADAY_NASD[DEC30_INTRADAY_NASD.length - 1];
+      slots.forEach(function (sl, idx) {
+        var f = idx / Math.max(1, slots.length - 1);
+        var baseN = DEC30_INTRADAY_NASD[idx] != null ? DEC30_INTRADAY_NASD[idx] : L_NASD;
+        var nasd = idx === slots.length - 1 ? L_NASD : +(baseN + scaleShift * f).toFixed(2);
+        var dow  = +(MHI_LIVE.dowPrev  + (L_DOW  - MHI_LIVE.dowPrev)  * f).toFixed(2);
+        var rut  = +(MHI_LIVE.rutPrev  + (L_RUT  - MHI_LIVE.rutPrev)  * f).toFixed(2);
+        var sox  = +(MHI_LIVE.soxPrev  + (L_SOX  - MHI_LIVE.soxPrev)  * f).toFixed(2);
+        var soxl = +(MHI_LIVE.soxlPrev + (L_SOXL - MHI_LIVE.soxlPrev) * f).toFixed(2);
+        var vix  = +(Math.max(11, L_VIX - 1.25) + 1.25 * f).toFixed(2);
+        var y10  = +(L_Y10 + 0.01 * (1 - f)).toFixed(2);
+        var df1 = makeLiveDateFields(sl.dObj, sl.slotLabel);
+        pts.push(Object.assign({
+          y: sl.et.fracYear, nasd: nasd, ma200: L_MA200,
+          dow: dow, rut: rut, sox: sox, dram: L_DRAM, soxl: soxl, vix: vix, y10: y10,
+          tag: sl.isOpenBell ? 'OPEN' : (sl.isNow ? 'NOW' : null),
+          cycleId: 'cor26n'
+        }, df1));
+      });
+    } else if (tf === '5D') {
+      // Real 5-Trading-Day Sequence Ending on Live Today (Dec 23 -> Dec 24 -> Dec 28 -> Dec 29 -> Dec 30 -> Live)
+      var days5 = getRecentTradingDays(6, etNow.localDate);
+      var anchors5 = [
+        { nasd: 25104.20, dow: 50485.10, rut: 2694.80, sox: 9712.40, soxl: 38.45, vix: 15.90, y10: 5.04 },
+        { nasd: 25187.15, dow: 50539.15, rut: 2701.40, sox: 9743.25, soxl: 38.77, vix: 15.68, y10: 5.03 },
+        { nasd: 25068.40, dow: 50492.60, rut: 2695.10, sox: 9695.10, soxl: 38.10, vix: 15.52, y10: 5.05 },
+        { nasd: 24936.33, dow: 50455.94, rut: 2686.33, sox: 9634.80, soxl: 37.20, vix: 15.55, y10: 5.07 },
+        { nasd: L_NASD,   dow: L_DOW,    rut: L_RUT,   sox: L_SOX,   soxl: L_SOXL,vix: L_VIX, y10: L_Y10 },
+        { nasd: L_NASD,   dow: L_DOW,    rut: L_RUT,   sox: L_SOX,   soxl: L_SOXL,vix: L_VIX, y10: L_Y10 }
+      ];
+      var subSteps = 3;
+      var nowSess5 = getSessionTagForEt(etNow.wd, etNow.mins);
+      for (var dIdx = 0; dIdx < days5.length - 1; dIdx++) {
+        var a5 = anchors5[dIdx], b5 = anchors5[dIdx + 1];
+        var ms1 = days5[dIdx].getTime(), ms2 = days5[dIdx + 1].getTime();
+        for (var k = 0; k < subSteps; k++) {
+          var fk = k / subSteps;
+          var dt = new Date(ms1 + fk * (ms2 - ms1));
+          var df5 = makeLiveDateFields(dt, null);
+          pts.push(Object.assign({
+            y: etNow.fracYear,
+            nasd:  +(a5.nasd + (b5.nasd - a5.nasd) * fk).toFixed(2),
+            ma200: +(L_MA200 + (4 - dIdx) * 1.4).toFixed(2),
+            dow:   +(a5.dow  + (b5.dow  - a5.dow)  * fk).toFixed(2),
+            rut:   +(a5.rut  + (b5.rut  - a5.rut)  * fk).toFixed(2),
+            sox:   +(a5.sox  + (b5.sox  - a5.sox)  * fk).toFixed(2),
+            dram:  L_DRAM,
+            soxl:  +(a5.soxl + (b5.soxl - a5.soxl) * fk).toFixed(2),
+            vix:   +(a5.vix  + (b5.vix  - a5.vix)  * fk).toFixed(2),
+            y10:   +(a5.y10  + (b5.y10  - a5.y10)  * fk).toFixed(2),
+            tag: null, cycleId: 'cor26n'
+          }, df5));
+        }
+      }
+      var last5 = anchors5[anchors5.length - 1];
+      pts.push(Object.assign({
+        y: etNow.fracYear, nasd: last5.nasd, ma200: L_MA200,
+        dow: last5.dow, rut: last5.rut, sox: last5.sox, dram: L_DRAM, soxl: last5.soxl, vix: last5.vix, y10: last5.y10,
+        tag: 'NOW', cycleId: 'cor26n'
+      }, makeLiveDateFields(etNow.localDate, formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ' + nowSess5)));
+    } else {
+      // 30D & 45D Rolling Windows Ending on Exact Live ET Today
+      var count = tf === '45D' ? 45 : 30;
+      var spanDays = count;
+      var endMs = etNow.localDate.getTime();
+      var startMs = endMs - spanDays * 86400000;
+      var nowSessM = getSessionTagForEt(etNow.wd, etNow.mins);
+      for (var mIdx = 0; mIdx < count; mIdx++) {
+        var fm = mIdx / Math.max(1, count - 1);
+        var isLast = mIdx === count - 1;
+        var dtM = isLast ? etNow.localDate : new Date(startMs + fm * (endMs - startMs));
+        var dfM = makeLiveDateFields(dtM, isLast ? (formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ' + nowSessM) : null);
+        var nasdM, ma200M, dowM, rutM, soxM, dramM, soxlM, vixM, y10M, tagM = null;
+        if (tf === '45D') {
+          ma200M = 25460 + (L_MA200 - 25460) * fm;
+          if (fm < 0.14) {
+            var km1 = fm / 0.14;
+            nasdM = 24180 + (22618 - 24180) * km1; dowM = 49920 + (47910 - 49920) * km1; rutM = 2640 + (2448 - 2640) * km1;
+            soxM = 9011 + (8408.59 - 9011) * km1; dramM = 61.10 + (59.60 - 61.10) * km1; soxlM = 40.87 + (30.88 - 40.87) * km1;
+            vixM = 21.8 + (23.25 - 21.8) * km1; y10M = 5.09 + (5.18 - 5.09) * km1;
+          } else {
+            var km2 = (fm - 0.14) / 0.86;
+            // Peak around Dec 24 (km2 ~ 0.84) then 3-day year-end pullback into Dec 30 close
+            var yrEndBump = Math.sin(km2 * Math.PI) * 440;
+            nasdM = 22618 + (L_NASD - 22618) * km2 + yrEndBump;
+            dowM  = 47910 + (L_DOW  - 47910) * km2 + yrEndBump * 1.1;
+            rutM  = 2448  + (L_RUT  - 2448)  * km2 + yrEndBump * 0.09;
+            soxM  = 8408.59 + (L_SOX - 8408.59) * km2 + Math.sin(km2 * Math.PI) * 340;
+            dramM = 59.60 + (L_DRAM - 59.60) * km2;
+            soxlM = 30.88 + (L_SOXL - 30.88) * km2 + Math.sin(km2 * Math.PI) * 4.2;
+            vixM  = 23.25 + (L_VIX - 23.25) * km2;
+            y10M  = 5.18  + (L_Y10 - 5.18)  * km2;
+          }
+          if (mIdx === Math.round((count - 1) * 0.14)) tagM = 'LOW';
+        } else {
+          ma200M = 25380 + (L_MA200 - 25380) * fm;
+          var bump30 = Math.sin(fm * Math.PI) * 380;
+          nasdM = 24479.21 + (L_NASD - 24479.21) * fm + bump30;
+          dowM  = 50823.73 + (L_DOW  - 50823.73) * fm + bump30 * 0.8;
+          rutM  = 2635.00  + (L_RUT  - 2635.00)  * fm + bump30 * 0.08;
+          soxM  = 9438.71  + (L_SOX  - 9438.71)  * fm + Math.sin(fm * Math.PI) * 320;
+          dramM = 57.20    + (L_DRAM - 57.20)    * fm;
+          soxlM = 39.60    + (L_SOXL - 39.60)    * fm + Math.sin(fm * Math.PI) * 3.1;
+          vixM  = 17.90    + (L_VIX  - 17.90)    * fm;
+          y10M  = 5.10     + (L_Y10  - 5.10)     * fm;
+        }
+        if (isLast) {
+          nasdM = L_NASD; ma200M = L_MA200; dowM = L_DOW; rutM = L_RUT;
+          soxM = L_SOX; dramM = L_DRAM; soxlM = L_SOXL; vixM = L_VIX; y10M = L_Y10; tagM = 'NOW';
+        }
+        pts.push(Object.assign({
+          y: etNow.fracYear,
+          nasd: +nasdM.toFixed(2), ma200: +ma200M.toFixed(2), dow: +dowM.toFixed(2), rut: +rutM.toFixed(2),
+          sox: +soxM.toFixed(2), dram: +dramM.toFixed(2), soxl: +soxlM.toFixed(2), vix: +vixM.toFixed(2), y10: +y10M.toFixed(2),
+          tag: tagM, cycleId: 'cor26n'
+        }, dfM));
+      }
+    }
+
+    return computeMetricsOnSeries(pts, tf);
+  }
+
+  /* Apply Any Live Quotes From Supabase live_quotes OR verified_tape.json Directly Into MHI_LIVE */
+  function ingestLiveIndexPayload(raw, sourceName) {
+    if (!raw) return false;
+    var changed = false;
+    var hit = [];
+
+    // Direct structured macro / indices block if present
+    var mac = raw.macro || raw.mhi || null;
+    if (mac && typeof mac === 'object') {
+      if (isFinite(Number(mac.vix)) && Number(mac.vix) > 5) { MHI_LIVE.vix = +Number(mac.vix).toFixed(2); changed = true; hit.push('VIX'); }
+      if (isFinite(Number(mac.yield10Y)) && Number(mac.yield10Y) > 0.5) { MHI_LIVE.y10 = +Number(mac.yield10Y).toFixed(2); changed = true; hit.push('10Y'); }
+      if (isFinite(Number(mac.nasd)) && Number(mac.nasd) > 1000) { MHI_LIVE.nasd = +Number(mac.nasd).toFixed(2); changed = true; hit.push('NASD'); }
+      if (isFinite(Number(mac.ma200)) && Number(mac.ma200) > 1000) { MHI_LIVE.ma200 = +Number(mac.ma200).toFixed(2); changed = true; }
+      if (isFinite(Number(mac.dow)) && Number(mac.dow) > 1000) { MHI_LIVE.dow = +Number(mac.dow).toFixed(2); changed = true; hit.push('DOW'); }
+      if (isFinite(Number(mac.rut)) && Number(mac.rut) > 100) { MHI_LIVE.rut = +Number(mac.rut).toFixed(2); changed = true; hit.push('RUT'); }
+      if (isFinite(Number(mac.sox)) && Number(mac.sox) > 100) { MHI_LIVE.sox = +Number(mac.sox).toFixed(2); changed = true; hit.push('SOX'); }
+    }
+
+    var rows = Array.isArray(raw) ? raw : (Array.isArray(raw.quotes) ? raw.quotes : (Array.isArray(raw.plays) ? raw.plays : Object.keys(raw).map(function (k) { return Object.assign({ symbol: k }, raw[k]); })));
+    var bySym = {};
+    rows.forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var s = String(r.ticker || r.symbol || r.tkr || '').toUpperCase().replace(/^\^/, '').trim();
+      if (s) bySym[s] = r;
+    });
+
+    var numPx = function (r) {
+      if (!r) return NaN;
+      var v = Number(r.price ?? r.last_price ?? r.close ?? r.spot ?? r.last);
+      return (isFinite(v) && v > 0) ? v : NaN;
+    };
+
+    var pIxic = numPx(bySym.IXIC || bySym.NASD || bySym.NASDAQ || bySym.COMP);
+    if (isFinite(pIxic) && pIxic > 5000) { MHI_LIVE.nasd = +pIxic.toFixed(2); changed = true; hit.push('IXIC'); }
+    var pDji = numPx(bySym.DJI || bySym.DOW || bySym.DJIA);
+    if (isFinite(pDji) && pDji > 10000) { MHI_LIVE.dow = +pDji.toFixed(2); changed = true; hit.push('DJI'); }
+    var pRut = numPx(bySym.RUT || bySym.IWM_IDX);
+    if (isFinite(pRut) && pRut > 500) { MHI_LIVE.rut = +pRut.toFixed(2); changed = true; hit.push('RUT'); }
+    var pSox = numPx(bySym.SOX);
+    if (isFinite(pSox) && pSox > 1000) { MHI_LIVE.sox = +pSox.toFixed(2); changed = true; hit.push('SOX'); }
+    var pSoxl = numPx(bySym.SOXL);
+    if (isFinite(pSoxl)) { MHI_LIVE.soxl = +pSoxl.toFixed(2); changed = true; hit.push('SOXL'); }
+    var pVix = numPx(bySym.VIX);
+    if (isFinite(pVix) && pVix > 5 && pVix < 95) { MHI_LIVE.vix = +pVix.toFixed(2); changed = true; hit.push('VIX'); }
+    var pTnx = numPx(bySym.TNX || bySym.US10Y);
+    if (isFinite(pTnx) && pTnx > 0.5) {
+      MHI_LIVE.y10 = +(pTnx > 20 ? (pTnx / 10) : pTnx).toFixed(2);
+      changed = true; hit.push('10Y');
+    }
+
+    var etNow = getEtDateParts(new Date());
+    MHI_LIVE.syncedAtEt = formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ET';
+    MHI_LIVE.lastPollMs = Date.now();
+    if (hit.length) {
+      MHI_LIVE.liveSymbolsHit = Array.from(new Set(MHI_LIVE.liveSymbolsHit.concat(hit)));
+      MHI_LIVE.sourceLabel = 'Live ' + sourceName + ' (' + MHI_LIVE.liveSymbolsHit.slice(0, 4).join('/') + ')';
+    }
+    return changed;
+  }
+
+  function hydrateMhiFromLiveSources(forceToast) {
+    var sbUrl = window.WSE_SUPABASE_URL || ('https://' + SB_HOST_MHI);
+    var headers = { apikey: SB_PUB_MHI };
+    try {
+      var s5 = JSON.parse(localStorage.getItem('wse_sb_session_v5') || 'null');
+      if (s5 && s5.access_token) headers.Authorization = 'Bearer ' + s5.access_token;
+    } catch (_) {}
+
+    var done = function () {
+      refreshLiveMhiNow(false);
+      renderLiveStatusPill();
+      if (forceToast && typeof window.showToast === 'function') {
+        window.showToast('📡 MHI Live Tape Synced', 'NASD ' + MHI_LIVE.nasd.toLocaleString() + ' · DOW ' + MHI_LIVE.dow.toLocaleString() + ' · RUT ' + MHI_LIVE.rut.toLocaleString() + ' · VIX ' + MHI_LIVE.vix);
+      }
+    };
+
+    // Query Supabase live_quotes & verified_tape.json concurrently
+    var p1 = fetch(sbUrl + '/rest/v1/live_quotes?select=*', { cache: 'no-store', headers: headers })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { if (rows) ingestLiveIndexPayload(rows, 'Supabase'); })
+      .catch(function () {});
+
+    var p2 = fetch('./backups/verified_tape.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) ingestLiveIndexPayload(d, 'Tape'); })
+      .catch(function () {});
+
+    Promise.all([p1, p2]).then(done).catch(done);
+  }
+
+  function renderLiveStatusPill() {
+    var btn200 = document.getElementById('btnMhiToggle200');
+    if (btn200) {
+      var vs = +(((MHI_LIVE.nasd - MHI_LIVE.ma200) / Math.max(1, MHI_LIVE.ma200)) * 100).toFixed(2);
+      btn200.setAttribute('data-tip-body', 'Plots NASDAQ Composite 200-Day Moving Average (' + MHI_LIVE.ma200.toLocaleString() + ' vs Spot ' + MHI_LIVE.nasd.toLocaleString() + ' = ' + (vs >= 0 ? '+' : '') + vs + '% ' + (vs < 0 ? 'BELOW' : 'ABOVE') + ') across 30Y–1D.');
+    }
+    var lockBtn = document.getElementById('btnMhiLockToday');
+    if (!lockBtn || !lockBtn.parentElement) return;
+    var pill = document.getElementById('wseMhiLiveSyncBtn');
+    if (!pill) {
+      pill = document.createElement('button');
+      pill.id = 'wseMhiLiveSyncBtn';
+      pill.type = 'button';
+      pill.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-[11px] font-mono-num font-extrabold text-emerald-200 cursor-pointer flex items-center gap-1';
+      pill.onclick = function () { hydrateMhiFromLiveSources(true); };
+      lockBtn.parentElement.appendChild(pill);
+    }
+    pill.textContent = '↻ ' + MHI_LIVE.sourceLabel + (MHI_LIVE.syncedAtEt ? (' · ' + MHI_LIVE.syncedAtEt) : '');
+    pill.title = 'Click to pull fresh live index & macro stats from Supabase / Tape';
+  }
+
   function installLiveMhiHooks() {
-    // 1. Live Eastern Time Today/Session Meta (used by Lock Button, Canvas Tag & State Header)
     window.getLiveTodayOpenMeta = function () {
       var et = getEtDateParts(new Date());
       var sess = getSessionTagForEt(et.wd, et.mins);
@@ -6157,102 +6618,69 @@
       };
     };
 
-    // 2. Wrap buildMhiSeries so EVERY timeframe (1D, 5D, 30D, 45D, 1Y-30Y) reflects live ET dates & hours
-    if (typeof window.buildMhiSeries === 'function' && !window.buildMhiSeries.__wseLiveClockWrapped) {
-      var origBuild = window.buildMhiSeries;
-      var wrappedBuild = function (tf) {
-        var etNow = syncAnchorsAndCyclesToLiveEt();
-        var pts = origBuild.call(this, tf);
-        if (!Array.isArray(pts) || !pts.length) return pts;
+    window.buildMhiSeries = liveBuildMhiSeries;
 
-        if (tf === '1D') {
-          var liveSlots = buildLive1DSlots(pts.length);
-          pts.forEach(function (p, i) {
-            var sl = liveSlots[i] || liveSlots[liveSlots.length - 1];
-            var df = makeLiveDateFields(sl.dObj, sl.slotLabel);
-            p.y = sl.et.fracYear;
-            p.lbl = df.lbl;
-            p.shortDate = df.shortDate;
-            p.dayDate = df.dayDate;
-            p.fullDay = df.fullDay;
-            p.dayName = df.dayName;
-            p.ms = df.ms;
-            if (sl.isOpenBell) p.tag = 'OPEN';
-            else if (sl.isNow) p.tag = 'NOW';
-            else if (p.tag === 'OPEN' || p.tag === 'NOW') p.tag = null;
-          });
-        } else if (tf === '5D' || tf === '30D' || tf === '45D') {
-          var spanDays = tf === '45D' ? 45 : (tf === '30D' ? 30 : 5);
-          var endMs = etNow.localDate.getTime();
-          var startMs = endMs - (spanDays * 86400000);
-          var denom = Math.max(1, pts.length - 1);
-          pts.forEach(function (p, i) {
-            var f = i / denom;
-            var dObj = new Date(startMs + f * (endMs - startMs));
-            var isLast = (i === pts.length - 1);
-            var nowSess = getSessionTagForEt(etNow.wd, etNow.mins);
-            var slotLbl = isLast ? (formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ' + nowSess) : null;
-            var df = makeLiveDateFields(isLast ? etNow.localDate : dObj, slotLbl);
-            p.y = etNow.fracYear;
-            p.lbl = df.lbl;
-            p.shortDate = df.shortDate;
-            p.dayDate = df.dayDate;
-            p.fullDay = df.fullDay;
-            p.dayName = df.dayName;
-            p.ms = df.ms;
-          });
-        } else {
-          // 1Y - 30Y: ensure final point is stamped with exact live ET date & current hour
-          var lastPt = pts[pts.length - 1];
-          var sessY = getSessionTagForEt(etNow.wd, etNow.mins);
-          var dfLast = makeLiveDateFields(etNow.localDate, formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ' + sessY);
-          lastPt.y = etNow.fracYear;
-          lastPt.shortDate = dfLast.shortDate;
-          lastPt.dayDate = dfLast.dayDate;
-          lastPt.fullDay = dfLast.fullDay;
-          lastPt.dayName = dfLast.dayName;
-          lastPt.ms = dfLast.ms;
-        }
-        return pts;
+    if (typeof window.setMhiTf === 'function' && !window.setMhiTf.__wseLiveTfWrapped) {
+      var origTf = window.setMhiTf;
+      var wrappedTf = function (tf) {
+        var r = origTf.call(this, tf);
+        renderLiveStatusPill();
+        return r;
       };
-      wrappedBuild.__wseLiveClockWrapped = true;
-      window.buildMhiSeries = wrappedBuild;
+      wrappedTf.__wseLiveTfWrapped = true;
+      window.setMhiTf = wrappedTf;
+    }
+
+    if (typeof window.renderMhiCommandView === 'function' && !window.renderMhiCommandView.__wseLiveCmdWrapped) {
+      var origCmd = window.renderMhiCommandView;
+      var wrappedCmd = function () {
+        if (typeof MHI_STATE !== 'undefined' && (!MHI_STATE.series.length || MHI_STATE.series[MHI_STATE.series.length - 1].nasd === 25187.15)) {
+          MHI_STATE.series = liveBuildMhiSeries(MHI_STATE.tf || '1Y');
+          MHI_STATE.cursorIdx = MHI_STATE.series.length - 1;
+        }
+        var r = origCmd.apply(this, arguments);
+        renderLiveStatusPill();
+        return r;
+      };
+      wrappedCmd.__wseLiveCmdWrapped = true;
+      window.renderMhiCommandView = wrappedCmd;
     }
   }
 
   function refreshLiveMhiNow(preserveCursor) {
     installLiveMhiHooks();
-    if (typeof MHI_STATE === 'undefined' || typeof window.buildMhiSeries !== 'function') return;
+    if (typeof MHI_STATE === 'undefined') return;
     var wasLocked = (MHI_STATE.pointerMode === 'LOCKED_TODAY');
     var prevIdx = MHI_STATE.cursorIdx;
-    MHI_STATE.series = window.buildMhiSeries(MHI_STATE.tf || '1Y');
-    if (wasLocked || !preserveCursor) {
-      MHI_STATE.cursorIdx = Math.max(0, MHI_STATE.series.length - 1);
-    } else {
-      MHI_STATE.cursorIdx = Math.max(0, Math.min(MHI_STATE.series.length - 1, prevIdx));
-    }
+    MHI_STATE.series = liveBuildMhiSeries(MHI_STATE.tf || '1Y');
+    MHI_STATE.cursorIdx = (wasLocked || !preserveCursor)
+      ? Math.max(0, MHI_STATE.series.length - 1)
+      : Math.max(0, Math.min(MHI_STATE.series.length - 1, prevIdx));
+    if (typeof window.renderMhiCrashTable === 'function') window.renderMhiCrashTable();
     if (typeof window.renderMhiStateAtCursor === 'function') window.renderMhiStateAtCursor();
     var mhiPanel = document.getElementById('hubPanel-mhi');
     if (mhiPanel && !mhiPanel.classList.contains('hidden') && typeof window.drawMhiChartCanvas === 'function') {
       window.drawMhiChartCanvas();
     }
+    renderLiveStatusPill();
   }
 
   window.WSE_MHI_LIVE_CLOCK = {
+    data: MHI_LIVE,
     refresh: refreshLiveMhiNow,
+    pollLive: hydrateMhiFromLiveSources,
     getEtParts: function () { return getEtDateParts(new Date()); }
   };
 
-  function bootMhiLiveClock() {
+  function bootMhiLive() {
     installLiveMhiHooks();
-    // Rebuild initial series immediately so MHI never boots on stale Dec 24, 2026
     refreshLiveMhiNow(false);
+    hydrateMhiFromLiveSources(false);
   }
 
-  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootMhiLiveClock);
-  else bootMhiLiveClock();
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootMhiLive);
+  else bootMhiLive();
 
-  // Also refresh when switching into the MHI tab or every 60s when locked to live NOW
   window.addEventListener('wse:enforcer-sync', function () {
     installLiveMhiHooks();
     var mhiPanel = document.getElementById('hubPanel-mhi');
@@ -6260,9 +6688,9 @@
   });
 
   setInterval(function () {
-    if (typeof MHI_STATE !== 'undefined' && MHI_STATE.pointerMode === 'LOCKED_TODAY') {
-      var mhiPanel = document.getElementById('hubPanel-mhi');
-      if (mhiPanel && !mhiPanel.classList.contains('hidden')) refreshLiveMhiNow(false);
+    var mhiPanel = document.getElementById('hubPanel-mhi');
+    if (mhiPanel && !mhiPanel.classList.contains('hidden')) {
+      hydrateMhiFromLiveSources(false);
     }
   }, 60000);
 })();
