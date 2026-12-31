@@ -690,51 +690,85 @@
       animation: wseHelloSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* ==================== STAGE 13: WIDE MEMBER AGENT DIALOG & ADMIN FLEET SWITCHES ==================== */
+    /* ==================== STAGE 13: COMPACT SM-SPACE MEMBER AGENT BAR & BOT WORKING ANIMATION ==================== */
     #wseLoginHelloFloatCard { display: none !important; }
+    @keyframes wseBotEq {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+      50%      { transform: scaleY(1);    opacity: 1; }
+    }
+    @keyframes wseBotRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45); }
+      50%      { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0); }
+    }
+    .wse-bot-working-ring { animation: wseBotRing 2s ease-in-out infinite; }
+    .wse-bot-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+    .wse-bot-eq span { width: 2px; height: 100%; border-radius: 99px; background: #34d399; transform-origin: bottom; animation: wseBotEq 1s ease-in-out infinite; }
+    .wse-bot-eq span:nth-child(2) { animation-delay: 0.18s; }
+    .wse-bot-eq span:nth-child(3) { animation-delay: 0.36s; }
+
     .wse-agent-dialog {
       width: 100%;
-      border-radius: 14px;
-      background: linear-gradient(180deg, rgba(13, 23, 44, 0.98), rgba(7, 14, 28, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(11, 21, 42, 0.96), rgba(6, 12, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.42);
       overflow: hidden;
     }
     .wse-agent-dialog[hidden] { display: none !important; }
     .wse-agent-hdr {
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 10px; padding: 10px 16px;
-      background: rgba(15, 32, 58, 0.9);
+      gap: 8px; padding: 6px 10px;
+      background: rgba(13, 27, 52, 0.9);
+      cursor: pointer;
+    }
+    .wse-agent-dialog.is-expanded .wse-agent-hdr {
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
-    .wse-agent-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #f8fafc; }
-    .wse-agent-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
-    .wse-agent-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .wse-agent-status {
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+      font-size: 11.5px; font-weight: 800; color: #f8fafc;
+    }
+    .wse-agent-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 6px #34d399; flex-shrink: 0; }
+    .wse-agent-preview {
+      font-size: 11.5px; font-weight: 500; color: #cbd5e1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      min-width: 0; flex: 1;
+    }
+    .wse-agent-pills { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .wse-agent-chip {
-      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
       font-family: 'JetBrains Mono', ui-monospace, monospace;
     }
     .wse-agent-cycle-btn {
-      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px;
-      background: rgba(15, 23, 42, 0.85); color: #cbd5e1;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 7px;
+      background: rgba(15, 23, 42, 0.9); color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.3); cursor: pointer;
+      white-space: nowrap;
     }
     .wse-agent-cycle-btn:hover { border-color: #38bdf8; color: #fff; }
     .wse-agent-feed {
-      padding: 12px 16px; max-height: 220px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 9px;
+      padding: 8px 10px; max-height: 128px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .wse-agent-msg { padding: 10px 14px; border-radius: 10px; font-size: 13.5px; line-height: 1.5; max-width: 94%; }
-    .wse-agent-msg.agent { align-self: flex-start; background: rgba(15, 29, 54, 0.94); border-left: 3px solid #38bdf8; color: #f1f5f9; }
+    .wse-agent-dialog:not(.is-expanded) .wse-agent-feed,
+    .wse-agent-dialog:not(.is-expanded) .wse-agent-inputbar { display: none; }
+    .wse-agent-msg { padding: 7px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; max-width: 96%; }
+    .wse-agent-msg.agent { align-self: flex-start; background: rgba(15, 29, 54, 0.94); border-left: 2.5px solid #38bdf8; color: #f1f5f9; }
     .wse-agent-msg.user { align-self: flex-end; background: rgba(14, 116, 144, 0.34); border: 1px solid rgba(56, 189, 248, 0.38); color: #f8fafc; }
-    .wse-agent-meta { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #38bdf8; margin-bottom: 4px; font-family: 'JetBrains Mono', ui-monospace, monospace; }
-    .wse-agent-inputbar { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.16); background: rgba(6, 12, 26, 0.94); }
-    .wse-agent-inputbar input { flex: 1; background: #0b1428; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 9px; padding: 8px 12px; font-size: 13px; }
+    .wse-agent-meta { font-size: 9.5px; font-weight: 800; letter-spacing: 0.03em; color: #38bdf8; margin-bottom: 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .wse-agent-inputbar { display: flex; gap: 6px; padding: 7px 10px; border-top: 1px solid rgba(148, 163, 184, 0.16); background: rgba(6, 12, 26, 0.94); }
+    .wse-agent-inputbar input { flex: 1; min-width: 0; background: #0b1428; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 8px; padding: 6px 9px; font-size: 12px; }
     .wse-agent-inputbar input:focus { outline: none; border-color: #38bdf8; }
-    .wse-agent-inputbar button { background: #0284c7; color: #fff; border: none; border-radius: 9px; padding: 0 16px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .wse-agent-inputbar button { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 0 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
     .wse-agent-inputbar button:hover { background: #0369a1; }
+    @media (max-width: 639px) {
+      .wse-agent-hdr { padding: 6px 8px; gap: 6px; }
+      .wse-agent-chip { display: none; }
+      .wse-agent-feed { max-height: 110px; padding: 7px 8px; }
+      .wse-agent-msg { font-size: 11.5px; padding: 6px 8px; }
+    }
 
     /* Admin Console Agent Fleet Control Deck */
     .wse-adm-agents { background: rgba(7, 16, 36, 0.96); border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 16px; padding: 16px; color: #e2e8f0; }
@@ -1353,18 +1387,19 @@
         </div>
       </div>
 
-      <!-- ==================== MEMBER HUB: WIDE LIVE AGENT DIALOG (50 MARKET-FINDING GREETINGS) ==================== -->
+      <!-- ==================== MEMBER HUB: COMPACT SM-SPACE LIVE AGENT BAR (EXPANDABLE) ==================== -->
       <section id="wseAgentDialog" class="wse-agent-dialog" hidden>
-        <div class="wse-agent-hdr">
+        <div class="wse-agent-hdr" id="wseAgentHdrBar">
           <div class="wse-agent-status">
             <span class="wse-agent-dot"></span>
-            <span id="wseAgentTitle">Sentinel Live Agent</span>
+            <span id="wseAgentTitle" class="shrink-0">Sentinel Agent</span>
+            <span id="wseAgentPreview" class="wse-agent-preview"></span>
           </div>
           <div id="wseActiveAgentPills" class="wse-agent-pills"></div>
         </div>
         <div id="wseAgentFeed" class="wse-agent-feed"></div>
         <form id="wseAgentForm" class="wse-agent-inputbar">
-          <input id="wseAgentInput" type="text" placeholder="Ask about today's sector shift, dark-pool flow, geopolitical radar, Wow! catalysts, or a ticker..." autocomplete="off" />
+          <input id="wseAgentInput" type="text" placeholder="Ask about sector shift, dark flow, or a ticker..." autocomplete="off" />
           <button type="submit">Send</button>
         </form>
       </section>
@@ -1805,21 +1840,25 @@
             </div>
           </div>
 
-          <!-- SUB-PANEL 1B: MY PAPER TRADE -> 3-LENS LEADERSHIP BOARD & MONTHLY / QUARTERLY BEST ROI AWARDS -->
+          <!-- SUB-PANEL 1B: MY PAPER vs TOP TIER AGENT (PT PORTFOLIOS) + TOP 10 MEMBERS LEADERBOARD -->
           <div id="arenaSub-lb-paper" class="hidden space-y-4">
 
-            <!-- Head-to-Head Spotlight Card: My Paper vs. My Tier Agent -->
-            <div id="arenaHeadToHeadCard" class="p-4 rounded-2xl bg-gradient-to-r from-[#0d1d3f] via-[#0a142c] to-[#1a0f33] border border-purple-400/45 grid grid-cols-1 md:grid-cols-3 gap-3 items-center"></div>
+            <!-- Head-to-Head Spotlight Card: My Paper vs. TOP AGENT in Member's Tier -->
+            <div id="arenaHeadToHeadCard" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#0d1d3f] via-[#0a142c] to-[#1a0f33] border border-purple-400/45 grid grid-cols-1 md:grid-cols-3 gap-3 items-center"></div>
 
-            <!-- 3-Lens Selector + Performance Window Selector (1D | 5D | 30D | 90D | 1YR) -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-mono-num font-bold text-slate-400 uppercase mr-1">Board Lens:</span>
-                <button type="button" onclick="setArenaBoardLens('H2H')" data-lb-lens="H2H" class="lb-lens-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-purple-500/25 text-purple-100 border border-purple-400/60">⚔️ My Paper vs. Tier Bot</button>
-                <button type="button" onclick="setArenaBoardLens('PEERS')" data-lb-lens="PEERS" class="lb-lens-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">👥 Same-Tier Peers</button>
-                <button type="button" onclick="setArenaBoardLens('CROSS')" data-lb-lens="CROSS" class="lb-lens-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🌍 All 8 Tiers</button>
+            <!-- Side-by-Side Live PT Portfolio Views (My Paper & Top Agent in Member's Tier ONLY) -->
+            <div id="arenaH2hPortfolioViews" class="space-y-2.5"></div>
+
+            <!-- Top 10 Members Leaderboard Header + % Gain Window Selector (NO Cross-Tier Views in Member Hub) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs sm:text-sm font-extrabold text-white">🏆 Top 10 Members Leaderboard</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-[10px] font-mono-num font-bold text-emerald-300">MEMBERS ONLY · TOP 10</span>
+                </div>
+                <div class="text-[11px] text-slate-400">Ranked by % Gain Returns &amp; Avg Play Count Held over the 30-Day Month Span (4–8 Play Parity).</div>
               </div>
-              <div class="flex flex-wrap items-center gap-1">
+              <div class="flex flex-wrap items-center gap-1 shrink-0">
                 <span class="text-[10px] font-mono-num font-bold text-slate-400 uppercase mr-1">% Gain Window:</span>
                 <button type="button" onclick="setArenaBoardWindow('1D')"  data-lb-win="1D"  class="lb-win-btn px-2 py-1 rounded-lg text-[11px] font-bold">1D</button>
                 <button type="button" onclick="setArenaBoardWindow('5D')"  data-lb-win="5D"  class="lb-win-btn px-2 py-1 rounded-lg text-[11px] font-bold">5D</button>
@@ -1830,13 +1869,12 @@
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-slate-800">
-              <table class="w-full min-w-[780px] text-left text-xs border-collapse">
+              <table class="w-full min-w-[700px] text-left text-xs border-collapse">
                 <thead>
                   <tr class="bg-[#0b1630] text-slate-400 font-mono-num text-[10.5px] uppercase border-b border-slate-800">
                     <th class="py-2.5 px-3">Rank</th>
-                    <th class="py-2.5 px-3">Competitor</th>
-                    <th class="py-2.5 px-3">Tier · Unlocked Pool</th>
-                    <th class="py-2.5 px-3">Slots · Auto Stop-Limit</th>
+                    <th class="py-2.5 px-3">Member</th>
+                    <th class="py-2.5 px-3">Avg Plays Held (Mo)</th>
                     <th class="py-2.5 px-3">1D %</th>
                     <th class="py-2.5 px-3">5D %</th>
                     <th class="py-2.5 px-3">30D %</th>
@@ -2425,8 +2463,97 @@
         </div>
       </div>
 
-      <!-- ==================== ADMIN TAB 3B: ARENA TRACKING LEDGER (LIVE MEMBER & AGENT TRANSACTIONS) ==================== -->
+      <!-- ==================== ADMIN TAB 3B: ARENA TRACKING, CROSS-TIER MASTER BOARD & OMNIS ALL-MEMBER PORTFOLIOS ==================== -->
       <div id="adminPanel-arenaTrack" class="hidden space-y-4">
+
+        <!-- 1. ADMIN / SENTINEL / OMNIS: OMNISCIENT ALL-MEMBER PT PORTFOLIOS INSPECTOR -->
+        <div id="adminAllMemberPortfoliosCard" class="rounded-2xl bg-gradient-to-br from-[#091632] via-[#071024] to-[#130d2b] border border-purple-400/50 p-4 space-y-3.5 shadow-xl">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-400/60 text-[10px] font-mono-num font-extrabold text-purple-200 uppercase">🛡️ ADMIN · 🧭 SENTINEL · 👁️ OMNIS ONLY</span>
+                <span id="adminMemPortSummaryBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-[10px] font-mono-num font-bold text-emerald-300">ALL MEMBER PORTFOLIOS VISIBLE</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">👁️ Admin · Sentinel · OMNIS — All Member PT Portfolios Oversight</h3>
+              <p class="text-xs text-slate-300">Full cross-tier visibility into every member's active PT holdings, Auto-SL floors, avg monthly play counts, and OMNIS compliance checks (locked out of Member Hub).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <select id="adminMemPortTierFilter" onchange="renderAdminAllMemberPortfolios()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-purple-400/45 text-xs font-mono-num font-bold text-white">
+                <option value="ALL">All 8 Tiers</option>
+                <option value="L5">L5 · APEX</option>
+                <option value="L4">L4 · PLATINUM</option>
+                <option value="L3">L3 · GOLD</option>
+                <option value="L2">L2 · SILVER</option>
+                <option value="L1">L1 · COPPER</option>
+                <option value="E115">🛸 ELEMENT 115</option>
+                <option value="HALLEY">🌠 HALLEY'S COMET</option>
+                <option value="APOPHIS">☄️ APOPHIS</option>
+              </select>
+              <input id="adminMemPortSearch" type="text" placeholder="Search member or ticker..." oninput="renderAdminAllMemberPortfolios()"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white w-44 focus:outline-none focus:border-purple-400" />
+              <button type="button" onclick="toggleAllAdminMemberPortfolios(true)" class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-[11px] font-bold text-purple-200">Expand All</button>
+              <button type="button" onclick="toggleAllAdminMemberPortfolios(false)" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">Collapse</button>
+            </div>
+          </div>
+          <div id="adminAllMemberPortfoliosGrid" class="space-y-2"></div>
+        </div>
+
+        <!-- 2. ADMIN-ONLY CROSS-TIER MASTER LEADERBOARD (ALL 8 TIERS · AGENTS + MEMBERS) -->
+        <div id="adminCrossTierBoardCard" class="rounded-2xl bg-[#071024]/95 border border-sky-500/35 p-4 space-y-3.5 shadow-xl">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/55 text-[10px] font-mono-num font-extrabold text-sky-200 uppercase">ADMIN EXCLUSIVE · CROSS-TIER MASTER VIEW</span>
+                <span class="text-[10.5px] font-mono-num text-amber-300 font-bold">Moved out of Member Hub</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">🌍 Cross-Tier Master Leaderboard (All 8 Tiers · Agents &amp; Members)</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setAdminCrossLens('ALL')" data-adm-xlens="ALL" class="adm-xlens-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-500/25 text-purple-100 border border-purple-400/60">🌍 All 8 Tiers</button>
+              <button type="button" onclick="setAdminCrossLens('AGENTS')" data-adm-xlens="AGENTS" class="adm-xlens-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🤖 8 Agents</button>
+              <button type="button" onclick="setAdminCrossLens('MEMBERS')" data-adm-xlens="MEMBERS" class="adm-xlens-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">👥 All Members</button>
+              <select id="adminCrossTierFilter" onchange="renderAdminCrossTierLeaderboard()" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-mono-num text-sky-200">
+                <option value="ALL">All Tiers</option>
+                <option value="L5">L5 Apex</option>
+                <option value="L4">L4 Platinum</option>
+                <option value="L3">L3 Gold</option>
+                <option value="L2">L2 Silver</option>
+                <option value="L1">L1 Copper</option>
+                <option value="E115">E115</option>
+                <option value="HALLEY">Halley</option>
+                <option value="APOPHIS">Apophis</option>
+              </select>
+              <span class="text-slate-700 mx-0.5">|</span>
+              <button type="button" onclick="setAdminCrossWindow('1D')"  data-adm-xwin="1D"  class="adm-xwin-btn px-2 py-1 rounded-lg text-[11px] font-bold">1D</button>
+              <button type="button" onclick="setAdminCrossWindow('5D')"  data-adm-xwin="5D"  class="adm-xwin-btn px-2 py-1 rounded-lg text-[11px] font-bold">5D</button>
+              <button type="button" onclick="setAdminCrossWindow('30D')" data-adm-xwin="30D" class="adm-xwin-btn px-2 py-1 rounded-lg text-[11px] font-bold">30D</button>
+              <button type="button" onclick="setAdminCrossWindow('90D')" data-adm-xwin="90D" class="adm-xwin-btn px-2 py-1 rounded-lg text-[11px] font-bold">90D</button>
+              <button type="button" onclick="setAdminCrossWindow('1YR')" data-adm-xwin="1YR" class="adm-xwin-btn px-2 py-1 rounded-lg text-[11px] font-bold">1YR</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full min-w-[840px] text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-[#0b1630] text-slate-400 font-mono-num text-[10.5px] uppercase border-b border-slate-800">
+                  <th class="py-2.5 px-3">Rank</th>
+                  <th class="py-2.5 px-3">Competitor</th>
+                  <th class="py-2.5 px-3">Tier · Unlocked Pool</th>
+                  <th class="py-2.5 px-3">Avg Plays (Mo) · Auto-SL</th>
+                  <th class="py-2.5 px-3">1D %</th>
+                  <th class="py-2.5 px-3">5D %</th>
+                  <th class="py-2.5 px-3">30D %</th>
+                  <th class="py-2.5 px-3">90D %</th>
+                  <th class="py-2.5 px-3">1YR %</th>
+                  <th class="py-2.5 px-3">SL Saves</th>
+                </tr>
+              </thead>
+              <tbody id="adminCrossTierTbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. LIVE ARENA TRANSACTION LEDGER -->
         <div class="rounded-2xl bg-[#071024]/95 border border-emerald-500/35 p-4 space-y-4 shadow-xl">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
@@ -2588,6 +2715,7 @@
               <option value="90D" selected>90D Model</option>
               <option value="1YR">1YR Model</option>
             </select>
+            <button type="button" onclick="switchAdminTab('arenaTrack'); setTimeout(() => document.getElementById('adminAllMemberPortfoliosCard')?.scrollIntoView({behavior:'smooth',block:'start'}), 60);" class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/55 text-xs font-extrabold text-purple-200">👁️ OMNIS: All Member Portfolios →</button>
             <button type="button" onclick="exportAdminOracleStudies()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">⬇ Export JSON</button>
           </div>
         </div>
@@ -3463,8 +3591,8 @@
   <script>
     // 0. 1-STANDARD INTERNAL BUILD METADATA (NEVER RENDERED IN PUBLIC UI HEADERS)
     window.SENTINEL_BUILD_META = {
-      release: '5.0.10',
-      app: '5.0.10',
+      release: '5.0.11',
+      app: '5.0.11',
       db: '1.7',
       logic: '14.9.60',
       updated: '2026-12-30'
@@ -8184,16 +8312,23 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
         { id: 'AGT-L2-SILVER',   tierKey: 'L2',      tier: 'L2 SILVER',      pool: '23 Plays',  slots: 5, profile: 'STD', slPct: 8,  g: { '1D': 0.7, '5D': 2.8, '30D':  9.4, '90D': 21.3, '1YR': 52.8 }, winRate: 70, trades: 29, slSaves: 5,  maxDD: -6.5,  crashCollar: 'ARMED' },
         { id: 'AGT-L1-COPPER',   tierKey: 'L1',      tier: 'L1 COPPER',      pool: '10 Plays',  slots: 5, profile: 'STD', slPct: 8,  g: { '1D': 1.1, '5D': 3.9, '30D': 13.4, '90D': 27.6, '1YR': 64.2 }, winRate: 71, trades: 27, slSaves: 6,  maxDD: -6.2,  crashCollar: 'ARMED' }
       ],
+      h2hPortfoliosOpen: true,
+      adminCrossLens: 'ALL',
+      adminCrossWindow: '30D',
+      adminExpandedMembers: new Set(['YOU (My Paper)', 'VortexSwing']),
       members: [
-        { name: 'VortexSwing',   tierKey: 'E115',    tier: 'ELEMENT 115',    pool: '13 Plays',  slots: 4, profile: 'AGG', g: { '1D': 1.6, '5D': 5.1, '30D': 14.9, '90D': 37.4, '1YR': 85.2 }, slSaves: 8 },
-        { name: 'ApexCarolina',  tierKey: 'L5',      tier: 'L5 APEX',        pool: 'All 113',   slots: 6, profile: 'STD', g: { '1D': 1.1, '5D': 3.9, '30D': 12.1, '90D': 32.8, '1YR': 74.5 }, slSaves: 5 },
-        { name: 'AlphaDesk_NC',  tierKey: 'L5',      tier: 'L5 APEX',        pool: 'All 113',   slots: 5, profile: 'STD', g: { '1D': 0.9, '5D': 3.5, '30D': 11.4, '90D': 31.6, '1YR': 71.2 }, slSaves: 5 },
-        { name: 'CopperSniper',  tierKey: 'L1',      tier: 'L1 COPPER',      pool: '10 Plays',  slots: 4, profile: 'STD', g: { '1D': 1.3, '5D': 4.4, '30D': 14.1, '90D': 35.9, '1YR': 81.0 }, slSaves: 4 },
-        { name: 'QuantRider88',  tierKey: 'L4',      tier: 'L4 PLATINUM',    pool: '54 Plays',  slots: 7, profile: 'STD', g: { '1D': 0.7, '5D': 2.9, '30D': 10.1, '90D': 26.2, '1YR': 61.8 }, slSaves: 4 },
-        { name: 'GoldStacker',   tierKey: 'L3',      tier: 'L3 GOLD',        pool: '36 Plays',  slots: 6, profile: 'STD', g: { '1D': 0.8, '5D': 3.0, '30D':  9.8, '90D': 23.9, '1YR': 56.4 }, slSaves: 3 },
-        { name: 'SilverCoil99',  tierKey: 'L2',      tier: 'L2 SILVER',      pool: '23 Plays',  slots: 5, profile: 'STD', g: { '1D': 0.6, '5D': 2.4, '30D':  8.9, '90D': 20.5, '1YR': 49.1 }, slSaves: 3 },
-        { name: 'HalleyRunner',  tierKey: 'HALLEY',  tier: "HALLEY'S COMET", pool: '13 Plays',  slots: 4, profile: 'AGG', g: { '1D': 1.5, '5D': 4.6, '30D': 13.8, '90D': 36.2, '1YR': 82.9 }, slSaves: 7 },
-        { name: 'ApophisNode',   tierKey: 'APOPHIS', tier: 'APOPHIS',        pool: '26 Plays',  slots: 6, profile: 'AGG', g: { '1D': 1.9, '5D': 5.8, '30D': 13.1, '90D': 34.4, '1YR': 78.6 }, slSaves: 9 }
+        { name: 'VortexSwing',   tierKey: 'E115',    tier: 'ELEMENT 115',    pool: '13 Plays',  slots: 5, avgPlaysMo: 4.8, profile: 'AGG', g: { '1D': 1.6, '5D': 5.1, '30D': 14.9, '90D': 37.4, '1YR': 85.2 }, slSaves: 8 },
+        { name: 'CopperSniper',  tierKey: 'L1',      tier: 'L1 COPPER',      pool: '10 Plays',  slots: 5, avgPlaysMo: 5.2, profile: 'STD', g: { '1D': 1.3, '5D': 4.4, '30D': 14.1, '90D': 35.9, '1YR': 81.0 }, slSaves: 4 },
+        { name: 'HalleyRunner',  tierKey: 'HALLEY',  tier: "HALLEY'S COMET", pool: '13 Plays',  slots: 4, avgPlaysMo: 4.6, profile: 'AGG', g: { '1D': 1.5, '5D': 4.6, '30D': 13.8, '90D': 36.2, '1YR': 82.9 }, slSaves: 7 },
+        { name: 'ApophisNode',   tierKey: 'APOPHIS', tier: 'APOPHIS',        pool: '26 Plays',  slots: 6, avgPlaysMo: 6.1, profile: 'AGG', g: { '1D': 1.9, '5D': 5.8, '30D': 13.1, '90D': 34.4, '1YR': 78.6 }, slSaves: 9 },
+        { name: 'ApexCarolina',  tierKey: 'L5',      tier: 'L5 APEX',        pool: 'All 113',   slots: 6, avgPlaysMo: 6.0, profile: 'STD', g: { '1D': 1.1, '5D': 3.9, '30D': 12.1, '90D': 32.8, '1YR': 74.5 }, slSaves: 5 },
+        { name: 'AlphaDesk_NC',  tierKey: 'L5',      tier: 'L5 APEX',        pool: 'All 113',   slots: 5, avgPlaysMo: 5.4, profile: 'STD', g: { '1D': 0.9, '5D': 3.5, '30D': 11.4, '90D': 31.6, '1YR': 71.2 }, slSaves: 5 },
+        { name: 'QuantHawk_NC',  tierKey: 'L3',      tier: 'L3 GOLD',        pool: '36 Plays',  slots: 6, avgPlaysMo: 5.9, profile: 'STD', g: { '1D': 1.0, '5D': 3.4, '30D': 10.8, '90D': 27.9, '1YR': 65.4 }, slSaves: 4 },
+        { name: 'QuantRider88',  tierKey: 'L4',      tier: 'L4 PLATINUM',    pool: '54 Plays',  slots: 7, avgPlaysMo: 6.8, profile: 'STD', g: { '1D': 0.7, '5D': 2.9, '30D': 10.1, '90D': 26.2, '1YR': 61.8 }, slSaves: 4 },
+        { name: 'GoldStacker',   tierKey: 'L3',      tier: 'L3 GOLD',        pool: '36 Plays',  slots: 6, avgPlaysMo: 6.2, profile: 'STD', g: { '1D': 0.8, '5D': 3.0, '30D':  9.8, '90D': 23.9, '1YR': 56.4 }, slSaves: 3 },
+        { name: 'DeltaPivot_TX', tierKey: 'L2',      tier: 'L2 SILVER',      pool: '23 Plays',  slots: 5, avgPlaysMo: 5.5, profile: 'STD', g: { '1D': 0.8, '5D': 2.7, '30D':  9.4, '90D': 22.1, '1YR': 52.8 }, slSaves: 4 },
+        { name: 'SilverCoil99',  tierKey: 'L2',      tier: 'L2 SILVER',      pool: '23 Plays',  slots: 5, avgPlaysMo: 5.1, profile: 'STD', g: { '1D': 0.6, '5D': 2.4, '30D':  8.9, '90D': 20.5, '1YR': 49.1 }, slSaves: 3 },
+        { name: 'IronBase_CA',   tierKey: 'L1',      tier: 'L1 COPPER',      pool: '10 Plays',  slots: 4, avgPlaysMo: 4.5, profile: 'STD', g: { '1D': 0.5, '5D': 2.1, '30D':  8.2, '90D': 19.4, '1YR': 45.7 }, slSaves: 3 }
       ],
       awardsPosts: [
         { cycle: 'OFFICIAL LIVE LAUNCH', period: 'Mon Dec 28 – Thu Dec 31, 2026', badge: '🟢 LIVE FORWARD KICKOFF', tone: 'emerald', winner: 'Opens Mon 9:30 AM ET · All Desks Reset to 0.0%', detail: 'Four full regular US sessions launch official zero-intervention autonomous tracking before markets close Fri Jan 1, 2027.' },
@@ -9370,27 +9505,155 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
       }
     }
 
-            function renderArenaLeaderboards() {
+    const TIER_TOP_AGENT_DISPLAY = {
+      L5:      { name: 'VALIANT',  emoji: '👑' },
+      L4:      { name: 'NIMITZ',   emoji: '💎' },
+      L3:      { name: 'ROSWELL',  emoji: '🥇' },
+      L2:      { name: 'GIMBAL',   emoji: '🥈' },
+      L1:      { name: 'BLUEBOOK', emoji: '🪨' },
+      E115:    { name: 'S-4',      emoji: '🛸' },
+      HALLEY:  { name: 'GOFAST',   emoji: '🌠' },
+      APOPHIS: { name: 'KEYHOLE',  emoji: '☄️' }
+    };
+
+    function getMemberTierPoolTickers(tierKey) {
+      if (typeof window.WSE_GET_AGENT_TIER_POOL === 'function') {
+        const can = window.WSE_GET_AGENT_TIER_POOL(tierKey);
+        if (Array.isArray(can) && can.length) return can;
+      }
+      const meta = TIER_UNIVERSE_META[tierKey] || TIER_UNIVERSE_META.L5;
+      const fromT = (Array.isArray(TICKERS) ? TICKERS.filter(t => t && meta.allowed.includes(t.tier)) : []);
+      if (fromT.length) return fromT;
+      if (Array.isArray(window.WSE_CANONICAL_113)) {
+        const fromC = window.WSE_CANONICAL_113.filter(s => s && (meta.allowed.includes(s.tier) || (tierKey === 'APOPHIS' && (s.tier === 'APO_COINS' || s.tier === 'APO_TKRS'))));
+        if (fromC.length) return fromC;
+      }
+      return Array.isArray(TICKERS) && TICKERS.length ? TICKERS : [{ tkr: 'AVGO', tier: tierKey || 'L5', price: 391.05 }];
+    }
+
+    function ensureAllMemberPortfoliosPopulated() {
+      ARENA_STATE.members.forEach((mem, mIdx) => {
+        if (Array.isArray(mem.positions) && mem.positions.length >= 4) return;
+        const pool = getMemberTierPoolTickers(mem.tierKey);
+        const slPct = mem.profile === 'AGG' ? 14 : 8;
+        const lockG = mem.profile === 'AGG' ? 15 : 10;
+        const count = Math.max(4, Math.min(7, mem.slots || 5));
+        mem.positions = [];
+        const used = new Set();
+        for (let k = 0; k < count; k++) {
+          const seat = pool[(mIdx * 2 + k) % pool.length] || pool[0];
+          if (!seat || used.has(seat.tkr)) continue;
+          used.add(seat.tkr);
+          const spot = Number(seat.price) || (42 + ((mIdx + k) * 19) % 180);
+          const retSeed = ((mem.g['30D'] || 10) / 100) * (0.45 + ((k + mIdx) % 4) * 0.25) - (k === count - 1 ? 0.035 : 0);
+          const entry = +(spot / Math.max(0.75, 1 + retSeed)).toFixed(spot < 1 ? 3 : 2);
+          const pct = ((spot - entry) / Math.max(0.01, entry)) * 100;
+          const freeRide = pct >= lockG;
+          const stopFloor = freeRide
+            ? +Math.max(entry, spot * (1 - (mem.profile === 'AGG' ? 0.10 : 0.06))).toFixed(spot < 1 ? 3 : 2)
+            : +(entry * (1 - slPct / 100)).toFixed(spot < 1 ? 3 : 2);
+          mem.positions.push({
+            tkr: seat.tkr,
+            tier: seat.tier || mem.tierKey,
+            profile: mem.profile,
+            slPct,
+            alloc: 10000,
+            entry,
+            spot: +spot.toFixed(spot < 1 ? 3 : 2),
+            stopFloor,
+            freeRide
+          });
+        }
+      });
+    }
+
+    function toggleArenaH2hPortfolios() {
+      ARENA_STATE.h2hPortfoliosOpen = !ARENA_STATE.h2hPortfoliosOpen;
+      renderArenaLeaderboards();
+    }
+
+    function renderPtPortfolioCardHtml({ title, badge, borderCls, accentText, positions, avgPlaysMo, slPct, profile, emptyMsg }) {
+      const list = Array.isArray(positions) ? positions : [];
+      const avgPct = list.length
+        ? list.reduce((s, p) => s + (((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100), 0) / list.length
+        : 0;
+      const rowsHtml = list.length ? list.map(p => {
+        const pct = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+        const pctCls = pct >= 0 ? 'text-emerald-300' : 'text-rose-400';
+        const dec = p.entry < 1 ? 3 : 2;
+        return `
+          <tr onclick="typeof openFlipCard==='function' && openFlipCard('${p.tkr}')" class="cursor-pointer hover:bg-slate-900/80 transition-colors">
+            <td class="py-1.5 px-2.5 font-mono-num font-extrabold text-white whitespace-nowrap">${p.fromWowPool ? '⭐' : ''}${p.tkr}${p.freeRide ? ' <span class="text-emerald-300" title="FreeRide Breakeven Lock">🔒</span>' : ''}</td>
+            <td class="py-1.5 px-2 font-mono-num text-[10.5px] text-slate-300 whitespace-nowrap">$${Number(p.entry).toFixed(dec)} → <b class="text-white">$${Number(p.spot).toFixed(dec)}</b></td>
+            <td class="py-1.5 px-2 font-mono-num text-[10.5px] text-rose-300 whitespace-nowrap">$${Number(p.stopFloor).toFixed(dec)}</td>
+            <td class="py-1.5 px-2.5 font-mono-num font-extrabold text-right whitespace-nowrap ${pctCls}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="4" class="py-4 text-center text-[11px] text-slate-400">${emptyMsg || 'No open PT positions.'}</td></tr>`;
+
+      return `
+        <div class="rounded-xl bg-slate-950/90 border ${borderCls} overflow-hidden flex flex-col">
+          <div class="px-3 py-2 bg-slate-900/85 border-b border-slate-800 flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-extrabold ${accentText} truncate">${title}</span>
+              <span class="px-1.5 py-0.2 rounded bg-slate-950 border border-slate-700 font-mono-num text-[9.5px] text-slate-300">${badge}</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono-num text-[10px]">
+              <span class="text-slate-400">${list.length} Open · Avg <b>${avgPlaysMo}/mo</b></span>
+              <span class="font-extrabold ${avgPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${avgPct >= 0 ? '+' : ''}${avgPct.toFixed(1)}%</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px] border-collapse">
+              <thead>
+                <tr class="bg-[#081226] text-slate-400 font-mono-num text-[9.5px] uppercase border-b border-slate-800/90">
+                  <th class="py-1.5 px-2.5">Play</th>
+                  <th class="py-1.5 px-2">Entry → Now</th>
+                  <th class="py-1.5 px-2">🛡️ Auto-SL (-${slPct}% ${profile})</th>
+                  <th class="py-1.5 px-2.5 text-right">% Gain</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60">${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderArenaLeaderboards() {
       ensureAllPositionsAutoShielded();
+      ensureAllMemberPortfoliosPopulated();
+      if (window.WSE_AUTO_TRADING && typeof window.WSE_AUTO_TRADING.computeOnDeckAndOpenBellQueue === 'function') {
+        window.WSE_AUTO_TRADING.computeOnDeckAndOpenBellQueue();
+      }
+
+      const enfCtx = window.__WSE_ENFORCER_CTX__;
+      if (enfCtx && enfCtx.profile && !enfCtx.profile.isAdmin && enfCtx.profile.defaultTab && enfCtx.profile.defaultTab !== 'NONE') {
+        const dt = enfCtx.profile.defaultTab;
+        const mappedTier = (dt === 'APO_COINS' || dt === 'APO_TKRS') ? 'APOPHIS' : (TIER_UNIVERSE_META[dt] ? dt : ARENA_STATE.userTier);
+        if (mappedTier && TIER_UNIVERSE_META[mappedTier]) {
+          ARENA_STATE.userTier = mappedTier;
+          const tSel = document.getElementById('arenaTierSelect');
+          if (tSel) tSel.value = mappedTier;
+        }
+      }
+
       const m = computeMemberEqualMetrics();
       const meta = TIER_UNIVERSE_META[ARENA_STATE.userTier] || TIER_UNIVERSE_META.L5;
       const myAgent = ARENA_STATE.agents.find(a => a.tierKey === ARENA_STATE.userTier) || ARENA_STATE.agents[3];
-      const apexAgent = ARENA_STATE.agents.find(a => a.tierKey === 'L5') || ARENA_STATE.agents[3];
+      const agDisplay = TIER_TOP_AGENT_DISPLAY[ARENA_STATE.userTier] || { name: myAgent.id, emoji: '🤖' };
       const win = ARENA_STATE.boardWindow || '30D';
-      const lens = ARENA_STATE.boardLens || 'H2H';
 
-      document.querySelectorAll('.lb-lens-btn').forEach(b => {
-        const act = b.dataset.lbLens === lens;
-        b.className = act
-          ? 'lb-lens-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-purple-500/25 text-purple-100 border border-purple-400/60'
-          : 'lb-lens-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:text-white';
-      });
       document.querySelectorAll('.lb-win-btn').forEach(b => {
         const act = b.dataset.lbWin === win;
         b.className = act
           ? 'lb-win-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/60'
           : 'lb-win-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white';
       });
+
+      const myAvgPlaysMo = +(((m.nOpen + ARENA_STATE.targetSlots) / 2)).toFixed(1);
+      const agentPositions = Array.isArray(myAgent.positions) && myAgent.positions.length
+        ? myAgent.positions
+        : (myAgent.activePos ? [myAgent.activePos] : []);
+      const agAvgPlaysMo = +((agentPositions.length || myAgent.slots || 5)).toFixed(1);
 
       const h2h = document.getElementById('arenaHeadToHeadCard');
       if (h2h) {
@@ -9399,49 +9662,93 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
           <div class="p-3 rounded-xl bg-slate-950/90 border border-sky-400/40">
             <div class="text-[10px] font-mono-num text-sky-300 font-bold">👤 MY PAPER (${meta.label})</div>
             <div class="text-xl font-extrabold font-mono-num text-white mt-0.5">+${myVal.toFixed(1)}% <span class="text-xs text-slate-400">(${win})</span></div>
-            <div class="text-[10.5px] text-slate-400">${m.nOpen}/${ARENA_STATE.targetSlots} Plays · 🛡️ 100% Auto-SL · ${meta.poolLabel}</div>
+            <div class="text-[10.5px] text-slate-400">${m.nOpen}/${ARENA_STATE.targetSlots} Plays · Avg ${myAvgPlaysMo}/mo · 🛡️ 100% Auto-SL</div>
           </div>
-          <div class="text-center space-y-1">
-            <div class="text-[10px] font-mono-num font-bold uppercase text-purple-300">⚔️ SAME-TIER HEAD-TO-HEAD (${win})</div>
-            <div class="text-sm font-extrabold font-mono-num ${diff >= 0 ? 'text-emerald-300' : 'text-amber-300'}">${diff >= 0 ? `YOU LEAD BY +${diff}%` : `AGENT LEADS BY +${Math.abs(diff)}%`}</div>
-            <div class="text-[10.5px] text-slate-400">Identical ${meta.label} Pool · Auto SL -${meta.slPct}% Parity</div>
+          <div class="text-center space-y-1.5">
+            <div class="text-[10px] font-mono-num font-bold uppercase text-purple-300">⚔️ YOUR TIER HEAD-TO-HEAD (${win})</div>
+            <div class="text-sm font-extrabold font-mono-num ${diff >= 0 ? 'text-emerald-300' : 'text-amber-300'}">${diff >= 0 ? `YOU LEAD BY +${diff}%` : `${agDisplay.name} LEADS BY +${Math.abs(diff)}%`}</div>
+            <div class="text-[10px] text-slate-400">Identical ${meta.label} Pool · Auto SL -${meta.slPct}% Parity</div>
+            <button type="button" onclick="toggleArenaH2hPortfolios()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-400/45 text-[10.5px] font-mono-num font-bold text-sky-200 cursor-pointer">
+              ${ARENA_STATE.h2hPortfoliosOpen ? '▴ Hide PT Portfolios' : '▾ View My Paper & ' + agDisplay.name + ' PT Portfolios'}
+            </button>
           </div>
-          <div class="p-3 rounded-xl bg-slate-950/90 border border-purple-400/45 text-right">
-            <div class="text-[10px] font-mono-num text-purple-300 font-bold">🤖 ${myAgent.id} (${myAgent.tier})</div>
+          <div class="p-3 rounded-xl bg-slate-950/90 border border-purple-400/45 md:text-right">
+            <div class="text-[10px] font-mono-num text-purple-300 font-bold">${agDisplay.emoji} TOP TIER AGENT · ${agDisplay.name} (${myAgent.tier})</div>
             <div class="text-xl font-extrabold font-mono-num text-emerald-300 mt-0.5">+${agVal.toFixed(1)}% <span class="text-xs text-slate-400">(${win})</span></div>
-            <div class="text-[10.5px] text-slate-400">${myAgent.slots} Plays · 🛡️ ${myAgent.activePos ? myAgent.activePos.tkr + ' SL $' + myAgent.activePos.stopFloor.toFixed(2) : 'Auto-SL'} · ${myAgent.slSaves} Saves</div>
+            <div class="text-[10.5px] text-slate-400">${agentPositions.length} Open Plays · 🛡️ ${myAgent.slSaves} SL Saves · ${myAgent.id}</div>
           </div>`;
+      }
+
+      const ptViewsEl = document.getElementById('arenaH2hPortfolioViews');
+      if (ptViewsEl) {
+        if (!ARENA_STATE.h2hPortfoliosOpen) {
+          ptViewsEl.innerHTML = '';
+        } else {
+          ptViewsEl.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              ${renderPtPortfolioCardHtml({
+                title: '👤 My Paper · Live PT Portfolio',
+                badge: meta.label,
+                borderCls: 'border-sky-400/40',
+                accentText: 'text-sky-300',
+                positions: ARENA_STATE.positions,
+                avgPlaysMo: myAvgPlaysMo,
+                slPct: meta.slPct,
+                profile: meta.profile,
+                emptyMsg: 'No open trades yet — place a Paper Trade on the Trade Desk tab.'
+              })}
+              ${renderPtPortfolioCardHtml({
+                title: `${agDisplay.emoji} ${agDisplay.name} (${myAgent.id}) · Live PT Portfolio`,
+                badge: 'TOP TIER AGENT',
+                borderCls: 'border-purple-400/45',
+                accentText: 'text-purple-200',
+                positions: agentPositions,
+                avgPlaysMo: agAvgPlaysMo,
+                slPct: myAgent.slPct,
+                profile: myAgent.profile,
+                emptyMsg: 'Tier agent initializing blind PT positions...'
+              })}
+            </div>`;
+        }
       }
 
       const myRow = {
         name: 'YOU (My Paper)', type: 'MEMBER', tierKey: ARENA_STATE.userTier, tier: meta.label,
         pool: meta.poolLabel.split(' ')[0] + ' Plays', slots: ARENA_STATE.targetSlots,
-        profile: `${meta.profile} -${meta.slPct}%`, g: m.g, slSaves: ARENA_STATE.slSaves, isMe: true
+        avgPlaysMo: myAvgPlaysMo, profile: `${meta.profile} -${meta.slPct}%`,
+        g: m.g, slSaves: ARENA_STATE.slSaves, isMe: true
       };
-      const allMembers = [myRow, ...ARENA_STATE.members.map(x => ({ ...x, type: 'MEMBER', profile: `${x.profile} -${x.profile === 'AGG' ? 14 : 8}%` }))];
-      const allAgents = ARENA_STATE.agents.map(a => ({ name: a.id, type: 'AGENT', tierKey: a.tierKey, tier: a.tier, pool: a.pool, slots: a.slots, profile: `${a.profile} -${a.slPct}%`, g: a.g, slSaves: a.slSaves }));
+      const allMembers = [
+        myRow,
+        ...ARENA_STATE.members.map(x => ({
+          ...x,
+          type: 'MEMBER',
+          avgPlaysMo: x.avgPlaysMo != null ? x.avgPlaysMo : +(x.slots || 5).toFixed(1),
+          profile: `${x.profile} -${x.profile === 'AGG' ? 14 : 8}%`
+        }))
+      ];
+      allMembers.sort((a, b) => ((b.g[win] || 0) - (a.g[win] || 0)) || ((b.avgPlaysMo || 0) - (a.avgPlaysMo || 0)));
 
-      let rows = [];
-      if (lens === 'H2H') rows = [myRow, ...allAgents.filter(a => a.tierKey === ARENA_STATE.userTier)];
-      else if (lens === 'PEERS') rows = [...allMembers.filter(x => x.tierKey === ARENA_STATE.userTier), ...allAgents.filter(a => a.tierKey === ARENA_STATE.userTier)];
-      else rows = [...allMembers, ...allAgents];
-      rows.sort((a, b) => (b.g[win] || 0) - (a.g[win] || 0));
+      const top10Members = allMembers.slice(0, 10);
+      const myGlobalRank = allMembers.findIndex(r => r.isMe) + 1;
+      const includeMyPinnedRow = myGlobalRank > 10 ? allMembers[myGlobalRank - 1] : null;
 
       const pb = document.getElementById('lbPaperTbody');
       if (pb) {
-        const apexBench = apexAgent.g[win] || 0;
         const fmtW = (v, isSel) => `<td class="py-2.5 px-3 font-mono-num ${isSel ? 'font-extrabold text-emerald-300 bg-emerald-500/10' : 'text-slate-300'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</td>`;
-        pb.innerHTML = rows.map((r, i) => {
-          const isUnderdog = ['L1','L2','L3','L4'].includes(r.tierKey) && (r.g[win] > apexBench);
+        const renderMemberRow = (r, rankNum) => {
+          const okParity = r.avgPlaysMo >= 4 && r.avgPlaysMo <= 8;
           return `
             <tr class="${r.isMe ? 'bg-sky-500/15' : 'hover:bg-slate-900/70'}">
-              <td class="py-2.5 px-3 font-mono-num font-extrabold text-amber-300">#${i + 1}</td>
-              <td class="py-2.5 px-3 font-bold text-white">
-                ${r.type === 'AGENT' ? '🤖 ' : '👤 '}${r.name}
-                ${isUnderdog ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[9.5px] font-mono-num">👑 UNDERDOG</span>' : ''}
+              <td class="py-2.5 px-3 font-mono-num font-extrabold ${rankNum <= 3 ? 'text-amber-300' : 'text-slate-300'}">#${rankNum}</td>
+              <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
+                👤 ${r.name}
+                ${r.isMe ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[9.5px] font-mono-num">YOU</span>' : ''}
               </td>
-              <td class="py-2.5 px-3 font-mono-num text-[11px]"><span class="px-1.5 py-0.5 rounded ${r.type === 'AGENT' ? 'bg-purple-500/20 text-purple-200' : 'bg-sky-500/20 text-sky-200'}">${r.tier}</span> <span class="text-slate-400">· ${r.pool}</span></td>
-              <td class="py-2.5 px-3 font-mono-num text-slate-300">${r.slots}p · 🛡️ ${r.profile}</td>
+              <td class="py-2.5 px-3 font-mono-num whitespace-nowrap">
+                <span class="font-extrabold text-sky-200">${Number(r.avgPlaysMo).toFixed(1)} plays</span>
+                <span class="ml-1 px-1.5 py-0.5 rounded text-[9.5px] ${okParity ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${okParity ? '4–8 ✓' : 'Pace'}</span>
+              </td>
               ${fmtW(r.g['1D'],  win === '1D')}
               ${fmtW(r.g['5D'],  win === '5D')}
               ${fmtW(r.g['30D'], win === '30D')}
@@ -9449,7 +9756,9 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
               ${fmtW(r.g['1YR'], win === '1YR')}
               <td class="py-2.5 px-3 font-mono-num text-amber-200">${r.slSaves} 🛡️</td>
             </tr>`;
-        }).join('');
+        };
+        pb.innerHTML = top10Members.map((r, i) => renderMemberRow(r, i + 1)).join('') +
+          (includeMyPinnedRow ? renderMemberRow(includeMyPinnedRow, myGlobalRank) : '');
       }
 
       const awEl = document.getElementById('arenaAwardsPostsGrid');
@@ -9496,6 +9805,230 @@ const WSE_SUPABASE_URL = 'https://vonmhktjanhjajxaebct.supabase.co';
             </tr>`;
         }).join('');
       }
+
+      renderAdminCrossTierLeaderboard();
+      renderAdminAllMemberPortfolios();
+    }
+
+    // ==================== ADMIN CONSOLE: CROSS-TIER MASTER LEADERBOARD (ALL 8 TIERS) ====================
+    function setAdminCrossLens(lens) {
+      ARENA_STATE.adminCrossLens = lens;
+      renderAdminCrossTierLeaderboard();
+    }
+    function setAdminCrossWindow(win) {
+      ARENA_STATE.adminCrossWindow = win;
+      renderAdminCrossTierLeaderboard();
+    }
+    function renderAdminCrossTierLeaderboard() {
+      const tb = document.getElementById('adminCrossTierTbody');
+      if (!tb) return;
+      ensureAllPositionsAutoShielded();
+      ensureAllMemberPortfoliosPopulated();
+
+      const lens = ARENA_STATE.adminCrossLens || 'ALL';
+      const win = ARENA_STATE.adminCrossWindow || '30D';
+      const tierFilter = document.getElementById('adminCrossTierFilter')?.value || 'ALL';
+
+      document.querySelectorAll('.adm-xlens-btn').forEach(b => {
+        const act = b.dataset.admXlens === lens;
+        b.className = act
+          ? 'adm-xlens-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-500/25 text-purple-100 border border-purple-400/60'
+          : 'adm-xlens-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:text-white';
+      });
+      document.querySelectorAll('.adm-xwin-btn').forEach(b => {
+        const act = b.dataset.admXwin === win;
+        b.className = act
+          ? 'adm-xwin-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/60'
+          : 'adm-xwin-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white';
+      });
+
+      const m = computeMemberEqualMetrics();
+      const meta = TIER_UNIVERSE_META[ARENA_STATE.userTier] || TIER_UNIVERSE_META.L5;
+      const apexAgent = ARENA_STATE.agents.find(a => a.tierKey === 'L5') || ARENA_STATE.agents[3];
+      const apexBench = apexAgent.g[win] || 0;
+
+      const myRow = {
+        name: 'YOU (My Paper)', type: 'MEMBER', tierKey: ARENA_STATE.userTier, tier: meta.label,
+        pool: meta.poolLabel.split(' ')[0] + ' Plays',
+        avgPlaysMo: +(((m.nOpen + ARENA_STATE.targetSlots) / 2)).toFixed(1),
+        profile: `${meta.profile} -${meta.slPct}%`, g: m.g, slSaves: ARENA_STATE.slSaves, isMe: true
+      };
+      const allMembers = [myRow, ...ARENA_STATE.members.map(x => ({
+        ...x, type: 'MEMBER',
+        avgPlaysMo: x.avgPlaysMo != null ? x.avgPlaysMo : +(x.slots || 5).toFixed(1),
+        profile: `${x.profile} -${x.profile === 'AGG' ? 14 : 8}%`
+      }))];
+      const allAgents = ARENA_STATE.agents.map(a => {
+        const d = TIER_TOP_AGENT_DISPLAY[a.tierKey] || { name: a.id, emoji: '🤖' };
+        return {
+          name: `${d.name} (${a.id})`, type: 'AGENT', tierKey: a.tierKey, tier: a.tier,
+          pool: a.pool, avgPlaysMo: +(a.slots || 5).toFixed(1),
+          profile: `${a.profile} -${a.slPct}%`, g: a.g, slSaves: a.slSaves
+        };
+      });
+
+      let rows = lens === 'AGENTS' ? allAgents : lens === 'MEMBERS' ? allMembers : [...allMembers, ...allAgents];
+      if (tierFilter !== 'ALL') rows = rows.filter(r => r.tierKey === tierFilter);
+      rows.sort((a, b) => (b.g[win] || 0) - (a.g[win] || 0));
+
+      const fmtW = (v, isSel) => `<td class="py-2.5 px-3 font-mono-num ${isSel ? 'font-extrabold text-emerald-300 bg-emerald-500/10' : 'text-slate-300'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</td>`;
+      tb.innerHTML = rows.map((r, i) => {
+        const isUnderdog = ['L1','L2','L3','L4'].includes(r.tierKey) && (r.g[win] > apexBench);
+        return `
+          <tr class="${r.isMe ? 'bg-sky-500/15' : 'hover:bg-slate-900/70'}">
+            <td class="py-2.5 px-3 font-mono-num font-extrabold text-amber-300">#${i + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
+              ${r.type === 'AGENT' ? '🤖 ' : '👤 '}${r.name}
+              ${isUnderdog ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[9.5px] font-mono-num">👑 UNDERDOG</span>' : ''}
+            </td>
+            <td class="py-2.5 px-3 font-mono-num text-[11px] whitespace-nowrap"><span class="px-1.5 py-0.5 rounded ${r.type === 'AGENT' ? 'bg-purple-500/20 text-purple-200' : 'bg-sky-500/20 text-sky-200'}">${r.tier}</span> <span class="text-slate-400">· ${r.pool}</span></td>
+            <td class="py-2.5 px-3 font-mono-num text-slate-300 whitespace-nowrap">${Number(r.avgPlaysMo).toFixed(1)}/mo · 🛡️ ${r.profile}</td>
+            ${fmtW(r.g['1D'],  win === '1D')}
+            ${fmtW(r.g['5D'],  win === '5D')}
+            ${fmtW(r.g['30D'], win === '30D')}
+            ${fmtW(r.g['90D'], win === '90D')}
+            ${fmtW(r.g['1YR'], win === '1YR')}
+            <td class="py-2.5 px-3 font-mono-num text-amber-200">${r.slSaves} 🛡️</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="10" class="py-6 text-center text-slate-400">No cross-tier competitors match this filter.</td></tr>';
+    }
+
+    // ==================== ADMIN · SENTINEL · OMNIS: ALL MEMBER PT PORTFOLIOS OVERSIGHT ====================
+    function toggleAdminMemberPortfolio(name) {
+      if (!ARENA_STATE.adminExpandedMembers) ARENA_STATE.adminExpandedMembers = new Set();
+      if (ARENA_STATE.adminExpandedMembers.has(name)) ARENA_STATE.adminExpandedMembers.delete(name);
+      else ARENA_STATE.adminExpandedMembers.add(name);
+      renderAdminAllMemberPortfolios();
+    }
+
+    function toggleAllAdminMemberPortfolios(openAll) {
+      if (!ARENA_STATE.adminExpandedMembers) ARENA_STATE.adminExpandedMembers = new Set();
+      ARENA_STATE.adminExpandedMembers.clear();
+      if (openAll) {
+        ARENA_STATE.adminExpandedMembers.add('YOU (My Paper)');
+        ARENA_STATE.members.forEach(x => ARENA_STATE.adminExpandedMembers.add(x.name));
+      }
+      renderAdminAllMemberPortfolios();
+    }
+
+    function renderAdminAllMemberPortfolios() {
+      const grid = document.getElementById('adminAllMemberPortfoliosGrid');
+      if (!grid) return;
+      ensureAllPositionsAutoShielded();
+      ensureAllMemberPortfoliosPopulated();
+
+      const tierFilter = document.getElementById('adminMemPortTierFilter')?.value || 'ALL';
+      const q = (document.getElementById('adminMemPortSearch')?.value || '').trim().toLowerCase();
+      const m = computeMemberEqualMetrics();
+      const meta = TIER_UNIVERSE_META[ARENA_STATE.userTier] || TIER_UNIVERSE_META.L5;
+
+      const allMemPortfolios = [
+        {
+          name: 'YOU (My Paper)',
+          tierKey: ARENA_STATE.userTier,
+          tier: meta.label,
+          profile: meta.profile,
+          slPct: meta.slPct,
+          avgPlaysMo: +(((m.nOpen + ARENA_STATE.targetSlots) / 2)).toFixed(1),
+          g: m.g,
+          slSaves: ARENA_STATE.slSaves,
+          positions: ARENA_STATE.positions,
+          isMe: true
+        },
+        ...ARENA_STATE.members.map(x => ({
+          name: x.name,
+          tierKey: x.tierKey,
+          tier: x.tier,
+          profile: x.profile,
+          slPct: x.profile === 'AGG' ? 14 : 8,
+          avgPlaysMo: x.avgPlaysMo != null ? x.avgPlaysMo : +(x.slots || 5).toFixed(1),
+          g: x.g,
+          slSaves: x.slSaves,
+          positions: x.positions || [],
+          isMe: false
+        }))
+      ];
+
+      const totalOpen = allMemPortfolios.reduce((s, x) => s + (x.positions ? x.positions.length : 0), 0);
+      const badge = document.getElementById('adminMemPortSummaryBadge');
+      if (badge) badge.textContent = `${allMemPortfolios.length} MEMBERS · ${totalOpen} OPEN POSITIONS · 100% AUTO-SL`;
+
+      const filtered = allMemPortfolios
+        .filter(mp => {
+          if (tierFilter !== 'ALL' && mp.tierKey !== tierFilter) return false;
+          if (q) {
+            const nameHit = mp.name.toLowerCase().includes(q) || mp.tier.toLowerCase().includes(q);
+            const tkrHit = (mp.positions || []).some(p => String(p.tkr || '').toLowerCase().includes(q));
+            if (!nameHit && !tkrHit) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.g['30D'] || 0) - (a.g['30D'] || 0));
+
+      grid.innerHTML = filtered.map(mp => {
+        const isOpen = ARENA_STATE.adminExpandedMembers && ARENA_STATE.adminExpandedMembers.has(mp.name);
+        const pos = mp.positions || [];
+        const parityOk = pos.length >= 4 && pos.length <= 8;
+        const safeName = mp.name.replace(/'/g, "\'");
+        const tkrChips = pos.map(p => {
+          const pct = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+          return `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono-num text-[10px] text-slate-200">${p.tkr} <b class="${pct >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</b></span>`;
+        }).join(' ');
+
+        return `
+          <div class="rounded-xl bg-slate-950/90 border ${isOpen ? 'border-purple-400/55' : 'border-slate-800'} overflow-hidden">
+            <div onclick="toggleAdminMemberPortfolio('${safeName}')" class="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-slate-900/70 transition-colors">
+              <div class="flex items-center gap-2 flex-wrap min-w-0">
+                <span class="font-extrabold text-xs sm:text-sm text-white">👤 ${mp.name}</span>
+                <span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 font-mono-num text-[10px] font-bold text-sky-200">${mp.tier}</span>
+                <span class="font-mono-num text-[10.5px] text-emerald-300 font-extrabold">30D +${mp.g['30D'].toFixed(1)}%</span>
+                <span class="font-mono-num text-[10.5px] text-purple-200">90D +${mp.g['90D'].toFixed(1)}%</span>
+                <span class="font-mono-num text-[10.5px] text-slate-300">Avg <b>${Number(mp.avgPlaysMo).toFixed(1)}</b>/mo (${pos.length} open)</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden xl:flex items-center gap-1">${tkrChips}</div>
+                <span class="px-2 py-1 rounded-lg bg-purple-500/15 border border-purple-400/45 text-[10.5px] font-mono-num font-bold text-purple-200">${isOpen ? '▴ Hide' : '▾ Inspect PT'}</span>
+              </div>
+            </div>
+            ${isOpen ? `
+              <div class="p-3 border-t border-slate-800/90 space-y-2.5 bg-[#050b18]">
+                <div class="px-2.5 py-1.5 rounded-lg bg-purple-950/35 border border-purple-500/35 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-num">
+                  <span class="text-purple-200"><b>👁️ OMNIS &amp; 🧭 SENTINEL AUDIT:</b> ${parityOk ? '✅ 4–8 Play Parity Compliant' : '⚠️ Below 4-Play Minimum'} · 100% Auto-SL (-${mp.slPct}% ${mp.profile}) · ${mp.slSaves} SL Saves</span>
+                  <span class="text-emerald-300 font-bold">Tier Scope: ${mp.tier} ✔</span>
+                </div>
+                <div class="overflow-x-auto rounded-lg border border-slate-800">
+                  <table class="w-full min-w-[540px] text-left text-[11px] border-collapse font-mono-num">
+                    <thead>
+                      <tr class="bg-[#0b1630] text-slate-400 text-[9.5px] uppercase border-b border-slate-800">
+                        <th class="py-1.5 px-2.5">Ticker</th>
+                        <th class="py-1.5 px-2.5">Tier</th>
+                        <th class="py-1.5 px-2.5">Entry → Spot</th>
+                        <th class="py-1.5 px-2.5">🛡️ Auto-SL Floor</th>
+                        <th class="py-1.5 px-2.5">Status</th>
+                        <th class="py-1.5 px-2.5 text-right">% Gain</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                      ${pos.length ? pos.map(p => {
+                        const pct = ((p.spot - p.entry) / Math.max(0.01, p.entry)) * 100;
+                        const dec = p.entry < 1 ? 3 : 2;
+                        return `
+                          <tr class="hover:bg-slate-900/70">
+                            <td class="py-1.5 px-2.5 font-extrabold text-white">${p.tkr}</td>
+                            <td class="py-1.5 px-2.5 text-sky-300">${p.tier || mp.tierKey}</td>
+                            <td class="py-1.5 px-2.5 text-slate-300">$${Number(p.entry).toFixed(dec)} → <b class="text-white">$${Number(p.spot).toFixed(dec)}</b></td>
+                            <td class="py-1.5 px-2.5 text-rose-300 font-bold">$${Number(p.stopFloor).toFixed(dec)} (-${p.slPct}% ${p.profile})</td>
+                            <td class="py-1.5 px-2.5">${p.freeRide ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9.5px] font-bold">🔒 FreeRide</span>' : '<span class="text-sky-300 text-[9.5px]">ARMED</span>'}</td>
+                            <td class="py-1.5 px-2.5 text-right font-extrabold ${pct >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</td>
+                          </tr>`;
+                      }).join('') : '<tr><td colspan="6" class="py-3 text-center text-slate-400">No active positions.</td></tr>'}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ''}
+          </div>`;
+      }).join('') || '<div class="p-4 text-center text-xs text-slate-400">No matching member portfolios.</div>';
     }
 
     function runAutonomousAgentCycle() {
@@ -13421,7 +13954,7 @@ if (savedJwt && WSE_SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
         if (tab === 'hitm') { renderAdminHitmTray(); syncCliSessionUI(); }
         if (tab === 'members') renderAdminMemberProfiles();
         if (tab === 'compliance') renderAdminComplianceLog();
-        if (tab === 'arenaTrack' && typeof renderAdminArenaTracking === 'function') renderAdminArenaTracking();
+        if (tab === 'arenaTrack') { if (typeof renderAdminArenaTracking === 'function') renderAdminArenaTracking(); if (typeof renderAdminCrossTierLeaderboard === 'function') renderAdminCrossTierLeaderboard(); if (typeof renderAdminAllMemberPortfolios === 'function') renderAdminAllMemberPortfolios(); }
         if (tab === 'agents') { if (typeof renderAdminAgentOversight === 'function') renderAdminAgentOversight(); if (typeof renderOracleStudyHistory === 'function') renderOracleStudyHistory(); }
         if (tab === 'twin') {
           if (typeof renderA2AFeed === 'function') renderA2AFeed();
@@ -19233,6 +19766,23 @@ async function pollDigitalTwinTelemetry(manual) {
     (function initWseMemberTierAgentDesk() {
       'use strict';
 
+      var STRICT_ONE_AGENT_PER_TIER = true;
+
+      function renderTierBotIcon(spec, size) {
+        var sz = size || 28;
+        var col = (spec && spec.accent) ? spec.accent : '#38bdf8';
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<line x1="16" y1="3" x2="16" y2="7" stroke="' + col + '" stroke-width="2" stroke-linecap="round"/>' +
+          '<circle cx="16" cy="2.5" r="1.8" fill="' + col + '"/>' +
+          '<rect x="6" y="7" width="20" height="17" rx="5.5" fill="#071226" stroke="' + col + '" stroke-width="2"/>' +
+          '<rect x="9.5" y="11.5" width="13" height="6.5" rx="3" fill="' + col + '" fill-opacity="0.18"/>' +
+          '<circle cx="13" cy="14.7" r="1.7" fill="' + col + '"/>' +
+          '<circle cx="19" cy="14.7" r="1.7" fill="' + col + '"/>' +
+          '<path d="M12.5 20.5h7" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M3.5 13v5M28.5 13v5" stroke="' + col + '" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>';
+      }
+
       var TIER_AGENT_DIRECTORY = {
         L5:        { agentId: 'AGT-L5-APEX',     name: 'VALIANT',  emoji: '👑', tierKey: 'L5',      tierBadge: '🗻 L5 · APEX',           profile: 'STD', slPct: 8,  accent: '#fde047', borderCls: 'border-amber-400/55',   pillCls: 'bg-amber-500/20 text-amber-200 border-amber-400/60',     role: 'Apex Velocity Crown Specialist (7 Summit + 6 Dynamic Cross-106)', greeting: 'Leading your L5 Apex summit desk with full cross-106 dynamic coverage and -8% STD Auto-SL discipline.' },
         L4:        { agentId: 'AGT-L4-PLATINUM', name: 'NIMITZ',   emoji: '💎', tierKey: 'L4',      tierBadge: '💎 L4 · PLATINUM',       profile: 'STD', slPct: 8,  accent: '#38bdf8', borderCls: 'border-sky-400/55',     pillCls: 'bg-sky-500/20 text-sky-200 border-sky-400/60',           role: 'Platinum Institutional Breakout Specialist (L1–L4 + Origin Wow Pool)', greeting: 'Scanning L4 Platinum institutional breakouts & Origin Wow climbers under strict -8% STD Auto-SL.' },
@@ -19243,16 +19793,17 @@ async function pollDigitalTwinTelemetry(manual) {
         HALLEY:    { agentId: 'AGT-HALLEY',      name: 'GOFAST',   emoji: '🌠', tierKey: 'HALLEY',  tierBadge: "🌠 HALLEY'S COMET",      profile: 'AGG', slPct: 14, accent: '#a78bfa', borderCls: 'border-purple-400/55',  pillCls: 'bg-purple-500/20 text-purple-200 border-purple-400/60',  role: 'Asymmetric Momentum & Squeeze Velocity Specialist (13 Plays)', greeting: 'Tracking asymmetric momentum runs and FreeRide trailing locks across Halley’s Comet.' },
         APO_COINS: { agentId: 'AGT-APOPHIS',     name: 'KEYHOLE',  emoji: '☄️', tierKey: 'APOPHIS', tierBadge: '☄️ APOPHIS · COINS',     profile: 'AGG', slPct: 14, accent: '#f97316', borderCls: 'border-orange-400/55',  pillCls: 'bg-orange-500/20 text-orange-200 border-orange-400/60',  role: '24/7 Spot Crypto & PAXG Ballast Specialist (13 Coins)', greeting: 'Monitoring 24/7 spot crypto flows & PAXG #13 ballast with -14% AGG Auto-SL shields.' },
         APO_TKRS:  { agentId: 'AGT-APOPHIS',     name: 'KEYHOLE',  emoji: '☄️', tierKey: 'APOPHIS', tierBadge: '☄️ APOPHIS · TICKERS',   profile: 'AGG', slPct: 14, accent: '#f97316', borderCls: 'border-orange-400/55',  pillCls: 'bg-orange-500/20 text-orange-200 border-orange-400/60',  role: 'Crypto-Proxy Equity & DAT mNAV Specialist (13 Tickers)', greeting: 'Auditing DAT mNAV spreads, RIOT #12 & ORBS #13 caps under -14% AGG Auto-SL.' },
-        ALL:       { agentId: 'AGT-L5-APEX',     name: 'VALIANT',  emoji: '👑', tierKey: 'L5',      tierBadge: '🗻 ALL 113 · APEX LEAD', profile: 'STD', slPct: 8,  accent: '#fde047', borderCls: 'border-amber-400/55',   pillCls: 'bg-amber-500/20 text-amber-200 border-amber-400/60',     role: 'Full 8-Tier Autonomous Fleet View (Click any Tier Agent below to inspect)', greeting: 'Welcome to the full 113-seat Pyramid — all 8 blind tier desks are live and shielded.' }
+        ALL:       { agentId: 'AGT-L5-APEX',     name: 'VALIANT',  emoji: '👑', tierKey: 'L5',      tierBadge: '🗻 L5 · APEX',           profile: 'STD', slPct: 8,  accent: '#fde047', borderCls: 'border-amber-400/55',   pillCls: 'bg-amber-500/20 text-amber-200 border-amber-400/60',     role: 'Apex Velocity Crown Specialist (7 Summit + 6 Dynamic Cross-106)', greeting: 'Leading your L5 Apex summit desk with full cross-106 dynamic coverage and -8% STD Auto-SL discipline.' }
       };
 
-      var FLEET_TAB_ORDER = ['L5', 'L4', 'L3', 'L2', 'L1', 'E115', 'HALLEY', 'APO_COINS', 'APO_TKRS'];
+      // STRICT_ONE_AGENT_PER_TIER: single dedicated Tier Agent per active tier (no multi-agent switcher bar).
 
       var DESK_STATE = {
         activeTierTab: 'L5',
         profile: null,
         logFilter: 'ALL',
-        logCollapsed: false,
+        logCollapsed: true,
+        deskExpanded: false,
         waveUntil: 0,
         helloBannerText: '',
         helloBannerUntil: 0,
@@ -19417,7 +19968,7 @@ async function pollDigitalTwinTelemetry(manual) {
         card.innerHTML =
           '<div class="flex items-start gap-3">' +
             '<div class="w-11 h-11 rounded-2xl bg-slate-950 border ' + spec.borderCls + ' flex items-center justify-center text-xl shrink-0 relative wse-agent-avatar-hello">' +
-              '<span>' + spec.emoji + '</span>' +
+              renderTierBotIcon(spec, 28) +
               '<span class="wse-wave-hand is-waving absolute -top-2 -right-2 text-base">👋</span>' +
             '</div>' +
             '<div class="min-w-0 flex-1 space-y-1">' +
@@ -19471,7 +20022,7 @@ async function pollDigitalTwinTelemetry(manual) {
           host.innerHTML = '';
           return;
         }
-        host.className = 'rounded-2xl bg-gradient-to-br from-[#081530] via-[#061024] to-[#0e112b] border p-3.5 sm:p-4 space-y-3 shadow-xl';
+        host.className = 'rounded-xl bg-gradient-to-r from-[#081530] via-[#061024] to-[#0d1229] border px-2.5 py-2 sm:px-3 sm:py-2.5 space-y-2 shadow-lg';
 
         var spec = TIER_AGENT_DIRECTORY[tab] || TIER_AGENT_DIRECTORY[prof.defaultTab] || TIER_AGENT_DIRECTORY.L5;
         host.classList.add(spec.borderCls);
@@ -19493,24 +20044,7 @@ async function pollDigitalTwinTelemetry(manual) {
 
         var secToNext = at.live ? Math.max(0, Math.ceil((at.nextTickAt - Date.now()) / 1000)) : 0;
         var isWaving = forceWave || Date.now() < DESK_STATE.waveUntil;
-        var showHelloStrip = DESK_STATE.helloBannerText && Date.now() < DESK_STATE.helloBannerUntil;
-        var isEz = typeof STATE !== 'undefined' ? !!STATE.ezMode : true;
-
-        var allowedSet = new Set(prof.allowed);
-        var entitledTabs = FLEET_TAB_ORDER.filter(function (tk) { return allowedSet.has(tk); });
-        var switcherHtml = entitledTabs.length > 1 ? (
-          '<div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">' +
-            '<span class="text-[10px] font-mono-num font-bold text-slate-400 uppercase shrink-0 mr-0.5">Your Tier Agents:</span>' +
-            entitledTabs.map(function (tk) {
-              var s = TIER_AGENT_DIRECTORY[tk];
-              var isAct = tab === tk;
-              var shortLbl = tk === 'APO_COINS' ? 'APO Coins' : tk === 'APO_TKRS' ? 'APO Tkrs' : tk;
-              return '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.selectTier(\'' + tk + '\')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-mono-num font-extrabold border shrink-0 cursor-pointer transition-all ' + (isAct ? s.pillCls + ' shadow-sm' : 'bg-slate-950/90 text-slate-300 border-slate-800 hover:border-sky-400/50 hover:text-white') + '">' +
-                s.emoji + ' ' + esc(s.name) + ' <span class="opacity-75 font-normal">(' + shortLbl + ')</span>' +
-              '</button>';
-            }).join('') +
-          '</div>'
-        ) : '';
+        var isExpanded = !!DESK_STATE.deskExpanded;
 
         var positions = (ag && Array.isArray(ag.positions)) ? ag.positions : [];
         var slotsHtml = positions.length ? positions.map(function (p) {
@@ -19521,12 +20055,12 @@ async function pollDigitalTwinTelemetry(manual) {
               ? 'bg-amber-500/15 text-amber-100 border-amber-400/45'
               : 'bg-emerald-500/15 text-emerald-100 border-emerald-400/45';
           var titleTip = 'Entry $' + Number(p.entry).toFixed(2) + ' · Spot $' + Number(p.spot).toFixed(2) + ' · Auto-SL $' + Number(p.stopFloor).toFixed(2) + ' (-' + p.slPct + '% ' + p.profile + ')' + (p.freeRide ? ' · FreeRide Locked' : '');
-          return '<button type="button" onclick="typeof openFlipCard===\'function\' && openFlipCard(\'' + esc(p.tkr) + '\')" title="' + esc(titleTip) + '" class="px-2 py-1 rounded-lg border font-mono-num text-[10.5px] font-extrabold cursor-pointer hover:brightness-110 transition-all ' + cls + '">' +
+          return '<button type="button" onclick="typeof openFlipCard===\'function\' && openFlipCard(\'' + esc(p.tkr) + '\')" title="' + esc(titleTip) + '" class="px-1.5 py-0.5 rounded-md border font-mono-num text-[10px] font-extrabold cursor-pointer hover:brightness-110 transition-all ' + cls + '">' +
             (p.fromWowPool ? '⭐' : '') + esc(p.tkr) +
             ' <span class="' + (pct >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span>' +
             (p.freeRide ? ' 🔒' : '') +
           '</button>';
-        }).join('') : '<span class="text-[11px] font-mono-num text-slate-400">Initializing live tier slots...</span>';
+        }).join('') : '<span class="text-[10.5px] font-mono-num text-slate-400">Initializing tier slots...</span>';
 
         var allLogs = buildActivityFeedForAgent(spec);
         var logs = allLogs.filter(function (it) {
@@ -19539,102 +20073,88 @@ async function pollDigitalTwinTelemetry(manual) {
             ? 'bg-amber-500/20 text-amber-200 border-amber-400/60'
             : 'bg-sky-500/20 text-sky-200 border-sky-400/55';
 
+        var eqBars = at.live ? '<span class="wse-bot-eq" title="Bot actively scanning"><span></span><span></span><span></span></span>' : '';
+        var compactStatus = positions.length + ' Open (' + (stats.openAvgPct >= 0 ? '+' : '') + stats.openAvgPct.toFixed(1) + '%)' +
+          (od ? (' · Next: ' + (od.fromWowPool ? '⭐' : '') + od.tkr) : '');
+
         host.innerHTML =
-          '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
-            '<div class="flex items-start sm:items-center gap-3 min-w-0">' +
-              '<div class="w-12 h-12 rounded-2xl bg-slate-950 border ' + spec.borderCls + ' flex items-center justify-center text-2xl shrink-0 relative ' + (isWaving ? 'wse-agent-avatar-hello' : '') + '">' +
-                '<span>' + spec.emoji + '</span>' +
-                '<span class="wse-wave-hand ' + (isWaving ? 'is-waving' : '') + ' absolute -top-2 -right-2 text-base" title="Hello from ' + esc(spec.name) + '!">👋</span>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-2 min-w-0 flex-1">' +
+              '<div class="w-8 h-8 rounded-xl bg-slate-950 border ' + spec.borderCls + ' flex items-center justify-center shrink-0 relative ' + (at.live ? 'wse-bot-working-ring' : '') + ' ' + (isWaving ? 'wse-agent-avatar-hello' : '') + '">' +
+                renderTierBotIcon(spec, 20) +
               '</div>' +
-              '<div class="min-w-0 space-y-0.5">' +
-                '<div class="flex items-center gap-2 flex-wrap">' +
-                  '<span class="text-sm sm:text-base font-black text-white tracking-tight">' + esc(spec.name) + '</span>' +
-                  '<span class="px-2 py-0.5 rounded-md border text-[10px] font-mono-num font-extrabold ' + spec.pillCls + '">' + esc(spec.tierBadge) + '</span>' +
-                  '<span class="px-2 py-0.5 rounded-full border text-[10px] font-mono-num font-extrabold ' + phaseCls + '">● ' + esc(plan.phase) + '</span>' +
-                  '<span id="wseMemberAgentTimer" class="text-[10.5px] font-mono-num text-amber-300 font-bold">' + (at.live ? ('⏱ Next Tick ' + secToNext + 's · Cycle #' + at.cycleCount) : '⏸ Auto-PT Paused') + '</span>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="text-xs sm:text-sm font-black text-white tracking-tight">' + esc(spec.name) + '</span>' +
+                  '<span class="px-1.5 py-0.2 rounded border text-[9.5px] font-mono-num font-extrabold ' + spec.pillCls + '">' + esc(spec.tierKey) + '</span>' +
+                  '<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full border text-[9.5px] font-mono-num font-extrabold ' + phaseCls + '">' + eqBars + '<span>' + esc(plan.phase) + '</span></span>' +
+                  '<span id="wseMemberAgentTimer" class="text-[10px] font-mono-num text-amber-300 font-bold">' + (at.live ? ('⏱ ' + secToNext + 's') : '⏸ Paused') + '</span>' +
                 '</div>' +
-                '<div class="text-xs text-slate-300 truncate">' + esc(isEz ? spec.greeting : spec.role) + '</div>' +
+                '<div class="text-[10.5px] font-mono-num text-slate-300 truncate">' + esc(compactStatus) + '</div>' +
               '</div>' +
             '</div>' +
 
-            '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
-              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.waveHello()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 text-xs font-extrabold cursor-pointer">👋 Say Hi</button>' +
-              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.challengeInArena(\'' + esc(spec.tierKey) + '\')" class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/55 text-purple-200 text-xs font-extrabold cursor-pointer">⚔️ Arena vs. ' + esc(spec.name) + '</button>' +
-              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.toggleLog()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">' + (DESK_STATE.logCollapsed ? '📋 Show Live Log ▾' : '📋 Hide Log ▴') + '</button>' +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.waveHello()" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-extrabold cursor-pointer" title="Open live market read">💬<span class="hidden sm:inline"> Read</span></button>' +
+              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.challengeInArena(\'' + esc(spec.tierKey) + '\')" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-purple-200 text-[10.5px] font-extrabold cursor-pointer" title="Challenge ' + esc(spec.name) + ' in Arena">⚔️<span class="hidden sm:inline"> Arena</span></button>' +
+              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.toggleDesk()" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10.5px] font-bold cursor-pointer">' + (isExpanded ? '▴ Less' : '▾ Live') + '</button>' +
             '</div>' +
           '</div>' +
 
-          (showHelloStrip ? (
-            '<div class="wse-hello-pop px-3.5 py-2.5 rounded-xl bg-emerald-950/45 border border-emerald-400/55 flex items-center justify-between gap-2 text-xs">' +
-              '<div class="flex items-center gap-2 min-w-0">' +
-                '<span class="wse-wave-hand is-waving text-base shrink-0">👋</span>' +
-                '<span class="text-emerald-100 font-semibold leading-snug">' + esc(DESK_STATE.helloBannerText) + '</span>' +
-              '</div>' +
-              '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.dismissHello()" class="text-emerald-300/70 hover:text-white text-xs font-bold shrink-0 cursor-pointer">✕</button>' +
-            '</div>'
-          ) : '') +
-
-          switcherHtml +
-
-          '<div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5">' +
-            '<div class="xl:col-span-7 p-3 rounded-xl bg-slate-950/90 border border-slate-800/90 space-y-2">' +
-              '<div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-num">' +
-                '<span class="font-extrabold text-emerald-300 uppercase">🟢 NOW · ' + esc(spec.name) + '\'S LIVE SLOTS (' + positions.length + ' OPEN · -' + spec.slPct + '% ' + spec.profile + ' SL)</span>' +
-                '<span class="font-bold ' + (stats.openAvgPct >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">Avg ' + (stats.openAvgPct >= 0 ? '+' : '') + stats.openAvgPct.toFixed(1) + '% · 🔒 Blind Desk</span>' +
-              '</div>' +
-              '<div class="flex flex-wrap items-center gap-1.5">' + slotsHtml + '</div>' +
-            '</div>' +
-
-            '<div class="xl:col-span-5 p-3 rounded-xl bg-slate-950/90 border border-sky-500/30 space-y-1.5">' +
-              '<div class="flex items-center justify-between gap-2 text-[10.5px] font-mono-num">' +
-                '<span class="font-extrabold text-sky-300 uppercase">🎯 NEXT · ON DECK CANDIDATE</span>' +
-                '<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9.5px] text-slate-300">PT PARITY</span>' +
-              '</div>' +
-              (od ? (
-                '<div class="text-xs text-slate-200 leading-snug">' +
-                  '<b class="' + (od.fromWowPool ? 'text-fuchsia-300' : 'text-white') + ' font-mono-num">' + (od.fromWowPool ? '⭐' : '') + esc(od.tkr) + '</b>' +
-                  ' <span class="font-mono-num text-emerald-300 font-bold">$' + od.price.toFixed(2) + '</span>' +
-                  ' <span class="text-slate-400">·</span> ' + esc(od.triggerText) +
-                  (od.weakestSlot && !od.weakestSlot.freeRide ? ' <span class="text-sky-300 font-mono-num text-[11px]">(Replace ' + esc(od.weakestSlot.tkr) + ')</span>' : '') +
-                '</div>'
-              ) : '<div class="text-xs text-slate-400">Scanning strictly scoped tier pool for next Buy Zone setup.</div>') +
-            '</div>' +
-          '</div>' +
-
-          (!DESK_STATE.logCollapsed ? (
-            '<div class="p-3 rounded-xl bg-[#040916] border border-slate-800/90 space-y-2">' +
-              '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                '<div class="flex items-center gap-2">' +
-                  '<span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>' +
-                  '<span class="text-[11px] font-mono-num font-extrabold text-emerald-300 uppercase">' + esc(spec.name) + ' · Live Activity Log (' + logs.length + ')</span>' +
+          (isExpanded ? (
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-2 pt-1.5 border-t border-slate-800/80">' +
+              '<div class="lg:col-span-7 p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/90 space-y-1.5">' +
+                '<div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono-num">' +
+                  '<span class="font-extrabold text-emerald-300 uppercase">🟢 LIVE SLOTS (' + positions.length + ' · -' + spec.slPct + '% ' + spec.profile + ' SL)</span>' +
+                  '<span class="font-bold ' + (stats.openAvgPct >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">Avg ' + (stats.openAvgPct >= 0 ? '+' : '') + stats.openAvgPct.toFixed(1) + '%</span>' +
                 '</div>' +
-                '<div class="flex flex-wrap items-center gap-1 text-[10px] font-mono-num">' +
+                '<div class="flex flex-wrap items-center gap-1">' + slotsHtml + '</div>' +
+              '</div>' +
+
+              '<div class="lg:col-span-5 p-2.5 rounded-xl bg-slate-950/90 border border-sky-500/30 space-y-1">' +
+                '<div class="flex items-center justify-between gap-1 text-[10px] font-mono-num">' +
+                  '<span class="font-extrabold text-sky-300 uppercase">🎯 ON DECK</span>' +
+                  '<span class="text-[9.5px] text-slate-400">🔒 Blind Desk</span>' +
+                '</div>' +
+                (od ? (
+                  '<div class="text-[11px] text-slate-200 leading-snug">' +
+                    '<b class="' + (od.fromWowPool ? 'text-fuchsia-300' : 'text-white') + ' font-mono-num">' + (od.fromWowPool ? '⭐' : '') + esc(od.tkr) + '</b>' +
+                    ' <span class="font-mono-num text-emerald-300 font-bold">$' + od.price.toFixed(2) + '</span> · ' + esc(od.triggerText) +
+                  '</div>'
+                ) : '<div class="text-[11px] text-slate-400">Scanning tier pool for next Buy Zone setup.</div>') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="p-2.5 rounded-xl bg-[#040916] border border-slate-800/90 space-y-1.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                '<span class="text-[10px] font-mono-num font-extrabold text-emerald-300 uppercase">' + esc(spec.name) + ' · Activity Log (' + logs.length + ')</span>' +
+                '<div class="flex flex-wrap items-center gap-1 text-[9.5px] font-mono-num">' +
                   [
                     { k: 'ALL',    l: 'All' },
                     { k: 'TRADE',  l: 'Trades' },
-                    { k: 'SHIELD', l: 'Auto-SL / FreeRide' },
-                    { k: 'PLAN',   l: 'Plans & Greetings' }
+                    { k: 'SHIELD', l: 'Auto-SL' },
+                    { k: 'PLAN',   l: 'Plans' }
                   ].map(function (f) {
                     var act = DESK_STATE.logFilter === f.k;
-                    return '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.setLogFilter(\'' + f.k + '\')" class="px-2 py-0.5 rounded border cursor-pointer ' + (act ? 'bg-sky-500/25 text-sky-100 border-sky-400/65 font-extrabold' : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white') + '">' + f.l + '</button>';
+                    return '<button type="button" onclick="window.WSE_MEMBER_AGENT_DESK.setLogFilter(\'' + f.k + '\')" class="px-1.5 py-0.5 rounded border cursor-pointer ' + (act ? 'bg-sky-500/25 text-sky-100 border-sky-400/65 font-extrabold' : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white') + '">' + f.l + '</button>';
                   }).join('') +
                 '</div>' +
               '</div>' +
-              '<div class="space-y-1 max-h-36 overflow-y-auto font-mono-num text-[11px]">' +
+              '<div class="space-y-1 max-h-28 overflow-y-auto font-mono-num text-[10.5px]">' +
                 (logs.length ? logs.map(function (row) {
                   var bCls = row.kind === 'SHIELD'
                     ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
                     : row.kind === 'TRADE'
                       ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
                       : 'bg-sky-500/20 text-sky-200 border-sky-400/50';
-                  return '<div class="px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-800/80 flex items-start justify-between gap-2">' +
-                    '<div class="min-w-0 flex items-start gap-2">' +
-                      '<span class="px-1.5 py-0.2 rounded border text-[9.5px] font-extrabold shrink-0 ' + bCls + '">' + esc(row.badge) + '</span>' +
+                  return '<div class="px-2 py-1 rounded-md bg-slate-950/90 border border-slate-800/80 flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0 flex items-start gap-1.5">' +
+                      '<span class="px-1 py-0.2 rounded border text-[9px] font-extrabold shrink-0 ' + bCls + '">' + esc(row.badge) + '</span>' +
                       '<span class="text-slate-200 leading-snug">' + esc(row.text) + '</span>' +
                     '</div>' +
-                    '<span class="text-[9.5px] text-slate-500 shrink-0">' + esc(row.ts) + '</span>' +
+                    '<span class="text-[9px] text-slate-500 shrink-0">' + esc(row.ts) + '</span>' +
                   '</div>';
-                }).join('') : '<div class="p-2 text-slate-400">No entries match this filter yet — live cycle ticks every 20s.</div>') +
+                }).join('') : '<div class="p-1.5 text-slate-400">Live cycle ticks every 20s.</div>') +
               '</div>' +
             '</div>'
           ) : '');
@@ -19668,6 +20188,17 @@ async function pollDigitalTwinTelemetry(manual) {
           DESK_STATE.lastSeenTierTab = '';
         }
 
+        if (typeof ARENA_STATE !== 'undefined' && d.profile && !d.profile.isAdmin && d.profile.defaultTab && d.profile.defaultTab !== 'NONE') {
+          var mt = (d.profile.defaultTab === 'APO_COINS' || d.profile.defaultTab === 'APO_TKRS') ? 'APOPHIS' : d.profile.defaultTab;
+          if (typeof TIER_UNIVERSE_META !== 'undefined' && TIER_UNIVERSE_META[mt]) {
+            ARENA_STATE.userTier = mt;
+            var aSel = document.getElementById('arenaTierSelect');
+            if (aSel) {
+              aSel.value = mt;
+              Array.from(aSel.options).forEach(function (opt) { opt.disabled = (opt.value !== mt); });
+            }
+          }
+        }
         renderMemberAgentDesk(false);
       });
 
@@ -19678,7 +20209,7 @@ async function pollDigitalTwinTelemetry(manual) {
         var at = window.WSE_AUTO_TRADING ? window.WSE_AUTO_TRADING.state : null;
         if (!at) return;
         var sec = Math.max(0, Math.ceil((at.nextTickAt - Date.now()) / 1000));
-        el.textContent = at.live ? ('⏱ Next Tick ' + sec + 's · Cycle #' + at.cycleCount) : '⏸ Auto-PT Paused';
+        el.textContent = at.live ? ('⏱ ' + sec + 's') : '⏸ Paused';
       }, 1000);
 
       var origToggleEz = window.toggleEzMode;
@@ -19719,8 +20250,14 @@ async function pollDigitalTwinTelemetry(manual) {
           DESK_STATE.helloBannerUntil = 0;
           renderMemberAgentDesk(false);
         },
+        toggleDesk: function () {
+          DESK_STATE.deskExpanded = !DESK_STATE.deskExpanded;
+          DESK_STATE.logCollapsed = !DESK_STATE.deskExpanded;
+          renderMemberAgentDesk(false);
+        },
         toggleLog: function () {
-          DESK_STATE.logCollapsed = !DESK_STATE.logCollapsed;
+          DESK_STATE.deskExpanded = !DESK_STATE.deskExpanded;
+          DESK_STATE.logCollapsed = !DESK_STATE.deskExpanded;
           renderMemberAgentDesk(false);
         },
         setLogFilter: function (f) {
@@ -19735,7 +20272,8 @@ async function pollDigitalTwinTelemetry(manual) {
           }
           if (typeof switchMemberTab === 'function') switchMemberTab('arena');
           if (typeof switchArenaView === 'function') switchArenaView('paper', 'board');
-          if (typeof setArenaBoardLens === 'function') setArenaBoardLens('H2H');
+          if (typeof ARENA_STATE !== 'undefined') ARENA_STATE.h2hPortfoliosOpen = true;
+          if (typeof renderArenaLeaderboards === 'function') renderArenaLeaderboards();
         }
       };
 
@@ -20130,22 +20668,47 @@ async function pollDigitalTwinTelemetry(manual) {
       }
 
       dialog.hidden = false;
-      if (titleEl) titleEl.textContent = `${hostAgent.name} · ${hostAgent.tier} Agent`;
+      const previewEl = document.getElementById('wseAgentPreview');
+      const hdrEl = document.getElementById('wseAgentHdrBar');
+      const badge = (WSE_GREETING_CATEGORIES[opening.cat] && WSE_GREETING_CATEGORIES[opening.cat].badge) || 'LIVE TAPE';
+
+      if (forcedGreetingId) dialog.classList.add('is-expanded');
+      if (titleEl) titleEl.textContent = `${hostAgent.name} ·`;
+      if (previewEl) previewEl.textContent = opening.text;
+
+      if (hdrEl && !hdrEl.dataset.boundToggle) {
+        hdrEl.dataset.boundToggle = '1';
+        hdrEl.addEventListener('click', e => {
+          if (e.target.closest('button')) return;
+          dialog.classList.toggle('is-expanded');
+          const tBtn = document.getElementById('wseAgentExpandBtn');
+          if (tBtn) tBtn.textContent = dialog.classList.contains('is-expanded') ? '▴' : '💬';
+        });
+      }
+
       if (pillsEl) {
-        const scopeTag = hostAgent.scope === 'crypto' ? 'APO CRYPTO / ETF / mNAV' : 'EQUITY & MACRO LIVE';
-        pillsEl.innerHTML = `<span class="wse-agent-chip">${scopeTag}</span><button type="button" id="wseAgentRefreshRead" class="wse-agent-cycle-btn">↻ Next Market Read</button>`;
+        const isOpen = dialog.classList.contains('is-expanded');
+        pillsEl.innerHTML = `<span class="wse-agent-chip">${badge}</span><button type="button" id="wseAgentRefreshRead" class="wse-agent-cycle-btn" title="Next market read">↻</button><button type="button" id="wseAgentExpandBtn" class="wse-agent-cycle-btn" title="Expand or collapse chat">${isOpen ? '▴' : '💬'}</button>`;
         const refBtn = document.getElementById('wseAgentRefreshRead');
         if (refBtn) {
-          refBtn.addEventListener('click', () => {
+          refBtn.addEventListener('click', e => {
+            e.stopPropagation();
             feedEl.dataset.seededAgent = '';
             renderMemberDialog(prof, activeTierTab);
+          });
+        }
+        const expBtn = document.getElementById('wseAgentExpandBtn');
+        if (expBtn) {
+          expBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            dialog.classList.toggle('is-expanded');
+            expBtn.textContent = dialog.classList.contains('is-expanded') ? '▴' : '💬';
           });
         }
       }
 
       if (forcedGreetingId || feedEl.dataset.seededAgent !== hostAgent.id) {
         feedEl.innerHTML = '';
-        const badge = (WSE_GREETING_CATEGORIES[opening.cat] && WSE_GREETING_CATEGORIES[opening.cat].badge) || 'LIVE TAPE';
         appendMsg(feedEl, 'agent', opening.text, `${hostAgent.name} · ${badge} (${opening.id})`);
         feedEl.dataset.seededAgent = hostAgent.id;
       }
@@ -20165,6 +20728,8 @@ async function pollDigitalTwinTelemetry(manual) {
           if (next) {
             const b = (WSE_GREETING_CATEGORIES[next.cat] && WSE_GREETING_CATEGORIES[next.cat].badge) || 'LIVE READ';
             appendMsg(feedEl, 'agent', next.text, `${ag.name} · ${b} (${next.id})`);
+            const pEl = document.getElementById('wseAgentPreview');
+            if (pEl) pEl.textContent = next.text;
           }
         });
       }
@@ -20403,10 +20968,11 @@ async function pollDigitalTwinTelemetry(manual) {
         }
         window.WSE_MEMBER_AGENT_DESK.waveHello = function () {
           const eff = resolveEffectiveCtx(lastCtx);
+          const dlg = document.getElementById('wseAgentDialog');
           const feedEl = document.getElementById('wseAgentFeed');
+          if (dlg) dlg.classList.toggle('is-expanded');
           if (feedEl) feedEl.dataset.seededAgent = '';
           renderMemberDialog(eff.profile, eff.activeTierTab);
-          document.getElementById('wseAgentDialog')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         };
       }
     }
@@ -20439,6 +21005,6 @@ async function pollDigitalTwinTelemetry(manual) {
   })();
   </script>
 
-<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.10"></script>
+<script id="wse-entitlement-enforcer" src="./wse_pyramid_enforcer.js?v=5.0.11"></script>
 </body>
 </html>
