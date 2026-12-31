@@ -1,9 +1,9 @@
 {
   "service_version": "SVC v3.5.0",
-  "updated_at_utc": "2026-12-30T23:43:06.602336+00:00",
+  "updated_at_utc": "2026-12-31T01:16:44.941184+00:00",
   "latest": {
-    "slot_et": "12:30 PM ET",
-    "cron_expr": "30 17 * * 1-5",
+    "slot_et": "03:30 PM ET",
+    "cron_expr": "30 20 * * 1-5",
     "ring": "active",
     "flags": [
       "--ring",
@@ -12,21 +12,40 @@
       "index.html",
       "--hist-mode",
       "trading",
-      "--mhi",
-      "--bullhorn",
-      "mid",
       "--emit-heartbeat",
       "--commit"
     ],
     "owner_agent": "AGT-SNT-00",
     "status": "SUCCESS",
-    "duration_ms": 24191,
+    "duration_ms": 22721,
     "failover_used": false,
     "records_synced": 111,
-    "tape_sha256": "6a949294c19092ae2c9e26e71256895e3b4adb38ce71c7322ca30f8c00e01359",
-    "recorded_at_utc": "2026-12-30T23:43:06.602336+00:00"
+    "tape_sha256": "c1e078f25affa021f169d0dc5414943306ba3540feb77073f67708fadbdef69d",
+    "recorded_at_utc": "2026-12-31T01:16:44.941184+00:00"
   },
   "recent_runs": [
+    {
+      "slot_et": "03:30 PM ET",
+      "cron_expr": "30 20 * * 1-5",
+      "ring": "active",
+      "flags": [
+        "--ring",
+        "active",
+        "--roster",
+        "index.html",
+        "--hist-mode",
+        "trading",
+        "--emit-heartbeat",
+        "--commit"
+      ],
+      "owner_agent": "AGT-SNT-00",
+      "status": "SUCCESS",
+      "duration_ms": 22721,
+      "failover_used": false,
+      "records_synced": 111,
+      "tape_sha256": "c1e078f25affa021f169d0dc5414943306ba3540feb77073f67708fadbdef69d",
+      "recorded_at_utc": "2026-12-31T01:16:44.941184+00:00"
+    },
     {
       "slot_et": "12:30 PM ET",
       "cron_expr": "30 17 * * 1-5",
@@ -1181,34 +1200,6 @@
       "records_synced": 111,
       "tape_sha256": "fe73838707e22227cb0593a08e1f64f0d21d1959b3dc96db7de876ec8c8ffb84",
       "recorded_at_utc": "2026-12-23T18:10:40.970523+00:00"
-    },
-    {
-      "slot_et": "MANUAL_DISPATCH",
-      "cron_expr": "",
-      "ring": "830p_seal",
-      "flags": [
-        "--ring",
-        "active",
-        "--roster",
-        "index.html",
-        "--hist-mode",
-        "trading",
-        "--mhi",
-        "--emit-heartbeat",
-        "--seal-830p",
-        "--hitm-batch",
-        "--cfo-sync",
-        "--audit-archive",
-        "--settle-lr",
-        "--commit"
-      ],
-      "owner_agent": "AGT-SNT-00",
-      "status": "SUCCESS",
-      "duration_ms": 19102,
-      "failover_used": false,
-      "records_synced": 111,
-      "tape_sha256": "cb9f8b1e4b6d8f1021a040a0521712f393ed04ec7715972e277138b3e1fb1381",
-      "recorded_at_utc": "2026-12-23T15:09:44.068536+00:00"
     }
   ]
 }
