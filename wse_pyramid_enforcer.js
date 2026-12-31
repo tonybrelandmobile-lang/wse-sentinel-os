@@ -1368,7 +1368,8 @@
     if (u === 'L5') {
       base = getApex13Seats();
     } else if (u === 'APOPHIS') {
-      base = canonical113.filter(function (s) { return s.tier === 'APO_COINS' || s.tier === 'APO_TKRS'; });
+      var eqOpen = !window.WSE_MARKET_GATE || window.WSE_MARKET_GATE.getStatus('L5').isRegularEquity || window.WSE_MARKET_GATE.isQaSimOverrideOn();
+      base = canonical113.filter(function (s) { return s.tier === 'APO_COINS' || (eqOpen && s.tier === 'APO_TKRS'); });
     } else if (u === 'E115' || u === 'HALLEY') {
       base = canonical113.filter(function (s) { return s.tier === u; });
     } else if (MIN_ORD[u]) {
@@ -6002,5 +6003,267 @@
 
   // Re-ensure override stays active even after late inline scripts finish loading
   setTimeout(function () { hookLightningGlobal(); scheduleLrStudio(); }, 500);
+})();
+/* ==================== MHI LIVE ET DAY & 24H INTRADAY CLOCK SYNC (v5.0.12) ==================== */
+(function initWseMhiLiveClockV12() {
+  if (window.__WSE_MHI_LIVE_CLOCK_V12__) return;
+  window.__WSE_MHI_LIVE_CLOCK_V12__ = true;
+
+  var WD_S = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var WD_F = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MO_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function getEtDateParts(dateObj) {
+    var d = dateObj instanceof Date ? dateObj : new Date();
+    var yr = d.getFullYear(), mo = d.getMonth() + 1, dy = d.getDate();
+    var hr = d.getHours(), mn = d.getMinutes(), wd = WD_S[d.getDay()];
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(d);
+      parts.forEach(function (p) {
+        if (p.type === 'year') yr = parseInt(p.value, 10);
+        else if (p.type === 'month') mo = parseInt(p.value, 10);
+        else if (p.type === 'day') dy = parseInt(p.value, 10);
+        else if (p.type === 'hour') hr = parseInt(p.value, 10) % 24;
+        else if (p.type === 'minute') mn = parseInt(p.value, 10);
+        else if (p.type === 'weekday') wd = p.value;
+      });
+    } catch (_) {}
+    var localMidnight = new Date(yr, mo - 1, dy, 12, 0, 0);
+    var dayOfYear = Math.max(1, Math.round((localMidnight - new Date(yr, 0, 1, 12, 0, 0)) / 86400000) + 1);
+    var fracYear = +(yr + (dayOfYear / 365)).toFixed(4);
+    var iso = yr + '-' + String(mo).padStart(2, '0') + '-' + String(dy).padStart(2, '0');
+    return {
+      raw: d, yr: yr, mo: mo, dy: dy, hr: hr, mn: mn,
+      mins: hr * 60 + mn, wd: wd, iso: iso,
+      localDate: localMidnight, fracYear: fracYear
+    };
+  }
+
+  function getSessionTagForEt(wd, mins) {
+    if (wd === 'Sat' || (wd === 'Sun' && mins < 1260)) return 'WKND';
+    if (mins >= 570 && mins < 960) return (mins < 600 ? 'OPEN' : 'RTH');
+    if (mins >= 240 && mins < 570) return 'PRE';
+    if (mins >= 960 && mins < 1200) return 'POST';
+    if (mins >= 1200 && mins < 1260) return 'PAUSE';
+    return 'OVN';
+  }
+
+  function formatCompactHourEt(hr, mn, includeMins) {
+    var h12 = hr % 12 === 0 ? 12 : (hr % 12);
+    var ap = hr < 12 ? 'a' : 'p';
+    if (includeMins) return h12 + ':' + String(mn).padStart(2, '0') + ap;
+    return h12 + ap;
+  }
+
+  function makeLiveDateFields(dObj, slotLabel) {
+    var wdS = WD_S[dObj.getDay()];
+    var wdF = WD_F[dObj.getDay()];
+    var mo  = MO_S[dObj.getMonth()];
+    var day = dObj.getDate();
+    var yr  = dObj.getFullYear();
+    var shortDate = mo + ' ' + day + ', ' + yr;
+    return {
+      lbl: slotLabel ? slotLabel : shortDate,
+      shortDate: shortDate,
+      dayDate: slotLabel ? (wdS + ', ' + shortDate + ' · ' + slotLabel) : (wdS + ', ' + shortDate),
+      fullDay: slotLabel ? (wdF + ', ' + shortDate + ' (' + slotLabel + ')') : (wdF + ', ' + shortDate),
+      dayName: wdF,
+      ms: dObj.getTime()
+    };
+  }
+
+  function syncAnchorsAndCyclesToLiveEt() {
+    var et = getEtDateParts(new Date());
+    if (typeof MHI_30Y_ANCHORS !== 'undefined' && Array.isArray(MHI_30Y_ANCHORS) && MHI_30Y_ANCHORS.length) {
+      var lastA = MHI_30Y_ANCHORS[MHI_30Y_ANCHORS.length - 1];
+      if (lastA && lastA.tag === 'NOW') {
+        lastA.d = et.iso;
+        lastA.y = et.fracYear;
+      }
+    }
+    if (typeof MHI_CRASH_CYCLES !== 'undefined' && Array.isArray(MHI_CRASH_CYCLES)) {
+      var c26 = MHI_CRASH_CYCLES.find(function (c) { return c && c.id === 'cor26n'; });
+      if (c26) {
+        var lowMs = new Date(2026, 10, 20, 12, 0, 0).getTime(); // Nov 20, 2026
+        var elapsed = Math.max(34, Math.round((et.localDate.getTime() - lowMs) / 86400000));
+        c26.daysRecNum = elapsed;
+        c26.daysRec = elapsed + ' d (Active)';
+        c26.daysRecShort = elapsed + 'd* open';
+      }
+    }
+    return et;
+  }
+
+  /* Build Exact Live-Clock Labels for Rolling 18-Point 1D (Hrs) Tape Ending Right Now (ET) */
+  function buildLive1DSlots(count) {
+    var n = Math.max(12, count || 18);
+    var nowMs = Date.now();
+    var nowEt = getEtDateParts(new Date(nowMs));
+    var slots = [];
+
+    // Step backward hour-by-hour for (n - 1) prior hours, then append exact current live ET minute as the final slot
+    var anchorHourMs = nowMs - (nowEt.mn * 60000) - (new Date(nowMs).getSeconds() * 1000);
+    for (var back = n - 1; back >= 1; back--) {
+      var ptDate = new Date(anchorHourMs - ((back - 1) * 3600000));
+      var pe = getEtDateParts(ptDate);
+      var is930 = (pe.hr === 9 && pe.wd !== 'Sat' && pe.wd !== 'Sun');
+      var sess = is930 ? 'OPEN' : getSessionTagForEt(pe.wd, pe.hr * 60);
+      var timeTag = is930 ? '9:30a OPEN' : (formatCompactHourEt(pe.hr, 0, false) + ' ' + sess);
+      slots.push({
+        et: pe,
+        dObj: pe.localDate,
+        slotLabel: timeTag,
+        isOpenBell: is930
+      });
+    }
+
+    var nowSess = getSessionTagForEt(nowEt.wd, nowEt.mins);
+    var nowTag = formatCompactHourEt(nowEt.hr, nowEt.mn, true) + ' ' + nowSess + ' ET';
+    slots.push({
+      et: nowEt,
+      dObj: nowEt.localDate,
+      slotLabel: nowTag,
+      isNow: true
+    });
+
+    return slots;
+  }
+
+  function installLiveMhiHooks() {
+    // 1. Live Eastern Time Today/Session Meta (used by Lock Button, Canvas Tag & State Header)
+    window.getLiveTodayOpenMeta = function () {
+      var et = getEtDateParts(new Date());
+      var sess = getSessionTagForEt(et.wd, et.mins);
+      var h12 = et.hr % 12 === 0 ? 12 : (et.hr % 12);
+      var ap = et.hr < 12 ? 'AM' : 'PM';
+      var timeStr = h12 + ':' + String(et.mn).padStart(2, '0') + ' ' + ap + ' ET';
+      var compactT = formatCompactHourEt(et.hr, et.mn, true);
+      var dayStr = et.wd + ', ' + MO_S[et.mo - 1] + ' ' + et.dy + ', ' + et.yr;
+      var fullDayStr = WD_F[et.localDate.getDay()] + ', ' + MO_S[et.mo - 1] + ' ' + et.dy + ', ' + et.yr;
+      var isWknd = sess === 'WKND';
+      return {
+        dayStr: dayStr,
+        fullDayStr: fullDayStr,
+        timeStr: timeStr + ' (' + sess + ')',
+        shortBtn: 'Locked: ' + et.wd + ' ' + MO_S[et.mo - 1] + ' ' + et.dy + ' · ' + compactT + ' ' + sess,
+        fullBadge: isWknd
+          ? ('LIVE · ' + dayStr + ' (' + timeStr + ' · Next Open Mon 9:30a ET)')
+          : ('LIVE · ' + dayStr + ' · ' + timeStr + ' (' + sess + ')'),
+        canvasTag: '🔒 ' + et.wd + ', ' + MO_S[et.mo - 1] + ' ' + et.dy + ' · ' + compactT + ' ' + sess
+      };
+    };
+
+    // 2. Wrap buildMhiSeries so EVERY timeframe (1D, 5D, 30D, 45D, 1Y-30Y) reflects live ET dates & hours
+    if (typeof window.buildMhiSeries === 'function' && !window.buildMhiSeries.__wseLiveClockWrapped) {
+      var origBuild = window.buildMhiSeries;
+      var wrappedBuild = function (tf) {
+        var etNow = syncAnchorsAndCyclesToLiveEt();
+        var pts = origBuild.call(this, tf);
+        if (!Array.isArray(pts) || !pts.length) return pts;
+
+        if (tf === '1D') {
+          var liveSlots = buildLive1DSlots(pts.length);
+          pts.forEach(function (p, i) {
+            var sl = liveSlots[i] || liveSlots[liveSlots.length - 1];
+            var df = makeLiveDateFields(sl.dObj, sl.slotLabel);
+            p.y = sl.et.fracYear;
+            p.lbl = df.lbl;
+            p.shortDate = df.shortDate;
+            p.dayDate = df.dayDate;
+            p.fullDay = df.fullDay;
+            p.dayName = df.dayName;
+            p.ms = df.ms;
+            if (sl.isOpenBell) p.tag = 'OPEN';
+            else if (sl.isNow) p.tag = 'NOW';
+            else if (p.tag === 'OPEN' || p.tag === 'NOW') p.tag = null;
+          });
+        } else if (tf === '5D' || tf === '30D' || tf === '45D') {
+          var spanDays = tf === '45D' ? 45 : (tf === '30D' ? 30 : 5);
+          var endMs = etNow.localDate.getTime();
+          var startMs = endMs - (spanDays * 86400000);
+          var denom = Math.max(1, pts.length - 1);
+          pts.forEach(function (p, i) {
+            var f = i / denom;
+            var dObj = new Date(startMs + f * (endMs - startMs));
+            var isLast = (i === pts.length - 1);
+            var nowSess = getSessionTagForEt(etNow.wd, etNow.mins);
+            var slotLbl = isLast ? (formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ' + nowSess) : null;
+            var df = makeLiveDateFields(isLast ? etNow.localDate : dObj, slotLbl);
+            p.y = etNow.fracYear;
+            p.lbl = df.lbl;
+            p.shortDate = df.shortDate;
+            p.dayDate = df.dayDate;
+            p.fullDay = df.fullDay;
+            p.dayName = df.dayName;
+            p.ms = df.ms;
+          });
+        } else {
+          // 1Y - 30Y: ensure final point is stamped with exact live ET date & current hour
+          var lastPt = pts[pts.length - 1];
+          var sessY = getSessionTagForEt(etNow.wd, etNow.mins);
+          var dfLast = makeLiveDateFields(etNow.localDate, formatCompactHourEt(etNow.hr, etNow.mn, true) + ' ' + sessY);
+          lastPt.y = etNow.fracYear;
+          lastPt.shortDate = dfLast.shortDate;
+          lastPt.dayDate = dfLast.dayDate;
+          lastPt.fullDay = dfLast.fullDay;
+          lastPt.dayName = dfLast.dayName;
+          lastPt.ms = dfLast.ms;
+        }
+        return pts;
+      };
+      wrappedBuild.__wseLiveClockWrapped = true;
+      window.buildMhiSeries = wrappedBuild;
+    }
+  }
+
+  function refreshLiveMhiNow(preserveCursor) {
+    installLiveMhiHooks();
+    if (typeof MHI_STATE === 'undefined' || typeof window.buildMhiSeries !== 'function') return;
+    var wasLocked = (MHI_STATE.pointerMode === 'LOCKED_TODAY');
+    var prevIdx = MHI_STATE.cursorIdx;
+    MHI_STATE.series = window.buildMhiSeries(MHI_STATE.tf || '1Y');
+    if (wasLocked || !preserveCursor) {
+      MHI_STATE.cursorIdx = Math.max(0, MHI_STATE.series.length - 1);
+    } else {
+      MHI_STATE.cursorIdx = Math.max(0, Math.min(MHI_STATE.series.length - 1, prevIdx));
+    }
+    if (typeof window.renderMhiStateAtCursor === 'function') window.renderMhiStateAtCursor();
+    var mhiPanel = document.getElementById('hubPanel-mhi');
+    if (mhiPanel && !mhiPanel.classList.contains('hidden') && typeof window.drawMhiChartCanvas === 'function') {
+      window.drawMhiChartCanvas();
+    }
+  }
+
+  window.WSE_MHI_LIVE_CLOCK = {
+    refresh: refreshLiveMhiNow,
+    getEtParts: function () { return getEtDateParts(new Date()); }
+  };
+
+  function bootMhiLiveClock() {
+    installLiveMhiHooks();
+    // Rebuild initial series immediately so MHI never boots on stale Dec 24, 2026
+    refreshLiveMhiNow(false);
+  }
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootMhiLiveClock);
+  else bootMhiLiveClock();
+
+  // Also refresh when switching into the MHI tab or every 60s when locked to live NOW
+  window.addEventListener('wse:enforcer-sync', function () {
+    installLiveMhiHooks();
+    var mhiPanel = document.getElementById('hubPanel-mhi');
+    if (mhiPanel && !mhiPanel.classList.contains('hidden')) refreshLiveMhiNow(true);
+  });
+
+  setInterval(function () {
+    if (typeof MHI_STATE !== 'undefined' && MHI_STATE.pointerMode === 'LOCKED_TODAY') {
+      var mhiPanel = document.getElementById('hubPanel-mhi');
+      if (mhiPanel && !mhiPanel.classList.contains('hidden')) refreshLiveMhiNow(false);
+    }
+  }, 60000);
 })();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
