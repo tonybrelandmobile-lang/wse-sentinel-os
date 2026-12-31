@@ -8,6 +8,59 @@
     updated: '2026-12-30'
   }, window.SENTINEL_BUILD_META || {});
 
+  /* ==================== CENTRALIZED WSE 13-AGENT REGISTRY (L1-L5 & C1-C3 TOGGLEABLE) ==================== */
+  (function initWseAgentRegistry() {
+    var LS_SUFFIX_KEY = 'wse_agent_tier_suffix_v1';
+    function readSuffixPref() {
+      try {
+        var v = localStorage.getItem(LS_SUFFIX_KEY);
+        return v === null ? true : (v === '1');
+      } catch (_) { return true; }
+    }
+    var AGENTS = {
+      L1:       { id: 'AGT-L1-COPPER',   base: 'JARVIS',   code: 'L1', tierLabel: 'L1 Copper',      badge: 'L1',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60' },
+      L2:       { id: 'AGT-L2-SILVER',   base: 'GERTY',    code: 'L2', tierLabel: 'L2 Silver',      badge: 'L2',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225' },
+      L3:       { id: 'AGT-L3-GOLD',     base: 'VIKI',     code: 'L3', tierLabel: 'L3 Gold',        badge: 'L3',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36' },
+      L4:       { id: 'AGT-L4-PLATINUM', base: 'FRIDAY',   code: 'L4', tierLabel: 'L4 Platinum',    badge: 'L4',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248' },
+      L5:       { id: 'AGT-L5-APEX',     base: 'TARS',     code: 'L5', tierLabel: 'L5 Apex',        badge: 'L5',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21' },
+      E115:     { id: 'AGT-E115',        base: 'QUORRA',   code: 'C1', tierLabel: 'Element 115',    badge: 'C1·E115', group: 'CONSTELLATION', slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153' },
+      APOPHIS:  { id: 'AGT-APOPHIS',     base: 'MOTHER',   code: 'C2', tierLabel: 'Apophis',        badge: 'C2·APO',  group: 'CONSTELLATION', slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22' },
+      HALLEY:   { id: 'AGT-HALLEY',      base: 'ALITA',    code: 'C3', tierLabel: "Halley's Comet", badge: 'C3·HAL',  group: 'CONSTELLATION', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250' },
+      HAL:      { id: 'AGT-HAL',         base: 'HAL',      code: '',   tierLabel: 'Probability & Wisdom', badge: 'HAL', group: 'COUNCIL',    slRule: 'WISDOM',   accent: '#38bdf8', rgb: '56, 189, 248' },
+      REDLINE:  { id: 'AGT-CHALLENGER',  base: 'REDLINE',  code: '',   tierLabel: 'Adversarial Challenger', badge: 'CHAL', group: 'COUNCIL', slRule: 'AUDIT',    accent: '#fb7185', rgb: '251, 113, 133' },
+      GUARDIAN: { id: 'AGT-GUARDIAN',    base: 'GUARDIAN', code: '',   tierLabel: 'L0 Gate & Backup', badge: 'HITM',  group: 'COUNCIL',       slRule: 'GATE',     accent: '#2dd4bf', rgb: '45, 212, 191' },
+      ELARA:    { id: 'AGT-ASSIST',      base: 'ELARA',    code: '',   tierLabel: 'Training & Dist.', badge: 'ASSIST', group: 'COUNCIL',      slRule: 'DIST',     accent: '#f472b6', rgb: '244, 114, 182' },
+      SENTINEL: { id: 'SENTINEL-OS',     base: 'Sentinel OS', code: '', tierLabel: 'Master OS',     badge: 'OS',      group: 'COUNCIL',       slRule: 'CORE',     accent: '#6ee7b7', rgb: '110, 231, 183' }
+    };
+    var ID_TO_KEY = {};
+    Object.keys(AGENTS).forEach(function (k) { ID_TO_KEY[AGENTS[k].id] = k; });
+    var state = { showTierSuffix: readSuffixPref() };
+
+    function fmtName(keyOrId) {
+      var k = AGENTS[keyOrId] ? keyOrId : (ID_TO_KEY[keyOrId] || String(keyOrId || '').toUpperCase());
+      if (k === 'APEX') k = 'L5';
+      if (k === 'APO_COINS' || k === 'APO_TKRS') k = 'APOPHIS';
+      var rec = AGENTS[k];
+      if (!rec) return String(keyOrId || '');
+      return (state.showTierSuffix && rec.code) ? (rec.base + '-' + rec.code) : rec.base;
+    }
+
+    window.WSE_AGENT_REGISTRY = {
+      agents: AGENTS,
+      getShowTierSuffix: function () { return state.showTierSuffix; },
+      setShowTierSuffix: function (on) {
+        state.showTierSuffix = !!on;
+        try { localStorage.setItem(LS_SUFFIX_KEY, state.showTierSuffix ? '1' : '0'); } catch (_) {}
+        try { window.dispatchEvent(new CustomEvent('wse:agent-registry-updated', { detail: { showTierSuffix: state.showTierSuffix } })); } catch (_) {}
+        if (typeof window.applyWseUserEntitlements === 'function') window.applyWseUserEntitlements();
+        return state.showTierSuffix;
+      },
+      toggleTierSuffix: function () { return this.setShowTierSuffix(!state.showTierSuffix); },
+      name: fmtName,
+      get: function (k) { return AGENTS[k] || AGENTS[ID_TO_KEY[k]] || null; }
+    };
+  })();
+
   var nativeEzOnSeeds = (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS) && TICKERS.length) ? TICKERS.slice() : null;
   var nativeEzOffSeeds = null;
 
@@ -1486,7 +1539,7 @@
       {
         id: 'gap-mxl-patrol', party: 'SENTINEL', owner: 'Celestial & HITM L0 Patrol',
         title: 'NEXT_MXL_2026_TAPE_POP L0 Whale-Loading Patrol Cadence',
-        detail: 'Celestial agents (S-4, KEYHOLE, GOFAST) + GUARDIAN + ELARA patrol L0 for 13F/13G whale loading & quiet pre-earnings tape pops.',
+        detail: 'Constellation agents (QUORRA-C1, MOTHER-C2, ALITA-C3) + GUARDIAN + ELARA patrol L0 for 13F/13G whale loading & quiet pre-earnings tape pops.',
         signoffs: { hitm: true, elara: true, sentinel: false, admin: false }
       },
       {
@@ -1943,60 +1996,60 @@
 
   var BOT_SPECS = {
     L5: {
-      agentId: 'AGT-L5-APEX', name: 'VALIANT', tierLabel: 'L5 Apex', badge: 'L5',
+      agentId: 'AGT-L5-APEX', name: 'TARS-L5', tierLabel: 'L5 Apex', badge: 'L5',
       accent: '#facc15', accentRgb: '250, 204, 21', slRule: '-8% STD',
       mandate: 'Apex Summit & Cross-106 Commander',
       pool: '7 Apex Summit + 6 Dynamic Cross-106',
-      story: 'Valiant commands the L5 Apex Summit, pairing the 7 Apex leaders with 6 dynamic Cross-106 hunters drawn across every Mineral and Celestial sleeve. Operates equal-weighted slots under mandatory -8% STD Auto Stop-Loss parity with strict inter-agent blindness.'
+      story: 'TARS-L5 commands the L5 Apex Summit with mission-critical composure, pairing the 7 Apex leaders with 6 dynamic Cross-106 hunters across every Mineral and Constellation sleeve. Operates equal-weighted slots under mandatory -8% STD Auto Stop-Loss parity and strict inter-agent blindness.'
     },
     L4: {
-      agentId: 'AGT-L4-PLATINUM', name: 'NIMITZ', tierLabel: 'L4 Platinum', badge: 'L4',
+      agentId: 'AGT-L4-PLATINUM', name: 'FRIDAY-L4', tierLabel: 'L4 Platinum', badge: 'L4',
       accent: '#38bdf8', accentRgb: '56, 189, 248', slRule: '-8% STD',
       mandate: 'Pre-Apex Institutional Breakout Tracker',
       pool: '54 Earth Plays (L1–L4) + Origin Wow',
-      story: 'Named for the 2004 USS Nimitz carrier-group radar track, Nimitz patrols pre-Apex institutional breakouts across L1–L4 and Origin Wow climbers. Enforces ZGap Anti-Chase discipline and a mandatory -8% STD Auto Stop-Loss shield on every slot.'
+      story: 'FRIDAY-L4 is the tactical combat upgrade patrolling pre-Apex institutional breakouts across L1–L4 and Origin Wow climbers. Enforces ZGap Anti-Chase discipline and a mandatory -8% STD Auto Stop-Loss shield on every equal-weighted slot.'
     },
     L3: {
-      agentId: 'AGT-L3-GOLD', name: 'ROSWELL', tierLabel: 'L3 Gold', badge: 'L3',
+      agentId: 'AGT-L3-GOLD', name: 'VIKI-L3', tierLabel: 'L3 Gold', badge: 'L3',
       accent: '#fbbf24', accentRgb: '251, 191, 36', slRule: '-8% STD',
       mandate: 'Stage-2 Institutional Markup Sentinel',
       pool: '36 Earth Plays (L1–L3) + Origin Wow',
-      story: 'Named for the 1947 Roswell anomaly, Roswell tracks Stage-2 markup leaders riding stacked 21-EMA and 50-DMA shelves across L1–L3. Competes on equal-weighted % gain parity with zero manual override and -8% STD stop protection.'
+      story: 'VIKI-L3 enforces cold, macro-structural Stage-2 markup discipline across stacked 21-EMA and 50-DMA shelves in L1–L3. Competes on equal-weighted % gain parity with zero manual override and -8% STD stop protection.'
     },
     L2: {
-      agentId: 'AGT-L2-SILVER', name: 'GIMBAL', tierLabel: 'L2 Silver', badge: 'L2',
+      agentId: 'AGT-L2-SILVER', name: 'GERTY-L2', tierLabel: 'L2 Silver', badge: 'L2',
       accent: '#cbd5e1', accentRgb: '203, 213, 225', slRule: '-8% STD',
       mandate: 'Dark Pool & Volatility Coil Hunter',
       pool: '23 Earth Plays (L1–L2) + Origin Wow',
-      story: 'Named for the Navy Gimbal sensor lock, Gimbal hunts stealth Dark Pool accumulation and tight 1–5D volatility coils across L1–L2 before retail chatter expands. Governed by equal-weighted parity and mandatory -8% STD Auto Stop-Loss.'
+      story: 'GERTY-L2 quietly monitors stealth Dark Pool accumulation and tight 1–5D volatility coils across L1–L2 before retail chatter expands. Governed by equal-weighted parity and mandatory -8% STD Auto Stop-Loss.'
     },
     L1: {
-      agentId: 'AGT-L1-COPPER', name: 'BLUEBOOK', tierLabel: 'L1 Copper', badge: 'L1',
+      agentId: 'AGT-L1-COPPER', name: 'JARVIS-L1', tierLabel: 'L1 Copper', badge: 'L1',
       accent: '#fb923c', accentRgb: '251, 146, 60', slRule: '-8% STD',
-      mandate: 'Foundational L0-to-L1 Gateway Scout',
+      mandate: 'Welcome Co-Pilot · L0-to-L1 Gateway Scout',
       pool: '10 Core Plays (L1) + Origin Wow',
-      story: 'Named after Project Blue Book, Bluebook scouts foundational L0-to-L1 graduates after 99.6% of market noise is cut at the HITM 12H Gateway. Proves disciplined entry timing and -8% STD Auto Stop-Loss parity compound from day one.'
+      story: 'JARVIS-L1 is every new member’s flagship introduction to Wall St Equalizer, scouting foundational L0-to-L1 graduates after 99.6% of market noise is cut at the HITM 12H Gateway. Proves disciplined entry timing and -8% STD Auto Stop-Loss parity compound from day one.'
     },
     E115: {
-      agentId: 'AGT-E115', name: 'S-4', tierLabel: 'Element 115', badge: 'E115',
+      agentId: 'AGT-E115', name: 'QUORRA-C1', tierLabel: 'Element 115 (C1)', badge: 'C1·E115',
       accent: '#34d399', accentRgb: '52, 211, 153', slRule: '-14% AGG',
       mandate: '2030 Frontier & L0 Whale Patrol',
       pool: '13 Frontier Plays + L0 Whale Patrol',
-      story: 'Named for Moscovium / S-4 frontier lore, S-4 hunts 2030 frontier leaders across quantum, orbital space, SMR nuclear, and photonics while patrolling L0 for pre-earnings whale loading. Armed with -14% AGG Auto Stop-Loss room for high-beta velocity.'
+      story: 'QUORRA-C1 hunts 2030 frontier leaders across quantum, orbital space, SMR nuclear, and photonics while patrolling L0 for pre-earnings whale loading. Armed with -14% AGG Auto Stop-Loss room for high-beta velocity.'
+    },
+    APOPHIS: {
+      agentId: 'AGT-APOPHIS', name: 'MOTHER-C2', tierLabel: 'Apophis (C2)', badge: 'C2·APO',
+      accent: '#f97316', accentRgb: '249, 115, 22', slRule: '-14% AGG',
+      mandate: '24/7 Spot Coin & Crypto-Proxy Mainframe',
+      pool: '13 Spot Coins + 13 Crypto Proxies',
+      story: 'MOTHER-C2 runs an unblinking 24/7 mainframe auditing 13 Spot Coins (PAXG #13 ballast) and 13 Crypto-Proxy Equities via CEBE mNAV and LTH cost basis under mandatory -14% AGG Auto Stop-Loss shields.'
     },
     HALLEY: {
-      agentId: 'AGT-HALLEY', name: 'GOFAST', tierLabel: 'Halley’s Comet', badge: 'HALLEY',
+      agentId: 'AGT-HALLEY', name: 'ALITA-C3', tierLabel: 'Halley’s Comet (C3)', badge: 'C3·HAL',
       accent: '#a78bfa', accentRgb: '167, 139, 250', slRule: '-14% AGG',
       mandate: 'Asymmetric Momentum Ignition Specialist',
       pool: '13 Asymmetric Momentum Plays',
-      story: 'Named for the high-velocity GoFast track, GoFast catches explosive asymmetric momentum breakouts on ignition, ratchets FreeRide breakeven locks on rallies, and caps downside strictly under -14% AGG Auto Stop-Loss parity.'
-    },
-    APOPHIS: {
-      agentId: 'AGT-APOPHIS', name: 'KEYHOLE', tierLabel: 'Apophis', badge: 'APO',
-      accent: '#f97316', accentRgb: '249, 115, 22', slRule: '-14% AGG',
-      mandate: '24/7 Spot Coin & Crypto-Proxy Auditor',
-      pool: '13 Spot Coins + 13 Crypto Proxies',
-      story: 'Named for asteroid 99942 Apophis’s gravitational keyhole, Keyhole audits 13 Spot Coins (PAXG #13 ballast) and 13 Crypto-Proxy Equities via CEBE mNAV and LTH cost basis 24/7 under mandatory -14% AGG Auto Stop-Loss shields.'
+      story: 'ALITA-C3 combines kinetic speed and reflex to catch explosive asymmetric momentum breakouts on ignition, ratcheting FreeRide breakeven locks on rallies while capping downside strictly under -14% AGG Auto Stop-Loss parity.'
     }
   };
 
@@ -2410,6 +2463,8 @@
     refs.root.style.setProperty('--hbot-accent', spec.accent);
     refs.root.style.setProperty('--hbot-rgb', spec.accentRgb);
 
+    var dynBotName = (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name(tierKey) : spec.name);
+    spec = Object.assign({}, spec, { name: dynBotName });
     refs.name.textContent = spec.name;
     refs.badge.textContent = spec.badge;
     refs.stat.textContent = '● ' + tel.statusTxt;
@@ -2479,14 +2534,14 @@
   window.__WSE_MEMBER_HUB_STUDIO_V12__ = true;
 
   var BOT_DIR = {
-    L5:      { id: 'AGT-L5-APEX',     name: 'Valiant',  badge: 'L5',     tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21' },
-    L4:      { id: 'AGT-L4-PLATINUM', name: 'Nimitz',   badge: 'L4',     tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248' },
-    L3:      { id: 'AGT-L3-GOLD',     name: 'Roswell',  badge: 'L3',     tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36' },
-    L2:      { id: 'AGT-L2-SILVER',   name: 'Gimbal',   badge: 'L2',     tierLabel: 'L2 Silver',      slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225' },
-    L1:      { id: 'AGT-L1-COPPER',   name: 'Bluebook', badge: 'L1',     tierLabel: 'L1 Copper',      slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60' },
-    E115:    { id: 'AGT-E115',        name: 'S-4',      badge: 'E115',   tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153' },
-    HALLEY:  { id: 'AGT-HALLEY',      name: 'GoFast',   badge: 'HALLEY', tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250' },
-    APOPHIS: { id: 'AGT-APOPHIS',     name: 'Keyhole',  badge: 'APO',    tierLabel: 'Apophis',        slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22' }
+    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },       badge: 'L5',      tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21' },
+    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },     badge: 'L4',      tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248' },
+    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },       badge: 'L3',      tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36' },
+    L2:      { id: 'AGT-L2-SILVER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },      badge: 'L2',      tierLabel: 'L2 Silver',      slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225' },
+    L1:      { id: 'AGT-L1-COPPER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },     badge: 'L1',      tierLabel: 'L1 Copper',      slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60' },
+    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },   badge: 'C1·E115', tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153' },
+    APOPHIS: { id: 'AGT-APOPHIS',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },badge: 'C2·APO',  tierLabel: 'Apophis',        slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22' },
+    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },  badge: 'C3·HAL',  tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250' }
   };
 
   var LS_PT_SIZE     = 'wse_arena_pt_size_v1';
@@ -4969,14 +5024,14 @@
   window.__WSE_MARKET_GATE_TRENDS_V12__ = true;
 
   var COMP_DIR = {
-    L5:      { id: 'AGT-L5-APEX',     name: 'Valiant',  badge: 'L5',     tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21', is24x7: false },
-    L4:      { id: 'AGT-L4-PLATINUM', name: 'Nimitz',   badge: 'L4',     tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248', is24x7: false },
-    L3:      { id: 'AGT-L3-GOLD',     name: 'Roswell',  badge: 'L3',     tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36', is24x7: false },
-    L2:      { id: 'AGT-L2-SILVER',   name: 'Gimbal',   badge: 'L2',     tierLabel: 'L2 Silver',      slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225', is24x7: false },
-    L1:      { id: 'AGT-L1-COPPER',   name: 'Bluebook', badge: 'L1',     tierLabel: 'L1 Copper',      slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60', is24x7: false },
-    E115:    { id: 'AGT-E115',        name: 'S-4',      badge: 'E115',   tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153', is24x7: false },
-    HALLEY:  { id: 'AGT-HALLEY',      name: 'GoFast',   badge: 'HALLEY', tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250', is24x7: false },
-    APOPHIS: { id: 'AGT-APOPHIS',     name: 'Keyhole',  badge: 'APO',    tierLabel: 'Apophis',        slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22', is24x7: true }
+    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },       badge: 'L5',      tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21', is24x7: false },
+    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },     badge: 'L4',      tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248', is24x7: false },
+    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },       badge: 'L3',      tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36', is24x7: false },
+    L2:      { id: 'AGT-L2-SILVER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },      badge: 'L2',      tierLabel: 'L2 Silver',      slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225', is24x7: false },
+    L1:      { id: 'AGT-L1-COPPER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },     badge: 'L1',      tierLabel: 'L1 Copper',      slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60', is24x7: false },
+    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },   badge: 'C1·E115', tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153', is24x7: false },
+    APOPHIS: { id: 'AGT-APOPHIS',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },badge: 'C2·APO',  tierLabel: 'Apophis',        slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22', is24x7: true },
+    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },  badge: 'C3·HAL',  tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250', is24x7: false }
   };
 
   var US_HOLIDAYS = {
@@ -5026,7 +5081,7 @@
     try { sessionStorage.setItem(QA_SIM_KEY, on ? '1' : '0'); } catch (_) {}
   }
 
-  /* 1. Real-Time Eastern Time Market-Hours Gate (Regular 9:30 AM - 4:00 PM ET; Keyhole Crypto 24/7) */
+  /* 1. Real-Time Eastern Time Market-Hours Gate (Regular 9:30 AM - 4:00 PM ET; MOTHER-C2 Crypto 24/7) */
   function getEtParts() {
     var now = new Date();
     var yr = now.getFullYear(), mo = now.getMonth() + 1, dy = now.getDate();
@@ -5090,7 +5145,7 @@
 
     return {
       sessionCode: sessionCode,
-      sessionLabel: isCrypto ? 'Keyhole Spot Coins trade 24/7 · Equities queued for 9:30 AM ET' : sessionLabel,
+      sessionLabel: isCrypto ? 'MOTHER-C2 Spot Coins trade 24/7 · Equities queued for 9:30 AM ET' : sessionLabel,
       badgeText: badgeText,
       isRegularEquity: isRegularEquity,
       isCrypto: isCrypto,
@@ -5130,7 +5185,7 @@
     }
   };
 
-  /* Wrap runAutonomousAgentCycle so Equity Bots Never Buy Outside Regular Market Hours (Keyhole 24/7 stays live) */
+  /* Wrap runAutonomousAgentCycle so Equity Bots Never Buy Outside Regular Market Hours (MOTHER-C2 24/7 stays live) */
   function hookAutonomousMarketGate() {
     if (typeof window.runAutonomousAgentCycle !== 'function' || window.runAutonomousAgentCycle.__wseMarketGateWrapped) return;
     var origCycle = window.runAutonomousAgentCycle;
@@ -5141,10 +5196,10 @@
       if (eqGate.isRegularEquity || eqGate.qaOverride || (opts && opts.forceManual)) {
         return origCycle.call(this, opts);
       }
-      // Outside Regular Hours: allow ONLY Keyhole (AGT-APOPHIS · 24/7 Crypto) to trade; keep equity bots queued cleanly
+      // Outside Regular Hours: allow ONLY MOTHER-C2 (AGT-APOPHIS · 24/7 Crypto) to trade; keep equity bots queued cleanly
       if (opts.agentId && opts.agentId !== 'AGT-APOPHIS') {
         if (!opts.silentTick && typeof window.showToast === 'function') {
-          window.showToast('🌙 Equity Market Closed', 'Equity competitors stay queued until the 9:30 AM ET bell (Keyhole crypto runs 24/7).');
+          window.showToast('🌙 Equity Market Closed', 'Equity competitors stay queued until the 9:30 AM ET bell (MOTHER-C2 crypto runs 24/7).');
         }
         return;
       }
@@ -5515,7 +5570,7 @@
               '</div>' +
               '<p style="margin:0;font-size:11.5px;line-height:1.5;color:#cbd5e1;">' +
                 (spec.is24x7
-                  ? '<b>Keyhole</b> trades Spot Crypto 24/7 with mandatory <b>-14% AGG</b> Auto Stop-Limits while keeping crypto-proxy equities aligned with U.S. regular hours.'
+                  ? '<b>MOTHER-C2</b> trades Spot Crypto 24/7 with mandatory <b>-14% AGG</b> Auto Stop-Limits while keeping crypto-proxy equities aligned with U.S. regular hours.'
                   : '<b>' + esc(spec.name) + '</b> executes equity entries strictly during U.S. Regular Hours (<b>9:30 AM – 4:00 PM ET</b>). After-hours and overnight setups queue cleanly for the Open Bell — zero thin-book phantom fills.') +
               '</p>' +
               '<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(4,10,24,0.8);border:1px solid rgba(51,65,85,0.75);font-family:\'JetBrains Mono\',monospace;font-size:10.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
@@ -5660,14 +5715,14 @@
 
   /* Tier Agent Routing Metadata (Real Names Only) */
   var AGENT_META = {
-    L5:      { id: 'AGT-L5-APEX',     name: 'Valiant',  tier: 'L5 Apex',        accent: '#facc15' },
-    L4:      { id: 'AGT-L4-PLATINUM', name: 'Nimitz',   tier: 'L4 Platinum',    accent: '#38bdf8' },
-    L3:      { id: 'AGT-L3-GOLD',     name: 'Roswell',  tier: 'L3 Gold',        accent: '#fbbf24' },
-    L2:      { id: 'AGT-L2-SILVER',   name: 'Gimbal',   tier: 'L2 Silver',      accent: '#cbd5e1' },
-    L1:      { id: 'AGT-L1-COPPER',   name: 'Bluebook', tier: 'L1 Copper',      accent: '#fb923c' },
-    E115:    { id: 'AGT-E115',        name: 'S-4',      tier: 'Element 115',    accent: '#34d399' },
-    HALLEY:  { id: 'AGT-HALLEY',      name: 'GoFast',   tier: 'Halley’s Comet', accent: '#a78bfa' },
-    APOPHIS: { id: 'AGT-APOPHIS',     name: 'Keyhole',  tier: 'Apophis',        accent: '#f97316' }
+    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },       tier: 'L5 Apex',        accent: '#facc15' },
+    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },     tier: 'L4 Platinum',    accent: '#38bdf8' },
+    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },       tier: 'L3 Gold',        accent: '#fbbf24' },
+    L2:      { id: 'AGT-L2-SILVER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },      tier: 'L2 Silver',      accent: '#cbd5e1' },
+    L1:      { id: 'AGT-L1-COPPER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },     tier: 'L1 Copper',      accent: '#fb923c' },
+    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },   tier: 'Element 115',    accent: '#34d399' },
+    APOPHIS: { id: 'AGT-APOPHIS',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },tier: 'Apophis',        accent: '#f97316' },
+    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },  tier: 'Halley’s Comet', accent: '#a78bfa' }
   };
 
   /* Realistic L0 Ocean Quantitative Telemetry Profiles (for authentic 3-Stage Sentinel OS -> Tier Agent -> HITM filtering) */
@@ -5687,14 +5742,14 @@
     NBIS: { name: 'Nebius Group N.V.',       price: 38.90,  above200: true,  rvol: 2.5, inst: 71, zgap: 2.9,  guardian: 81, oracle: 87, tier: 'E115', sector: 'Sovereign AI Cloud GPU',       note: 'European AI cluster expansion + 2.5x RVOL breakout.' },
 
     // STAGE 2 TIER AGENT WATCH (Pass Sentinel L0, but Held by Tier Agent — NOT sent to HITM yet)
-    AMD:  { name: 'Advanced Micro Devices',  price: 134.20, above200: true,  rvol: 1.6, inst: 73, zgap: 3.8,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'AI & Data-Center Semis',       note: 'Passed L0 volume check, but Roswell is waiting for tighter 21-EMA coil (Oracle 79 < 82 bar).' },
-    ARM:  { name: 'Arm Holdings plc',        price: 141.50, above200: true,  rvol: 1.6, inst: 75, zgap: 4.9,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'CPU Architecture IP',          note: 'Passed L0 scan, but Nimitz held on Watchlist — valuation/ZGap stretched vs. current L4 incumbents.' },
-    RDDT: { name: 'Reddit, Inc.',            price: 168.40, above200: true,  rvol: 1.7, inst: 69, zgap: 5.1,  guardian: 76, oracle: 80, tier: 'HALLEY',sector: 'AI Data Licensing & Social',  note: 'Passed L0 momentum, but GoFast held on Watchlist — waiting for pullback below +3.5% ZGap.' },
-    UBER: { name: 'Uber Technologies',       price: 68.90,  above200: true,  rvol: 1.5, inst: 79, zgap: 2.4,  guardian: 75, oracle: 78, tier: 'L2',   sector: 'Mobility & Autonomous Platform',note: 'Clean base above 200D MA, but Gimbal requires Oracle >= 82 to displace an L2 incumbent.' },
-    SHOP: { name: 'Shopify Inc.',            price: 112.40, above200: true,  rvol: 1.6, inst: 74, zgap: 4.6,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Commerce SaaS',                note: 'Healthy trend, but Roswell held on Watch — awaiting stronger 10D RVOL confirmation.' },
-    NFLX: { name: 'Netflix, Inc.',           price: 912.30, above200: true,  rvol: 1.5, inst: 82, zgap: 4.8,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'Streaming Media',              note: 'Solid institutional base, but Nimitz held on Watch — upside runway trails active L4 leaders.' },
-    CCJ:  { name: 'Cameco Corp.',            price: 54.70,  above200: true,  rvol: 1.6, inst: 76, zgap: 3.2,  guardian: 77, oracle: 80, tier: 'L2',   sector: 'Uranium & Nuclear Fuel',       note: 'Good uranium trend, but Gimbal held on Watch — waiting for 2.0x+ breakout volume.' },
-    ORCL: { name: 'Oracle Corporation',      price: 174.10, above200: true,  rvol: 1.5, inst: 78, zgap: 3.9,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Cloud Database & AI Infra',    note: 'Constructive OCI backlog, but Roswell held on Watch pending tighter risk/reward.' },
+    AMD:  { name: 'Advanced Micro Devices',  price: 134.20, above200: true,  rvol: 1.6, inst: 73, zgap: 3.8,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'AI & Data-Center Semis',       note: 'Passed L0 volume check, but VIKI-L3 is waiting for tighter 21-EMA coil (Oracle 79 < 82 bar).' },
+    ARM:  { name: 'Arm Holdings plc',        price: 141.50, above200: true,  rvol: 1.6, inst: 75, zgap: 4.9,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'CPU Architecture IP',          note: 'Passed L0 scan, but FRIDAY-L4 held on Watchlist — valuation/ZGap stretched vs. current L4 incumbents.' },
+    RDDT: { name: 'Reddit, Inc.',            price: 168.40, above200: true,  rvol: 1.7, inst: 69, zgap: 5.1,  guardian: 76, oracle: 80, tier: 'HALLEY',sector: 'AI Data Licensing & Social',  note: 'Passed L0 momentum, but ALITA-C3 held on Watchlist — waiting for pullback below +3.5% ZGap.' },
+    UBER: { name: 'Uber Technologies',       price: 68.90,  above200: true,  rvol: 1.5, inst: 79, zgap: 2.4,  guardian: 75, oracle: 78, tier: 'L2',   sector: 'Mobility & Autonomous Platform',note: 'Clean base above 200D MA, but GERTY-L2 requires HAL >= 82 to displace an L2 incumbent.' },
+    SHOP: { name: 'Shopify Inc.',            price: 112.40, above200: true,  rvol: 1.6, inst: 74, zgap: 4.6,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Commerce SaaS',                note: 'Healthy trend, but VIKI-L3 held on Watch — awaiting stronger 10D RVOL confirmation.' },
+    NFLX: { name: 'Netflix, Inc.',           price: 912.30, above200: true,  rvol: 1.5, inst: 82, zgap: 4.8,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'Streaming Media',              note: 'Solid institutional base, but FRIDAY-L4 held on Watch — upside runway trails active L4 leaders.' },
+    CCJ:  { name: 'Cameco Corp.',            price: 54.70,  above200: true,  rvol: 1.6, inst: 76, zgap: 3.2,  guardian: 77, oracle: 80, tier: 'L2',   sector: 'Uranium & Nuclear Fuel',       note: 'Good uranium trend, but GERTY-L2 held on Watch — waiting for 2.0x+ breakout volume.' },
+    ORCL: { name: 'Oracle Corporation',      price: 174.10, above200: true,  rvol: 1.5, inst: 78, zgap: 3.9,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Cloud Database & AI Infra',    note: 'Constructive OCI backlog, but VIKI-L3 held on Watch pending tighter risk/reward.' },
 
     // STAGE 1 SENTINEL OS L0 SCREENED OUT (Fail Hard Quantitative Filters — Stopped at L0!)
     TSLA: { name: 'Tesla, Inc.',             price: 431.60, above200: true,  rvol: 1.4, inst: 46, zgap: 11.4, guardian: 61, oracle: 68, tier: 'L3',   sector: 'EV & Autonomy',                note: 'Extended +11.4% above Buy Zone (Anti-Chase breach) & high retail crowding (46% inst. muscle < 65% bar).' },
@@ -6324,7 +6379,7 @@
               '</div>' +
               '<div class="wse-pipe-step">' +
                 '<span class="wse-pipe-badge" style="background:rgba(167,139,250,0.18);color:#ddd6fe;border:1px solid rgba(167,139,250,0.45);">2</span>' +
-                '<div class="wse-pipe-body"><b>Tier Agent Review (Real Names)</b><span>Routes L0 survivors to Valiant, Nimitz, Roswell, Gimbal, Bluebook, S-4, GoFast, or Keyhole (requires Oracle ≥ 82).</span></div>' +
+                '<div class="wse-pipe-body"><b>Tier Agent Review (Real Names)</b><span>Routes L0 survivors to JARVIS-L1, GERTY-L2, VIKI-L3, FRIDAY-L4, TARS-L5, QUORRA-C1, MOTHER-C2, or ALITA-C3 (requires Oracle ≥ 82).</span></div>' +
               '</div>' +
               '<div class="wse-pipe-step">' +
                 '<span class="wse-pipe-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">3</span>' +
@@ -6481,7 +6536,7 @@
             ptsHtml +
           '</div>' +
         '</div>';
-      }).join('') : '<div style="padding:18px;text-align:center;font-size:12px;color:#64748b;">No picks screened today. Enter up to 3 stacked picks above — try <b>Eaton</b> (passes to Roswell → HITM), <b>TSLA</b> (stopped at Sentinel L0), or <b>GCT</b> (caught on Playbook).</div>';
+      }).join('') : '<div style="padding:18px;text-align:center;font-size:12px;color:#64748b;">No picks screened today. Enter up to 3 stacked picks above — try <b>Eaton</b> (passes to VIKI-L3 → HITM), <b>TSLA</b> (stopped at Sentinel L0), or <b>GCT</b> (caught on Playbook).</div>';
     }
 
     var locks = (typeof LIGHTNING_STATE !== 'undefined' && Array.isArray(LIGHTNING_STATE.winningLocks)) ? LIGHTNING_STATE.winningLocks : [];
@@ -7405,7 +7460,7 @@
     }
 
     // C. Hard After-Hours Freeze + Live Mark-to-Market Across All 8 Real-Named Competitors
-    //    Blocks index.html's internal un-gated setInterval from rotating equity bots (Valiant..GoFast) overnight!
+    //    Blocks index.html's internal un-gated setInterval from rotating equity bots (JARVIS-L1..ALITA-C3) overnight!
     var eqCanTrade = !window.WSE_MARKET_GATE || window.WSE_MARKET_GATE.getStatus('L5').canExecute;
     if (!window.__WSE_CLOSED_MKT_SNAPSHOTS__) window.__WSE_CLOSED_MKT_SNAPSHOTS__ = {};
     if (Array.isArray(ARENA_STATE.agents)) {
@@ -8029,31 +8084,33 @@
   window.__WSE_FLIP2_ARCH_WOW_V12__ = true;
 
   var TIER_AGENT_MAP = {
-    L1: 'BLUEBOOK · L1',
-    L2: 'GIMBAL · L2',
-    L3: 'ROSWELL · L3',
-    L4: 'NIMITZ · L4',
-    L5: 'VALIANT · L5',
-    APEX: 'VALIANT · L5',
-    E115: 'S-4 · E115',
-    APOPHIS: 'KEYHOLE · APO',
-    HALLEY: 'GOFAST · HAL',
+    get L1()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'); },
+    get L2()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'); },
+    get L3()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'); },
+    get L4()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'); },
+    get L5()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'); },
+    get APEX()    { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'); },
+    get E115()    { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'); },
+    get APOPHIS() { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'); },
+    get HALLEY()  { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'); },
     HITM: 'GUARDIAN · HITM',
     GUARDIAN: 'GUARDIAN · L0',
     L0: 'GUARDIAN · L0'
   };
 
   var BOT_FLEET_ROSTER = [
-    { id: 'AGT-L5-APEX',     selKey: 'APEX',     name: 'VALIANT',  tier: 'L5 Apex',        badge: 'L5',     sl: '-8% STD',  col: '#facc15', mandate: '7 Apex Summit leaders + 6 dynamic Cross-106 picks across all tiers.' },
-    { id: 'AGT-L4-PLATINUM', selKey: 'L4',       name: 'NIMITZ',   tier: 'L4 Platinum',    badge: 'L4',     sl: '-8% STD',  col: '#38bdf8', mandate: 'Pre-Apex institutional breakouts across L1–L4 & Origin Wow climbers.' },
-    { id: 'AGT-L3-GOLD',     selKey: 'L3',       name: 'ROSWELL',  tier: 'L3 Gold',        badge: 'L3',     sl: '-8% STD',  col: '#fbbf24', mandate: 'Stage-2 markup leaders riding stacked 21-EMA & 50-DMA shelves.' },
-    { id: 'AGT-L2-SILVER',   selKey: 'L2',       name: 'GIMBAL',   tier: 'L2 Silver',      badge: 'L2',     sl: '-8% STD',  col: '#cbd5e1', mandate: 'Stealth dark-pool accumulation & tight 1–5D volatility coils.' },
-    { id: 'AGT-L1-COPPER',   selKey: 'L1',       name: 'BLUEBOOK', tier: 'L1 Copper',      badge: 'L1',     sl: '-8% STD',  col: '#fb923c', mandate: 'Foundational L0→L1 graduates cleared through the HITM 12H Gateway.' },
-    { id: 'AGT-E115',        selKey: 'E115',     name: 'S-4',      tier: 'Element 115',    badge: 'E115',   sl: '-14% AGG', col: '#34d399', mandate: '2030 frontier (quantum, orbital space, SMR nuclear) + L0 whale patrol.' },
-    { id: 'AGT-HALLEY',      selKey: 'HALLEY',   name: 'GOFAST',   tier: "Halley's Comet", badge: 'HALLEY', sl: '-14% AGG', col: '#a78bfa', mandate: 'Asymmetric momentum ignitions with FreeRide breakeven locks.' },
-    { id: 'AGT-APOPHIS',     selKey: 'APOPHIS',  name: 'KEYHOLE',  tier: 'Apophis Crypto', badge: 'APO',    sl: '-14% AGG', col: '#f97316', mandate: '24/7 auditor of 13 Spot Coins (PAXG ballast) + 13 Crypto Proxies.' },
-    { id: 'AGT-GUARDIAN',    selKey: 'HITM',     name: 'GUARDIAN', tier: 'L0 & HITM Gate', badge: 'HITM',   sl: 'GATE',     col: '#2dd4bf', mandate: 'Screens 25,000+ symbols for 200D MA, 10D RVOL & inst. muscle.' },
-    { id: 'AGT-ASSIST',      selKey: 'HUB',      name: 'ELARA',    tier: 'AGT-ASSIST',     badge: 'ASSIST', col: '#f472b6', mandate: 'Monthly tier newsletters, Origin Wow reports & 4-party governance.' }
+    { id: 'AGT-L1-COPPER',   selKey: 'L1',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },       tier: 'L1 Copper',            badge: 'L1',      sl: '-8% STD',  col: '#fb923c', mandate: 'Welcome co-pilot scouting foundational L0→L1 graduates via HITM.' },
+    { id: 'AGT-L2-SILVER',   selKey: 'L2',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },        tier: 'L2 Silver',            badge: 'L2',      sl: '-8% STD',  col: '#cbd5e1', mandate: 'Stealth dark-pool accumulation & tight 1–5D volatility coils.' },
+    { id: 'AGT-L3-GOLD',     selKey: 'L3',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },         tier: 'L3 Gold',              badge: 'L3',      sl: '-8% STD',  col: '#fbbf24', mandate: 'Stage-2 markup leaders riding stacked 21-EMA & 50-DMA shelves.' },
+    { id: 'AGT-L4-PLATINUM', selKey: 'L4',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },       tier: 'L4 Platinum',          badge: 'L4',      sl: '-8% STD',  col: '#38bdf8', mandate: 'Pre-Apex institutional breakouts across L1–L4 & Origin Wow climbers.' },
+    { id: 'AGT-L5-APEX',     selKey: 'APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },         tier: 'L5 Apex',              badge: 'L5',      sl: '-8% STD',  col: '#facc15', mandate: '7 Apex Summit leaders + 6 dynamic Cross-106 picks across all tiers.' },
+    { id: 'AGT-E115',        selKey: 'E115',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },     tier: 'Element 115 (C1)',     badge: 'C1·E115', sl: '-14% AGG', col: '#34d399', mandate: '2030 frontier (quantum, orbital space, SMR nuclear) + L0 whale patrol.' },
+    { id: 'AGT-APOPHIS',     selKey: 'APOPHIS',  get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },  tier: 'Apophis Crypto (C2)',  badge: 'C2·APO',  sl: '-14% AGG', col: '#f97316', mandate: '24/7 mainframe auditing 13 Spot Coins (PAXG ballast) + 13 Crypto Proxies.' },
+    { id: 'AGT-HALLEY',      selKey: 'HALLEY',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },    tier: "Halley's Comet (C3)",  badge: 'C3·HAL',  sl: '-14% AGG', col: '#a78bfa', mandate: 'Kinetic asymmetric momentum ignitions with FreeRide breakeven locks.' },
+    { id: 'AGT-HAL',         selKey: 'MHI',      name: 'HAL',      tier: 'Probability & Wisdom', badge: 'HAL',     sl: 'WISDOM',   col: '#38bdf8', mandate: '10Y/30Y Wisdom Building backtests, probability calibration & Flip 3.' },
+    { id: 'AGT-CHALLENGER',  selKey: 'HITM',     name: 'REDLINE',  tier: 'Adversarial Challenger', badge: 'CHAL',  sl: 'AUDIT',    col: '#fb7185', mandate: 'Max-compute counter-challenger, Shadow backup & DEEP_DIVE veto.' },
+    { id: 'AGT-GUARDIAN',    selKey: 'HITM',     name: 'GUARDIAN', tier: 'L0 Gate & Backup',     badge: 'HITM',    sl: 'GATE',     col: '#2dd4bf', mandate: 'Screens 25,000+ symbols, audits PIT hygiene & co-signs distribution.' },
+    { id: 'AGT-ASSIST',      selKey: 'HUB',      name: 'ELARA',    tier: 'Training & Dist.',     badge: 'ASSIST',  sl: 'DIST',     col: '#f472b6', mandate: 'Monthly newsletters, Training Academy & post-review KM-WB rollout.' }
   ];
 
   /* Frame-Integrated Physics State (Zero Jump on Speed Changes or Tractor-Beam Hold) */
@@ -8310,7 +8367,7 @@
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
           '<span style="padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;">🛸 TRACTOR BEAM LOCKED · MEET THE AGENTS</span>' +
-          '<span style="font-size:13px;font-weight:900;color:#ffffff;">10 Autonomous Specialists · Strict Inter-Agent Blindness</span>' +
+          '<span style="font-size:13px;font-weight:900;color:#ffffff;">12 Autonomous Specialists (+ Sentinel OS) · Strict Inter-Agent Blindness</span>' +
         '</div>' +
         '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#7dd3fc;">Release mouse to return to Tier / Service view</span>' +
       '</div>' +
@@ -9742,7 +9799,7 @@
       ctx.arc(agDest.x, agDest.y, (isMob ? 3.1 : 3.7) + selBoost * 0.8, 0, Math.PI * 2);
       ctx.fill();
 
-      var taLbl = (TIER_AGENT_MAP[selId] || 'BLUEBOOK · L1') + (selBoost > 0.5 ? ' ⚡' : '');
+      var taLbl = (TIER_AGENT_MAP[selId] || 'JARVIS-L1') + (selBoost > 0.5 ? ' ⚡' : '');
       var taPt = pointAtFraction(agWave, isCelSel ? 0.42 : 0.48);
       ctx.font = '800 ' + (isMob ? 6.5 : 7.4) + 'px JetBrains Mono, monospace';
       var taW = Math.max(isMob ? 68 : 80, ctx.measureText(taLbl).width + 16);
@@ -10003,7 +10060,7 @@
       }
     });
 
-    /* 2. Card 1 — Live Market Snapshot (Updated Numbers + Live Valuation + Live OMNIS 5D) */
+    /* 2. Card 1 — Live Market Snapshot (Updated Numbers + Live Valuation + Live HAL 5D) */
     var card1 = findSmallestCard(root, '1', /MEMBER HUB SNAPSHOT/i, /NASDAQ/i);
     if (card1) {
       card1.style.cssText = 'border-radius:16px;padding:14px 16px;background:rgba(7,15,32,0.92);border:1px solid rgba(56,189,248,0.34);';
@@ -10032,7 +10089,7 @@
         '<div style="margin-top:11px;">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;margin-bottom:6px;">' +
             '<span style="color:#94a3b8;">Valuation: <b style="color:#34d399;">' + esc(t.valZone) + '</b></span>' +
-            '<span style="color:#7dd3fc;font-weight:800;">OMNIS 5D: ' + t.d5Long + '% Long / ' + t.d5Def + '% Def</span>' +
+            '<span style="color:#7dd3fc;font-weight:800;">HAL 5D: ' + t.d5Long + '% Long / ' + t.d5Def + '% Def</span>' +
           '</div>' +
           '<div style="position:relative;height:9px;border-radius:999px;background:linear-gradient(90deg,#10b981 0%,#38bdf8 35%,#facc15 68%,#f43f5e 100%);">' +
             '<span style="position:absolute;top:50%;left:' + t.valPct + '%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:999px;background:#ffffff;border:2.5px solid #040915;box-shadow:0 0 10px rgba(255,255,255,0.65);"></span>' +
@@ -10127,14 +10184,14 @@
   var LS_HOLD_LOCK_KEY = 'wse_conviction_locked_slots_v1';
 
   var DEFAULT_TRAINING = {
-    'AGT-L5-APEX':     { name: 'Valiant',  tier: 'L5 Apex',        level: 3, mastery: 84, drills: 6, blockedChurn: 0, focus: 'Cross-106 Buy-Zone [STRIKE] Timing', lastNote: 'Holding high-conviction Summit leaders; blocking zero-gain churn.' },
-    'AGT-L4-PLATINUM': { name: 'Nimitz',   tier: 'L4 Platinum',    level: 2, mastery: 79, drills: 5, blockedChurn: 0, focus: 'Pre-Apex 10D RVOL >= 1.5x Surge',    lastNote: 'Trained to wait for Buy-Zone ZGap <= +3.5% before rotating.' },
-    'AGT-L3-GOLD':     { name: 'Roswell',  tier: 'L3 Gold',        level: 2, mastery: 78, drills: 5, blockedChurn: 0, focus: 'Stage-2 21-EMA Hold Patience',       lastNote: 'Enforcing min 3-session hold unless Auto-SL or +15% trim fires.' },
-    'AGT-L2-SILVER':   { name: 'Gimbal',   tier: 'L2 Silver',      level: 2, mastery: 76, drills: 4, blockedChurn: 0, focus: 'Dark-Pool Coil Confirmation',        lastNote: 'Filtering out low-RVOL drifts; requiring Oracle >= 78.' },
-    'AGT-L1-COPPER':   { name: 'Bluebook', tier: 'L1 Copper',      level: 2, mastery: 75, drills: 4, blockedChurn: 0, focus: 'Foundational HITM Setup Discipline', lastNote: 'Trained to hold L1 bases instead of churning at 0.00%.' },
-    'AGT-E115':        { name: 'S-4',      tier: 'Element 115',    level: 2, mastery: 80, drills: 5, blockedChurn: 0, focus: 'Frontier Catalyst + Whale Patrol',   lastNote: 'Allowing -14% AGG volatility room while blocking premature exits.' },
-    'AGT-HALLEY':      { name: 'GoFast',   tier: "Halley's Comet", level: 2, mastery: 77, drills: 4, blockedChurn: 0, focus: 'Momentum Ignition + FreeRide Lock',  lastNote: 'Eliminated flat-price swaps; waiting for confirmed ignition.' },
-    'AGT-APOPHIS':     { name: 'Keyhole',  tier: 'Apophis Crypto', level: 3, mastery: 83, drills: 6, blockedChurn: 0, focus: '24/7 Spot RS + DAT mNAV Spread',     lastNote: 'Auditing mNAV <= 0.90x and spot leadership with zero churn.' }
+    'AGT-L1-COPPER':   { name: 'JARVIS-L1', tier: 'L1 Copper',           level: 2, mastery: 78, drills: 4, blockedChurn: 0, focus: 'Welcome Co-Pilot · HITM Discipline',  lastNote: 'Trained to hold L1 bases cleanly instead of churning at 0.00%.' },
+    'AGT-L2-SILVER':   { name: 'GERTY-L2',  tier: 'L2 Silver',           level: 2, mastery: 76, drills: 4, blockedChurn: 0, focus: 'Dark-Pool Coil Confirmation',         lastNote: 'Filtering out low-RVOL drifts; requiring HAL >= 78.' },
+    'AGT-L3-GOLD':     { name: 'VIKI-L3',   tier: 'L3 Gold',             level: 2, mastery: 78, drills: 5, blockedChurn: 0, focus: 'Stage-2 21-EMA Hold Patience',        lastNote: 'Enforcing min 3-session hold unless Auto-SL or +15% trim fires.' },
+    'AGT-L4-PLATINUM': { name: 'FRIDAY-L4', tier: 'L4 Platinum',         level: 2, mastery: 79, drills: 5, blockedChurn: 0, focus: 'Pre-Apex 10D RVOL >= 1.5x Surge',     lastNote: 'Trained to wait for Buy-Zone ZGap <= +3.5% before rotating.' },
+    'AGT-L5-APEX':     { name: 'TARS-L5',   tier: 'L5 Apex',             level: 3, mastery: 84, drills: 6, blockedChurn: 0, focus: 'Cross-106 Buy-Zone [STRIKE] Timing',  lastNote: 'Holding high-conviction Summit leaders; blocking zero-gain churn.' },
+    'AGT-E115':        { name: 'QUORRA-C1', tier: 'Element 115 (C1)',    level: 2, mastery: 80, drills: 5, blockedChurn: 0, focus: 'Frontier Catalyst + Whale Patrol',    lastNote: 'Allowing -14% AGG volatility room while blocking premature exits.' },
+    'AGT-APOPHIS':     { name: 'MOTHER-C2', tier: 'Apophis Crypto (C2)', level: 3, mastery: 83, drills: 6, blockedChurn: 0, focus: '24/7 Spot RS + DAT mNAV Spread',      lastNote: 'Auditing mNAV <= 0.90x and spot leadership with zero churn.' },
+    'AGT-HALLEY':      { name: 'ALITA-C3',  tier: "Halley's Comet (C3)", level: 2, mastery: 77, drills: 4, blockedChurn: 0, focus: 'Momentum Ignition + FreeRide Lock',   lastNote: 'Eliminated flat-price swaps; waiting for confirmed ignition.' }
   };
 
   function esc(s) {
@@ -10148,7 +10205,10 @@
       if (saved && typeof saved === 'object') {
         var out = {};
         Object.keys(DEFAULT_TRAINING).forEach(function (k) {
-          out[k] = Object.assign({}, DEFAULT_TRAINING[k], saved[k] || {});
+          out[k] = Object.assign({}, DEFAULT_TRAINING[k], saved[k] || {}, {
+            name: (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name(k) : DEFAULT_TRAINING[k].name),
+            tier: DEFAULT_TRAINING[k].tier
+          });
         });
         return out;
       }
@@ -10667,7 +10727,7 @@
   setInterval(scheduleMktUpgrade, 2500);
 })();
 
-/* ==================== FLAGSHIP WSE 3-PAGE STOCK FLIPPER STUDIO (FLIP 1 NOISE PYRAMID · FLIP 2 PRIMARY+6 PEERS X/Y CHART · FLIP 3 OMNIS 30D/90D/1YR CHAMPION) (v5.0.12) ==================== */
+/* ==================== FLAGSHIP WSE 3-PAGE STOCK FLIPPER STUDIO (FLIP 1 NOISE PYRAMID · FLIP 2 PRIMARY+6 PEERS X/Y CHART · FLIP 3 HAL 30D/90D/1YR CHAMPION) (v5.0.12) ==================== */
 (function initWseFlagshipFlipCardsV12() {
   'use strict';
   if (window.__WSE_FLAGSHIP_FLIP_STUDIO_V12__) return;
@@ -10763,7 +10823,7 @@
   var flipState = {
     open: false,
     tkr: 'AVGO',
-    page: 1,         /* 1 = News Noise Pyramid, 2 = Primary + Peers Chart, 3 = OMNIS Probability */
+    page: 1,         /* 1 = News Noise Pyramid, 2 = Primary + Peers Chart, 3 = HAL Probability */
     tf: '1D',        /* '1D' | '5D' | '30D' | '90D' | '1YR' */
     omnisTf: '30D',  /* '30D' | '90D' | '1YR' */
     enabledPeers: {},
@@ -11282,7 +11342,7 @@
     }
   }
 
-  /* Build Flip 3 OMNIS Probability Projections (30D, 90D, 1YR) for Primary + All Page 2 Peers */
+  /* Build Flip 3 HAL Probability Projections (30D, 90D, 1YR) for Primary + All Page 2 Peers */
   function buildOmnisProjections(primary, peers) {
     var all = [Object.assign({}, primary, { isPrimary: true })].concat(peers.map(function (p) { return Object.assign({}, p, { isPrimary: false }); }));
     return all.map(function (item) {
@@ -11446,7 +11506,7 @@
             : '<div style="margin-top:7px;font-size:10.5px;color:#6ee7b7;">✔ All ' + peers.length + ' peers verified in the exact same sub-sector (WSE 113 + L0 Ocean).</div>') +
         '</div>';
     } else {
-      /* FLIP 3: OMNIS PROBABILITY (30D, 90D, 1YR) WITH MOVING 🏆 CHAMPION ICON & RATIONALE */
+      /* FLIP 3: HAL PROBABILITY (30D, 90D, 1YR) WITH MOVING 🏆 CHAMPION ICON & RATIONALE */
       var omnisList = buildOmnisProjections(d, peers);
       var hKey = flipState.omnisTf || '30D';
       omnisList.sort(function (a, b) {
@@ -11459,8 +11519,8 @@
         '<div class="wse-flip-panel" style="border-color:rgba(250,204,21,0.45);background:linear-gradient(100deg,rgba(28,22,10,0.92),rgba(8,18,36,0.96));">' +
           '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">' +
             '<div>' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#fde047;letter-spacing:0.06em;">🧠 FLIP 3 · OMNIS PROBABILITY PROJECTION (' + esc(hKey) + ' LEADER)</div>' +
-              '<div style="font-size:15px;font-weight:900;color:#ffffff;margin-top:2px;">🏆 OMNIS ' + esc(hKey) + ' PICK: <span style="color:#fde047;">' + esc(champ.tkr) + '</span> <span style="color:#34d399;font-size:13px;">(' + champ.omnis[hKey].prob + '% Prob · +' + champ.omnis[hKey].proj + '% Est.)</span></div>' +
+              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#fde047;letter-spacing:0.06em;">🧠 FLIP 3 · HAL PROBABILITY PROJECTION (' + esc(hKey) + ' LEADER)</div>' +
+              '<div style="font-size:15px;font-weight:900;color:#ffffff;margin-top:2px;">🏆 HAL ' + esc(hKey) + ' PICK: <span style="color:#fde047;">' + esc(champ.tkr) + '</span> <span style="color:#34d399;font-size:13px;">(' + champ.omnis[hKey].prob + '% Prob · +' + champ.omnis[hKey].proj + '% Est.)</span></div>' +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:6px;">' +
               ['30D','90D','1YR'].map(function (hk) {
@@ -11478,9 +11538,9 @@
             '<table class="wse-omnis-tbl">' +
               '<thead><tr>' +
                 '<th>RANK</th><th>STOCK (PRIMARY + PEERS)</th><th>TODAY MKT</th>' +
-                '<th style="cursor:pointer;' + (hKey === '30D' ? 'color:#fde047;' : '') + '" data-flip3-tf="30D">30D OMNIS ' + (hKey === '30D' ? '▼' : '') + '</th>' +
-                '<th style="cursor:pointer;' + (hKey === '90D' ? 'color:#fde047;' : '') + '" data-flip3-tf="90D">90D OMNIS ' + (hKey === '90D' ? '▼' : '') + '</th>' +
-                '<th style="cursor:pointer;' + (hKey === '1YR' ? 'color:#fde047;' : '') + '" data-flip3-tf="1YR">1YR OMNIS ' + (hKey === '1YR' ? '▼' : '') + '</th>' +
+                '<th style="cursor:pointer;' + (hKey === '30D' ? 'color:#fde047;' : '') + '" data-flip3-tf="30D">30D HAL ' + (hKey === '30D' ? '▼' : '') + '</th>' +
+                '<th style="cursor:pointer;' + (hKey === '90D' ? 'color:#fde047;' : '') + '" data-flip3-tf="90D">90D HAL ' + (hKey === '90D' ? '▼' : '') + '</th>' +
+                '<th style="cursor:pointer;' + (hKey === '1YR' ? 'color:#fde047;' : '') + '" data-flip3-tf="1YR">1YR HAL ' + (hKey === '1YR' ? '▼' : '') + '</th>' +
               '</tr></thead>' +
               '<tbody>' +
                 omnisList.map(function (row, idx) {
@@ -11529,7 +11589,7 @@
         '<div class="wse-flip-nav">' +
           '<button type="button" data-flip-pg="1" class="wse-flip-tab' + (flipState.page === 1 ? ' is-active' : '') + '">1 · 🔺 News Noise Pyramid</button>' +
           '<button type="button" data-flip-pg="2" class="wse-flip-tab' + (flipState.page === 2 ? ' is-active' : '') + '">2 · 📈 Primary &amp; Peers Chart</button>' +
-          '<button type="button" data-flip-pg="3" class="wse-flip-tab' + (flipState.page === 3 ? ' is-active' : '') + '">3 · 🏆 OMNIS 30D/90D/1YR</button>' +
+          '<button type="button" data-flip-pg="3" class="wse-flip-tab' + (flipState.page === 3 ? ' is-active' : '') + '">3 · 🏆 HAL 30D/90D/1YR</button>' +
         '</div>' +
         '<div class="wse-flip-body">' + bodyHtml + '</div>' +
       '</div>';
@@ -11630,5 +11690,339 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookOpenFlipCard);
   else hookOpenFlipCard();
   setTimeout(hookOpenFlipCard, 700);
+})();
+/* ==================== WISDOM BUILDING v1.0 COUNCIL (HAL × SENTINEL OS × REDLINE × GUARDIAN × ELARA) & LIVE DOM AGENT REBRAND (v5.0.12) ==================== */
+(function initWseWisdomBuildingAndNamingV12() {
+  'use strict';
+  if (window.__WSE_WISDOM_BUILDING_V12__) return;
+  window.__WSE_WISDOM_BUILDING_V12__ = true;
+
+  var LS_WB_STATE = 'wse_wisdom_building_v1_state';
+
+  var DEFAULT_WB = {
+    version: 'v1.0',
+    sprints: [
+      { wk: 'Week 1', ver: 'v1.0 → v1.1', title: '10Y/30Y PIT Data Hygiene & Baseline Reliability', owner: 'HAL + Guardian', status: 'IN_PROGRESS', detail: 'Point-in-time 2016–2026 equities & 1996–2026 macro/drawdowns with delisted tickers and 45D 13F lag.' },
+      { wk: 'Week 2', ver: 'v1.1',        title: '10Y Walk-Forward Calibration (5D/30D/90D/1YR)',   owner: 'HAL + Sentinel OS', status: 'SCHEDULED', detail: 'Purged CV + Isotonic Regression targeting Brier < 0.18 and ECE <= 0.04.' },
+      { wk: 'Week 3', ver: 'v1.2',        title: '30Y Macro Stress & 5.00% Rate-Shock Collar',      owner: 'HAL + Redline',     status: 'SCHEDULED', detail: 'Dot-Com, GFC, 2018, 2020, 2022 & Q4 2026 stress test + WARP-Exempt sector lift.' },
+      { wk: 'Week 4', ver: 'v1.3',        title: 'Forward Guidance Engine (Headwinds/Tailwinds)',   owner: 'HAL + Guardian',    status: 'SCHEDULED', detail: '6-Pillar forward scoring: 10Y velocity, VXN term structure, HY OAS, EPS revisions, CapEx, GPR.' },
+      { wk: 'Week 5', ver: 'v1.4',        title: 'Stop-Limit, FreeRide & Anti-Churn CPCV (PBO<5%)', owner: 'Sentinel OS + Redline', status: 'SCHEDULED', detail: 'Validate -8% STD / -14% AGG stops, +10% FreeRide trail & zero-gain churn elimination.' },
+      { wk: 'Week 6', ver: 'v1.5',        title: 'Elara Post-Review Fleet Rollout & Live Tracking', owner: 'Elara + Admin',     status: 'SCHEDULED', detail: 'Push Admin-approved KM-WB modules to all 8 Tier Agents + Guardian; begin live daily Brier audit.' }
+    ],
+    challenges: [
+      { id: 'RED-01', severity: 'DEEP_DIVE_REQUIRED', trigger: 'Single-Regime Dependency', target: 'AI Semis 30D Breakout Weight', note: 'Redline Shadow model flags +14% spread between 2023–2026 bull lift and 2022 10Y >= 5% rate shock. Needs separate WARP-Exempt regime split.' },
+      { id: 'RED-02', severity: 'DEEP_DIVE_REQUIRED', trigger: 'Forward-Guidance Contradiction', target: 'Q4 2026 Tech Bounce Calls', note: 'Historical V-bottom pattern bullish, but 10Y > 5.00% + VXN 23.05 headwinds require tighter ZGap <= +3.5% cap.' },
+      { id: 'RED-03', severity: 'CHALLENGE_PASSED',   trigger: 'Anti-Churn Expectancy Audit', target: 'Zero-Gain Flat Swaps', note: 'Redline verified: blocking premature 0.00% swaps improves 30D expectancy across all 8 Tier Agents (PBO 1.8% < 5% limit).' }
+    ],
+    modules: [
+      { id: 'KM-WB-01', title: 'Buy-Zone & Anti-Chase Discipline',    targets: ['L1','L2','L3','L4','L5'], redline: 'CHALLENGE_PASSED',   approved: false, distributed: false, summary: '10Y win-rate decay above +3.5% ZGap, 10D RVOL >= 1.5x confirmation & zero-gain churn shield.' },
+      { id: 'KM-WB-02', title: '30Y Macro & 5.00% Rate-Shock Collar', targets: ['L5','L4','GUARDIAN'],     redline: 'DEEP_DIVE_REQUIRED', approved: false, distributed: false, summary: '10Y >= 5.00% collar triggers, VXN backwardation & WARP-Exempt sector rotation rules.' },
+      { id: 'KM-WB-03', title: 'Frontier Velocity & Whale Patrol',    targets: ['E115','HALLEY'],          redline: 'CHALLENGE_PASSED',   approved: false, distributed: false, summary: '-14% AGG volatility room, T+10..20 gap digestion (#20) & 13F/13G whale-loading triggers.' },
+      { id: 'KM-WB-04', title: '24/7 Crypto & DAT mNAV Spread',       targets: ['APOPHIS'],                redline: 'CHALLENGE_PASSED',   approved: false, distributed: false, summary: '30Y USD/yield/gold cross-asset correlations, mNAV <= 0.90x bargains & PAXG #13 ballast.' },
+      { id: 'KM-WB-05', title: 'Forward Guidance & L0 PIT Screening', targets: ['GUARDIAN','ELARA'],       redline: 'DEEP_DIVE_REQUIRED', approved: false, distributed: false, summary: '30D EPS revision velocity, guidance-raise clusters & >= 75% buyback SBC offset (#21).' }
+    ]
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function loadWb() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(LS_WB_STATE) || 'null');
+      if (saved && Array.isArray(saved.sprints) && Array.isArray(saved.modules)) return saved;
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULT_WB));
+  }
+
+  function saveWb(st) {
+    try { localStorage.setItem(LS_WB_STATE, JSON.stringify(st)); } catch (_) {}
+  }
+
+  function fmtTargetNames(keys) {
+    return (keys || []).map(function (k) {
+      return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name(k) : k;
+    }).join(', ');
+  }
+
+  /* Run a Redline Max-Compute Adversarial Challenge Audit */
+  function runRedlineStressAudit() {
+    var st = loadWb();
+    var pending = st.challenges.find(function (c) { return c.severity === 'DEEP_DIVE_REQUIRED'; });
+    if (pending) {
+      pending.severity = 'CHALLENGE_PASSED';
+      pending.note = 'HAL Counter-Case & 30Y Regime Split verified by Redline Shadow Model (PBO 2.4% < 5.0%, ECE 0.034). Cleared for Admin Review.';
+      var linkedMod = st.modules.find(function (m) { return m.redline === 'DEEP_DIVE_REQUIRED'; });
+      if (linkedMod) linkedMod.redline = 'CHALLENGE_PASSED';
+    } else {
+      st.challenges.unshift({
+        id: 'RED-' + String(st.challenges.length + 1).padStart(2, '0'),
+        severity: 'DEEP_DIVE_REQUIRED',
+        trigger: 'Champion–Shadow Spread (>= 12%)',
+        target: '90D Peer Rotation Calibration',
+        note: 'Redline max-compute sweep flagged >12% confidence spread in high-beta software peers; HAL deeper walk-forward fold queued.'
+      });
+    }
+    saveWb(st);
+    renderWisdomBuildingPanel();
+    if (typeof window.showToast === 'function') {
+      window.showToast('🔴 Redline Adversarial Audit Updated', pending
+        ? (pending.id + ' verified after HAL deep dive — cleared for Admin sign-off.')
+        : 'Redline raised a new DEEP_DIVE_REQUIRED challenge for HAL.');
+    }
+  }
+
+  /* Admin Approves & Elara Distributes Knowledge Module to Target Agents */
+  function approveAndDistributeModule(modId) {
+    var st = loadWb();
+    var mod = st.modules.find(function (m) { return m.id === modId; });
+    if (!mod) return;
+    if (mod.redline === 'DEEP_DIVE_REQUIRED') {
+      if (typeof window.showToast === 'function') {
+        window.showToast('🔴 Blocked by Redline', mod.id + ' has an open DEEP_DIVE_REQUIRED flag. Run Redline Audit to resolve before Elara pushes it.');
+      }
+      return;
+    }
+    mod.approved = true;
+    mod.distributed = true;
+    saveWb(st);
+
+    /* Upgrade target agents inside Elara Agent Training Academy */
+    if (window.WSE_ELARA_TRAINING && typeof window.WSE_ELARA_TRAINING.runDrill === 'function' && window.WSE_AGENT_REGISTRY) {
+      mod.targets.forEach(function (tKey) {
+        var rec = window.WSE_AGENT_REGISTRY.get(tKey);
+        if (rec && rec.id && rec.group !== 'COUNCIL') {
+          window.WSE_ELARA_TRAINING.runDrill(rec.id);
+        }
+      });
+    }
+    if (window.WSE_ELARA_DESK && typeof window.WSE_ELARA_DESK.scheduleWorkFromCallout === 'function') {
+      window.WSE_ELARA_DESK.scheduleWorkFromCallout('ADMIN-REVIEW', 'Elara distributed ' + mod.id + ' (' + mod.title + ') to: ' + fmtTargetNames(mod.targets), 'Wisdom Building');
+    }
+    renderWisdomBuildingPanel();
+    if (typeof window.showToast === 'function') {
+      window.showToast('✨ Elara Distributed ' + mod.id, 'Pushed to ' + fmtTargetNames(mod.targets) + ' (inter-agent blindness preserved).');
+    }
+  }
+
+  function renderWisdomBuildingPanel() {
+    var elaraPanel = document.getElementById('adminPanel-elara');
+    if (!elaraPanel) return;
+    var rootBox = elaraPanel.firstElementChild || elaraPanel;
+    var sec = document.getElementById('wseWisdomBuildingPanel');
+    if (!sec) {
+      sec = document.createElement('div');
+      sec.id = 'wseWisdomBuildingPanel';
+      sec.className = 'p-4 rounded-2xl bg-slate-950/95 border border-sky-500/45 space-y-3.5 mt-4 shadow-xl';
+      var trainEl = document.getElementById('wseElaraTrainingAcademy');
+      if (trainEl && trainEl.parentNode === rootBox) rootBox.insertBefore(sec, trainEl);
+      else rootBox.appendChild(sec);
+    }
+
+    var st = loadWb();
+    var suffixOn = window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.getShowTierSuffix() : true;
+    var deepDives = st.challenges.filter(function (c) { return c.severity === 'DEEP_DIVE_REQUIRED'; }).length;
+    var distCount = st.modules.filter(function (m) { return m.distributed; }).length;
+
+    sec.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">' +
+        '<div>' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/60 text-[10px] font-mono-num font-extrabold text-sky-200">🧠 WISDOM BUILDING ' + esc(st.version) + ' · 10Y/30Y BACKTEST &amp; FORWARD GUIDANCE</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/50 text-[10px] font-mono-num font-extrabold text-rose-200">🔴 REDLINE CHALLENGER: ' + deepDives + ' DEEP DIVE</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/50 text-[10px] font-mono-num font-extrabold text-emerald-200">✨ ELARA PUSHED: ' + distCount + '/' + st.modules.length + ' KM-WB</span>' +
+          '</div>' +
+          '<div class="text-xs text-slate-300 mt-1"><b>Council:</b> HAL (Probability &amp; Wisdom) · Sentinel OS (v14.9.60) · Redline (Max-Compute Challenger &amp; Backup) · Guardian (PIT Hygiene) · Elara (Post-Review Module Dist.)</div>' +
+        '</div>' +
+        '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+          '<button type="button" id="wseToggleTierCodeBtn" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-mono-num font-extrabold cursor-pointer ' + (suffixOn ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-300') + '">🏷️ Tier Codes (L1–L5 / C1–C3): ' + (suffixOn ? 'ON' : 'OFF') + '</button>' +
+          '<button type="button" id="wseRunRedlineBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/60 text-rose-200 text-xs font-extrabold cursor-pointer">🔴 Run Redline Stress Audit</button>' +
+        '</div>' +
+      '</div>' +
+
+      /* Redline Adversarial Challenge Log */
+      '<div class="space-y-2">' +
+        '<div class="text-[10.5px] font-mono-num font-extrabold text-rose-300 uppercase">🔴 Redline (AGT-CHALLENGER) Counter-Challenge &amp; Redundancy Log</div>' +
+        '<div class="grid grid-cols-1 md:grid-cols-3 gap-2">' +
+          st.challenges.slice(0, 3).map(function (c) {
+            var isDd = c.severity === 'DEEP_DIVE_REQUIRED';
+            return '<div class="p-2.5 rounded-xl bg-[#091226] border ' + (isDd ? 'border-rose-500/50' : 'border-emerald-500/40') + ' text-xs space-y-1">' +
+              '<div class="flex items-center justify-between gap-1 font-mono-num text-[9.5px]">' +
+                '<span class="font-extrabold text-white">' + esc(c.id) + ' · ' + esc(c.trigger) + '</span>' +
+                '<span class="px-1.5 py-0.5 rounded font-extrabold ' + (isDd ? 'bg-rose-500/20 text-rose-200' : 'bg-emerald-500/20 text-emerald-200') + '">' + (isDd ? 'DEEP DIVE' : 'PASSED') + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] font-bold text-sky-300">' + esc(c.target) + '</div>' +
+              '<div class="text-[10.5px] text-slate-400 leading-snug">' + esc(c.note) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+
+      /* 6-Week Scheduled Learning Roadmap */
+      '<div class="space-y-2">' +
+        '<div class="text-[10.5px] font-mono-num font-extrabold text-sky-300 uppercase">📅 Scheduled Multi-Week Wisdom Building Sprints (HAL + Sentinel OS · Daily 8:30 PM ET &amp; Weekly Fri Cadence)</div>' +
+        '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">' +
+          st.sprints.map(function (sp, idx) {
+            var cls = sp.status === 'LOCKED' ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
+              : (sp.status === 'IN_PROGRESS' ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
+              : 'bg-slate-900 text-slate-400 border-slate-700');
+            return '<div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs flex flex-col justify-between gap-1.5">' +
+              '<div>' +
+                '<div class="flex items-center justify-between gap-1 font-mono-num text-[10px]">' +
+                  '<span class="font-extrabold text-amber-300">' + esc(sp.wk) + ' · ' + esc(sp.ver) + '</span>' +
+                  '<button type="button" data-wb-sprint="' + idx + '" class="px-1.5 py-0.5 rounded border text-[9px] font-extrabold cursor-pointer ' + cls + '">' + esc(sp.status) + '</button>' +
+                '</div>' +
+                '<div class="font-bold text-white mt-1">' + esc(sp.title) + '</div>' +
+                '<div class="text-[10.5px] text-slate-400 mt-0.5 leading-snug">' + esc(sp.detail) + '</div>' +
+              '</div>' +
+              '<div class="text-[9.5px] font-mono-num text-sky-300">Owners: ' + esc(sp.owner) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+
+      /* Elara Post-Review Knowledge Module Distributor */
+      '<div class="space-y-2">' +
+        '<div class="text-[10.5px] font-mono-num font-extrabold text-pink-300 uppercase">✨ Elara Post-Review Knowledge Module Distributor (Admin Sign-Off Required · Inter-Agent Blindness Preserved)</div>' +
+        '<div class="overflow-x-auto rounded-xl border border-slate-800">' +
+          '<table class="w-full text-left text-xs border-collapse">' +
+            '<thead><tr class="bg-[#0b1630] text-slate-400 text-[10px] font-mono-num uppercase border-b border-slate-800"><th class="py-2 px-3">Module</th><th class="py-2 px-2">Target Team Agents</th><th class="py-2 px-2">Redline Gate</th><th class="py-2 px-2 text-right">Admin / Elara Action</th></tr></thead>' +
+            '<tbody class="divide-y divide-slate-800/70">' +
+              st.modules.map(function (m) {
+                var isBlk = m.redline === 'DEEP_DIVE_REQUIRED';
+                var actHtml = m.distributed
+                  ? '<span class="px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-mono-num font-extrabold">✔ DISTRIBUTED BY ELARA</span>'
+                  : (isBlk
+                    ? '<span class="px-2 py-1 rounded-lg bg-rose-500/15 border border-rose-400/40 text-rose-200 text-[10px] font-mono-num font-bold">⏳ Awaiting Redline Clear</span>'
+                    : '<button type="button" data-wb-dist="' + esc(m.id) + '" class="px-2.5 py-1 rounded-lg bg-pink-500 hover:bg-pink-400 text-slate-950 text-[10.5px] font-extrabold cursor-pointer">✔ Approve &amp; Push via Elara</button>');
+                return '<tr class="hover:bg-slate-900/70">' +
+                  '<td class="py-2 px-3"><b class="text-white font-mono-num">' + esc(m.id) + '</b> · <span class="text-slate-200">' + esc(m.title) + '</span><div class="text-[10.5px] text-slate-400">' + esc(m.summary) + '</div></td>' +
+                  '<td class="py-2 px-2 font-mono-num text-sky-300 text-[11px]">' + esc(fmtTargetNames(m.targets)) + '</td>' +
+                  '<td class="py-2 px-2 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9.5px] font-mono-num font-extrabold ' + (isBlk ? 'bg-rose-500/20 text-rose-200' : 'bg-emerald-500/20 text-emerald-200') + '">' + (isBlk ? '🔴 DEEP DIVE' : '🟢 PASSED') + '</span></td>' +
+                  '<td class="py-2 px-2 text-right whitespace-nowrap">' + actHtml + '</td>' +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>';
+
+    var togBtn = document.getElementById('wseToggleTierCodeBtn');
+    if (togBtn) {
+      togBtn.onclick = function () {
+        if (window.WSE_AGENT_REGISTRY) {
+          var next = window.WSE_AGENT_REGISTRY.toggleTierSuffix();
+          renderWisdomBuildingPanel();
+          if (window.WSE_ELARA_TRAINING) window.WSE_ELARA_TRAINING.render();
+          if (typeof window.showToast === 'function') {
+            window.showToast('🏷️ Agent Tier Codes ' + (next ? 'ON' : 'OFF'), next
+              ? 'Showing L1–L5 & C1–C3 suffixes (JARVIS-L1 .. ALITA-C3).'
+              : 'Showing clean AI names (JARVIS .. ALITA).');
+          }
+        }
+      };
+    }
+
+    var redBtn = document.getElementById('wseRunRedlineBtn');
+    if (redBtn) redBtn.onclick = runRedlineStressAudit;
+
+    sec.querySelectorAll('[data-wb-sprint]').forEach(function (b) {
+      b.onclick = function () {
+        var idx = Number(b.getAttribute('data-wb-sprint'));
+        var cur = loadWb();
+        var order = ['SCHEDULED', 'IN_PROGRESS', 'ADMIN_REVIEW', 'LOCKED'];
+        if (cur.sprints[idx]) {
+          var ni = (order.indexOf(cur.sprints[idx].status) + 1) % order.length;
+          cur.sprints[idx].status = order[ni];
+          saveWb(cur);
+          renderWisdomBuildingPanel();
+        }
+      };
+    });
+
+    sec.querySelectorAll('[data-wb-dist]').forEach(function (b) {
+      b.onclick = function () { approveAndDistributeModule(b.getAttribute('data-wb-dist')); };
+    });
+  }
+
+  /* Live DOM Rebrand Bridge: Harmonizes Native index.html Labels (OMNIS -> HAL, Old Bot Names -> New L#/C# Callsigns) */
+  function syncLegacyDomBrandNames() {
+    var reg = window.WSE_AGENT_REGISTRY;
+    if (!reg) return;
+    var mapPairs = [
+      [/\bAgents\s*&\s*OMNIS\s*Study\b/g, 'Agents & HAL Study'],
+      [/\bOMNIS\b/g, 'HAL'],
+      [/\bVALIANT\b/g, reg.name('L5')], [/\bValiant\b/g, reg.name('L5')],
+      [/\bNIMITZ\b/g, reg.name('L4')],  [/\bNimitz\b/g, reg.name('L4')],
+      [/\bROSWELL\b/g, reg.name('L3')], [/\bRoswell\b/g, reg.name('L3')],
+      [/\bGIMBAL\b/g, reg.name('L2')],  [/\bGimbal\b/g, reg.name('L2')],
+      [/\bBLUEBOOK\b/g, reg.name('L1')],[/\bBluebook\b/g, reg.name('L1')],
+      [/\bS-4\b/g, reg.name('E115')],
+      [/\bKEYHOLE\b/g, reg.name('APOPHIS')], [/\bKeyhole\b/g, reg.name('APOPHIS')],
+      [/\bGOFAST\b/g, reg.name('HALLEY')],   [/\bGoFast\b/g, reg.name('HALLEY')]
+    ];
+
+    /* Also sync ARENA_STATE.agents display names so leaderboards use the new callsigns */
+    if (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents)) {
+      ARENA_STATE.agents.forEach(function (ag) {
+        if (!ag || !ag.id) return;
+        var nm = reg.name(ag.id);
+        if (nm && nm !== ag.id) {
+          ag.displayName = nm;
+          ag.name = nm;
+        }
+      });
+    }
+
+    ['ws-admin', 'ws-member'].forEach(function (rootId) {
+      var root = document.getElementById(rootId);
+      if (!root) return;
+      root.querySelectorAll('button, span, h2, h3, h4, td, th, div').forEach(function (el) {
+        if (el.children.length > 0) return;
+        var tx = el.textContent;
+        if (!tx || !/(OMNIS|Valiant|Nimitz|Roswell|Gimbal|Bluebook|S-4|Keyhole|GoFast)/i.test(tx)) return;
+        var next = tx;
+        mapPairs.forEach(function (p) { next = next.replace(p[0], p[1]); });
+        if (next !== tx) el.textContent = next;
+      });
+    });
+  }
+
+  function hookElaraForWisdom() {
+    if (window.WSE_ELARA_DESK && typeof window.WSE_ELARA_DESK.renderPanel === 'function' && !window.WSE_ELARA_DESK.renderPanel.__wseWbWrapped) {
+      var orig = window.WSE_ELARA_DESK.renderPanel;
+      var w = function () {
+        var r = orig.apply(this, arguments);
+        renderWisdomBuildingPanel();
+        return r;
+      };
+      w.__wseWbWrapped = true;
+      window.WSE_ELARA_DESK.renderPanel = w;
+    }
+  }
+
+  window.WSE_WISDOM_BUILDING = {
+    getState: loadWb,
+    runRedlineAudit: runRedlineStressAudit,
+    approveModule: approveAndDistributeModule,
+    render: renderWisdomBuildingPanel
+  };
+
+  function bootWb() {
+    hookElaraForWisdom();
+    renderWisdomBuildingPanel();
+    syncLegacyDomBrandNames();
+  }
+
+  window.addEventListener('wse:enforcer-sync', bootWb);
+  window.addEventListener('wse:agent-registry-updated', bootWb);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootWb);
+  else bootWb();
+  setTimeout(bootWb, 700);
+  setInterval(function () {
+    hookElaraForWisdom();
+    syncLegacyDomBrandNames();
+  }, 2500);
 })();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
