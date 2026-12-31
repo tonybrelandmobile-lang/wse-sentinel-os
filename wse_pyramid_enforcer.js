@@ -1848,4 +1848,353 @@
     else syncHeaderAndChrome(p);
   }, 600);
 })();
+/* ==================== COMPACT CLICK-TO-EXPAND TIER BOT BOX (ALL 8 TIERS · ZERO MESSAGE COLLECTOR) ==================== */
+(function initWseCompactBotBox() {
+  if (window.__WSE_COMPACT_BOT_INSTALLED__) return;
+  window.__WSE_COMPACT_BOT_INSTALLED__ = true;
+
+  var BOT_SPECS = {
+    L5: {
+      name: 'VALIANT', tierLabel: 'L5 Apex', badge: 'L5', accent: '#fde047',
+      slRule: '-8% STD', pool: '7 Summit + 6 Cross-106 Dynamic',
+      story: 'Valiant commands the L5 Apex Summit, pairing the 7 exclusive Apex leaders with 6 dynamic Cross-106 hunters pulled across every Mineral and Celestial sleeve. It trades 4–8 equal-weighted slots under mandatory -8% STD Auto Stop-Loss parity with strict inter-agent blindness.'
+    },
+    L4: {
+      name: 'NIMITZ', tierLabel: 'L4 Platinum', badge: 'L4', accent: '#38bdf8',
+      slRule: '-8% STD', pool: '54 Earth Plays (L1–L4) + Origin Wow',
+      story: 'Named for the 2004 USS Nimitz carrier-group radar track, Nimitz patrols pre-Apex institutional breakouts across the L1–L4 ladder and Origin Wow climbers. Every entry enforces ZGap Anti-Chase discipline and a mandatory -8% STD Auto Stop-Loss shield.'
+    },
+    L3: {
+      name: 'ROSWELL', tierLabel: 'L3 Gold', badge: 'L3', accent: '#fbbf24',
+      slRule: '-8% STD', pool: '36 Earth Plays (L1–L3) + Origin Wow',
+      story: 'Named for the 1947 Roswell anomaly, Roswell tracks Stage-2 institutional markup leaders riding stacked 21-EMA and 50-DMA shelves across L1–L3. It competes on equal-weighted % gain parity with zero manual override and -8% STD stop protection.'
+    },
+    L2: {
+      name: 'GIMBAL', tierLabel: 'L2 Silver', badge: 'L2', accent: '#cbd5e1',
+      slRule: '-8% STD', pool: '23 Earth Plays (L1–L2) + Origin Wow',
+      story: 'Named after the rotating Navy Gimbal lock, Gimbal hunts stealth Dark Pool accumulation and tight 1–5D volatility coils across L1–L2 before retail chatter ramps. Protected by identical 4–8 play parity and mandatory -8% STD Auto Stop-Loss.'
+    },
+    L1: {
+      name: 'BLUEBOOK', tierLabel: 'L1 Copper', badge: 'L1', accent: '#fb923c',
+      slRule: '-8% STD', pool: '10 Core Plays (L1) + Origin Wow',
+      story: 'Named after Project Blue Book, Bluebook scouts foundational L0-to-L1 graduates after 99.6% of market noise is cut at the HITM 12H Gateway. Proves disciplined entry timing and -8% STD Auto Stop-Loss parity win from day one.'
+    },
+    E115: {
+      name: 'S-4', tierLabel: 'Element 115', badge: 'E115', accent: '#34d399',
+      slRule: '-14% AGG', pool: '13 Frontier Plays + L0 Whale Patrol',
+      story: 'Named for Moscovium / S-4 frontier lore, S-4 hunts 2030 frontier leaders across quantum, orbital space, SMR nuclear, and photonics while patrolling L0 for pre-earnings whale loading. Armed with -14% AGG Auto Stop-Loss room for high-beta velocity.'
+    },
+    HALLEY: {
+      name: 'GOFAST', tierLabel: "Halley's Comet", badge: 'HALLEY', accent: '#a78bfa',
+      slRule: '-14% AGG', pool: '13 Asymmetric Momentum Plays',
+      story: 'Named for the high-velocity GoFast track, GoFast catches explosive asymmetric momentum breakouts on ignition, ratchets FreeRide breakeven locks on rallies, and caps downside strictly with -14% AGG Auto Stop-Loss parity.'
+    },
+    APOPHIS: {
+      name: 'KEYHOLE', tierLabel: 'Apophis', badge: 'APO', accent: '#fb923c',
+      slRule: '-14% AGG', pool: '13 Spot Coins + 13 Crypto Proxies',
+      story: 'Named for asteroid 99942 Apophis’s gravitational keyhole, Keyhole audits 13 Spot Coins (PAXG #13 ballast) and 13 Crypto-Proxy Equities via CEBE mNAV and LTH cost basis 24/7 under mandatory -14% AGG Auto Stop-Loss shields.'
+    }
+  };
+
+  var isExpanded = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function injectCompactBotStyles() {
+    if (document.getElementById('wseCompactBotStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'wseCompactBotStyles';
+    st.textContent =
+      /* Permanently hide legacy full-width bars & message-collection controls */
+      '#wseAgentDialog, #wseMemberTierAgentDesk, .wse-agent-cycle-btn, .wse-agent-inputbar { display: none !important; }\n' +
+      '.wse-cbot-wrap { display: inline-flex; flex-direction: column; align-items: flex-start; width: fit-content; max-width: 100%; position: relative; z-index: 25; }\n' +
+      '.wse-cbot-wrap[hidden] { display: none !important; }\n' +
+      '.wse-cbot-pill {\n' +
+      '  display: inline-flex; align-items: center; gap: 9px;\n' +
+      '  padding: 6px 11px; border-radius: 12px;\n' +
+      '  background: linear-gradient(180deg, rgba(11, 21, 42, 0.96), rgba(6, 12, 26, 0.98));\n' +
+      '  border: 1px solid rgba(56, 189, 248, 0.38);\n' +
+      '  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.48);\n' +
+      '  cursor: pointer; user-select: none; max-width: min(440px, 100%);\n' +
+      '  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;\n' +
+      '}\n' +
+      '.wse-cbot-pill:hover, .wse-cbot-wrap.is-open .wse-cbot-pill {\n' +
+      '  border-color: rgba(56, 189, 248, 0.78);\n' +
+      '  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.22);\n' +
+      '}\n' +
+      '.wse-cbot-avatar {\n' +
+      '  width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0;\n' +
+      '  display: inline-flex; align-items: center; justify-content: center;\n' +
+      '  background: rgba(14, 30, 58, 0.95); border: 1.5px solid var(--cbot-accent, #38bdf8);\n' +
+      '  font-size: 13px; position: relative;\n' +
+      '}\n' +
+      '.wse-cbot-live-dot {\n' +
+      '  position: absolute; right: -1px; bottom: -1px; width: 7px; height: 7px;\n' +
+      '  border-radius: 999px; background: #34d399; border: 1.5px solid #060c1a;\n' +
+      '}\n' +
+      '.wse-cbot-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }\n' +
+      '.wse-cbot-top { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }\n' +
+      '.wse-cbot-name { font-size: 11.5px; font-weight: 900; color: #f8fafc; letter-spacing: 0.03em; white-space: nowrap; }\n' +
+      '.wse-cbot-tier {\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '  font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 5px;\n' +
+      '  background: rgba(56, 189, 248, 0.14); color: var(--cbot-accent, #7dd3fc);\n' +
+      '  border: 1px solid rgba(56, 189, 248, 0.35); white-space: nowrap;\n' +
+      '}\n' +
+      '.wse-cbot-state {\n' +
+      '  display: inline-flex; align-items: center; gap: 4px;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '  font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px;\n' +
+      '  background: rgba(16, 185, 129, 0.14); color: #6ee7b7;\n' +
+      '  border: 1px solid rgba(52, 211, 153, 0.4); white-space: nowrap;\n' +
+      '}\n' +
+      '.wse-cbot-sub {\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '  font-size: 10px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n' +
+      '  margin-top: 2px;\n' +
+      '}\n' +
+      '.wse-cbot-sub b { color: #e2e8f0; font-weight: 700; }\n' +
+      '.wse-cbot-caret {\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '  font-size: 10px; font-weight: 800; color: #7dd3fc;\n' +
+      '  padding: 2px 6px; border-radius: 7px;\n' +
+      '  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.28);\n' +
+      '  flex-shrink: 0; white-space: nowrap;\n' +
+      '}\n' +
+      '.wse-cbot-story {\n' +
+      '  display: none; margin-top: 6px; width: min(460px, 94vw);\n' +
+      '  border-radius: 14px; padding: 12px 14px;\n' +
+      '  background: linear-gradient(180deg, rgba(10, 19, 39, 0.99), rgba(5, 10, 24, 0.99));\n' +
+      '  border: 1px solid rgba(56, 189, 248, 0.5); box-shadow: 0 18px 42px rgba(2, 6, 23, 0.78);\n' +
+      '}\n' +
+      '.wse-cbot-wrap.is-open .wse-cbot-story { display: block; }\n';
+    document.head.appendChild(st);
+  }
+
+  function normalizeTierKey(rawKey, prof) {
+    var k = String(rawKey || '').toUpperCase().trim();
+    if (k === 'ALL' || !k || k === 'NONE') {
+      k = String((prof && prof.defaultTab) || 'L1').toUpperCase().trim();
+    }
+    if (k === 'APO_COINS' || k === 'APO_TKRS' || k === 'APOPHIS') return 'APOPHIS';
+    return BOT_SPECS[k] ? k : 'L1';
+  }
+
+  function resolveBotTelemetry(tierKey, spec) {
+    var openCount = 5, pnlPct = 0, nextTkr = 'SCANNING', statusTxt = 'MANAGING';
+    var feedback = '';
+
+    // 1. Pull canonical agent metrics from ARENA_STATE.agents (consistent across all 8 tiers)
+    if (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents)) {
+      var ag = ARENA_STATE.agents.find(function (a) { return a.tierKey === tierKey; });
+      if (ag) {
+        var pos = Array.isArray(ag.positions) && ag.positions.length ? ag.positions : null;
+        openCount = pos ? pos.length : (ag.slots || 5);
+        if (pos) {
+          var sum = pos.reduce(function (acc, p) {
+            return acc + (((Number(p.spot) - Number(p.entry)) / Math.max(0.01, Number(p.entry))) * 100);
+          }, 0);
+          pnlPct = +(sum / pos.length).toFixed(1);
+        } else if (ag.g && typeof ag.g['5D'] === 'number') {
+          pnlPct = +Number(ag.g['5D']).toFixed(1);
+        }
+        var heldSet = new Set((pos || []).map(function (p) { return String(p.tkr || '').toUpperCase(); }));
+        if (typeof window.WSE_GET_AGENT_TIER_POOL === 'function') {
+          var pool = window.WSE_GET_AGENT_TIER_POOL(tierKey) || [];
+          var nextObj = pool.find(function (s) { return s && s.tkr && !heldSet.has(s.tkr) && !s.siren; }) || pool[0];
+          if (nextObj && nextObj.tkr) nextTkr = nextObj.tkr;
+        }
+      }
+    }
+
+    // 2. Sync live Open / P&L / Next from hidden #wseMemberTierAgentDesk ONLY if it matches this tier bot
+    var deskEl = document.getElementById('wseMemberTierAgentDesk');
+    if (deskEl) {
+      var dTxt = (deskEl.textContent || '').replace(/\s+/g, ' ').trim();
+      if (dTxt.toUpperCase().indexOf(spec.name) !== -1) {
+        var mOpen = dTxt.match(/(\d+)\s+Open\s*\(([+-]?\d+(?:\.\d+)?)%\)/i);
+        if (mOpen) { openCount = Number(mOpen[1]); pnlPct = Number(mOpen[2]); }
+        var mNext = dTxt.match(/Next:\s*([A-Z0-9.\-]+)/i);
+        if (mNext) nextTkr = mNext[1];
+        var mState = dTxt.match(/\b(MANAGING|SCANNING|ARMED|PATROLLING|HOLDING)\b/i);
+        if (mState) statusTxt = mState[1].toUpperCase();
+      }
+    }
+
+    // 3. Single read-only feedback line (no cycling): reuse #wseAgentPreview if same bot, else consistent tier line
+    var prevEl = document.getElementById('wseAgentPreview');
+    var ttlEl = document.getElementById('wseAgentTitle');
+    if (prevEl && ttlEl && (ttlEl.textContent || '').toUpperCase().indexOf(spec.name) !== -1) {
+      var liveNote = (prevEl.textContent || '').replace(/^\s*[·•\-—]\s*/, '').trim();
+      if (liveNote) feedback = liveNote;
+    }
+    if (!feedback) {
+      feedback = spec.name + ' (' + spec.tierLabel + ') is ' + statusTxt.toLowerCase() + ' ' + openCount +
+        ' equal-weighted plays under ' + spec.slRule + ' protection; next verified setup queued: ' + nextTkr + '.';
+    }
+
+    return { openCount: openCount, pnlPct: pnlPct, nextTkr: nextTkr, statusTxt: statusTxt, feedback: feedback };
+  }
+
+  function ensureHostMounted() {
+    var wsMember = document.getElementById('ws-member');
+    if (!wsMember) return null;
+    var wrap = document.getElementById('wseCompactBotWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'wseCompactBotWrap';
+      wrap.className = 'wse-cbot-wrap';
+      var anchor = document.getElementById('wseAgentDialog');
+      if (anchor && anchor.parentNode === wsMember) {
+        wsMember.insertBefore(wrap, anchor);
+      } else if (wsMember.firstElementChild) {
+        wsMember.firstElementChild.insertAdjacentElement('afterend', wrap);
+      } else {
+        wsMember.appendChild(wrap);
+      }
+    }
+    return wrap;
+  }
+
+  function renderCompactBotBox() {
+    injectCompactBotStyles();
+    var wrap = ensureHostMounted();
+    if (!wrap) return;
+
+    var ctx = window.__WSE_ENFORCER_CTX__ || {};
+    var prof = ctx.profile || null;
+    if (!prof || !prof.isLoggedIn || prof.isBroken) {
+      wrap.hidden = true;
+      wrap.classList.remove('is-open');
+      isExpanded = false;
+      return;
+    }
+
+    var tierKey = normalizeTierKey(ctx.activeTierTab, prof);
+    var spec = BOT_SPECS[tierKey] || BOT_SPECS.L1;
+    var tel = resolveBotTelemetry(tierKey, spec);
+    var pnlStr = (tel.pnlPct >= 0 ? '+' : '') + tel.pnlPct.toFixed(1) + '%';
+    var pnlCls = tel.pnlPct >= 0 ? 'color:#34d399;' : 'color:#fb7185;';
+
+    wrap.hidden = false;
+    wrap.style.setProperty('--cbot-accent', spec.accent);
+    wrap.classList.toggle('is-open', isExpanded);
+
+    wrap.innerHTML =
+      '<div class="wse-cbot-pill" id="wseCompactBotToggle" role="button" tabindex="0" aria-expanded="' + String(isExpanded) + '" title="Click to view ' + esc(spec.name) + ' Bot Story & live status">' +
+        '<div class="wse-cbot-avatar wse-bot-working-ring" aria-hidden="true">🤖<span class="wse-cbot-live-dot"></span></div>' +
+        '<div class="wse-cbot-body">' +
+          '<div class="wse-cbot-top">' +
+            '<span class="wse-cbot-name">' + esc(spec.name) + '</span>' +
+            '<span class="wse-cbot-tier">' + esc(spec.badge) + '</span>' +
+            '<span class="wse-cbot-state"><span class="wse-bot-eq"><span></span><span></span><span></span></span>' + esc(tel.statusTxt) + '</span>' +
+          '</div>' +
+          '<div class="wse-cbot-sub"><b>' + tel.openCount + ' Open</b> (<span style="' + pnlCls + 'font-weight:800;">' + pnlStr + '</span>) · Next: <b>' + esc(tel.nextTkr) + '</b></div>' +
+        '</div>' +
+        '<span class="wse-cbot-caret">' + (isExpanded ? '▴ Hide' : '▾ Story') + '</span>' +
+      '</div>' +
+      '<div class="wse-cbot-story" id="wseCompactBotStory">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(148,163,184,0.16);">' +
+          '<div>' +
+            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;color:' + spec.accent + ';letter-spacing:0.04em;">🤖 TIER BOT STORY · ' + esc(spec.tierLabel.toUpperCase()) + '</div>' +
+            '<div style="font-size:13px;font-weight:900;color:#ffffff;margin-top:1px;">' + esc(spec.name) + ' — Autonomous Parity Agent</div>' +
+          '</div>' +
+          '<button type="button" id="wseCompactBotClose" style="padding:2px 7px;border-radius:7px;background:#0f172a;border:1px solid #334155;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<p style="margin:9px 0 0 0;font-size:11.5px;line-height:1.55;color:#cbd5e1;">' + esc(spec.story) + '</p>' +
+        '<div style="margin-top:9px;padding:8px 10px;border-radius:9px;background:rgba(15,29,54,0.9);border-left:2.5px solid ' + spec.accent + ';font-size:11px;line-height:1.45;color:#e2e8f0;">' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:800;color:' + spec.accent + ';display:block;margin-bottom:2px;">LIVE BOT FEEDBACK (READ-ONLY)</span>' +
+          esc(tel.feedback) +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px;font-family:\'JetBrains Mono\',monospace;">' +
+          '<div style="padding:6px 8px;border-radius:8px;background:#040a18;border:1px solid #1e293b;">' +
+            '<div style="font-size:9px;color:#94a3b8;">OPEN / P&amp;L</div>' +
+            '<div style="font-size:11px;font-weight:800;color:#fff;margin-top:1px;">' + tel.openCount + ' (<span style="' + pnlCls + '">' + pnlStr + '</span>)</div>' +
+          '</div>' +
+          '<div style="padding:6px 8px;border-radius:8px;background:#040a18;border:1px solid #1e293b;">' +
+            '<div style="font-size:9px;color:#94a3b8;">NEXT ON-DECK</div>' +
+            '<div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-top:1px;">' + esc(tel.nextTkr) + '</div>' +
+          '</div>' +
+          '<div style="padding:6px 8px;border-radius:8px;background:#040a18;border:1px solid #1e293b;">' +
+            '<div style="font-size:9px;color:#94a3b8;">AUTO-SL RULE</div>' +
+            '<div style="font-size:11px;font-weight:800;color:#fda4af;margin-top:1px;">' + esc(spec.slRule) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.14);">' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;color:#94a3b8;">Pool: ' + esc(spec.pool) + '</span>' +
+          '<button type="button" id="wseCompactBotArenaBtn" style="padding:4px 10px;border-radius:8px;background:rgba(139,92,246,0.22);border:1px solid rgba(167,139,250,0.6);color:#e9d5ff;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">⚔ Arena Bowl →</button>' +
+        '</div>' +
+      '</div>';
+
+    var toggleEl = document.getElementById('wseCompactBotToggle');
+    if (toggleEl) {
+      toggleEl.onclick = function (e) {
+        e.stopPropagation();
+        isExpanded = !isExpanded;
+        renderCompactBotBox();
+      };
+      toggleEl.onkeydown = function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          isExpanded = !isExpanded;
+          renderCompactBotBox();
+        }
+      };
+    }
+    var closeEl = document.getElementById('wseCompactBotClose');
+    if (closeEl) {
+      closeEl.onclick = function (e) {
+        e.stopPropagation();
+        isExpanded = false;
+        renderCompactBotBox();
+      };
+    }
+    var arenaBtn = document.getElementById('wseCompactBotArenaBtn');
+    if (arenaBtn) {
+      arenaBtn.onclick = function (e) {
+        e.stopPropagation();
+        isExpanded = false;
+        renderCompactBotBox();
+        if (typeof window.switchMemberTab === 'function') window.switchMemberTab('arena');
+      };
+    }
+  }
+
+  // Collapse on outside click or Escape
+  document.addEventListener('click', function (e) {
+    if (!isExpanded) return;
+    var wrap = document.getElementById('wseCompactBotWrap');
+    if (wrap && !wrap.contains(e.target)) {
+      isExpanded = false;
+      renderCompactBotBox();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isExpanded) {
+      isExpanded = false;
+      renderCompactBotBox();
+    }
+  });
+
+  // Stay synced on every tier switch, login, EZ toggle & background bot tick
+  window.addEventListener('wse:enforcer-sync', renderCompactBotBox);
+  var bootCompact = function () {
+    renderCompactBotBox();
+    var mo = new MutationObserver(function () { renderCompactBotBox(); });
+    ['wseAgentDialog', 'wseMemberTierAgentDesk'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) mo.observe(el, { childList: true, subtree: true, characterData: true });
+    });
+  };
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootCompact);
+  else bootCompact();
+  setInterval(renderCompactBotBox, 4000);
+})();
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
