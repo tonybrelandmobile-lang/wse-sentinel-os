@@ -9327,7 +9327,7 @@
     if (!c || c.offsetParent === null) return;
     if (typeof resizeCanvasById === 'function') resizeCanvasById('archCanvas');
     var ctx = c.getContext('2d');
-    var dpr = parseFloat(c.dataset.renderDpr) || Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+    var dpr = parseFloat(c.dataset.renderDpr) || ((typeof window.WSE_GET_2K_DPR === 'function') ? window.WSE_GET_2K_DPR(c.getBoundingClientRect().width || 1280) : 2.5);
     var W = c.width / dpr, H = c.height / dpr, isMob = W < 620;
     var cam = (typeof HERO_VIEW !== 'undefined' && HERO_VIEW.arch) ? HERO_VIEW.arch : { scale: 1, tx: 0, ty: 0 };
 
@@ -11120,6 +11120,7 @@
   }
 
   function scheduleMktUpgrade() {
+    if (window.__WSE_PLAYBACK_ACTIVE__ || (typeof MHI_STATE !== 'undefined' && (MHI_STATE.playing || MHI_STATE.isPlaying || MHI_STATE.playTimer))) return;
     if (mktRaf) return;
     mktRaf = true;
     requestAnimationFrame(upgradeMainPlaybookTodayMktColumns);
@@ -11302,6 +11303,7 @@
 
   function stopFlip1Playback() {
     flipState.pbPlaying = false;
+    window.__WSE_PLAYBACK_ACTIVE__ = false;
     if (flipState.pbTimer) {
       clearInterval(flipState.pbTimer);
       flipState.pbTimer = null;
@@ -11606,7 +11608,7 @@
     var rect = canvas.getBoundingClientRect();
     var W = Math.max(320, rect.width || 620);
     var H = 205;
-    var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+    var dpr = (typeof window.WSE_GET_2K_DPR === 'function') ? window.WSE_GET_2K_DPR(W) : Math.max(2.5, Math.min(window.devicePixelRatio || 2.5, 3));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.height = H + 'px';
@@ -11614,6 +11616,8 @@
     var ctx = canvas.getContext('2d');
     ctx.save();
     ctx.scale(dpr, dpr);
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
 
     ctx.fillStyle = '#050c1b';
     ctx.fillRect(0, 0, W, H);
@@ -12021,7 +12025,7 @@
     var rect = canvas.getBoundingClientRect();
     var W = Math.max(320, rect.width || 620);
     var H = 188;
-    var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+    var dpr = (typeof window.WSE_GET_2K_DPR === 'function') ? window.WSE_GET_2K_DPR(W) : Math.max(2.5, Math.min(window.devicePixelRatio || 2.5, 3));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.height = H + 'px';
@@ -12047,6 +12051,8 @@
     var ctx = canvas.getContext('2d');
     ctx.save();
     ctx.scale(dpr, dpr);
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#040a18';
     ctx.fillRect(0, 0, W, H);
 
@@ -12333,6 +12339,7 @@
     }
     if (flipState.pbIdx >= 51) flipState.pbIdx = 0;
     flipState.pbPlaying = true;
+    window.__WSE_PLAYBACK_ACTIVE__ = true;
     updateFlip1PlaybackFrame(d);
     var ms = flipState.pbSpeed === 4 ? 140 : (flipState.pbSpeed === 2 ? 280 : 540);
     flipState.pbTimer = setInterval(function () {
@@ -12391,7 +12398,7 @@
     var rect = canvas.getBoundingClientRect();
     var W = Math.max(320, rect.width || 680);
     var H = 276;
-    var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+    var dpr = (typeof window.WSE_GET_2K_DPR === 'function') ? window.WSE_GET_2K_DPR(W) : Math.max(2.5, Math.min(window.devicePixelRatio || 2.5, 3));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.height = H + 'px';
@@ -12425,6 +12432,8 @@
     var ctx = canvas.getContext('2d');
     ctx.save();
     ctx.scale(dpr, dpr);
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#050c1b';
     ctx.fillRect(0, 0, W, H);
 
@@ -12788,7 +12797,7 @@
     var rect = canvas.getBoundingClientRect();
     var W = Math.max(320, rect.width || 680);
     var H = 195;
-    var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+    var dpr = (typeof window.WSE_GET_2K_DPR === 'function') ? window.WSE_GET_2K_DPR(W) : Math.max(2.5, Math.min(window.devicePixelRatio || 2.5, 3));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.height = H + 'px';
@@ -12796,6 +12805,8 @@
     var ctx = canvas.getContext('2d');
     ctx.save();
     ctx.scale(dpr, dpr);
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#050c1b';
     ctx.fillRect(0, 0, W, H);
 
@@ -13027,25 +13038,25 @@
             return 'padding:4px 9px;border-radius:8px;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;cursor:pointer;border:1px solid ' + (on ? col : 'rgba(71,85,105,0.6)') + ';background:' + (on ? col + '22' : 'rgba(15,23,42,0.85)') + ';color:' + (on ? '#ffffff' : '#64748b') + ';';
           };
           return '<div class="wse-flip-panel">' +
-            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">' +
-              '<div>' +
-                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:0.06em;">📡 BIG EAR (#1 DUTY) · WOW! MEDIA METRICS PYRAMID &amp; 1-YEAR PLAYBACK (6EQUJ5)</div>' +
-                '<div id="wseFlip1PyrSub" style="font-size:13px;font-weight:800;color:#ffffff;margin-top:1px;">' + esc(curF.slopeLabel) + ' · <span style="color:#6ee7b7;">' + curF.favorPct + '% In Favor</span> vs <span style="color:#fda4af;">' + curF.againstPct + '% Against</span></div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;min-height:42px;contain:layout style;">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:0.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📡 BIG EAR (#1 DUTY) · WOW! MEDIA METRICS PYRAMID &amp; 1-YEAR PLAYBACK (6EQUJ5)</div>' +
+                '<div id="wseFlip1PyrSub" style="font-size:13px;font-weight:800;color:#ffffff;margin-top:1px;height:21px;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;">' + esc(curF.slopeLabel) + ' · <span style="color:#6ee7b7;">' + curF.favorPct + '% In Favor</span> vs <span style="color:#fda4af;">' + curF.againstPct + '% Against</span></div>' +
               '</div>' +
-              '<span id="wseFlip1PyrBadge" style="padding:3px 9px;border-radius:999px;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.45);color:#fde047;">WOW! [' + esc(curF.wowGrade) + ' · ' + esc(curF.wowSigma) + 'σ] · ' + esc(curF.cal.label) + '</span>' +
+              '<span id="wseFlip1PyrBadge" style="flex-shrink:0;min-width:210px;text-align:center;white-space:nowrap;padding:3px 9px;border-radius:999px;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.45);color:#fde047;">WOW! [' + esc(curF.wowGrade) + ' · ' + esc(curF.wowSigma) + 'σ] · ' + esc(curF.cal.label) + '</span>' +
             '</div>' +
-            '<canvas id="wseFlip1PyramidCanvas" style="width:100%;display:block;border-radius:12px;border:1px solid rgba(56,189,248,0.28);"></canvas>' +
+            '<canvas id="wseFlip1PyramidCanvas" style="width:100%;height:205px;display:block;border-radius:12px;border:1px solid rgba(56,189,248,0.28);"></canvas>' +
 
-            /* BIG EAR 1-YEAR STEP-BY-STEP PLAYBACK + STOCK MOVEMENT CORRELATION + MHI OVERLAYS */
-            '<div style="margin-top:10px;border-radius:12px;border:1px solid rgba(56,189,248,0.34);background:rgba(4,10,24,0.92);overflow:hidden;">' +
-              '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;background:rgba(9,20,42,0.96);border-bottom:1px solid rgba(56,189,248,0.22);">' +
-                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+            /* BIG EAR 1-YEAR STEP-BY-STEP PLAYBACK + STOCK MOVEMENT CORRELATION + MHI OVERLAYS (ZERO-JUMP LOCKED) */
+            '<div style="margin-top:10px;border-radius:12px;border:1px solid rgba(56,189,248,0.34);background:rgba(4,10,24,0.92);overflow:visible;overflow-anchor:none;">' +
+              '<div id="wsePbStickyControlBar" style="position:sticky;top:0;z-index:25;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;min-height:44px;background:rgba(9,20,42,0.98);border-radius:12px 12px 0 0;border-bottom:1px solid rgba(56,189,248,0.28);box-shadow:0 6px 16px rgba(2,6,23,0.45);contain:layout style;">' +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap;">' +
                   '<button type="button" id="wsePbStartBtn" class="wse-tf-btn" title="Jump to Wk 1 (1 Year Ago)">⏮</button>' +
                   '<button type="button" id="wsePbBackBtn" class="wse-tf-btn" title="Step Back 1 Week (← Key)">◀ Step</button>' +
-                  '<button type="button" id="wsePbPlayBtn" class="wse-tf-btn is-active" style="min-width:82px;" title="Play / Pause 1-Year WOW! Signal Playback (Space)">' + (flipState.pbPlaying ? '⏸ Pause' : '▶ Play 1Y') + '</button>' +
+                  '<button type="button" id="wsePbPlayBtn" class="wse-tf-btn is-active" style="min-width:92px;text-align:center;font-variant-numeric:tabular-nums;" title="Play / Pause 1-Year WOW! Signal Playback (Space)">' + (flipState.pbPlaying ? '⏸ Pause' : '▶ Play 1Y') + '</button>' +
                   '<button type="button" id="wsePbFwdBtn" class="wse-tf-btn" title="Step Forward 1 Week (→ Key)">Step ▶</button>' +
                   '<button type="button" id="wsePbLiveBtn" class="wse-tf-btn" style="color:#6ee7b7;border-color:rgba(52,211,153,0.5);" title="Jump to Live Now">⏭ Live</button>' +
-                  '<button type="button" id="wsePbSpeedBtn" class="wse-tf-btn" title="Cycle Playback Speed (1x / 2x / 4x)">' + flipState.pbSpeed + 'x</button>' +
+                  '<button type="button" id="wsePbSpeedBtn" class="wse-tf-btn" style="min-width:38px;text-align:center;font-variant-numeric:tabular-nums;" title="Cycle Playback Speed (1x / 2x / 4x)">' + flipState.pbSpeed + 'x</button>' +
                 '</div>' +
                 '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
                   '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;color:#94a3b8;font-weight:800;">OVERLAYS:</span>' +
@@ -13055,9 +13066,9 @@
                 '</div>' +
               '</div>' +
 
-              /* Interactive Scrubber + Correlation Benchmarks */
-              '<div style="padding:7px 11px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(30,41,59,0.85);font-family:\'JetBrains Mono\',monospace;font-size:10px;">' +
-                '<div id="wsePbStepLabel"><b style="color:#fff;">Wk ' + curF.weekNum + '/52</b> · <span style="color:#7dd3fc;">' + esc(curF.dateStr) + '</span></div>' +
+              /* Interactive Scrubber + Correlation Benchmarks (Fixed Step-Label Width -> Zero Horizontal Reflow!) */
+              '<div style="padding:7px 11px;min-height:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(30,41,59,0.85);font-family:\'JetBrains Mono\',monospace;font-size:10px;font-variant-numeric:tabular-nums;contain:layout style;">' +
+                '<div id="wsePbStepLabel" style="min-width:215px;white-space:nowrap;"><b style="color:#fff;">Wk ' + curF.weekNum + '/52</b> · <span style="color:#7dd3fc;">' + esc(curF.dateStr) + '</span></div>' +
                 '<input type="range" id="wsePbScrubber" min="0" max="51" value="' + flipState.pbIdx + '" style="flex:1 1 160px;accent-color:#38bdf8;cursor:pointer;" />' +
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
                   (pb.verified
@@ -13070,22 +13081,22 @@
                 '</div>' +
               '</div>' +
 
-              /* 1-Year Synchronized Overlay Canvas */
-              '<canvas id="wseFlip1PlaybackCanvas" style="width:100%;display:block;cursor:ew-resize;touch-action:none;"></canvas>' +
+              /* 1-Year Synchronized Overlay Canvas (Locked 188px Height -> Zero Vertical Jump) */
+              '<canvas id="wseFlip1PlaybackCanvas" style="width:100%;height:188px;display:block;cursor:ew-resize;touch-action:none;"></canvas>' +
 
-              /* Active Step Telemetry Bar & Redline Audit Badge */
-              '<div style="padding:7px 11px;background:rgba(7,15,32,0.96);border-top:1px solid rgba(30,41,59,0.85);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
-                '<div id="wsePbEventNote" style="font-size:11px;color:#e2e8f0;font-weight:600;">' + esc(curF.eventNote) + '</div>' +
-                '<div id="wsePbActiveHud" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;"></div>' +
+              /* Active Step Telemetry Bar & Redline Audit Badge (Fixed Height -> Never Shifts Controls Above!) */
+              '<div style="padding:7px 11px;height:52px;overflow:hidden;background:rgba(7,15,32,0.96);border-top:1px solid rgba(30,41,59,0.85);display:flex;align-items:center;justify-content:space-between;gap:10px;contain:layout style;">' +
+                '<div id="wsePbEventNote" style="flex:1;min-width:0;font-size:11px;color:#e2e8f0;font-weight:600;line-height:1.35;max-height:34px;overflow-y:auto;">' + esc(curF.eventNote) + '</div>' +
+                '<div id="wsePbActiveHud" style="flex-shrink:0;display:flex;align-items:center;gap:10px;white-space:nowrap;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;font-variant-numeric:tabular-nums;"></div>' +
               '</div>' +
 
-              /* Live Verified Source Provenance Drawer + 1-Click Jump Pills to Every Audited 2026 Event */
-              '<div style="padding:8px 11px;background:rgba(3,9,22,0.96);border-top:1px solid rgba(56,189,248,0.22);display:flex;flex-direction:column;gap:7px;">' +
+              /* Live Verified Source Provenance Drawer (Fixed Height -> Zero Jump Between Quiet & Catalyst Weeks!) */
+              '<div style="padding:8px 11px;background:rgba(3,9,22,0.96);border-top:1px solid rgba(56,189,248,0.22);border-radius:0 0 12px 12px;display:flex;flex-direction:column;gap:7px;contain:layout style;">' +
                 '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">' +
                   '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:' + pb.redlineTone + ';">' + esc(pb.redlineBadge) + '</span>' +
                   '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9px;color:#94a3b8;">Media height strictly decoupled from 10D RVOL</span>' +
                 '</div>' +
-                '<div id="wsePbSourceDrawer"></div>' +
+                '<div id="wsePbSourceDrawer" style="height:50px;overflow-y:auto;display:flex;align-items:center;"></div>' +
                 (pb.verifiedEvents && pb.verifiedEvents.length
                   ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:4px;border-top:1px solid rgba(30,41,59,0.75);">' +
                       '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9px;color:#7dd3fc;font-weight:800;">JUMP TO VERIFIED SOURCE:</span>' +
@@ -13098,14 +13109,14 @@
               '</div>' +
             '</div>' +
 
-            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px;margin-top:9px;">' +
-              '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(52,211,153,0.32);">' +
-                '<div id="wseFlip1FavTitle" style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#6ee7b7;margin-bottom:4px;">▲ WOW! MEDIA IN FAVOR (' + curF.favorPct + '%)</div>' +
-                '<div id="wseFlip1FavBody">' + curF.inFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') + '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px;margin-top:9px;contain:layout style;">' +
+              '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(52,211,153,0.32);height:108px;display:flex;flex-direction:column;">' +
+                '<div id="wseFlip1FavTitle" style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#6ee7b7;margin-bottom:4px;flex-shrink:0;font-variant-numeric:tabular-nums;">▲ WOW! MEDIA IN FAVOR (' + curF.favorPct + '%)</div>' +
+                '<div id="wseFlip1FavBody" style="flex:1;overflow-y:auto;">' + curF.inFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') + '</div>' +
               '</div>' +
-              '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(251,113,133,0.32);">' +
-                '<div id="wseFlip1AgTitle" style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#fda4af;margin-bottom:4px;">▼ WOW! MEDIA AGAINST / RISK (' + curF.againstPct + '%)</div>' +
-                '<div id="wseFlip1AgBody">' + curF.notInFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') + '</div>' +
+              '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(251,113,133,0.32);height:108px;display:flex;flex-direction:column;">' +
+                '<div id="wseFlip1AgTitle" style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#fda4af;margin-bottom:4px;flex-shrink:0;font-variant-numeric:tabular-nums;">▼ WOW! MEDIA AGAINST / RISK (' + curF.againstPct + '%)</div>' +
+                '<div id="wseFlip1AgBody" style="flex:1;overflow-y:auto;">' + curF.notInFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') + '</div>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -15139,6 +15150,325 @@
       renderWow30Panel();
     }
   }, 2000);
+})();
+
+/* ==================== 2K SHARPNESS ENGINE, ZERO-JUMP PLAYBACK SHIELD (MHI + FLIP + ALL TABLES) & ZERO-RISK OPT-IN LITE MODE (v5.0.12) ==================== */
+(function initWse2KSharpnessAntiJumpAndLiteModeV12() {
+  'use strict';
+  if (window.__WSE_2K_SHARP_ANTIJUMP_LITE_V12__) return;
+  window.__WSE_2K_SHARP_ANTIJUMP_LITE_V12__ = true;
+
+  var LS_LITE_KEY = 'wse_lite_mode_v1';
+
+  /* 1. True 2K Supersampled HiDPI Scale Factor (Crisp on 1080p, 1440p/2K & 4K Displays — GPU-Safe Cap <= 3840px) */
+  function get2KDpr(cssWidth) {
+    var nativeDpr = Number(window.devicePixelRatio || 1);
+    var target = Math.max(2.5, Math.min(Math.max(nativeDpr, 2.5), 3.0));
+    var w = Math.max(320, Number(cssWidth) || 1280);
+    if (w * target > 3840) target = Math.max(2.0, +(3840 / w).toFixed(2));
+    return target;
+  }
+  window.WSE_GET_2K_DPR = get2KDpr;
+
+  /* 2. Upgrade Native index.html Canvas Resizers & MHI / CFO Chart Draws to 2K HiDPI Sharpness */
+  function upgradeCanvasElementTo2K(canvas) {
+    if (!canvas || canvas.tagName !== 'CANVAS') return false;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect || rect.width < 40 || rect.height < 40) return false;
+    var dpr = get2KDpr(rect.width);
+    var wantW = Math.round(rect.width * dpr);
+    var wantH = Math.round(rect.height * dpr);
+    canvas.dataset.renderDpr = String(dpr);
+    if (Math.abs(canvas.width - wantW) > 2 || Math.abs(canvas.height - wantH) > 2) {
+      canvas.width = wantW;
+      canvas.height = wantH;
+      return true;
+    }
+    return false;
+  }
+
+  function hookNative2KCanvases() {
+    /* Wrap resizeCanvasById (Hero Pyramid, Flip #2 Arch, MHI, etc.) so ALL native canvases get 2K supersampling */
+    if (typeof window.resizeCanvasById === 'function' && !window.resizeCanvasById.__wse2KWrapped) {
+      var origResize = window.resizeCanvasById;
+      var wrappedResize = function (id) {
+        var r = origResize.apply(this, arguments);
+        var c = document.getElementById(id);
+        if (c) {
+          var rect = c.getBoundingClientRect();
+          if (rect.width >= 40 && rect.height >= 40) {
+            var dpr = get2KDpr(rect.width);
+            c.dataset.renderDpr = String(dpr);
+            var tw = Math.round(rect.width * dpr);
+            var th = Math.round(rect.height * dpr);
+            if (Math.abs(c.width - tw) > 2 || Math.abs(c.height - th) > 2) {
+              c.width = tw;
+              c.height = th;
+            }
+          }
+        }
+        return r;
+      };
+      wrappedResize.__wse2KWrapped = true;
+      window.resizeCanvasById = wrappedResize;
+    }
+
+    /* Wrap drawMhiChartCanvas so MHI 30Y-1D chart always renders crisp 2K without shifting container height */
+    if (typeof window.drawMhiChartCanvas === 'function' && !window.drawMhiChartCanvas.__wse2KWrapped) {
+      var origMhiDraw = window.drawMhiChartCanvas;
+      var wrappedMhiDraw = function () {
+        var mhiCanv = document.getElementById('mhiChartCanvas') || document.querySelector('#hubPanel-mhi canvas');
+        if (mhiCanv) {
+          var rect = mhiCanv.getBoundingClientRect();
+          if (rect.width >= 100 && rect.height >= 100) {
+            var dpr = get2KDpr(rect.width);
+            mhiCanv.dataset.renderDpr = String(dpr);
+            if (!mhiCanv.style.height) mhiCanv.style.height = Math.round(rect.height) + 'px';
+            var ctx = mhiCanv.getContext('2d');
+            if (ctx) {
+              ctx.imageSmoothingEnabled = true;
+              if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+            }
+          }
+        }
+        return origMhiDraw.apply(this, arguments);
+      };
+      wrappedMhiDraw.__wse2KWrapped = true;
+      window.drawMhiChartCanvas = wrappedMhiDraw;
+    }
+
+    /* Wrap MHI playback toggles (if present in index.html) to lock dynamic heights and pause background ticks */
+    ['toggleMhiPlayback', 'startMhiPlayback', 'playMhiTimeline', 'stepMhiPlayback'].forEach(function (fnName) {
+      if (typeof window[fnName] === 'function' && !window[fnName].__wseAntiJumpWrapped) {
+        var origFn = window[fnName];
+        var wFn = function () {
+          lockMhiDynamicHeights();
+          var r = origFn.apply(this, arguments);
+          if (typeof MHI_STATE !== 'undefined') {
+            window.__WSE_PLAYBACK_ACTIVE__ = !!(MHI_STATE.playing || MHI_STATE.isPlaying || MHI_STATE.playTimer);
+          }
+          return r;
+        };
+        wFn.__wseAntiJumpWrapped = true;
+        window[fnName] = wFn;
+      }
+    });
+  }
+
+  /* 3. Lock MHI Dynamic Readout & Playback Toolbar Heights (Prevents MHI Pause Button & Crash Table From Jumping!) */
+  function lockMhiDynamicHeights() {
+    var mhiPanel = document.getElementById('hubPanel-mhi');
+    if (!mhiPanel) return;
+
+    /* Find MHI Play/Pause button and stabilize its container + sticky positioning */
+    var pbBtns = Array.from(mhiPanel.querySelectorAll('button')).filter(function (b) {
+      return /Play|Pause|Step|Replay/i.test((b.textContent || '').trim());
+    });
+    pbBtns.forEach(function (btn) {
+      btn.style.whiteSpace = 'nowrap';
+      btn.style.fontVariantNumeric = 'tabular-nums';
+      if (/Play|Pause/i.test((btn.textContent || '').trim())) {
+        btn.style.minWidth = '92px';
+        btn.style.textAlign = 'center';
+      }
+      var bar = btn.closest('div.flex') || btn.parentElement;
+      if (bar && !bar.dataset.wseMhiPbLocked) {
+        bar.dataset.wseMhiPbLocked = '1';
+        bar.style.minHeight = Math.max(42, Math.round(bar.getBoundingClientRect().height || 42)) + 'px';
+        bar.style.contain = 'layout style';
+      }
+    });
+
+    /* Lock dynamic status/posture/regime text cards above MHI canvas so 1-line <-> 2-line wrapping never shifts the chart! */
+    var mhiCanvas = document.getElementById('mhiChartCanvas') || mhiPanel.querySelector('canvas');
+    if (mhiCanvas) {
+      var cRect = mhiCanvas.getBoundingClientRect();
+      if (cRect.height >= 120 && !mhiCanvas.dataset.wseHeightLocked) {
+        mhiCanvas.dataset.wseHeightLocked = '1';
+        mhiCanvas.style.minHeight = Math.round(cRect.height) + 'px';
+      }
+    }
+
+    /* Lock known MHI readout cards & grids to stable min-heights once measured */
+    mhiPanel.querySelectorAll('[id*="mhiState"], [id*="mhiPosture"], [id*="mhiRegime"], [id*="mhiHud"], [id*="mhiNote"], [id*="mhiDate"], [id*="mhiCursor"], [id*="mhiSummary"]').forEach(function (el) {
+      if (el.dataset.wseMhiHLocked) return;
+      var h = Math.round(el.getBoundingClientRect().height || 0);
+      if (h >= 18) {
+        el.dataset.wseMhiHLocked = '1';
+        el.style.minHeight = h + 'px';
+        el.style.fontVariantNumeric = 'tabular-nums';
+        el.style.contain = 'layout style';
+      }
+    });
+
+    /* Stabilize MHI Crash Table & All Playbook Tables against horizontal/vertical jump */
+    mhiPanel.querySelectorAll('table').forEach(function (tbl) {
+      tbl.style.fontVariantNumeric = 'tabular-nums';
+    });
+  }
+
+  /* 4. Inject Global 2K Sharpness, Anti-Jump CLS Shield & Zero-Risk Opt-In Lite Mode CSS */
+  function inject2KAndLiteCSS() {
+    if (document.getElementById('wse2KSharpAntiJumpLiteCSS')) return;
+    var st = document.createElement('style');
+    st.id = 'wse2KSharpAntiJumpLiteCSS';
+    st.textContent =
+      /* ==================== A. GLOBAL 2K SHARPNESS & CRISP TYPOGRAPHY (ALL PAGES) ==================== */
+      'html, body {\n' +
+      '  -webkit-font-smoothing: antialiased;\n' +
+      '  -moz-osx-font-smoothing: grayscale;\n' +
+      '  text-rendering: optimizeLegibility;\n' +
+      '  overflow-anchor: none;\n' +
+      '}\n' +
+      'canvas {\n' +
+      '  image-rendering: -webkit-optimize-contrast;\n' +
+      '  image-rendering: auto;\n' +
+      '}\n' +
+      /* Smooth 2K Widescreen Scaling (1920px–2560px Displays Use Crisp Full Canvas Width Without Blurry Stretch) */
+      '@media (min-width: 1920px) {\n' +
+      '  .max-w-7xl { max-width: 1620px !important; }\n' +
+      '  .wse-flip-modal { width: min(1160px, 94vw) !important; }\n' +
+      '}\n' +
+      '@media (min-width: 2350px) {\n' +
+      '  .max-w-7xl { max-width: 1920px !important; }\n' +
+      '  .wse-flip-modal { width: min(1320px, 92vw) !important; }\n' +
+      '}\n' +
+
+      /* ==================== B. ZERO-JUMP PLAYBACK & TABLE STABILITY SHIELD (FLIP · MHI · PLAYBOOK · ARENA) ==================== */
+      '.wse-flip-modal, #hubPanel-mhi, #hubPanel-playbook, #hubPanel-arena, #ws-member, #ws-admin, #ws-cfo {\n' +
+      '  overflow-anchor: none !important;\n' +
+      '}\n' +
+      'table, td, th, .font-mono-num, #wsePbStepLabel, #wsePbActiveHud, #wseFlip1PyrSub, #wseFlip1PyrBadge, #wseFlip2MarkerReadout {\n' +
+      '  font-variant-numeric: tabular-nums;\n' +
+      '}\n' +
+      '#hubPanel-mhi .rounded-2xl, #hubPanel-mhi .rounded-xl {\n' +
+      '  overflow-anchor: none;\n' +
+      '}\n' +
+      '#playbookTbody tr, #ezOffTableBody tr {\n' +
+      '  height: 46px;\n' +
+      '}\n' +
+      '#wseFlip2MarkerReadout {\n' +
+      '  min-height: 30px;\n' +
+      '  contain: layout style;\n' +
+      '}\n' +
+      '#wseFlip1PyramidCanvas { min-height: 205px; max-height: 205px; }\n' +
+      '#wseFlip1PlaybackCanvas { min-height: 188px; max-height: 188px; }\n' +
+      '#wseFlip2PeerCanvas { min-height: 276px; max-height: 276px; }\n' +
+      '#wseFlip3HalCanvas { min-height: 195px; max-height: 195px; }\n' +
+
+      /* ==================== C. ZERO-RISK OPT-IN LITE MODE (OFF BY DEFAULT — ZERO IMPACT ON DARK MODE!) ==================== */
+      /* Applied strictly when html.wse-lite-mode is toggled ON; turning OFF restores 100.0% byte-for-byte Dark Mode. */
+      'html.wse-lite-mode {\n' +
+      '  filter: invert(0.91) hue-rotate(180deg) contrast(1.06) saturate(1.06);\n' +
+      '  background-color: #f4f7fb !important;\n' +
+      '  min-height: 100vh;\n' +
+      '}\n' +
+      'html.wse-lite-mode img,\n' +
+      'html.wse-lite-mode video,\n' +
+      'html.wse-lite-mode picture,\n' +
+      'html.wse-lite-mode [data-wse-no-invert="1"] {\n' +
+      '  filter: invert(1) hue-rotate(180deg);\n' +
+      '}\n' +
+      '.wse-lite-toggle-btn {\n' +
+      '  display: inline-flex; align-items: center; gap: 5px;\n' +
+      '  padding: 5px 10px; border-radius: 11px;\n' +
+      '  font-family: "JetBrains Mono", ui-monospace, monospace;\n' +
+      '  font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;\n' +
+      '  background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.42); color: #e2e8f0;\n' +
+      '  transition: border-color 0.15s ease, background 0.15s ease;\n' +
+      '}\n' +
+      '.wse-lite-toggle-btn:hover { border-color: #fde047; color: #ffffff; }\n' +
+      '.wse-lite-toggle-btn.is-lite { background: rgba(250, 204, 21, 0.22); border-color: #facc15; color: #fef08a; }\n';
+    document.head.appendChild(st);
+  }
+
+  /* 5. Opt-In Lite Mode State & Topbar Toggle Button (Strictly Defaults to DARK MODE = OFF) */
+  function isLiteModeOn() {
+    try { return localStorage.getItem(LS_LITE_KEY) === '1'; } catch (_) { return false; }
+  }
+
+  function applyLiteMode(on, showFeedback) {
+    var active = !!on;
+    try { localStorage.setItem(LS_LITE_KEY, active ? '1' : '0'); } catch (_) {}
+    document.documentElement.classList.toggle('wse-lite-mode', active);
+    var btn = document.getElementById('wseLiteModeToggleBtn');
+    if (btn) {
+      btn.classList.toggle('is-lite', active);
+      btn.innerHTML = active ? '<span>🌙</span><span>Dark</span>' : '<span>☀️</span><span>Lite</span>';
+      btn.title = active
+        ? 'Switch back to 100% Native Dark Mode (zero changes to Dark styling)'
+        : 'Preview Zero-Risk Daylight Lite Mode (leaves Dark Mode 100% untouched)';
+    }
+    if (showFeedback && typeof window.showToast === 'function') {
+      window.showToast(
+        active ? '☀️ Lite Mode Enabled (Safe Overlay)' : '🌙 Native Dark Mode Restored',
+        active ? 'Color-preserving daylight view active (Green/Red hues intact). Click Dark anytime to revert.' : '100% original Dark Mode restored.'
+      );
+    }
+  }
+
+  function mountLiteModeToggle() {
+    inject2KAndLiteCSS();
+    var btn = document.getElementById('wseLiteModeToggleBtn');
+    var anchor = document.getElementById('wseGlobalLogoutBtn')
+      || document.getElementById('topbarLoginBtn')
+      || document.getElementById('topbarProfileBtn');
+    if (!anchor || !anchor.parentElement) return;
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'wseLiteModeToggleBtn';
+      btn.type = 'button';
+      btn.className = 'wse-lite-toggle-btn';
+      btn.onclick = function () { applyLiteMode(!isLiteModeOn(), true); };
+      anchor.parentElement.insertBefore(btn, anchor);
+    }
+    applyLiteMode(isLiteModeOn(), false);
+  }
+
+  /* Redraw visible canvases sharply when window resizes or monitor DPR changes (e.g., dragging to 2K monitor) */
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var mhiPanel = document.getElementById('hubPanel-mhi');
+      if (mhiPanel && !mhiPanel.classList.contains('hidden') && typeof window.drawMhiChartCanvas === 'function') {
+        window.drawMhiChartCanvas();
+      }
+      if (window.WSE_FLIP_STUDIO && typeof window.WSE_FLIP_STUDIO.refreshActive === 'function') {
+        window.WSE_FLIP_STUDIO.refreshActive();
+      }
+      if (typeof window.drawCfoVisualChart === 'function') {
+        var cfoEl = document.getElementById('ws-cfo');
+        if (cfoEl && !cfoEl.classList.contains('hidden')) window.drawCfoVisualChart();
+      }
+    }, 120);
+  });
+
+  window.WSE_DISPLAY_ENGINE = {
+    get2KDpr: get2KDpr,
+    isLiteMode: isLiteModeOn,
+    setLiteMode: function (on) { applyLiteMode(!!on, true); },
+    toggleLiteMode: function () { applyLiteMode(!isLiteModeOn(), true); },
+    lockMhiHeights: lockMhiDynamicHeights
+  };
+
+  function boot2KAndLite() {
+    inject2KAndLiteCSS();
+    hookNative2KCanvases();
+    mountLiteModeToggle();
+    lockMhiDynamicHeights();
+  }
+
+  window.addEventListener('wse:enforcer-sync', boot2KAndLite);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2KAndLite);
+  else boot2KAndLite();
+  setTimeout(boot2KAndLite, 650);
+  setInterval(function () {
+    hookNative2KCanvases();
+    mountLiteModeToggle();
+    var mhiEl = document.getElementById('hubPanel-mhi');
+    if (mhiEl && !mhiEl.classList.contains('hidden')) lockMhiDynamicHeights();
+  }, 3000);
 })();
 
 /* === END OF wse_pyramid_enforcer.js v5.0.12 === */
