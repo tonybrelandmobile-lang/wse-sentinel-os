@@ -1,53 +1,142 @@
-/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Live/Simulator Split, Cross-106 AGT-L5 & Logout (v5.0.12) */
+/* Wall St Equalizer — 113-Seat Pyramid, Role Routing (Member/Admin/CFO/CA), Multi-Tenant WL/CA Settlement, Equity Stack & Official Birthday Edition (v5.0.13 · Born 2027-01-01) */
 (function () {
-  window.SENTINEL_BUILD_META = Object.assign({
-    release: '5.0.12',
-    app: '5.0.12',
-    db: '1.7',
+  window.WSE_PLATFORM_BIRTHDAY = {
+    iso: '2027-01-01',
+    display: 'January 1, 2027',
+    shortDisplay: 'Jan 1, 2027',
+    weekday: 'Friday',
+    title: 'Official Birthday of The Wall St. Equalizer SaaS Platform',
+    founder: 'Tony Breland',
+    location: 'Raleigh-Durham, North Carolina',
+    genesisRelease: '5.0.13'
+  };
+  window.SENTINEL_BUILD_META = Object.assign({}, window.SENTINEL_BUILD_META || {}, {
+    release: '5.0.13',
+    app: '5.0.13',
+    db: '1.8',
     logic: '14.9.60',
-    updated: '2026-12-30'
-  }, window.SENTINEL_BUILD_META || {});
+    updated: '2027-01-01',
+    officialBirthday: '2027-01-01',
+    officialBirthdayLabel: 'January 1, 2027 — Official Birthday of The Wall St. Equalizer SaaS Platform'
+  });
   window.WSE_E115_THEME_MSG = 'Anything is possible now. The future belongs to those who can see it coming!';
 
-  /* ==================== CENTRALIZED WSE 13-AGENT REGISTRY (L1-L5 & C1-C3 TOGGLEABLE) ==================== */
+  /* ==================== CENTRALIZED WSE ORG & 15-AGENT REGISTRY (HUMANS + 6 COUNCIL + HAL -> 8 BLIND TIER AGENTS + ELARA -> VERA + 3RD-PARTY HITM 1..X) ==================== */
   (function initWseAgentRegistry() {
     var LS_SUFFIX_KEY = 'wse_agent_tier_suffix_v1';
+    var LS_CUSTOM_NAMES_KEY = 'wse_agent_custom_names_v1';
+    var LS_HITM_SCALE_KEY = 'wse_third_party_hitm_scale_x_v1';
     function readSuffixPref() {
       try {
         var v = localStorage.getItem(LS_SUFFIX_KEY);
         return v === null ? true : (v === '1');
       } catch (_) { return true; }
     }
-    var AGENTS = {
-      L1:       { id: 'AGT-L1-COPPER',   base: 'JARVIS',   code: 'L1', tierLabel: 'L1 Copper',      badge: 'L1',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60' },
-      L2:       { id: 'AGT-L2-SILVER',   base: 'GERTY',    code: 'L2', tierLabel: 'L2 Silver',      badge: 'L2',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225' },
-      L3:       { id: 'AGT-L3-GOLD',     base: 'VIKI',     code: 'L3', tierLabel: 'L3 Gold',        badge: 'L3',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36' },
-      L4:       { id: 'AGT-L4-PLATINUM', base: 'FRIDAY',   code: 'L4', tierLabel: 'L4 Platinum',    badge: 'L4',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248' },
-      L5:       { id: 'AGT-L5-APEX',     base: 'TARS',     code: 'L5', tierLabel: 'L5 Apex',        badge: 'L5',      group: 'MINERAL',       slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21' },
-      E115:     { id: 'AGT-E115',        base: 'QUORRA',   code: 'C1', tierLabel: 'Element 115',    badge: 'C1·E115', group: 'CONSTELLATION', slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153' },
-      APOPHIS:  { id: 'AGT-APOPHIS',     base: 'MOTHER',   code: 'C2', tierLabel: 'Apophis',        badge: 'C2·APO',  group: 'CONSTELLATION', slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22' },
-      HALLEY:   { id: 'AGT-HALLEY',      base: 'ALITA',    code: 'C3', tierLabel: "Halley's Comet", badge: 'C3·HAL',  group: 'CONSTELLATION', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250' },
-      HAL:      { id: 'AGT-HAL',         base: 'HAL',      code: '',   tierLabel: 'Probability & Wisdom', badge: 'HAL', group: 'COUNCIL',    slRule: 'WISDOM',   accent: '#38bdf8', rgb: '56, 189, 248' },
-      REDLINE:  { id: 'AGT-CHALLENGER',  base: 'REDLINE',  code: '',   tierLabel: 'Adversarial Challenger', badge: 'CHAL', group: 'COUNCIL', slRule: 'AUDIT',    accent: '#fb7185', rgb: '251, 113, 133' },
-      GUARDIAN: { id: 'AGT-GUARDIAN',    base: 'GUARDIAN', code: '',   tierLabel: 'L0 Gate & Backup', badge: 'HITM',  group: 'COUNCIL',       slRule: 'GATE',     accent: '#2dd4bf', rgb: '45, 212, 191' },
-      ELARA:    { id: 'AGT-ASSIST',      base: 'ELARA',    code: '',   tierLabel: 'Training & Dist.', badge: 'ASSIST', group: 'COUNCIL',      slRule: 'DIST',     accent: '#f472b6', rgb: '244, 114, 182' },
-      SENTINEL: { id: 'SENTINEL-OS',     base: 'Sentinel OS', code: '', tierLabel: 'Master OS',     badge: 'OS',      group: 'COUNCIL',       slRule: 'CORE',     accent: '#6ee7b7', rgb: '110, 231, 183' }
+    function readCustomNames() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(LS_CUSTOM_NAMES_KEY) || '{}');
+        return (raw && typeof raw === 'object') ? raw : {};
+      } catch (_) { return {}; }
+    }
+    function readHitmScaleX() {
+      try {
+        var v = parseInt(localStorage.getItem(LS_HITM_SCALE_KEY) || '3', 10);
+        return (isFinite(v) && v >= 1 && v <= 500) ? v : 3;
+      } catch (_) { return 3; }
+    }
+    var HUMANS = {
+      FOUNDER: {
+        id: 'HUM-FOUNDER', name: 'Tony Breland', title: 'Founder · Master Admin · CFO Oversight · Final HITM',
+        group: 'EXECUTIVE', compModel: 'Founder / Owner (85.5%–88.0% Base)', reportsTo: 'OWNER',
+        scope: 'Platform Architect, Master Oversight, Veto & Kill-Switch across Flagship WSE and all White-Label Tenants.'
+      },
+      CFO: {
+        id: 'HUM-CFO', name: 'CFO Seat (Fractional → Strategic)', title: 'Chief Financial Officer · Unit Economics, Audit & Cap-Table Governance',
+        group: 'FINANCE', compModel: 'Milestone Equity (1.50% → 2.00% · 150K–200K shs)', reportsTo: 'FOUNDER',
+        scope: 'Stripe/Supabase reconciliation, tax/GAAP compliance, White-Label rev-share settlements & private-investor tranche governance.'
+      },
+      CA_INSIDE: {
+        id: 'HUM-CA-INSIDE', name: 'Iman Breland', title: 'Inside Customer Acquisition & Content Creation',
+        group: 'CA_TEAM', compModel: 'Commission-Based', side: 'Inside', reportsTo: 'FOUNDER',
+        scope: 'Content creation, social/video funnels, inbound creator engagement, promo-code nurturing & member conversion.'
+      },
+      CA_OUTSIDE: {
+        id: 'HUM-CA-OUTSIDE', name: 'Skip Williams', title: 'Outside Sales & Partner Acquisition',
+        group: 'CA_TEAM', compModel: 'Commission-Based', side: 'Outside', reportsTo: 'FOUNDER',
+        scope: 'Outside sales, creator/publisher outreach, White-Label Tenant closing & Delegated 3rd-Party HITM Host deals.'
+      },
+      HITM_3P: {
+        id: 'HUM-HITM-3P-X', name: '3rd-Party Partner HITM Seat (Scales 1 → X)', title: 'Delegated Tenant HITM Operator',
+        group: 'THIRD_PARTY_HITM', compModel: 'Partner Revenue-Share / License', scalable: true,
+        reportsTo: 'FOUNDER', supportedBy: 'VERA',
+        scope: 'External human HITM approval seat per White-Label Tenant (scales 1..X); operationally supported by VERA (→ ELARA) under Admin Master Veto.'
+      }
     };
+    var AGENTS = {
+      /* 8 Autonomous Trading Tier Agents — ALL Report Directly to HAL (Inter-Agent Blind; FRIDAY Dropped) */
+      L1:          { id: 'AGT-L1-COPPER',   base: 'JARVIS',      code: 'L1', tierLabel: 'L1 Copper',            badge: 'L1',      group: 'MINERAL',       slRule: '-8% STD',  reportsTo: 'HAL',   accent: '#fb923c', rgb: '251, 146, 60' },
+      L2:          { id: 'AGT-L2-SILVER',   base: 'GERTY',       code: 'L2', tierLabel: 'L2 Silver',            badge: 'L2',      group: 'MINERAL',       slRule: '-8% STD',  reportsTo: 'HAL',   accent: '#cbd5e1', rgb: '203, 213, 225' },
+      L3:          { id: 'AGT-L3-GOLD',     base: 'SOLARIS',     code: 'L3', tierLabel: 'L3 Gold',              badge: 'L3',      group: 'MINERAL',       slRule: '-8% STD',  reportsTo: 'HAL',   accent: '#fbbf24', rgb: '251, 191, 36' },
+      L4:          { id: 'AGT-L4-PLATINUM', base: 'CASSANDRA',   code: 'L4', tierLabel: 'L4 Platinum',          badge: 'L4',      group: 'MINERAL',       slRule: '-8% STD',  reportsTo: 'HAL',   accent: '#38bdf8', rgb: '56, 189, 248' },
+      L5:          { id: 'AGT-L5-APEX',     base: 'VALKYRIE',    shortAlias: 'VAL', code: 'L5', tierLabel: 'L5 Apex', badge: 'L5', group: 'MINERAL',     slRule: '-8% STD',  reportsTo: 'HAL',   accent: '#facc15', rgb: '250, 204, 21' },
+      E115:        { id: 'AGT-E115',        base: 'LAZARUS',     code: 'C1', tierLabel: 'Element 115',          badge: 'C1·E115', group: 'CONSTELLATION', slRule: '-14% AGG', reportsTo: 'HAL',   internalAka: 'Bowie', accent: '#34d399', rgb: '52, 211, 153' },
+      APOPHIS:     { id: 'AGT-APOPHIS',     base: 'MOTHER',      code: 'C2', tierLabel: 'Apophis',              badge: 'C2·APO',  group: 'CONSTELLATION', slRule: '-14% AGG', reportsTo: 'HAL',   accent: '#f97316', rgb: '249, 115, 22' },
+      HALLEY:      { id: 'AGT-HALLEY',      base: 'TRINITY',     code: 'C3', tierLabel: "Halley's Comet",       badge: 'C3·HAL',  group: 'CONSTELLATION', slRule: '-14% AGG', reportsTo: 'HAL',   internalAka: 'Sarah', accent: '#a78bfa', rgb: '167, 139, 250' },
+      /* 6 Council Members (Report Directly to Founder / Admin) */
+      SENTINEL:    { id: 'SENTINEL-OS',     base: 'Sentinel OS', code: '',   tierLabel: 'Master OS',            badge: 'OS',      group: 'COUNCIL',       slRule: 'CORE',     reportsTo: 'ADMIN', accent: '#6ee7b7', rgb: '110, 231, 183' },
+      HAL:         { id: 'AGT-HAL',         base: 'HAL',         code: '',   tierLabel: 'Wisdom & Fleet Lead',  badge: 'HAL',     group: 'COUNCIL',       slRule: 'WISDOM',   reportsTo: 'ADMIN', accent: '#38bdf8', rgb: '56, 189, 248' },
+      REDLINE:     { id: 'AGT-CHALLENGER',  base: 'REDLINE',     code: '',   tierLabel: 'Adversarial Challenger', badge: 'CHAL',  group: 'COUNCIL',       slRule: 'AUDIT',    reportsTo: 'ADMIN', accent: '#fb7185', rgb: '251, 113, 133' },
+      GUARDIAN:    { id: 'AGT-GUARDIAN',    base: 'GUARDIAN',    code: '',   tierLabel: 'L0 Gate & HITM',       badge: 'HITM',    group: 'COUNCIL',       slRule: 'GATE',     reportsTo: 'ADMIN', accent: '#2dd4bf', rgb: '45, 212, 191' },
+      BIGEAR:      { id: 'AGT-BIGEAR',      base: 'BIG EAR',     code: '',   tierLabel: 'WOW! Signal · 1420MHz', badge: 'WOW!',   group: 'COUNCIL',       slRule: '6EQUJ5',   reportsTo: 'ADMIN', accent: '#38bdf8', rgb: '56, 189, 248' },
+      ELARA:       { id: 'AGT-ASSIST',      base: 'ELARA',       code: '',   tierLabel: 'Training, Dist. & Hosts', badge: 'ASSIST', group: 'COUNCIL',     slRule: 'DIST',     reportsTo: 'ADMIN', accent: '#f472b6', rgb: '244, 114, 182' },
+      /* 1 Host Enablement Assistant (Named by Elara · Reports Directly to Elara · Supports 3rd-Party HITM Seats 1..X) */
+      HOST_ASSIST: { id: 'AGT-HOST-ASSIST', base: 'VERA',        code: '',   tierLabel: '3rd-Party Host Ops',   badge: 'HOST',    group: 'HOST_OPS',      slRule: 'HOSTS',    reportsTo: 'ELARA', namedBy: 'ELARA', accent: '#22d3ee', rgb: '34, 211, 238' }
+    };
+    var customNames = readCustomNames();
+    Object.keys(customNames).forEach(function (k) {
+      if (AGENTS[k] && customNames[k]) AGENTS[k].base = String(customNames[k]).trim();
+    });
+
     var ID_TO_KEY = {};
     Object.keys(AGENTS).forEach(function (k) { ID_TO_KEY[AGENTS[k].id] = k; });
-    var state = { showTierSuffix: readSuffixPref() };
+    var state = { showTierSuffix: readSuffixPref(), thirdPartyHitmScaleX: readHitmScaleX() };
 
     function fmtName(keyOrId) {
       var k = AGENTS[keyOrId] ? keyOrId : (ID_TO_KEY[keyOrId] || String(keyOrId || '').toUpperCase());
-      if (k === 'APEX') k = 'L5';
+      if (k === 'APEX' || k === 'VAL') k = 'L5';
       if (k === 'APO_COINS' || k === 'APO_TKRS') k = 'APOPHIS';
+      if (k === 'BIG_EAR') k = 'BIGEAR';
+      if (k === 'VERA' || k === 'HOST') k = 'HOST_ASSIST';
       var rec = AGENTS[k];
       if (!rec) return String(keyOrId || '');
       return (state.showTierSuffix && rec.code) ? (rec.base + '-' + rec.code) : rec.base;
     }
 
+    function getHierarchy() {
+      var all = Object.keys(AGENTS).map(function (k) { return Object.assign({ key: k, displayName: fmtName(k) }, AGENTS[k]); });
+      return {
+        owner: HUMANS.FOUNDER,
+        humans: {
+          founder: HUMANS.FOUNDER,
+          cfo: HUMANS.CFO,
+          caTeam: [HUMANS.CA_INSIDE, HUMANS.CA_OUTSIDE],
+          thirdPartyHitm: Object.assign({}, HUMANS.HITM_3P, { scaleX: state.thirdPartyHitmScaleX })
+        },
+        council: all.filter(function (a) { return a.group === 'COUNCIL'; }),
+        elaraDirectReports: all.filter(function (a) { return a.reportsTo === 'ELARA'; }),
+        halDirectReports: all.filter(function (a) { return a.reportsTo === 'HAL'; }),
+        mineralFleet: all.filter(function (a) { return a.group === 'MINERAL'; }),
+        constellationFleet: all.filter(function (a) { return a.group === 'CONSTELLATION'; }),
+        totalAiCount: all.length,
+        totalCoreHumans: 4,
+        thirdPartyHitmScaleX: state.thirdPartyHitmScaleX,
+        totalCount: all.length
+      };
+    }
+
     window.WSE_AGENT_REGISTRY = {
       agents: AGENTS,
+      humans: HUMANS,
       getShowTierSuffix: function () { return state.showTierSuffix; },
       setShowTierSuffix: function (on) {
         state.showTierSuffix = !!on;
@@ -57,6 +146,27 @@
         return state.showTierSuffix;
       },
       toggleTierSuffix: function () { return this.setShowTierSuffix(!state.showTierSuffix); },
+      getThirdPartyHitmScaleX: function () { return state.thirdPartyHitmScaleX; },
+      setThirdPartyHitmScaleX: function (x) {
+        var n = Math.max(1, Math.min(500, parseInt(x, 10) || 1));
+        state.thirdPartyHitmScaleX = n;
+        try { localStorage.setItem(LS_HITM_SCALE_KEY, String(n)); } catch (_) {}
+        try { window.dispatchEvent(new CustomEvent('wse:agent-registry-updated', { detail: { thirdPartyHitmScaleX: n } })); } catch (_) {}
+        return n;
+      },
+      renameAgent: function (keyOrId, newBaseName) {
+        var k = AGENTS[keyOrId] ? keyOrId : (ID_TO_KEY[keyOrId] || String(keyOrId || '').toUpperCase());
+        var clean = String(newBaseName || '').trim();
+        if (!AGENTS[k] || !clean) return false;
+        AGENTS[k].base = clean;
+        var map = readCustomNames();
+        map[k] = clean;
+        try { localStorage.setItem(LS_CUSTOM_NAMES_KEY, JSON.stringify(map)); } catch (_) {}
+        try { window.dispatchEvent(new CustomEvent('wse:agent-registry-updated', { detail: { renamed: k, base: clean } })); } catch (_) {}
+        if (typeof window.applyWseUserEntitlements === 'function') window.applyWseUserEntitlements();
+        return fmtName(k);
+      },
+      getHierarchy: getHierarchy,
       name: fmtName,
       get: function (k) { return AGENTS[k] || AGENTS[ID_TO_KEY[k]] || null; }
     };
@@ -244,7 +354,7 @@
 
   var WOW_KEY = 'wse_wow_revoked_v1', activeTierTab = 'L1', currentVirtualWs = 'landing', lastProfileKey = '__INIT__';
   var cfoSubMode = 'live'; // 'live' (default: real Supabase counts) | 'sim' (What-If 5-350 Presets)
-  var liveOpsCache = { loaded: false, fetchedAt: 0, total: 0, activePaid: 0, billingHold: 0, operators: 0, idle30: 0, idle45: 0, idle60: 0, tierCounts: {}, note: 'Connecting to Supabase...' };
+  var liveOpsCache = { loaded: false, fetchedAt: 0, total: 0, activePaid: 0, liveMrrUsd: 0, wlTenantsCount: 0, caAttributed: 0, billingHold: 0, operators: 0, idle30: 0, idle45: 0, idle60: 0, tierCounts: {}, note: 'Connecting to Supabase...' };
   var capturedEmail = '', capturedDbProf = null, canonical113 = [], isInSync = false, rafPending = false, isLoggingOut = false;
 
   // Intercept bare /rest/v1/ pings (prevents 401 spam) & capture Supabase Auth sessions
@@ -431,19 +541,21 @@
       renderCfoLiveOpsCard();
       return;
     }
+    var TIER_PRICE_FALLBACK = { apex: 249.95, l5: 249.95, platinum: 129.95, l4: 129.95, gold: 79.95, l3: 79.95, silver: 49.95, l2: 49.95, copper: 29.95, l1: 29.95, e115: 89.95, halley: 89.95, apophis: 89.95 };
     var u = window.WSE_SUPABASE_URL || ('https://' + SB_HOST);
-    fetch(u + '/rest/v1/profiles?select=email,role,tier,subscription_status,entitlement_source,updated_at&wse_ops_agg=1', {
+    fetch(u + '/rest/v1/profiles?select=*&wse_ops_agg=1', {
       cache: 'no-store',
       headers: { apikey: SB_PUB_KEY, Authorization: 'Bearer ' + tok }
     }).then(r => r.ok ? r.json() : []).then(rows => {
       if (!Array.isArray(rows)) rows = [];
-      var now = Date.now(), activePaid = 0, billingHold = 0, operators = 0, idle30 = 0, idle45 = 0, idle60 = 0, tierCounts = {};
+      var now = Date.now(), activePaid = 0, liveMrrUsd = 0, caAttributed = 0, billingHold = 0, operators = 0, idle30 = 0, idle45 = 0, idle60 = 0, tierCounts = {}, tenantSet = {};
       rows.forEach(r => {
         var em = String(r.email || '').toLowerCase();
         var rl = String(r.role || 'subscriber').toLowerCase();
         var st = String(r.subscription_status || 'inactive').toLowerCase();
         var tk = String(r.tier || 'copper').toLowerCase();
         var isTestSeed = em.endsWith('@wallstequalizer.com');
+        if (r.tenant_id && r.tenant_id !== 'wse-flagship') tenantSet[r.tenant_id] = true;
         if (rl === 'admin' || rl === 'finance') { operators++; return; }
         if (['canceled','unpaid','incomplete_expired','suspended','inactive'].includes(st)) {
           if (!isTestSeed) billingHold++;
@@ -451,6 +563,9 @@
           if (!isTestSeed) {
             activePaid++;
             tierCounts[tk] = (tierCounts[tk] || 0) + 1;
+            if (Number(r.mrr_cents) > 0) liveMrrUsd += (Number(r.mrr_cents) / 100);
+            else if (String(r.entitlement_source || '').toLowerCase() === 'stripe') liveMrrUsd += (TIER_PRICE_FALLBACK[tk] || 29.95);
+            if (r.promo_code || (r.ca_seat_attribution && r.ca_seat_attribution !== 'ORGANIC')) caAttributed++;
             var upd = r.updated_at ? Date.parse(r.updated_at) : now;
             var ageDays = Math.floor((now - upd) / 86400000);
             if (ageDays >= 60) idle60++;
@@ -461,8 +576,9 @@
       });
       liveOpsCache = {
         loaded: true, fetchedAt: Date.now(),
-        total: rows.length, activePaid, billingHold, operators,
-        idle30, idle45, idle60, tierCounts,
+        total: rows.length, activePaid, liveMrrUsd: +liveMrrUsd.toFixed(2),
+        wlTenantsCount: Object.keys(tenantSet).length, caAttributed: caAttributed,
+        billingHold, operators, idle30, idle45, idle60, tierCounts,
         note: rows.length <= 1
           ? 'RLS scoped to current session (0 external Stripe paid subscribers yet; test seeds excluded).'
           : ('Live Supabase profiles verified (' + rows.length + ' total rows; @wallstequalizer.com QA seeds excluded from paid MRR).')
@@ -500,7 +616,7 @@
       '</div>' +
       '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono-num mt-3">' +
         '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-[10px] text-emerald-300 font-bold">LIVE PAID SUBSCRIBERS</div><div class="text-2xl font-black text-white mt-0.5">' + c.activePaid + '</div><div class="text-[10px] text-slate-400 mt-0.5">QA test seeds excluded</div></div>' +
-        '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/35"><div class="text-[10px] text-sky-300 font-bold">LIVE STRIPE MRR</div><div class="text-2xl font-black text-white mt-0.5">$0</div><div class="text-[10px] text-slate-400 mt-0.5">Stripe live webhooks P2</div></div>' +
+        '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/35"><div class="text-[10px] text-sky-300 font-bold">LIVE STRIPE MRR</div><div class="text-2xl font-black text-white mt-0.5">$' + Math.round(c.liveMrrUsd || 0).toLocaleString() + '</div><div class="text-[10px] text-slate-400 mt-0.5">' + (c.liveMrrUsd > 0 ? (c.caAttributed + ' CA-attributed · ' + c.wlTenantsCount + ' WL') : 'DB v1.8 mrr_cents ready') + '</div></div>' +
         '<div class="p-3 rounded-xl bg-slate-950 border border-rose-500/35"><div class="text-[10px] text-rose-300 font-bold">BILLING HOLDS (0 ROWS)</div><div class="text-2xl font-black text-rose-200 mt-0.5">' + c.billingHold + '</div><div class="text-[10px] text-slate-400 mt-0.5">Fail-closed enforced</div></div>' +
         '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/35"><div class="text-[10px] text-amber-300 font-bold">30 / 45 / 60D IDLE</div><div class="text-2xl font-black text-amber-200 mt-0.5">' + c.idle30 + ' / ' + c.idle45 + ' / ' + c.idle60 + '</div><div class="text-[10px] text-slate-400 mt-0.5">Real Supabase timestamps</div></div>' +
       '</div>' +
@@ -513,10 +629,13 @@
   }
 
   window.setWseCfoSubMode = function (sub) {
-    cfoSubMode = sub === 'sim' ? 'sim' : 'live';
+    cfoSubMode = sub === 'sim' ? 'sim' : (sub === 'equity' ? 'equity' : 'live');
     applyCfoCaSplitView('cfo');
     if (cfoSubMode === 'sim' && typeof window.drawCfoVisualChart === 'function') {
       setTimeout(window.drawCfoVisualChart, 30);
+    }
+    if (window.WSE_INVESTOR_EQUITY_DESK && typeof window.WSE_INVESTOR_EQUITY_DESK.render === 'function') {
+      window.WSE_INVESTOR_EQUITY_DESK.render();
     }
   };
 
@@ -554,14 +673,17 @@
         '<div class="text-[11px] text-slate-300 mt-0.5">Live Idle Cohort Monitor, Competitor Intel Vault, 350-Charter Campaign Modeler &amp; Creator Outreach Kit (CFO financial tables strictly isolated)</div></div>' +
         '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">CA DESK ACTIVE</span>';
     } else {
-      var isLive = cfoSubMode !== 'sim';
+      var isLive = cfoSubMode === 'live';
+      var isSim = cfoSubMode === 'sim';
+      var isEq = cfoSubMode === 'equity';
       banner.className = 'mb-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3';
       banner.innerHTML =
-        '<div><div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">💰 CFO Financial Workspace · Live Operations &amp; Unit Economics</div>' +
-        '<div class="text-[11px] text-slate-300 mt-0.5">Defaults to real Supabase counts — switch to What-If Simulator anytime for 5–350 Charter cost &amp; margin modeling</div></div>' +
-'<div class="flex flex-wrap items-center gap-1.5">' +
+        '<div><div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">💰 CFO Financial Workspace · Live Operations, Unit Economics &amp; Equity Stack</div>' +
+        '<div class="text-[11px] text-slate-300 mt-0.5">Live Supabase telemetry, 5–350 Charter What-If Simulator &amp; Dynamic Private-Investor Equity Stack (10M Share Base · Anti-Shark Guardrails)</div></div>' +
+        '<div class="flex flex-wrap items-center gap-1.5">' +
           '<button type="button" onclick="setWseCfoSubMode(\'live\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (isLive ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">📊 Live Operations</button>' +
-          '<button type="button" onclick="setWseCfoSubMode(\'sim\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (!isLive ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">🧪 What-If Simulator</button>' +
+          '<button type="button" onclick="setWseCfoSubMode(\'sim\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (isSim ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">🧪 What-If Simulator</button>' +
+          '<button id="wseCfoEqBtn" type="button" onclick="setWseCfoSubMode(\'equity\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ' + (isEq ? 'bg-sky-400 text-slate-950 border-sky-200' : 'bg-slate-900 text-sky-300 border-sky-500/50 hover:bg-sky-500/20') + '">🏛️ Investor &amp; Equity Stack</button>' +
           '<button id="wseCfoWlBtn" type="button" onclick="window.WSE_CFO_WL && window.WSE_CFO_WL.open()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer bg-slate-900 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/20">🤝 Partner / WL Model</button>' +
         '</div>';
     }
@@ -572,7 +694,10 @@
       if (mode === 'ca') {
         el.style.display = (dk === 'ca') ? '' : 'none';
       } else {
-        if (cfoSubMode === 'sim') el.style.display = (dk === 'cfo-sim') ? '' : 'none';
+        if (dk === 'cfo-all') el.style.display = '';
+        else if (dk === 'cfo-live-eq') el.style.display = (cfoSubMode === 'live' || cfoSubMode === 'equity') ? '' : 'none';
+        else if (cfoSubMode === 'sim') el.style.display = (dk === 'cfo-sim') ? '' : 'none';
+        else if (cfoSubMode === 'equity') el.style.display = (dk === 'cfo-equity') ? '' : 'none';
         else el.style.display = (dk === 'cfo-live') ? '' : 'none';
       }
     });
@@ -703,10 +828,17 @@
 
     drawer.querySelector('#wseInboxCloseBtn').onclick = function () { drawer.style.display = 'none'; };
     var aOptBtn = drawer.querySelector('#wseInboxAlertOptsBtn');
-    if (aOptBtn) aOptBtn.onclick = function () {
-      drawer.style.display = 'none';
-      if (window.WSE_TRADE_ALERTS && typeof window.WSE_TRADE_ALERTS.openModal === 'function') window.WSE_TRADE_ALERTS.openModal();
-    };
+    if (aOptBtn) {
+      aOptBtn.textContent = (prof.role === 'admin' && currentVirtualWs === 'admin') ? '🤖 Agent Profile' : '👤 Member Profile';
+      aOptBtn.onclick = function () {
+        drawer.style.display = 'none';
+        if (prof.role === 'admin' && currentVirtualWs === 'admin') {
+          if (window.WSE_TRADE_ALERTS && typeof window.WSE_TRADE_ALERTS.openAgentProfile === 'function') window.WSE_TRADE_ALERTS.openAgentProfile();
+        } else {
+          if (window.WSE_TRADE_ALERTS && typeof window.WSE_TRADE_ALERTS.openMemberProfile === 'function') window.WSE_TRADE_ALERTS.openMemberProfile();
+        }
+      };
+    }
     drawer.querySelector('#wseInboxMarkAllBtn').onclick = function () {
       items.forEach(i => readSet.add(i.id));
       saveReadInboxIds(prof, readSet);
@@ -1510,7 +1642,7 @@
     banner.style.alignItems = 'center';
     banner.style.justifyContent = 'space-between';
     banner.style.gap = '10px';
-    var qName = window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1';
+    var qName = window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'LAZARUS-C1';
     banner.innerHTML =
       '<div class="flex items-center gap-3 min-w-0">' +
         '<span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/55 flex items-center justify-center text-lg shrink-0 shadow-[0_0_14px_rgba(52,211,153,0.28)]">🛸</span>' +
@@ -1869,7 +2001,7 @@
       {
         id: 'gap-mxl-patrol', party: 'SENTINEL', owner: 'Celestial & HITM L0 Patrol',
         title: 'NEXT_MXL_2026_TAPE_POP L0 Whale-Loading Patrol Cadence',
-        detail: 'Constellation agents (QUORRA-C1, MOTHER-C2, ALITA-C3) + GUARDIAN + ELARA patrol L0 for 13F/13G whale loading & quiet pre-earnings tape pops.',
+        detail: 'Constellation agents (LAZARUS-C1, MOTHER-C2, TRINITY-C3) + GUARDIAN + ELARA patrol L0 for 13F/13G whale loading & quiet pre-earnings tape pops.',
         signoffs: { hitm: true, elara: true, sentinel: false, admin: false }
       },
       {
@@ -2111,7 +2243,42 @@
             '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/35"><div class="text-[10px] text-amber-300">4-PARTY APPROVALS</div><div class="text-lg font-black text-amber-200">' + pendingAdmin + ' Awaiting Admin</div><div class="text-[10px] text-slate-400">HITM → Elara → Sentinel → Admin</div></div>' +
           '</div>' +
 
-          // Scheduled Work Queue from Live @Elara Callouts
+          // Command Hierarchy & Reporting Tree (Summary Card — Full Org Chart Posted in Admin Console & CFO Console)
+          (function () {
+            var reg = window.WSE_AGENT_REGISTRY;
+            var h = reg && typeof reg.getHierarchy === 'function' ? reg.getHierarchy() : null;
+            if (!h) return '';
+            var hostAssistantName = reg.name('HOST_ASSIST');
+            var c1Rec = reg.get('E115'), c3Rec = reg.get('HALLEY');
+            var c1Tag = reg.name('E115') + (c1Rec && c1Rec.internalAka ? (' (AKA ' + c1Rec.internalAka + ')') : '');
+            var c3Tag = reg.name('HALLEY') + (c3Rec && c3Rec.internalAka ? (' (AKA ' + c3Rec.internalAka + ')') : '');
+            return '<div class="p-3.5 rounded-2xl bg-[#061124] border border-cyan-500/40 space-y-2.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="text-xs font-extrabold text-cyan-300 uppercase font-mono-num">🏛️ WSE Command Hierarchy (Humans + 15 AI Agents · All 8 Tier Agents → HAL · 3rd-Party HITM 1→' + h.thirdPartyHitmScaleX + ')</div>' +
+                '<span class="text-[10px] font-mono-num text-emerald-300 font-bold">Full Org Chart Live in Admin &amp; CFO Consoles</span>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 text-xs">' +
+                '<div class="p-2.5 rounded-xl bg-slate-950/90 border border-sky-500/40 space-y-1">' +
+                  '<div class="font-mono-num text-[10px] font-extrabold text-sky-300">👑 COUNCIL (6) · REPORT DIRECTLY TO FOUNDER</div>' +
+                  '<div class="text-slate-200 leading-relaxed font-mono-num text-[11px]">' +
+                    h.council.map(function (c) { return '<span class="inline-block mr-1.5 mb-1 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-white font-bold">' + escHtml(c.displayName) + ' <span class="text-sky-300 font-normal">(' + escHtml(c.badge) + ')</span></span>'; }).join('') +
+                  '</div>' +
+                '</div>' +
+                '<div class="p-2.5 rounded-xl bg-slate-950/90 border border-pink-500/40 space-y-1">' +
+                  '<div class="font-mono-num text-[10px] font-extrabold text-pink-300">✨ HOST OPS (→ ELARA) &amp; HUMAN CA TEAM</div>' +
+                  '<div class="text-white font-bold">' + escHtml(hostAssistantName) + ' <span class="font-mono-num text-[10px] text-cyan-300">(→ ELARA · Supports 3P HITM 1..X)</span></div>' +
+                  '<div class="text-[11px] text-amber-200 font-semibold">CA Humans (Commission): Iman Breland (Inside/Content) · Skip Williams (Outside Sales)</div>' +
+                '</div>' +
+                '<div class="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/40 space-y-1">' +
+                  '<div class="font-mono-num text-[10px] font-extrabold text-emerald-300">🤖 8 AUTONOMOUS TIER AGENTS (REPORT → HAL)</div>' +
+                  '<div class="text-[11px] text-slate-200 font-mono-num"><b>Mineral:</b> ' + escHtml(h.mineralFleet.map(function (x) { return x.displayName; }).join(' · ')) + '</div>' +
+                  '<div class="text-[11px] text-emerald-200 font-mono-num"><b>Constellation:</b> ' + escHtml(c1Tag + ' · ' + reg.name('APOPHIS') + ' · ' + c3Tag) + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          })() +
+
+                    // Scheduled Work Queue from Live @Elara Callouts
           '<div class="p-3.5 rounded-2xl bg-slate-950/90 border border-sky-500/35 space-y-2.5">' +
             '<div class="flex flex-wrap items-center justify-between gap-2">' +
               '<div class="text-xs font-extrabold text-sky-300 uppercase font-mono-num">📅 Elara Acknowledged &amp; Scheduled Work Queue (Live from Open Chat &amp; A2A Bus)</div>' +
@@ -2335,60 +2502,60 @@
 
   var BOT_SPECS = {
     L5: {
-      agentId: 'AGT-L5-APEX', name: 'TARS-L5', tierLabel: 'L5 Apex', badge: 'L5',
+      agentId: 'AGT-L5-APEX', name: 'VALKYRIE-L5', tierLabel: 'L5 Apex', badge: 'L5',
       accent: '#facc15', accentRgb: '250, 204, 21', slRule: '-8% STD',
-      mandate: 'Apex Summit & Cross-106 Commander',
+      mandate: 'Apex Summit & Cross-106 Commander (Reports → HAL)',
       pool: '7 Apex Summit + 6 Dynamic Cross-106',
-      story: 'TARS-L5 commands the L5 Apex Summit with mission-critical composure, pairing the 7 Apex leaders with 6 dynamic Cross-106 hunters across every Mineral and Constellation sleeve. Operates equal-weighted slots under mandatory -8% STD Auto Stop-Loss parity and strict inter-agent blindness.'
+      story: 'VALKYRIE-L5 (Val) commands the L5 Apex Summit, pairing the 7 Apex leaders with 6 dynamic Cross-106 hunters across every Mineral and Constellation sleeve. Reports to HAL and operates equal-weighted slots under mandatory -8% STD Auto Stop-Loss parity and strict inter-agent blindness.'
     },
     L4: {
-      agentId: 'AGT-L4-PLATINUM', name: 'FRIDAY-L4', tierLabel: 'L4 Platinum', badge: 'L4',
+      agentId: 'AGT-L4-PLATINUM', name: 'CASSANDRA-L4', tierLabel: 'L4 Platinum', badge: 'L4',
       accent: '#38bdf8', accentRgb: '56, 189, 248', slRule: '-8% STD',
-      mandate: 'Pre-Apex Institutional Breakout Tracker',
+      mandate: 'Pre-Apex Foresight & Breakout Sentinel (Reports → HAL)',
       pool: '54 Earth Plays (L1–L4) + Origin Wow',
-      story: 'FRIDAY-L4 is the tactical combat upgrade patrolling pre-Apex institutional breakouts across L1–L4 and Origin Wow climbers. Enforces ZGap Anti-Chase discipline and a mandatory -8% STD Auto Stop-Loss shield on every equal-weighted slot.'
+      story: 'CASSANDRA-L4 spots pre-Apex institutional breakouts across L1–L4 and Origin Wow climbers before the crowd arrives. Reports to HAL while enforcing ZGap Anti-Chase discipline and a mandatory -8% STD Auto Stop-Loss shield on every equal-weighted slot.'
     },
     L3: {
-      agentId: 'AGT-L3-GOLD', name: 'VIKI-L3', tierLabel: 'L3 Gold', badge: 'L3',
+      agentId: 'AGT-L3-GOLD', name: 'SOLARIS-L3', tierLabel: 'L3 Gold', badge: 'L3',
       accent: '#fbbf24', accentRgb: '251, 191, 36', slRule: '-8% STD',
-      mandate: 'Stage-2 Institutional Markup Sentinel',
+      mandate: 'Stage-2 Institutional Markup Sentinel (Reports → HAL)',
       pool: '36 Earth Plays (L1–L3) + Origin Wow',
-      story: 'VIKI-L3 enforces cold, macro-structural Stage-2 markup discipline across stacked 21-EMA and 50-DMA shelves in L1–L3. Competes on equal-weighted % gain parity with zero manual override and -8% STD stop protection.'
+      story: 'SOLARIS-L3 enforces radiant macro-structural Stage-2 markup discipline across stacked 21-EMA and 50-DMA shelves in L1–L3. Reports to HAL and competes on equal-weighted % gain parity with zero manual override and -8% STD stop protection.'
     },
     L2: {
       agentId: 'AGT-L2-SILVER', name: 'GERTY-L2', tierLabel: 'L2 Silver', badge: 'L2',
       accent: '#cbd5e1', accentRgb: '203, 213, 225', slRule: '-8% STD',
-      mandate: 'Dark Pool & Volatility Coil Hunter',
+      mandate: 'Dark Pool & Volatility Coil Hunter (Reports → HAL)',
       pool: '23 Earth Plays (L1–L2) + Origin Wow',
-      story: 'GERTY-L2 quietly monitors stealth Dark Pool accumulation and tight 1–5D volatility coils across L1–L2 before retail chatter expands. Governed by equal-weighted parity and mandatory -8% STD Auto Stop-Loss.'
+      story: 'GERTY-L2 quietly monitors stealth Dark Pool accumulation and tight 1–5D volatility coils across L1–L2 before retail chatter expands. Reports to HAL under equal-weighted parity and mandatory -8% STD Auto Stop-Loss.'
     },
     L1: {
       agentId: 'AGT-L1-COPPER', name: 'JARVIS-L1', tierLabel: 'L1 Copper', badge: 'L1',
       accent: '#fb923c', accentRgb: '251, 146, 60', slRule: '-8% STD',
-      mandate: 'Welcome Co-Pilot · L0-to-L1 Gateway Scout',
+      mandate: 'Welcome Co-Pilot · L0-to-L1 Gateway Scout (Reports → HAL)',
       pool: '10 Core Plays (L1) + Origin Wow',
-      story: 'JARVIS-L1 is every new member’s flagship introduction to Wall St Equalizer, scouting foundational L0-to-L1 graduates after 99.6% of market noise is cut at the HITM 12H Gateway. Proves disciplined entry timing and -8% STD Auto Stop-Loss parity compound from day one.'
+      story: 'JARVIS-L1 is every new member’s flagship introduction to Wall St Equalizer, scouting foundational L0-to-L1 graduates after 99.6% of market noise is cut at the HITM 12H Gateway. Reports to HAL and proves disciplined entry timing and -8% STD Auto Stop-Loss parity compound from day one.'
     },
     E115: {
-      agentId: 'AGT-E115', name: 'QUORRA-C1', tierLabel: 'Element 115 (C1)', badge: 'C1·E115',
+      agentId: 'AGT-E115', name: 'LAZARUS-C1', tierLabel: 'Element 115 (C1)', badge: 'C1·E115',
       accent: '#34d399', accentRgb: '52, 211, 153', slRule: '-14% AGG',
-      mandate: '2030 Frontier & L0 Whale Patrol',
+      mandate: '2030 Frontier & L0 Whale Patrol (Reports → HAL)',
       pool: '13 Frontier Plays + L0 Whale Patrol',
-      story: '“Anything is possible now. The future belongs to those who can see it coming!” QUORRA-C1 hunts 2030 frontier leaders across quantum, orbital space, SMR nuclear, and photonics while patrolling L0 for pre-earnings whale loading. Armed with -14% AGG Auto Stop-Loss room for high-beta velocity.'
+      story: '“Anything is possible now. The future belongs to those who can see it coming!” LAZARUS-C1 hunts 2030 frontier leaders across quantum, orbital space, SMR nuclear, and photonics while patrolling L0 for pre-earnings whale loading. Reports to HAL with -14% AGG Auto Stop-Loss room for high-beta velocity.'
     },
     APOPHIS: {
       agentId: 'AGT-APOPHIS', name: 'MOTHER-C2', tierLabel: 'Apophis (C2)', badge: 'C2·APO',
       accent: '#f97316', accentRgb: '249, 115, 22', slRule: '-14% AGG',
-      mandate: '24/7 Spot Coin & Crypto-Proxy Mainframe',
+      mandate: '24/7 Spot Coin & Crypto-Proxy Mainframe (Reports → HAL)',
       pool: '13 Spot Coins + 13 Crypto Proxies',
-      story: 'MOTHER-C2 runs an unblinking 24/7 mainframe auditing 13 Spot Coins (PAXG #13 ballast) and 13 Crypto-Proxy Equities via CEBE mNAV and LTH cost basis under mandatory -14% AGG Auto Stop-Loss shields.'
+      story: 'MOTHER-C2 runs an unblinking 24/7 mainframe auditing 13 Spot Coins (PAXG #13 ballast) and 13 Crypto-Proxy Equities via CEBE mNAV and LTH cost basis. Reports to HAL under mandatory -14% AGG Auto Stop-Loss shields.'
     },
     HALLEY: {
-      agentId: 'AGT-HALLEY', name: 'ALITA-C3', tierLabel: 'Halley’s Comet (C3)', badge: 'C3·HAL',
+      agentId: 'AGT-HALLEY', name: 'TRINITY-C3', tierLabel: 'Halley’s Comet (C3)', badge: 'C3·HAL',
       accent: '#a78bfa', accentRgb: '167, 139, 250', slRule: '-14% AGG',
-      mandate: 'Asymmetric Momentum Ignition Specialist',
+      mandate: 'Asymmetric Momentum Ignition Specialist (Reports → HAL)',
       pool: '13 Asymmetric Momentum Plays',
-      story: 'ALITA-C3 combines kinetic speed and reflex to catch explosive asymmetric momentum breakouts on ignition, ratcheting FreeRide breakeven locks on rallies while capping downside strictly under -14% AGG Auto Stop-Loss parity.'
+      story: 'TRINITY-C3 pairs triple-verified conviction with kinetic reflex to catch explosive asymmetric momentum breakouts on ignition, ratcheting FreeRide breakeven locks on rallies while reporting to HAL under -14% AGG Auto Stop-Loss parity.'
     }
   };
 
@@ -2873,14 +3040,14 @@
   window.__WSE_MEMBER_HUB_STUDIO_V12__ = true;
 
   var BOT_DIR = {
-    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },       badge: 'L5',      tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21' },
-    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },     badge: 'L4',      tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248' },
-    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },       badge: 'L3',      tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36' },
+    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'VALKYRIE-L5'; },       badge: 'L5',      tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21' },
+    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'CASSANDRA-L4'; },     badge: 'L4',      tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248' },
+    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'SOLARIS-L3'; },       badge: 'L3',      tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36' },
     L2:      { id: 'AGT-L2-SILVER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },      badge: 'L2',      tierLabel: 'L2 Silver',      slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225' },
     L1:      { id: 'AGT-L1-COPPER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },     badge: 'L1',      tierLabel: 'L1 Copper',      slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60' },
-    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },   badge: 'C1·E115', tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153' },
+    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'LAZARUS-C1'; },   badge: 'C1·E115', tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153' },
     APOPHIS: { id: 'AGT-APOPHIS',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },badge: 'C2·APO',  tierLabel: 'Apophis',        slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22' },
-    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },  badge: 'C3·HAL',  tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250' }
+    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'TRINITY-C3'; },  badge: 'C3·HAL',  tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250' }
   };
 
   var LS_PT_SIZE     = 'wse_arena_pt_size_v1';
@@ -3296,10 +3463,36 @@
     try { localStorage.setItem(LS_BELL_ALERTS, JSON.stringify((arr || []).slice(0, 40))); } catch (_) {}
   }
 
+  function rebrandLegacyAgentText(str) {
+    if (!str) return str;
+    var reg = window.WSE_AGENT_REGISTRY;
+    var pairs = [
+      [/\bVALIANT\b|\bValiant\b|\bTARS-L5\b|\bTARS\b/g, reg ? reg.name('L5') : 'VALKYRIE-L5'],
+      [/\bNIMITZ\b|\bNimitz\b|\bFRIDAY-L4\b|\bFRIDAY\b/g, reg ? reg.name('L4') : 'CASSANDRA-L4'],
+      [/\bROSWELL\b|\bRoswell\b|\bVIKI-L3\b|\bVIKI\b/g, reg ? reg.name('L3') : 'SOLARIS-L3'],
+      [/\bGIMBAL\b|\bGimbal\b/g, reg ? reg.name('L2') : 'GERTY-L2'],
+      [/\bBLUEBOOK\b|\bBluebook\b/g, reg ? reg.name('L1') : 'JARVIS-L1'],
+      [/\bS-4\b|\bQUORRA-C1\b|\bQUORRA\b/g, reg ? reg.name('E115') : 'LAZARUS-C1'],
+      [/\bKEYHOLE\b|\bKeyhole\b/g, reg ? reg.name('APOPHIS') : 'MOTHER-C2'],
+      [/\bGOFAST\b|\bGoFast\b|\bALITA-C3\b|\bALITA\b/g, reg ? reg.name('HALLEY') : 'TRINITY-C3']
+    ];
+    var out = String(str);
+    pairs.forEach(function (p) { out = out.replace(p[0], p[1]); });
+    return out;
+  }
+
   function loadAlertOutbox() {
     try {
       var arr = JSON.parse(localStorage.getItem(LS_OUTBOX) || '[]');
-      return Array.isArray(arr) ? arr : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.map(function (o) {
+        if (!o || typeof o !== 'object') return o;
+        return Object.assign({}, o, {
+          agentName: rebrandLegacyAgentText(o.agentName),
+          headline: rebrandLegacyAgentText(o.headline),
+          detail: rebrandLegacyAgentText(o.detail)
+        });
+      });
     } catch (_) { return []; }
   }
 
@@ -3591,13 +3784,435 @@
     return outboxRecord;
   }
 
-  function renderAlertOptionsModal() {
+  var selectedAdminAgentKey = 'L5';
+
+  function isOnAdminConsoleWorkspace() {
+    var wsAdm = document.getElementById('ws-admin');
+    if (wsAdm && !wsAdm.classList.contains('hidden')) {
+      var cs = window.getComputedStyle ? window.getComputedStyle(wsAdm) : null;
+      if (!cs || cs.display !== 'none') return true;
+    }
+    return (typeof STATE !== 'undefined' && STATE.workspace === 'admin');
+  }
+
+  function isFixedOrDialogVisible(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.classList && el.classList.contains('hidden')) return false;
+    var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0)) return false;
+    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : { width: 0, height: 0 };
+    return r.width > 120 && r.height > 120;
+  }
+
+  /* Robust finder for native Member Profile modal ("Member Profile · Curated Feeds, Agent Setup & Billing") */
+  var LS_MEMBER_TIER_HANDOVER = 'wse_member_tier_agent_handover_v1_';
+  var TIER_PROMO_ORD = { L1: 1, L2: 2, L3: 3, L4: 4, L5: 5 };
+  var isSyncingMemberProfile = false;
+
+  function getDefaultAlertPrefs(prof) {
+    var p = prof || getActiveProfSafe();
+    return {
+      bell: false,
+      email: false,
+      emailAddr: (p && p.email) ? p.email : '',
+      sms: false,
+      smsPhone: '',
+      push: false,
+      sound: false,
+      onBuy: true,
+      onSell: true,
+      onStopLoss: true
+    };
+  }
+
+  function getTierHandoverKey(prof) {
+    var em = (prof && prof.email) ? String(prof.email).toLowerCase().trim() : 'member';
+    return LS_MEMBER_TIER_HANDOVER + em;
+  }
+
+  function readTierHandoverState(prof) {
+    try { return JSON.parse(localStorage.getItem(getTierHandoverKey(prof)) || 'null'); }
+    catch (_) { return null; }
+  }
+
+  function writeTierHandoverState(prof, obj) {
+    try { localStorage.setItem(getTierHandoverKey(prof), JSON.stringify(obj)); }
+    catch (_) {}
+  }
+
+  /* Sync native localStorage/STATE member profile objects when a tier promotion swaps the agent at default settings */
+  function applyDefaultAgentToNativeProfileStores(botSpec) {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || !/profile/i.test(k) || !/^wse_/i.test(k)) continue;
+        if (k.indexOf('wse_member_tier_agent_handover_') === 0) continue;
+        var raw = localStorage.getItem(k);
+        if (!raw || raw.charAt(0) !== '{') continue;
+        var obj = JSON.parse(raw);
+        if (!obj || typeof obj !== 'object') continue;
+        var touched = false;
+        if ('activeAgent' in obj || 'agentId' in obj || 'selectedAgent' in obj || 'followAgent' in obj) {
+          if ('activeAgent' in obj) obj.activeAgent = botSpec.id;
+          if ('agentId' in obj) obj.agentId = botSpec.id;
+          if ('selectedAgent' in obj) obj.selectedAgent = botSpec.id;
+          obj.followAgent = true;
+          if (obj.agentChannels && typeof obj.agentChannels === 'object') {
+            obj.agentChannels = { bell: false, sms: false, email: false, push: false };
+          }
+          if (obj.agentAlerts && typeof obj.agentAlerts === 'object') {
+            obj.agentAlerts = { bell: false, sms: false, email: false, push: false };
+          }
+          touched = true;
+        }
+        if (touched) localStorage.setItem(k, JSON.stringify(obj));
+      }
+    } catch (_) {}
+    try {
+      if (typeof STATE !== 'undefined' && STATE && STATE.memberProfile && typeof STATE.memberProfile === 'object') {
+        STATE.memberProfile.activeAgent = botSpec.id;
+        STATE.memberProfile.agentId = botSpec.id;
+        STATE.memberProfile.followAgent = true;
+        if (STATE.memberProfile.agentChannels) STATE.memberProfile.agentChannels = { bell: false, sms: false, email: false, push: false };
+      }
+    } catch (_) {}
+  }
+
+  /* Automatic Tier Promotion Handover:
+     - Tracks each member's active tier level.
+     - Whenever a member promotes up (or changes) a tier, the next tier's agent comes in automatically at default settings
+       (Follow Agent ON · All Alert Delivery Channels Default OFF · Member Hub Pop-ups Active). */
+  function checkMemberTierPromotionHandover(prof) {
+    var p = prof || getActiveProfSafe();
+    if (!p || !p.isLoggedIn || p.isBroken) return null;
+    var sovKey = resolveSovereignKey(p);
+    var botSpec = BOT_DIR[sovKey] || BOT_DIR.L5;
+    var prev = readTierHandoverState(p);
+
+    if (!prev || !prev.tierKey) {
+      var initRec = {
+        tierKey: sovKey,
+        agentId: botSpec.id,
+        agentName: botSpec.name,
+        fromTier: null,
+        promotedAt: 0,
+        pendingDefaultApply: false
+      };
+      writeTierHandoverState(p, initRec);
+      return initRec;
+    }
+
+    if (prev.tierKey !== sovKey) {
+      var isUpPromo = !!(TIER_PROMO_ORD[prev.tierKey] && TIER_PROMO_ORD[sovKey] && TIER_PROMO_ORD[sovKey] > TIER_PROMO_ORD[prev.tierKey]);
+      /* Reset new tier agent strictly to default settings */
+      saveAlertPrefs(getDefaultAlertPrefs(p), p);
+      setPopupMuteMode('active', p);
+      applyDefaultAgentToNativeProfileStores(botSpec);
+
+      var nextRec = {
+        tierKey: sovKey,
+        agentId: botSpec.id,
+        agentName: botSpec.name,
+        fromTier: prev.tierKey,
+        fromAgentName: prev.agentName || (BOT_DIR[prev.tierKey] ? BOT_DIR[prev.tierKey].name : prev.tierKey),
+        isUpPromotion: isUpPromo,
+        promotedAt: Date.now(),
+        pendingDefaultApply: true
+      };
+      writeTierHandoverState(p, nextRec);
+
+      if (typeof window.showToast === 'function') {
+        window.showToast(
+          (isUpPromo ? '🎉 Tier Promoted: ' : '🤖 Tier Agent Updated: ') + botSpec.name,
+          botSpec.name + ' (' + botSpec.tierLabel + ') auto-activated at default settings.'
+        );
+      }
+      return nextRec;
+    }
+    return prev;
+  }
+
+  function findOpenMemberProfileModal() {
+    var excluded = { wseAlertOptionsModal: 1, wseRoleInboxDrawer: 1, wseFlagshipFlipModal: 1, wseMemberTradePopupStack: 1 };
+    var direct = ['#memberProfileModal', '#profileModal', '#accountModal', '#userProfileModal'];
+    for (var i = 0; i < direct.length; i++) {
+      var dEl = document.querySelector(direct[i]);
+      if (dEl && !excluded[dEl.id] && isFixedOrDialogVisible(dEl)) return dEl;
+    }
+    var headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, button')).filter(function (el) {
+      if (el.closest && el.closest('#wseAlertOptionsModal, #wseFlagshipFlipModal, #wseRoleInboxDrawer')) return false;
+      var tx = (el.textContent || '').trim();
+      return /Member Profile|Curated Feeds,\s*Agent Setup|Save\s*&\s*Sync\s*Profile/i.test(tx) && isFixedOrDialogVisible(el.parentElement || el);
+    });
+    for (var j = 0; j < headings.length; j++) {
+      var cur = headings[j];
+      for (var step = 0; step < 8 && cur && cur !== document.body; step++) {
+        var cs = window.getComputedStyle ? window.getComputedStyle(cur) : null;
+        var hasCard = (cur.classList && (cur.classList.contains('fixed') || cur.classList.contains('rounded-2xl') || cur.classList.contains('rounded-3xl'))) || (cs && cs.position === 'fixed');
+        if (hasCard && /Member Profile/i.test(cur.textContent || '') && /Save\s*&\s*Sync\s*Profile|ACCOUNT IDENTITY|Agent Setup/i.test(cur.textContent || '')) {
+          var innerCard = cur.querySelector('.max-w-2xl, .max-w-3xl, .max-w-xl, [class*="rounded-2xl"], [class*="rounded-3xl"]');
+          return (innerCard && /Member Profile/i.test(innerCard.textContent || '')) ? innerCard : cur;
+        }
+        cur = cur.parentElement;
+      }
+    }
+    return null;
+  }
+
+  function findMemberProfileAgentSelect(pm) {
+    if (!pm) return null;
+    var selects = Array.from(pm.querySelectorAll('select'));
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      var idName = String((sel.id || '') + ' ' + (sel.name || '')).toLowerCase();
+      if (/tz|timezone/.test(idName)) continue;
+      if (/agent|bot/.test(idName)) return sel;
+      var optsTxt = Array.from(sel.options || []).map(function (o) { return (o.value || '') + ' ' + (o.textContent || ''); }).join(' ');
+      if (/America\/|UTC|GMT|Pacific|Eastern/.test(optsTxt) && !/AGT-/.test(optsTxt)) continue;
+      if (/AGT-|Valiant|Nimitz|Roswell|Gimbal|Bluebook|S-4|Keyhole|GoFast|TARS|FRIDAY|VIKI|GERTY|JARVIS|QUORRA|MOTHER|ALITA|VALKYRIE|CASSANDRA|SOLARIS|LAZARUS|TRINITY/i.test(optsTxt)) {
+        return sel;
+      }
+      var secTxt = (sel.parentElement && sel.parentElement.parentElement) ? (sel.parentElement.parentElement.textContent || '') : '';
+      if (/Select Active Agent|Assigned Tier Agent|Follow the Agent|Agent Setup/i.test(secTxt)) {
+        return sel;
+      }
+    }
+    return null;
+  }
+
+  function closeOpenMemberProfileModal() {
+    var pm = findOpenMemberProfileModal();
+    if (!pm) return;
+    var backdrop = (pm.closest && pm.closest('.fixed')) || pm;
+    var closeBtn = backdrop.querySelector('button[aria-label*="Close" i], button[onclick*="Profile" i], button[id*="close" i]')
+      || Array.from(backdrop.querySelectorAll('button')).find(function (b) { return /^(✕|×|Cancel)$/i.test((b.textContent || '').trim()); });
+    if (closeBtn) { try { closeBtn.click(); } catch (_) {} }
+    else if (backdrop.classList) backdrop.classList.add('hidden');
+  }
+
+  function buildThemeToggleHtml(idPrefix, liteOn) {
+    var darkStyle = !liteOn
+      ? 'padding:6px 11px;border-radius:8px;font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:900;cursor:pointer;background:#0ea5e9;border:1px solid #38bdf8;color:#03111c;'
+      : 'padding:6px 11px;border-radius:8px;font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;cursor:pointer;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.45);color:#cbd5e1;';
+    var liteStyle = liteOn
+      ? 'padding:6px 11px;border-radius:8px;font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:900;cursor:pointer;background:#facc15;border:1px solid #eab308;color:#0f172a;'
+      : 'padding:6px 11px;border-radius:8px;font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;cursor:pointer;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.45);color:#cbd5e1;';
+    return '<div style="padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.42);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+      '<div style="font-size:11.5px;color:#cbd5e1;">' +
+        '<b style="color:#fff;">🎨 Display Theme</b>' +
+        '<div style="font-size:10.5px;color:#94a3b8;">Active: <b>' + (liteOn ? '☀️ Lite Mode (Beta Preview)' : '🌙 Dark Mode (Production Default)') + '</b></div>' +
+      '</div>' +
+      '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+        '<button type="button" id="' + idPrefix + 'DarkBtn" style="' + darkStyle + '">🌙 Dark</button>' +
+        '<button type="button" id="' + idPrefix + 'LiteBtn" style="' + liteStyle + '">☀️ Lite (Beta)</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* Enforce Strict 1-Agent Tier Lock, Updated Names & Promotion Default Reset inside Member Profile */
+  function enforceMemberProfileSingleTierAgent(pm) {
+    if (!pm) return;
     var prof = getActiveProfSafe();
     var sovKey = resolveSovereignKey(prof);
     var botSpec = BOT_DIR[sovKey] || BOT_DIR.L5;
+    var handover = checkMemberTierPromotionHandover(prof);
+    var desiredText = '🤖 ' + botSpec.id + ' · ' + botSpec.name + ' (' + botSpec.tierLabel + ')';
+
+    /* 1. Rebrand any legacy agent text nodes anywhere inside Member Profile */
+    pm.querySelectorAll('option, span, div, p, label, b, strong').forEach(function (el) {
+      if (el.children.length > 0) return;
+      var orig = el.textContent || '';
+      if (!orig || !/(Valiant|Nimitz|Roswell|Gimbal|Bluebook|S-4|Keyhole|GoFast|TARS|FRIDAY|VIKI|QUORRA|ALITA|OMNIS)/i.test(orig)) return;
+      var fixed = rebrandLegacyAgentText(orig).replace(/\bOMNIS\b/g, 'HAL');
+      if (fixed !== orig) el.textContent = fixed;
+    });
+
+    /* 2. Lock the Active Agent <select> strictly to ONLY the 1 agent matching the Member's Tier Level */
+    var agentSel = findMemberProfileAgentSelect(pm);
+    if (agentSel) {
+      var needsRebuild = (
+        agentSel.options.length !== 1 ||
+        agentSel.options[0].value !== botSpec.id ||
+        agentSel.options[0].textContent !== desiredText ||
+        agentSel.value !== botSpec.id
+      );
+      if (needsRebuild) {
+        agentSel.innerHTML = '';
+        var opt = document.createElement('option');
+        opt.value = botSpec.id;
+        opt.textContent = desiredText;
+        opt.selected = true;
+        agentSel.appendChild(opt);
+        agentSel.value = botSpec.id;
+      }
+      agentSel.dataset.wseLockedTierAgent = botSpec.id;
+      agentSel.title = 'Locked to your Member Tier (' + botSpec.tierLabel + '). Only 1 tier agent may be active; promoting up a tier auto-activates the next tier agent at default settings.';
+      agentSel.style.borderColor = 'rgba(52, 211, 153, 0.55)';
+      agentSel.style.cursor = 'not-allowed';
+
+      if (!agentSel.dataset.wseTierLockBound) {
+        agentSel.dataset.wseTierLockBound = '1';
+        var lockVal = function () {
+          var curSpec = BOT_DIR[resolveSovereignKey(getActiveProfSafe())] || BOT_DIR.L5;
+          if (agentSel.value !== curSpec.id) agentSel.value = curSpec.id;
+        };
+        agentSel.addEventListener('change', lockVal);
+      }
+
+      /* Update the label directly above the select for clarity */
+      var selParent = agentSel.parentElement;
+      if (selParent) {
+        var lblEl = Array.from(selParent.querySelectorAll('label, div, span')).find(function (el) {
+          return el.children.length === 0 && /Select Active Agent|Assigned Tier Agent/i.test(el.textContent || '');
+        });
+        var newLbl = 'Assigned Tier Agent (1 Agent · Locked to ' + botSpec.tierLabel + ')';
+        if (lblEl && lblEl.textContent !== newLbl) lblEl.textContent = newLbl;
+
+        /* Render tier-lock & automatic promotion handover notice right beneath the single-agent selector */
+        var noteEl = selParent.querySelector('#wseMemberAgentTierLockNote');
+        if (!noteEl) {
+          noteEl = document.createElement('div');
+          noteEl.id = 'wseMemberAgentTierLockNote';
+          noteEl.style.cssText = 'margin-top:6px;padding:7px 9px;border-radius:9px;background:rgba(6,18,36,0.88);border:1px solid rgba(56,189,248,0.34);font-size:10.5px;line-height:1.4;color:#cbd5e1;';
+          selParent.appendChild(noteEl);
+        }
+        var recentPromo = handover && handover.fromTier && handover.promotedAt && (Date.now() - handover.promotedAt) < 86400000;
+        var promoHtml = recentPromo
+          ? '<div style="margin-bottom:4px;padding:4px 7px;border-radius:7px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.52);color:#6ee7b7;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;">🎉 Auto-Switched (' + esc(handover.fromTier) + ' → ' + esc(sovKey) + '): ' + esc(botSpec.name) + ' loaded at default settings.</div>'
+          : '';
+        var nextNoteHtml = promoHtml +
+          '<b style="color:#6ee7b7;">🔒 1-Agent Tier Lock:</b> Your tier (<b style="color:#fff;">' + esc(botSpec.tierLabel) + '</b>) assigns <b style="color:#fde047;">' + esc(botSpec.name) + '</b> only. Promoting up a tier automatically brings in the next tier’s agent at <b style="color:#7dd3fc;">default settings</b>.';
+        if (noteEl.innerHTML !== nextNoteHtml) noteEl.innerHTML = nextNoteHtml;
+      }
+
+      /* 3. If Member Just Promoted Up a Tier, Automatically Apply Default Settings inside Agent Setup Card */
+      if (handover && handover.pendingDefaultApply) {
+        var agentCard = agentSel.closest('div.rounded-xl, div.rounded-2xl, section') || (agentSel.parentElement && agentSel.parentElement.parentElement);
+        if (agentCard) {
+          agentCard.querySelectorAll('input[type="checkbox"]').forEach(function (chk) {
+            var wrapTxt = (chk.closest('label') || chk.parentElement || {}).textContent || '';
+            var isFollowToggle = /Follow\s*Agent/i.test(wrapTxt);
+            var desiredChecked = isFollowToggle ? true : false; /* Follow Agent ON · Bell/SMS/Email/Push Default OFF */
+            if (chk.checked !== desiredChecked) {
+              chk.checked = desiredChecked;
+              try { chk.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
+            }
+          });
+        }
+        handover.pendingDefaultApply = false;
+        writeTierHandoverState(prof, handover);
+      }
+    }
+  }
+
+  /* Enhance Native Member Profile Modal (Member Hub): Dock Display Theme at Top + Enforce 1-Agent Tier Lock & Updated Names */
+  function syncMemberProfileModal(pm) {
+    if (!pm || isSyncingMemberProfile) return;
+    isSyncingMemberProfile = true;
+    try {
+      enforceMemberProfileSingleTierAgent(pm);
+
+      var liteOn = !!(window.WSE_DISPLAY_ENGINE && window.WSE_DISPLAY_ENGINE.isLiteMode && window.WSE_DISPLAY_ENGINE.isLiteMode());
+      var host = pm.querySelector('#wseMemberProfileThemeCard');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'wseMemberProfileThemeCard';
+        host.style.cssText = 'margin:0 0 12px 0;';
+        var bodyEl = pm.querySelector('.overflow-y-auto, .space-y-4, .space-y-5, .p-5, .p-6');
+        if (bodyEl) bodyEl.insertBefore(host, bodyEl.firstChild);
+        else pm.appendChild(host);
+      }
+      var nextThemeHtml = buildThemeToggleHtml('wseMemProfTheme', liteOn);
+      if (host.dataset.wseLiteRendered !== String(liteOn)) {
+        host.dataset.wseLiteRendered = String(liteOn);
+        host.innerHTML = nextThemeHtml;
+        var dBtn = host.querySelector('#wseMemProfThemeDarkBtn');
+        if (dBtn) dBtn.onclick = function (ev) {
+          ev.stopPropagation();
+          if (window.WSE_DISPLAY_ENGINE && window.WSE_DISPLAY_ENGINE.setLiteMode) window.WSE_DISPLAY_ENGINE.setLiteMode(false);
+          syncMemberProfileModal(pm);
+        };
+        var lBtn = host.querySelector('#wseMemProfThemeLiteBtn');
+        if (lBtn) lBtn.onclick = function (ev) {
+          ev.stopPropagation();
+          if (window.WSE_DISPLAY_ENGINE && window.WSE_DISPLAY_ENGINE.setLiteMode) window.WSE_DISPLAY_ENGINE.setLiteMode(true);
+          syncMemberProfileModal(pm);
+        };
+      }
+    } finally {
+      isSyncingMemberProfile = false;
+    }
+  }
+
+  /* Hook native openProfileModal / openMemberProfileModal so Member Profile ALWAYS syncs immediately after opening */
+  function hookNativeMemberProfileOpeners() {
+    ['openProfileModal', 'openMemberProfileModal', 'renderMemberProfileModal'].forEach(function (fnName) {
+      var orig = window[fnName];
+      if (typeof orig === 'function' && !orig.__wseMemProfWrapped) {
+        var wrapped = function () {
+          var r = orig.apply(this, arguments);
+          [0, 35, 140].forEach(function (ms) {
+            setTimeout(function () {
+              var pm = findOpenMemberProfileModal();
+              if (pm) syncMemberProfileModal(pm);
+            }, ms);
+          });
+          return r;
+        };
+        wrapped.__wseMemProfWrapped = true;
+        window[fnName] = wrapped;
+      }
+    });
+  }
+
+  /* Open Native Member Profile cleanly (Member Hub Page Only — NEVER opens Agent Profile) */
+  function openMemberProfileClean() {
+    hookNativeMemberProfileOpeners();
+    var alrtOv = document.getElementById('wseAlertOptionsModal');
+    if (alrtOv) alrtOv.style.display = 'none';
+    if (isOnAdminConsoleWorkspace() && typeof window.activateWseWorkspace === 'function') {
+      window.activateWseWorkspace('member');
+    }
+    if (typeof window.openProfileModal === 'function') {
+      window.openProfileModal();
+    } else if (typeof window.openMemberProfileModal === 'function') {
+      window.openMemberProfileModal();
+    } else {
+      var btn = document.getElementById('topbarProfileBtn');
+      if (btn) {
+        btn.dataset.wseBypassCapture = '1';
+        btn.click();
+        delete btn.dataset.wseBypassCapture;
+      }
+    }
+    [25, 90, 220].forEach(function (ms) {
+      setTimeout(function () {
+        var pm = findOpenMemberProfileModal();
+        if (pm) syncMemberProfileModal(pm);
+      }, ms);
+    });
+  }
+
+  /* ==================== AGENT PROFILE MODAL (ADMIN CONSOLE ONLY) ==================== */
+  function renderAlertOptionsModal(forceAgentKey) {
+    var prof = getActiveProfSafe();
+    /* Guard: AGENT PROFILE lives strictly in ADMIN CONSOLE. If invoked on Member Hub or non-Admin, open Member Profile instead. */
+    if (!prof || !prof.isAdmin) {
+      openMemberProfileClean();
+      return;
+    }
+    if (!isOnAdminConsoleWorkspace() && typeof window.activateWseWorkspace === 'function') {
+      window.activateWseWorkspace('admin');
+    }
+    closeOpenMemberProfileModal();
+
+    if (forceAgentKey && BOT_DIR[forceAgentKey]) selectedAdminAgentKey = forceAgentKey;
+    var agentKey = BOT_DIR[selectedAdminAgentKey] ? selectedAdminAgentKey : resolveSovereignKey(prof);
+    var botSpec = BOT_DIR[agentKey] || BOT_DIR.L5;
     var prefs = loadAlertPrefs(prof);
     var muteSt = getPopupMuteState(prof);
     var outbox = loadAlertOutbox();
+    var liteOn = !!(window.WSE_DISPLAY_ENGINE && window.WSE_DISPLAY_ENGINE.isLiteMode && window.WSE_DISPLAY_ENGINE.isLiteMode());
 
     var overlay = document.getElementById('wseAlertOptionsModal');
     if (!overlay) {
@@ -3625,19 +4240,31 @@
         : 'padding:6px 10px;border-radius:8px;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;font-weight:700;cursor:pointer;background:rgba(15,23,42,0.9);border:1px solid rgba(71,85,105,0.75);color:#cbd5e1;';
     };
 
+    var agentOptionsHtml = Object.keys(BOT_DIR).map(function (k) {
+      var b = BOT_DIR[k];
+      return '<option value="' + esc(k) + '"' + (k === agentKey ? ' selected' : '') + '>' + esc(b.name + ' (' + b.tierLabel + ' · ' + b.slRule + ')') + '</option>';
+    }).join('');
+
     overlay.innerHTML =
-      '<div class="wse-alrt-card" role="dialog" aria-label="Profile Notification & Pop-Up Settings">' +
+      '<div class="wse-alrt-card" role="dialog" aria-label="Admin Console Agent Profile & Alert Preferences">' +
         '<div class="wse-alrt-bar"></div>' +
         '<div class="wse-alrt-hdr">' +
           '<div>' +
-            '<div class="wse-alrt-kicker">👤 USER PROFILE · NOTIFICATION &amp; POP-UP SETTINGS</div>' +
-            '<h3 class="wse-alrt-title">' + esc(botSpec.name) + ' (' + esc(botSpec.tierLabel) + ') Alert Preferences</h3>' +
-            '<div class="wse-alrt-sub">Pop-ups appear <b>only on Member Hub</b> during <b>open market hours</b> for <b>' + esc(botSpec.name) + '</b> only (never on Admin Console). Notification Bell is <b>OFF by default</b>.</div>' +
+            '<div class="wse-alrt-kicker">🤖 ADMIN CONSOLE · AGENT PROFILE &amp; DISPATCH CONTROLS</div>' +
+            '<h3 class="wse-alrt-title">' + esc(botSpec.name) + ' (' + esc(botSpec.tierLabel) + ') Agent Profile</h3>' +
+            '<div class="wse-alrt-sub">Scoped strictly to <b>Admin Console</b>. Pop-ups fire on Member Hub only during open market hours. Notification Bell is <b>OFF by default</b>.</div>' +
           '</div>' +
           '<button type="button" id="wseAlrtCloseX" class="wse-alrt-x" aria-label="Close">✕</button>' +
         '</div>' +
 
         '<div class="wse-alrt-body">' +
+          buildThemeToggleHtml('wseAgProfTheme', liteOn) +
+
+          '<div class="wse-alrt-row is-col">' +
+            '<span class="wse-alrt-row-l"><b>🤖 Active Fleet Agent Profile</b><small>Inspect &amp; configure alert preferences across all 8 autonomous tier agents</small></span>' +
+            '<select id="wseAgentProfileSelect" class="wse-alrt-inp" style="cursor:pointer;">' + agentOptionsHtml + '</select>' +
+          '</div>' +
+
           '<div class="wse-alrt-sec-lbl">💬 MEMBER HUB LIVE POP-UPS (' + esc(muteSt.label.toUpperCase()) + ')</div>' +
           '<div class="wse-alrt-row is-col">' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
@@ -3648,16 +4275,16 @@
             '</div>' +
           '</div>' +
 
-          '<div class="wse-alrt-sec-lbl" style="margin-top:6px;">OPTIONAL PROFILE CHANNELS (' + activeChannels.length + ' ACTIVE)</div>' +
+          '<div class="wse-alrt-sec-lbl" style="margin-top:6px;">OPTIONAL AGENT DISPATCH CHANNELS (' + activeChannels.length + ' ACTIVE)</div>' +
 
           '<label class="wse-alrt-row">' +
-            '<span class="wse-alrt-row-l"><b>🔔 Notification Bell (Opt-In · Default OFF)</b><small>Log ' + esc(botSpec.name) + ' fills into your topbar Inbox bell</small></span>' +
+            '<span class="wse-alrt-row-l"><b>🔔 Notification Bell (Opt-In · Default OFF)</b><small>Log ' + esc(botSpec.name) + ' fills into the topbar Inbox bell</small></span>' +
             '<input type="checkbox" id="wseOptBell" class="wse-alrt-chk" ' + (prefs.bell ? 'checked' : '') + ' />' +
           '</label>' +
 
           '<div class="wse-alrt-row is-col">' +
             '<label class="wse-alrt-row-top">' +
-              '<span class="wse-alrt-row-l"><b>📧 Email Alerts</b><small>Send buy/sell fill &amp; Gain/Loss % to your email</small></span>' +
+              '<span class="wse-alrt-row-l"><b>📧 Email Alerts</b><small>Send buy/sell fill &amp; Gain/Loss % to operator email</small></span>' +
               '<input type="checkbox" id="wseOptEmail" class="wse-alrt-chk" ' + (prefs.email ? 'checked' : '') + ' />' +
             '</label>' +
             '<input type="email" id="wseOptEmailAddr" value="' + esc(prefs.emailAddr || '') + '" placeholder="you@domain.com" class="wse-alrt-inp" ' + (prefs.email ? '' : 'disabled') + ' />' +
@@ -3691,7 +4318,7 @@
 
           '<div class="wse-alrt-actions">' +
             '<button type="button" id="wseAlrtTestBtn" class="wse-alrt-btn-sec">🧪 Preview Pop-Up</button>' +
-            '<button type="button" id="wseAlrtSaveBtn" class="wse-alrt-btn-pri">✔ Save Profile Settings</button>' +
+            '<button type="button" id="wseAlrtSaveBtn" class="wse-alrt-btn-pri">✔ Save Agent Profile</button>' +
           '</div>' +
 
           '<div class="wse-alrt-outbox">' +
@@ -3715,10 +4342,26 @@
         '</div>' +
       '</div>';
 
+    var agSel = document.getElementById('wseAgentProfileSelect');
+    if (agSel) agSel.onchange = function () { renderAlertOptionsModal(agSel.value); };
+
+    var agDark = document.getElementById('wseAgProfThemeDarkBtn');
+    if (agDark) agDark.onclick = function (ev) {
+      ev.stopPropagation();
+      if (window.WSE_DISPLAY_ENGINE && window.WSE_DISPLAY_ENGINE.setLiteMode) window.WSE_DISPLAY_ENGINE.setLiteMode(false);
+      renderAlertOptionsModal(agentKey);
+    };
+    var agLite = document.getElementById('wseAgProfThemeLiteBtn');
+    if (agLite) agLite.onclick = function (ev) {
+      ev.stopPropagation();
+      if (window.WSE_DISPLAY_ENGINE && window.WSE_DISPLAY_ENGINE.setLiteMode) window.WSE_DISPLAY_ENGINE.setLiteMode(true);
+      renderAlertOptionsModal(agentKey);
+    };
+
     overlay.querySelectorAll('[data-prof-mute]').forEach(function (btn) {
       btn.onclick = function () {
         setPopupMuteMode(btn.getAttribute('data-prof-mute'), prof);
-        renderAlertOptionsModal();
+        renderAlertOptionsModal(agentKey);
       };
     });
 
@@ -3776,7 +4419,7 @@
         renderArenaSideBySide();
         if (typeof window.applyWseUserEntitlements === 'function') window.applyWseUserEntitlements();
         if (typeof window.showToast === 'function') {
-          window.showToast('✔ Profile Notification Settings Saved', 'Bell: ' + (nextPrefs.bell ? 'ON' : 'OFF') + ' · Pop-ups: ' + getPopupMuteState(prof).label);
+          window.showToast('✔ Agent Profile Saved', botSpec.name + ' · Bell: ' + (nextPrefs.bell ? 'ON' : 'OFF') + ' · Pop-ups: ' + getPopupMuteState(prof).label);
         }
       };
     }
@@ -3791,7 +4434,7 @@
         dispatchCompetitorTradeAlert({
           agentId: botSpec.id,
           agentName: botSpec.name,
-          tierKey: sovKey,
+          tierKey: agentKey,
           action: 'BUY',
           tkr: 'AVGO',
           dayBought: getEtClock().dateStr,
@@ -3803,52 +4446,116 @@
           profile: 'STD',
           convictionReason: 'Setup: [STRIKE] Buy-Zone Coil · RVOL 3.8x · Conviction 94/100'
         }, true);
-        renderAlertOptionsModal();
+        renderAlertOptionsModal(agentKey);
       };
     }
 
     var expBtn = document.getElementById('wseAlrtExpBtn');
     if (expBtn) {
       expBtn.onclick = function () {
-        var blob = new Blob([JSON.stringify({ prefs: loadAlertPrefs(prof), mute: getPopupMuteState(prof), dispatches: loadAlertOutbox() }, null, 2)], { type: 'application/json' });
+        var blob = new Blob([JSON.stringify({ agent: botSpec.name, prefs: loadAlertPrefs(prof), mute: getPopupMuteState(prof), dispatches: loadAlertOutbox() }, null, 2)], { type: 'application/json' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'wse_trade_alert_outbox.json';
+        a.download = 'wse_agent_profile_dispatch_log.json';
         a.click();
       };
     }
   }
 
-  /* Wire Topbar Profile Pill to expose Profile Notification Bell & Pop-Up Mute Settings */
+  /* Mount Dedicated "🤖 Agent Profile" Button Inside Admin Console Tab Bar (#ws-admin) */
+  function mountAdminAgentProfileButton() {
+    var adminRoot = document.getElementById('ws-admin');
+    if (!adminRoot) return;
+    var tabAnchor = adminRoot.querySelector('[data-admintab]') ? adminRoot.querySelector('[data-admintab]').parentElement : null;
+    if (!tabAnchor || document.getElementById('wseAdminAgentProfileBtn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'wseAdminAgentProfileBtn';
+    btn.type = 'button';
+    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border border-purple-400/60 bg-purple-500/15 text-purple-200 hover:bg-purple-500/25 cursor-pointer shrink-0';
+    btn.textContent = '🤖 Agent Profile';
+    btn.title = 'Open Admin Console Agent Profile, Alert Preferences & Dispatch Log';
+    btn.onclick = function () { renderAlertOptionsModal(); };
+    tabAnchor.appendChild(btn);
+  }
+
+  /* STRICT WORKSPACE PROFILE ROUTING (ZERO DOUBLE-POPUP):
+     - ADMIN CONSOLE  -> Clicking Profile opens ONLY Agent Profile (#wseAlertOptionsModal); blocks Member Profile
+     - MEMBER HUB     -> Clicking Profile opens ONLY Member Profile (native modal); NEVER pops Agent Profile */
   document.addEventListener('click', function (e) {
-    var profBtn = e.target && e.target.closest ? e.target.closest('#topbarProfileBtn') : null;
-    if (profBtn) {
-      setTimeout(function () {
-        /* Inject a direct Notification Bell / Pop-up Preferences button inside the opened Profile Modal, or open Alert Modal if no native modal opens */
-        var modals = Array.from(document.querySelectorAll('div.fixed, [role="dialog"]')).filter(function (el) {
-          return el.id !== 'wseAlertOptionsModal' && el.offsetParent !== null && /Profile|Account|Subscription/i.test(el.textContent || '');
-        });
-        if (modals.length) {
-          var pm = modals[modals.length - 1];
-          if (!pm.querySelector('#wseProfileBellLinkBtn')) {
-            var pPref = loadAlertPrefs(getActiveProfSafe());
-            var pMute = getPopupMuteState(getActiveProfSafe());
-            var bar = document.createElement('div');
-            bar.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.4);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;';
-            bar.innerHTML =
-              '<div style="font-size:11.5px;color:#cbd5e1;"><b style="color:#fff;">🔔 Notification Bell &amp; Pop-Ups</b><div style="font-size:10.5px;color:#94a3b8;">Bell: <b>' + (pPref.bell ? 'ON' : 'OFF (Default)') + '</b> · Pop-ups: <b>' + esc(pMute.label) + '</b></div></div>' +
-              '<button type="button" id="wseProfileBellLinkBtn" style="padding:6px 11px;border-radius:9px;background:linear-gradient(135deg,#0ea5e9,#34d399);color:#03111c;font-size:11px;font-weight:900;border:none;cursor:pointer;">Configure Alerts →</button>';
-            var targetBody = pm.querySelector('.space-y-4, .space-y-3, .p-5, .p-6') || pm;
-            targetBody.appendChild(bar);
-            var cfgBtn = pm.querySelector('#wseProfileBellLinkBtn');
-            if (cfgBtn) cfgBtn.onclick = function () { renderAlertOptionsModal(); };
-          }
-        } else {
-          renderAlertOptionsModal();
-        }
-      }, 60);
+    var profBtn = e.target && e.target.closest ? e.target.closest('#topbarProfileBtn, #hubProfileBtn') : null;
+    if (!profBtn || profBtn.dataset.wseBypassCapture === '1') return;
+
+    var prof = getActiveProfSafe();
+    if (prof && prof.isAdmin && isOnAdminConsoleWorkspace()) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      closeOpenMemberProfileModal();
+      renderAlertOptionsModal();
+      return;
     }
+
+    var alrtOv = document.getElementById('wseAlertOptionsModal');
+    if (alrtOv) alrtOv.style.display = 'none';
+    [35, 140, 320].forEach(function (ms) {
+      setTimeout(function () {
+        var pm = findOpenMemberProfileModal();
+        if (pm) syncMemberProfileModal(pm);
+      }, ms);
+    });
   }, true);
+
+  window.addEventListener('wse:theme-change', function () {
+    var pm = findOpenMemberProfileModal();
+    if (pm) syncMemberProfileModal(pm);
+    var ov = document.getElementById('wseAlertOptionsModal');
+    if (ov && ov.style.display !== 'none') renderAlertOptionsModal();
+  });
+
+  window.addEventListener('wse:agent-registry-updated', function () {
+    var pm = findOpenMemberProfileModal();
+    if (pm) syncMemberProfileModal(pm);
+    var ov = document.getElementById('wseAlertOptionsModal');
+    if (ov && ov.style.display !== 'none') renderAlertOptionsModal();
+  });
+
+  window.addEventListener('wse:enforcer-sync', function () {
+    hookNativeMemberProfileOpeners();
+    checkMemberTierPromotionHandover(getActiveProfSafe());
+    mountAdminAgentProfileButton();
+    var pm = findOpenMemberProfileModal();
+    if (!isOnAdminConsoleWorkspace()) {
+      var ov = document.getElementById('wseAlertOptionsModal');
+      if (ov && ov.style.display !== 'none') ov.style.display = 'none';
+      if (pm) syncMemberProfileModal(pm);
+    } else {
+      closeOpenMemberProfileModal();
+    }
+  });
+
+  if (document.body) {
+    var profObserver = new MutationObserver(function () {
+      if (isSyncingMemberProfile) return;
+      var pm = findOpenMemberProfileModal();
+      if (pm) {
+        var prof = getActiveProfSafe();
+        var botSpec = BOT_DIR[resolveSovereignKey(prof)] || BOT_DIR.L5;
+        var aSel = findMemberProfileAgentSelect(pm);
+        var needsAgentFix = aSel && (
+          aSel.options.length !== 1 ||
+          aSel.options[0].value !== botSpec.id ||
+          aSel.options[0].textContent.indexOf(botSpec.name) === -1 ||
+          /(Valiant|Nimitz|Roswell|Gimbal|Bluebook|S-4|Keyhole|GoFast|TARS|FRIDAY|VIKI|QUORRA|ALITA)/i.test(aSel.options[0].textContent)
+        );
+        if (!pm.querySelector('#wseMemberProfileThemeCard') || needsAgentFix) {
+          syncMemberProfileModal(pm);
+        }
+      }
+      if (!document.getElementById('wseAdminAgentProfileBtn')) mountAdminAgentProfileButton();
+    });
+    profObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  setTimeout(function () { hookNativeMemberProfileOpeners(); checkMemberTierPromotionHandover(getActiveProfSafe()); }, 400);
 
   window.WSE_TRADE_ALERTS = {
     getPrefs: loadAlertPrefs,
@@ -3856,6 +4563,14 @@
     getMuteState: getPopupMuteState,
     setMuteMode: setPopupMuteMode,
     openModal: renderAlertOptionsModal,
+    openAgentProfile: renderAlertOptionsModal,
+    openMemberProfile: openMemberProfileClean,
+    syncMemberTierAgent: function () {
+      var rec = checkMemberTierPromotionHandover(getActiveProfSafe());
+      var pm = findOpenMemberProfileModal();
+      if (pm) syncMemberProfileModal(pm);
+      return rec;
+    },
     dispatch: dispatchCompetitorTradeAlert,
     getOutbox: loadAlertOutbox,
     getBellItems: function (prof) {
@@ -5076,7 +5791,7 @@
           '<span class="wse-kpi-chip" style="border-color:rgba(167,139,250,0.4);color:' + h2hColor + ';">⚔ ' + esc(h2hLabel) + '</span>' +
         '</div>';
       var alBtn = document.getElementById('wseBotAlertsBtn');
-      if (alBtn) alBtn.onclick = function () { renderAlertOptionsModal(); };
+      if (alBtn) alBtn.onclick = function () { openMemberProfileClean(); };
     }
 
     var botMirror = document.getElementById('wseBotMirrorBar');
@@ -5363,14 +6078,14 @@
   window.__WSE_MARKET_GATE_TRENDS_V12__ = true;
 
   var COMP_DIR = {
-    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },       badge: 'L5',      tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21', is24x7: false },
-    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },     badge: 'L4',      tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248', is24x7: false },
-    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },       badge: 'L3',      tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36', is24x7: false },
+    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'VALKYRIE-L5'; },       badge: 'L5',      tierLabel: 'L5 Apex',        slRule: '-8% STD',  accent: '#facc15', rgb: '250, 204, 21', is24x7: false },
+    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'CASSANDRA-L4'; },     badge: 'L4',      tierLabel: 'L4 Platinum',    slRule: '-8% STD',  accent: '#38bdf8', rgb: '56, 189, 248', is24x7: false },
+    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'SOLARIS-L3'; },       badge: 'L3',      tierLabel: 'L3 Gold',        slRule: '-8% STD',  accent: '#fbbf24', rgb: '251, 191, 36', is24x7: false },
     L2:      { id: 'AGT-L2-SILVER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },      badge: 'L2',      tierLabel: 'L2 Silver',      slRule: '-8% STD',  accent: '#cbd5e1', rgb: '203, 213, 225', is24x7: false },
     L1:      { id: 'AGT-L1-COPPER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },     badge: 'L1',      tierLabel: 'L1 Copper',      slRule: '-8% STD',  accent: '#fb923c', rgb: '251, 146, 60', is24x7: false },
-    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },   badge: 'C1·E115', tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153', is24x7: false },
+    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'LAZARUS-C1'; },   badge: 'C1·E115', tierLabel: 'Element 115',    slRule: '-14% AGG', accent: '#34d399', rgb: '52, 211, 153', is24x7: false },
     APOPHIS: { id: 'AGT-APOPHIS',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },badge: 'C2·APO',  tierLabel: 'Apophis',        slRule: '-14% AGG', accent: '#f97316', rgb: '249, 115, 22', is24x7: true },
-    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },  badge: 'C3·HAL',  tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250', is24x7: false }
+    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'TRINITY-C3'; },  badge: 'C3·HAL',  tierLabel: 'Halley’s Comet', slRule: '-14% AGG', accent: '#a78bfa', rgb: '167, 139, 250', is24x7: false }
   };
 
   var US_HOLIDAYS = {
@@ -6054,14 +6769,14 @@
 
   /* Tier Agent Routing Metadata (Real Names Only) */
   var AGENT_META = {
-    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },       tier: 'L5 Apex',        accent: '#facc15' },
-    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },     tier: 'L4 Platinum',    accent: '#38bdf8' },
-    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },       tier: 'L3 Gold',        accent: '#fbbf24' },
+    L5:      { id: 'AGT-L5-APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'VALKYRIE-L5'; },       tier: 'L5 Apex',        accent: '#facc15' },
+    L4:      { id: 'AGT-L4-PLATINUM', get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'CASSANDRA-L4'; },     tier: 'L4 Platinum',    accent: '#38bdf8' },
+    L3:      { id: 'AGT-L3-GOLD',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'SOLARIS-L3'; },       tier: 'L3 Gold',        accent: '#fbbf24' },
     L2:      { id: 'AGT-L2-SILVER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },      tier: 'L2 Silver',      accent: '#cbd5e1' },
     L1:      { id: 'AGT-L1-COPPER',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },     tier: 'L1 Copper',      accent: '#fb923c' },
-    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },   tier: 'Element 115',    accent: '#34d399' },
+    E115:    { id: 'AGT-E115',        get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'LAZARUS-C1'; },   tier: 'Element 115',    accent: '#34d399' },
     APOPHIS: { id: 'AGT-APOPHIS',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },tier: 'Apophis',        accent: '#f97316' },
-    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },  tier: 'Halley’s Comet', accent: '#a78bfa' }
+    HALLEY:  { id: 'AGT-HALLEY',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'TRINITY-C3'; },  tier: 'Halley’s Comet', accent: '#a78bfa' }
   };
 
   /* Realistic L0 Ocean Quantitative Telemetry Profiles (for authentic 3-Stage Sentinel OS -> Tier Agent -> HITM filtering) */
@@ -6081,14 +6796,14 @@
     NBIS: { name: 'Nebius Group N.V.',       price: 38.90,  above200: true,  rvol: 2.5, inst: 71, zgap: 2.9,  guardian: 81, oracle: 87, tier: 'E115', sector: 'Sovereign AI Cloud GPU',       note: 'European AI cluster expansion + 2.5x RVOL breakout.' },
 
     // STAGE 2 TIER AGENT WATCH (Pass Sentinel L0, but Held by Tier Agent — NOT sent to HITM yet)
-    AMD:  { name: 'Advanced Micro Devices',  price: 134.20, above200: true,  rvol: 1.6, inst: 73, zgap: 3.8,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'AI & Data-Center Semis',       note: 'Passed L0 volume check, but VIKI-L3 is waiting for tighter 21-EMA coil (Oracle 79 < 82 bar).' },
-    ARM:  { name: 'Arm Holdings plc',        price: 141.50, above200: true,  rvol: 1.6, inst: 75, zgap: 4.9,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'CPU Architecture IP',          note: 'Passed L0 scan, but FRIDAY-L4 held on Watchlist — valuation/ZGap stretched vs. current L4 incumbents.' },
-    RDDT: { name: 'Reddit, Inc.',            price: 168.40, above200: true,  rvol: 1.7, inst: 69, zgap: 5.1,  guardian: 76, oracle: 80, tier: 'HALLEY',sector: 'AI Data Licensing & Social',  note: 'Passed L0 momentum, but ALITA-C3 held on Watchlist — waiting for pullback below +3.5% ZGap.' },
+    AMD:  { name: 'Advanced Micro Devices',  price: 134.20, above200: true,  rvol: 1.6, inst: 73, zgap: 3.8,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'AI & Data-Center Semis',       note: 'Passed L0 volume check, but SOLARIS-L3 is waiting for tighter 21-EMA coil (Oracle 79 < 82 bar).' },
+    ARM:  { name: 'Arm Holdings plc',        price: 141.50, above200: true,  rvol: 1.6, inst: 75, zgap: 4.9,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'CPU Architecture IP',          note: 'Passed L0 scan, but CASSANDRA-L4 held on Watchlist — valuation/ZGap stretched vs. current L4 incumbents.' },
+    RDDT: { name: 'Reddit, Inc.',            price: 168.40, above200: true,  rvol: 1.7, inst: 69, zgap: 5.1,  guardian: 76, oracle: 80, tier: 'HALLEY',sector: 'AI Data Licensing & Social',  note: 'Passed L0 momentum, but TRINITY-C3 held on Watchlist — waiting for pullback below +3.5% ZGap.' },
     UBER: { name: 'Uber Technologies',       price: 68.90,  above200: true,  rvol: 1.5, inst: 79, zgap: 2.4,  guardian: 75, oracle: 78, tier: 'L2',   sector: 'Mobility & Autonomous Platform',note: 'Clean base above 200D MA, but GERTY-L2 requires HAL >= 82 to displace an L2 incumbent.' },
-    SHOP: { name: 'Shopify Inc.',            price: 112.40, above200: true,  rvol: 1.6, inst: 74, zgap: 4.6,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Commerce SaaS',                note: 'Healthy trend, but VIKI-L3 held on Watch — awaiting stronger 10D RVOL confirmation.' },
-    NFLX: { name: 'Netflix, Inc.',           price: 912.30, above200: true,  rvol: 1.5, inst: 82, zgap: 4.8,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'Streaming Media',              note: 'Solid institutional base, but FRIDAY-L4 held on Watch — upside runway trails active L4 leaders.' },
+    SHOP: { name: 'Shopify Inc.',            price: 112.40, above200: true,  rvol: 1.6, inst: 74, zgap: 4.6,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Commerce SaaS',                note: 'Healthy trend, but SOLARIS-L3 held on Watch — awaiting stronger 10D RVOL confirmation.' },
+    NFLX: { name: 'Netflix, Inc.',           price: 912.30, above200: true,  rvol: 1.5, inst: 82, zgap: 4.8,  guardian: 77, oracle: 80, tier: 'L4',   sector: 'Streaming Media',              note: 'Solid institutional base, but CASSANDRA-L4 held on Watch — upside runway trails active L4 leaders.' },
     CCJ:  { name: 'Cameco Corp.',            price: 54.70,  above200: true,  rvol: 1.6, inst: 76, zgap: 3.2,  guardian: 77, oracle: 80, tier: 'L2',   sector: 'Uranium & Nuclear Fuel',       note: 'Good uranium trend, but GERTY-L2 held on Watch — waiting for 2.0x+ breakout volume.' },
-    ORCL: { name: 'Oracle Corporation',      price: 174.10, above200: true,  rvol: 1.5, inst: 78, zgap: 3.9,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Cloud Database & AI Infra',    note: 'Constructive OCI backlog, but VIKI-L3 held on Watch pending tighter risk/reward.' },
+    ORCL: { name: 'Oracle Corporation',      price: 174.10, above200: true,  rvol: 1.5, inst: 78, zgap: 3.9,  guardian: 76, oracle: 79, tier: 'L3',   sector: 'Cloud Database & AI Infra',    note: 'Constructive OCI backlog, but SOLARIS-L3 held on Watch pending tighter risk/reward.' },
 
     // STAGE 1 SENTINEL OS L0 SCREENED OUT (Fail Hard Quantitative Filters — Stopped at L0!)
     TSLA: { name: 'Tesla, Inc.',             price: 431.60, above200: true,  rvol: 1.4, inst: 46, zgap: 11.4, guardian: 61, oracle: 68, tier: 'L3',   sector: 'EV & Autonomy',                note: 'Extended +11.4% above Buy Zone (Anti-Chase breach) & high retail crowding (46% inst. muscle < 65% bar).' },
@@ -6718,7 +7433,7 @@
               '</div>' +
               '<div class="wse-pipe-step">' +
                 '<span class="wse-pipe-badge" style="background:rgba(167,139,250,0.18);color:#ddd6fe;border:1px solid rgba(167,139,250,0.45);">2</span>' +
-                '<div class="wse-pipe-body"><b>Tier Agent Review (Real Names)</b><span>Routes L0 survivors to JARVIS-L1, GERTY-L2, VIKI-L3, FRIDAY-L4, TARS-L5, QUORRA-C1, MOTHER-C2, or ALITA-C3 (requires Oracle ≥ 82).</span></div>' +
+                '<div class="wse-pipe-body"><b>Tier Agent Review (Real Names)</b><span>Routes L0 survivors to JARVIS-L1, GERTY-L2, SOLARIS-L3, CASSANDRA-L4, VALKYRIE-L5, LAZARUS-C1, MOTHER-C2, or TRINITY-C3 (requires Oracle ≥ 82).</span></div>' +
               '</div>' +
               '<div class="wse-pipe-step">' +
                 '<span class="wse-pipe-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">3</span>' +
@@ -6875,7 +7590,7 @@
             ptsHtml +
           '</div>' +
         '</div>';
-      }).join('') : '<div style="padding:18px;text-align:center;font-size:12px;color:#64748b;">No picks screened today. Enter up to 3 stacked picks above — try <b>Eaton</b> (passes to VIKI-L3 → HITM), <b>TSLA</b> (stopped at Sentinel L0), or <b>GCT</b> (caught on Playbook).</div>';
+      }).join('') : '<div style="padding:18px;text-align:center;font-size:12px;color:#64748b;">No picks screened today. Enter up to 3 stacked picks above — try <b>Eaton</b> (passes to SOLARIS-L3 → HITM), <b>TSLA</b> (stopped at Sentinel L0), or <b>GCT</b> (caught on Playbook).</div>';
     }
 
     var locks = (typeof LIGHTNING_STATE !== 'undefined' && Array.isArray(LIGHTNING_STATE.winningLocks)) ? LIGHTNING_STATE.winningLocks : [];
@@ -7852,7 +8567,7 @@
     }
 
     // C. Hard After-Hours Freeze + Live Mark-to-Market Across All 8 Real-Named Competitors
-    //    Blocks index.html's internal un-gated setInterval from rotating equity bots (JARVIS-L1..ALITA-C3) overnight!
+    //    Blocks index.html's internal un-gated setInterval from rotating equity bots (JARVIS-L1..TRINITY-C3) overnight!
     var eqCanTrade = !window.WSE_MARKET_GATE || window.WSE_MARKET_GATE.getStatus('L5').canExecute;
     if (!window.__WSE_CLOSED_MKT_SNAPSHOTS__) window.__WSE_CLOSED_MKT_SNAPSHOTS__ = {};
     if (Array.isArray(ARENA_STATE.agents)) {
@@ -8478,13 +9193,13 @@
   var TIER_AGENT_MAP = {
     get L1()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'); },
     get L2()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'); },
-    get L3()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'); },
-    get L4()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'); },
-    get L5()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'); },
-    get APEX()    { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'); },
-    get E115()    { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'); },
+    get L3()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'SOLARIS-L3'); },
+    get L4()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'CASSANDRA-L4'); },
+    get L5()      { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'VALKYRIE-L5'); },
+    get APEX()    { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'VALKYRIE-L5'); },
+    get E115()    { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'LAZARUS-C1'); },
     get APOPHIS() { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'); },
-    get HALLEY()  { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'); },
+    get HALLEY()  { return (window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'TRINITY-C3'); },
     HITM: 'GUARDIAN · HITM',
     GUARDIAN: 'GUARDIAN · L0',
     L0: 'GUARDIAN · L0'
@@ -8493,16 +9208,18 @@
   var BOT_FLEET_ROSTER = [
     { id: 'AGT-L1-COPPER',   selKey: 'L1',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L1') : 'JARVIS-L1'; },       tier: 'L1 Copper',            badge: 'L1',      sl: '-8% STD',  col: '#fb923c', mandate: 'Welcome co-pilot scouting foundational L0→L1 graduates via HITM.' },
     { id: 'AGT-L2-SILVER',   selKey: 'L2',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L2') : 'GERTY-L2'; },        tier: 'L2 Silver',            badge: 'L2',      sl: '-8% STD',  col: '#cbd5e1', mandate: 'Stealth dark-pool accumulation & tight 1–5D volatility coils.' },
-    { id: 'AGT-L3-GOLD',     selKey: 'L3',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },         tier: 'L3 Gold',              badge: 'L3',      sl: '-8% STD',  col: '#fbbf24', mandate: 'Stage-2 markup leaders riding stacked 21-EMA & 50-DMA shelves.' },
-    { id: 'AGT-L4-PLATINUM', selKey: 'L4',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },       tier: 'L4 Platinum',          badge: 'L4',      sl: '-8% STD',  col: '#38bdf8', mandate: 'Pre-Apex institutional breakouts across L1–L4 & Origin Wow climbers.' },
-    { id: 'AGT-L5-APEX',     selKey: 'APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },         tier: 'L5 Apex',              badge: 'L5',      sl: '-8% STD',  col: '#facc15', mandate: '7 Apex Summit leaders + 6 dynamic Cross-106 picks across all tiers.' },
-    { id: 'AGT-E115',        selKey: 'E115',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },     tier: 'Element 115 (C1)',     badge: 'C1·E115', sl: '-14% AGG', col: '#34d399', mandate: '“Anything is possible now. The future belongs to those who can see it coming!” — 2030 frontier + L0 whale patrol.' },
+    { id: 'AGT-L3-GOLD',     selKey: 'L3',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'SOLARIS-L3'; },         tier: 'L3 Gold',              badge: 'L3',      sl: '-8% STD',  col: '#fbbf24', mandate: 'Stage-2 markup leaders riding stacked 21-EMA & 50-DMA shelves.' },
+    { id: 'AGT-L4-PLATINUM', selKey: 'L4',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'CASSANDRA-L4'; },       tier: 'L4 Platinum',          badge: 'L4',      sl: '-8% STD',  col: '#38bdf8', mandate: 'Pre-Apex institutional breakouts across L1–L4 & Origin Wow climbers.' },
+    { id: 'AGT-L5-APEX',     selKey: 'APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'VALKYRIE-L5'; },         tier: 'L5 Apex',              badge: 'L5',      sl: '-8% STD',  col: '#facc15', mandate: '7 Apex Summit leaders + 6 dynamic Cross-106 picks across all tiers.' },
+    { id: 'AGT-E115',        selKey: 'E115',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'LAZARUS-C1'; },     tier: 'Element 115 (C1)',     badge: 'C1·E115', sl: '-14% AGG', col: '#34d399', mandate: '“Anything is possible now. The future belongs to those who can see it coming!” — 2030 frontier + L0 whale patrol.' },
     { id: 'AGT-APOPHIS',     selKey: 'APOPHIS',  get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },  tier: 'Apophis Crypto (C2)',  badge: 'C2·APO',  sl: '-14% AGG', col: '#f97316', mandate: '24/7 mainframe auditing 13 Spot Coins (PAXG ballast) + 13 Crypto Proxies.' },
-    { id: 'AGT-HALLEY',      selKey: 'HALLEY',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },    tier: "Halley's Comet (C3)",  badge: 'C3·HAL',  sl: '-14% AGG', col: '#a78bfa', mandate: 'Kinetic asymmetric momentum ignitions with FreeRide breakeven locks.' },
+    { id: 'AGT-HALLEY',      selKey: 'HALLEY',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'TRINITY-C3'; },    tier: "Halley's Comet (C3)",  badge: 'C3·HAL',  sl: '-14% AGG', col: '#a78bfa', mandate: 'Kinetic asymmetric momentum ignitions with FreeRide breakeven locks.' },
     { id: 'AGT-HAL',         selKey: 'MHI',      name: 'HAL',      tier: 'Probability & Wisdom', badge: 'HAL',     sl: 'WISDOM',   col: '#38bdf8', mandate: '10Y/30Y Wisdom Building backtests, probability calibration & Flip 3.' },
     { id: 'AGT-CHALLENGER',  selKey: 'HITM',     name: 'REDLINE',  tier: 'Adversarial Challenger', badge: 'CHAL',  sl: 'AUDIT',    col: '#fb7185', mandate: 'Max-compute counter-challenger, Shadow backup & DEEP_DIVE veto.' },
-    { id: 'AGT-GUARDIAN',    selKey: 'HITM',     name: 'GUARDIAN', tier: 'L0 Gate & Backup',     badge: 'HITM',    sl: 'GATE',     col: '#2dd4bf', mandate: 'Screens 25,000+ symbols, audits PIT hygiene & co-signs distribution.' },
-    { id: 'AGT-ASSIST',      selKey: 'HUB',      name: 'ELARA',    tier: 'Training & Dist.',     badge: 'ASSIST',  sl: 'DIST',     col: '#f472b6', mandate: 'Monthly newsletters, Training Academy & post-review KM-WB rollout.' }
+    { id: 'AGT-GUARDIAN',    selKey: 'HITM',     name: 'GUARDIAN', tier: 'L0 Gate & Backup',     badge: 'HITM',    sl: 'GATE',     col: '#2dd4bf', mandate: 'Council (→ Admin) · Screens 25,000+ symbols, audits PIT hygiene & HITM gate.' },
+    { id: 'AGT-BIGEAR',      selKey: 'WOW',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('BIGEAR') : 'BIG EAR'; }, tier: 'WOW! Signal · 1420MHz', badge: 'WOW!', sl: '6EQUJ5', col: '#38bdf8', mandate: 'Council (→ Admin) · 1Y WOW! Media playback, MHI correlation & ≥24σ global shockwaves.' },
+    { id: 'AGT-ASSIST',      selKey: 'HUB',      name: 'ELARA',    tier: 'Training & Hosts',     badge: 'ASSIST',  sl: 'DIST',     col: '#f472b6', mandate: 'Council (→ Admin) · Monthly newsletters, Training Academy & Host Ops lead.' },
+    { id: 'AGT-HOST-ASSIST', selKey: 'HUB',      get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HOST_ASSIST') : 'VERA'; }, tier: '3rd-Party Host Ops', badge: 'HOST', sl: 'HOSTS', col: '#22d3ee', mandate: 'Reports to ELARA · Supports 3rd-party White-Label Hosts, skins & delegated HITM seats.' }
   ];
 
   /* Frame-Integrated Physics State (Zero Jump on Speed Changes or Tractor-Beam Hold) */
@@ -8725,7 +9442,9 @@
 
   function readLiveAgentTelemetry(bot) {
     if (bot.sl === 'GATE') return '25K+ → 113 · 12H Audit';
-    if (bot.id === 'AGT-ASSIST') return '8 Monthly Editions';
+    if (bot.id === 'AGT-BIGEAR') return 'Council → Admin · 1420MHz';
+    if (bot.id === 'AGT-ASSIST') return 'Council → Admin · 8 Ed.';
+    if (bot.id === 'AGT-HOST-ASSIST') return 'Reports → ELARA · WL Hosts';
     var ag = (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents))
       ? ARENA_STATE.agents.find(function (a) { return a.id === bot.id || a.tierKey === bot.selKey; })
       : null;
@@ -8759,7 +9478,7 @@
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
           '<span style="padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;">🛸 TRACTOR BEAM LOCKED · MEET THE AGENTS</span>' +
-          '<span style="font-size:13px;font-weight:900;color:#ffffff;">12 Autonomous Specialists (+ Sentinel OS) · Strict Inter-Agent Blindness</span>' +
+          '<span style="font-size:13px;font-weight:900;color:#ffffff;">14 Autonomous Specialists (+ Sentinel OS) · Council (incl. Big Ear) + Host Ops (→ Elara) + Blind Tier Fleet</span>' +
         '</div>' +
         '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#7dd3fc;">Release mouse to return to Tier / Service view</span>' +
       '</div>' +
@@ -10604,12 +11323,12 @@
   var DEFAULT_TRAINING = {
     'AGT-L1-COPPER':   { name: 'JARVIS-L1', tier: 'L1 Copper',           level: 2, mastery: 78, drills: 4, blockedChurn: 0, focus: 'Welcome Co-Pilot · HITM Discipline',  lastNote: 'Trained to hold L1 bases cleanly instead of churning at 0.00%.' },
     'AGT-L2-SILVER':   { name: 'GERTY-L2',  tier: 'L2 Silver',           level: 2, mastery: 76, drills: 4, blockedChurn: 0, focus: 'Dark-Pool Coil Confirmation',         lastNote: 'Filtering out low-RVOL drifts; requiring HAL >= 78.' },
-    'AGT-L3-GOLD':     { name: 'VIKI-L3',   tier: 'L3 Gold',             level: 2, mastery: 78, drills: 5, blockedChurn: 0, focus: 'Stage-2 21-EMA Hold Patience',        lastNote: 'Enforcing min 3-session hold unless Auto-SL or +15% trim fires.' },
-    'AGT-L4-PLATINUM': { name: 'FRIDAY-L4', tier: 'L4 Platinum',         level: 2, mastery: 79, drills: 5, blockedChurn: 0, focus: 'Pre-Apex 10D RVOL >= 1.5x Surge',     lastNote: 'Trained to wait for Buy-Zone ZGap <= +3.5% before rotating.' },
-    'AGT-L5-APEX':     { name: 'TARS-L5',   tier: 'L5 Apex',             level: 3, mastery: 84, drills: 6, blockedChurn: 0, focus: 'Cross-106 Buy-Zone [STRIKE] Timing',  lastNote: 'Holding high-conviction Summit leaders; blocking zero-gain churn.' },
-    'AGT-E115':        { name: 'QUORRA-C1', tier: 'Element 115 (C1)',    level: 2, mastery: 80, drills: 5, blockedChurn: 0, focus: 'Frontier Catalyst + Whale Patrol',    lastNote: 'Allowing -14% AGG volatility room while blocking premature exits.' },
+    'AGT-L3-GOLD':     { name: 'SOLARIS-L3',   tier: 'L3 Gold',             level: 2, mastery: 78, drills: 5, blockedChurn: 0, focus: 'Stage-2 21-EMA Hold Patience',        lastNote: 'Enforcing min 3-session hold unless Auto-SL or +15% trim fires.' },
+    'AGT-L4-PLATINUM': { name: 'CASSANDRA-L4', tier: 'L4 Platinum',         level: 2, mastery: 79, drills: 5, blockedChurn: 0, focus: 'Pre-Apex 10D RVOL >= 1.5x Surge',     lastNote: 'Trained to wait for Buy-Zone ZGap <= +3.5% before rotating.' },
+    'AGT-L5-APEX':     { name: 'VALKYRIE-L5',   tier: 'L5 Apex',             level: 3, mastery: 84, drills: 6, blockedChurn: 0, focus: 'Cross-106 Buy-Zone [STRIKE] Timing',  lastNote: 'Holding high-conviction Summit leaders; blocking zero-gain churn.' },
+    'AGT-E115':        { name: 'LAZARUS-C1', tier: 'Element 115 (C1)',    level: 2, mastery: 80, drills: 5, blockedChurn: 0, focus: 'Frontier Catalyst + Whale Patrol',    lastNote: 'Allowing -14% AGG volatility room while blocking premature exits.' },
     'AGT-APOPHIS':     { name: 'MOTHER-C2', tier: 'Apophis Crypto (C2)', level: 3, mastery: 83, drills: 6, blockedChurn: 0, focus: '24/7 Spot RS + DAT mNAV Spread',      lastNote: 'Auditing mNAV <= 0.90x and spot leadership with zero churn.' },
-    'AGT-HALLEY':      { name: 'ALITA-C3',  tier: "Halley's Comet (C3)", level: 2, mastery: 77, drills: 4, blockedChurn: 0, focus: 'Momentum Ignition + FreeRide Lock',   lastNote: 'Eliminated flat-price swaps; waiting for confirmed ignition.' }
+    'AGT-HALLEY':      { name: 'TRINITY-C3',  tier: "Halley's Comet (C3)", level: 2, mastery: 77, drills: 4, blockedChurn: 0, focus: 'Momentum Ignition + FreeRide Lock',   lastNote: 'Eliminated flat-price swaps; waiting for confirmed ignition.' }
   };
 
   function esc(s) {
@@ -12551,7 +13270,7 @@
       d90: [286.77, 309.09, 278.16, 272.63, 236.29, 258.81, 245.94, 312.96, 293.89, 286.92],
       y1:  [242.88, 264.79, 265.43, 337.24, 364.37, 385.28, 314.88, 305.16, 286.77, 272.63, 245.94, 286.92]
     },
-    /* HALLEY (ALITA-C3) 3x Verified 2026 Anchors — Fixes QNT $57.79 Collision & Flat Lines */
+    /* HALLEY (TRINITY-C3) 3x Verified 2026 Anchors — Fixes QNT $57.79 Collision & Flat Lines */
     QNT: {
       sources: 'CoinGlass · Bitcoin.com · Quant Tape',
       chg1d: 0.51,
@@ -12600,7 +13319,7 @@
       d90: [86.10, 89.30, 67.75, 59.40, 45.95, 61.06, 56.35, 63.91, 53.35, 51.89],
       y1:  [52.40, 48.32, 46.91, 75.78, 124.83, 133.02, 107.63, 78.64, 86.10, 59.40, 56.35, 51.89]
     },
-    /* E115 (QUORRA-C1) 3x Verified 2026 Anchors */
+    /* E115 (LAZARUS-C1) 3x Verified 2026 Anchors */
     RKLB: {
       sources: 'Macrotrends · Investing · NASDAQ Tape',
       chg1d: -2.82,
@@ -12650,7 +13369,7 @@
       d90: [153.09, 153.37, 136.83, 130.51, 129.30, 122.35, 79.55, 59.15, 65.90, 63.60],
       y1:  [160.23, 129.50, 124.80, 165.45, 195.94, 86.93, 93.28, 132.94, 153.09, 130.51, 79.55, 63.60]
     },
-    /* MINERAL L1-L4 (JARVIS-L1 .. FRIDAY-L4) 3x Verified 2026 Anchors */
+    /* MINERAL L1-L4 (JARVIS-L1 .. CASSANDRA-L4) 3x Verified 2026 Anchors */
     MU: {
       sources: 'PortfoliosLab · Pluang · NASDAQ Tape',
       chg1d: 2.45,
@@ -14456,14 +15175,14 @@
     var mapPairs = [
       [/\bAgents\s*&\s*OMNIS\s*Study\b/g, 'Agents & HAL Study'],
       [/\bOMNIS\b/g, 'HAL'],
-      [/\bVALIANT\b/g, reg.name('L5')], [/\bValiant\b/g, reg.name('L5')],
-      [/\bNIMITZ\b/g, reg.name('L4')],  [/\bNimitz\b/g, reg.name('L4')],
-      [/\bROSWELL\b/g, reg.name('L3')], [/\bRoswell\b/g, reg.name('L3')],
-      [/\bGIMBAL\b/g, reg.name('L2')],  [/\bGimbal\b/g, reg.name('L2')],
-      [/\bBLUEBOOK\b/g, reg.name('L1')],[/\bBluebook\b/g, reg.name('L1')],
-      [/\bS-4\b/g, reg.name('E115')],
-      [/\bKEYHOLE\b/g, reg.name('APOPHIS')], [/\bKeyhole\b/g, reg.name('APOPHIS')],
-      [/\bGOFAST\b/g, reg.name('HALLEY')],   [/\bGoFast\b/g, reg.name('HALLEY')]
+      [/\bVALIANT\b|\bValiant\b|\bTARS-L5\b|\bTARS\b/g, reg.name('L5')],
+      [/\bNIMITZ\b|\bNimitz\b|\bFRIDAY-L4\b|\bFRIDAY\b/g, reg.name('L4')],
+      [/\bROSWELL\b|\bRoswell\b|\bVIKI-L3\b|\bVIKI\b/g, reg.name('L3')],
+      [/\bGIMBAL\b|\bGimbal\b/g, reg.name('L2')],
+      [/\bBLUEBOOK\b|\bBluebook\b/g, reg.name('L1')],
+      [/\bS-4\b|\bQUORRA-C1\b|\bQUORRA\b/g, reg.name('E115')],
+      [/\bKEYHOLE\b|\bKeyhole\b/g, reg.name('APOPHIS')],
+      [/\bGOFAST\b|\bGoFast\b|\bALITA-C3\b|\bALITA\b/g, reg.name('HALLEY')]
     ];
 
     if (typeof ARENA_STATE !== 'undefined' && Array.isArray(ARENA_STATE.agents)) {
@@ -14480,14 +15199,21 @@
     ['ws-admin', 'ws-member'].forEach(function (rootId) {
       var root = document.getElementById(rootId);
       if (!root) return;
-      root.querySelectorAll('button, span, h2, h3, h4, td, th, div').forEach(function (el) {
+      root.querySelectorAll('button, span, h2, h3, h4, td, th, div, option').forEach(function (el) {
         if (el.children.length > 0) return;
         var tx = el.textContent;
-        if (!tx || !/(OMNIS|Valiant|Nimitz|Roswell|Gimbal|Bluebook|S-4|Keyhole|GoFast)/i.test(tx)) return;
+        if (!tx || !/(OMNIS|Valiant|Nimitz|Roswell|Gimbal|Bluebook|S-4|Keyhole|GoFast|TARS|FRIDAY|VIKI|QUORRA|ALITA)/i.test(tx)) return;
         var next = tx;
         mapPairs.forEach(function (p) { next = next.replace(p[0], p[1]); });
         if (next !== tx) el.textContent = next;
       });
+    });
+    document.querySelectorAll('select option').forEach(function (opt) {
+      var tx = opt.textContent;
+      if (!tx || !/(OMNIS|Valiant|Nimitz|Roswell|Gimbal|Bluebook|S-4|Keyhole|GoFast|TARS|FRIDAY|VIKI|QUORRA|ALITA)/i.test(tx)) return;
+      var next = tx;
+      mapPairs.forEach(function (p) { next = next.replace(p[0], p[1]); });
+      if (next !== tx) opt.textContent = next;
     });
   }
 
@@ -14782,6 +15508,7 @@
           '<div class="flex items-center gap-2 flex-wrap">' +
             '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/60 text-[10px] font-mono-num font-extrabold text-emerald-200">🏢 MULTI-TENANT WHITE-LABEL OPS · 2–3 TENANT CARVE-OUT</span>' +
             '<span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/45 text-[10px] font-mono-num font-extrabold text-sky-200">ADMIN · CFO · CA STRICTLY WSE-LOCKED</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/50 text-[10px] font-mono-num font-extrabold text-cyan-200">🤝 HOST SUPPORT AGENT: ' + esc(window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HOST_ASSIST') : 'VERA') + ' (→ ELARA)</span>' +
           '</div>' +
           '<h3 class="text-base font-extrabold text-white mt-1">🤝 Delegated 3rd-Party HITM Seat, Isolated Service Carve-Outs &amp; Interchangeable Skins</h3>' +
           '<p class="text-xs text-slate-400">WSE stands on its own. Toggle Multi-Tenant mode to carve out isolated Landing Pages, Member Hubs, Service Offerings &amp; Delegated HITM approval seats for partner brands while retaining full Admin Oversight &amp; Kill-Switch.</p>' +
@@ -15972,7 +16699,7 @@
       '  color: #be123c !important;\n' +
       '}\n' +
 
-      /* 3. MEMBER HUB COMMAND HEADER, BOT CAPSULE (TARS-L5) & NAV TABS */
+      /* 3. MEMBER HUB COMMAND HEADER, BOT CAPSULE (VALKYRIE-L5) & NAV TABS */
       'html.wse-lite-mode #ws-member > div:first-child {\n' +
       '  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%) !important;\n' +
       '  border: 1.5px solid #cbd5e1 !important;\n' +
@@ -16135,37 +16862,21 @@
     var active = !!on;
     try { localStorage.setItem(LS_LITE_KEY, active ? '1' : '0'); } catch (_) {}
     document.documentElement.classList.toggle('wse-lite-mode', active);
-    var btn = document.getElementById('wseLiteModeToggleBtn');
-    if (btn) {
-      btn.classList.toggle('is-lite', active);
-      btn.innerHTML = active ? '<span>🌙</span><span>Dark</span>' : '<span>☀️</span><span>Lite</span>';
-      btn.title = active
-        ? 'Switch back to 100% Native Dark Mode (zero changes to Dark styling)'
-        : 'Preview Zero-Risk Daylight Lite Mode (leaves Dark Mode 100% untouched)';
-    }
+    document.documentElement.setAttribute('data-wse-theme', active ? 'light' : 'dark');
+    try { window.dispatchEvent(new CustomEvent('wse:theme-change', { detail: { theme: active ? 'light' : 'dark', lite: active } })); } catch (_) {}
     if (showFeedback && typeof window.showToast === 'function') {
       window.showToast(
-        active ? '☀️ Lite Mode Enabled (Safe Overlay)' : '🌙 Native Dark Mode Restored',
-        active ? 'Modern porcelain white & deep-ink contrast active (Dark Mode 100% untouched). Click Dark anytime to revert.' : '100% original Dark Mode restored.'
+        active ? '☀️ Lite Mode Enabled (Beta)' : '🌙 Native Dark Mode Active',
+        active ? 'Lite preview active (change anytime under Profile -> Display Theme). Dark Mode remains 100% untouched.' : '100% native Dark Mode restored.'
       );
     }
   }
 
+  /* Lite/Dark toggle moved strictly under User Profile — remove any legacy topbar button */
   function mountLiteModeToggle() {
     inject2KAndLiteCSS();
-    var btn = document.getElementById('wseLiteModeToggleBtn');
-    var anchor = document.getElementById('wseGlobalLogoutBtn')
-      || document.getElementById('topbarLoginBtn')
-      || document.getElementById('topbarProfileBtn');
-    if (!anchor || !anchor.parentElement) return;
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.id = 'wseLiteModeToggleBtn';
-      btn.type = 'button';
-      btn.className = 'wse-lite-toggle-btn';
-      btn.onclick = function () { applyLiteMode(!isLiteModeOn(), true); };
-      anchor.parentElement.insertBefore(btn, anchor);
-    }
+    var legacyTopBtn = document.getElementById('wseLiteModeToggleBtn');
+    if (legacyTopBtn && legacyTopBtn.parentElement) legacyTopBtn.parentElement.removeChild(legacyTopBtn);
     applyLiteMode(isLiteModeOn(), false);
   }
 
@@ -16891,4 +17602,1294 @@
   }, 5000);
 })();
 
-/* === END OF wse_pyramid_enforcer.js v5.0.12 === */
+
+/* ==================== DUAL-CONSOLE ORGANIZATION CHART (ADMIN CONSOLE + CFO CONSOLE · HUMANS + 15 AI AGENTS + SCALABLE 3RD-PARTY HITM SEAT 1..X) (v5.0.12) ==================== */
+(function initWseDualConsoleOrgChartV12() {
+  'use strict';
+  if (window.__WSE_DUAL_CONSOLE_ORG_CHART_V12__) return;
+  window.__WSE_DUAL_CONSOLE_ORG_CHART_V12__ = true;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function buildOrgChartHtml(surface) {
+    var reg = window.WSE_AGENT_REGISTRY;
+    if (!reg || typeof reg.getHierarchy !== 'function') return '';
+    var h = reg.getHierarchy();
+    var isAdminSurface = surface === 'admin';
+    var scaleX = h.thirdPartyHitmScaleX || 3;
+
+    var valkRec = reg.get('L5');
+    var c1Rec = reg.get('E115');
+    var c3Rec = reg.get('HALLEY');
+    var veraName = reg.name('HOST_ASSIST');
+
+    var fmtFleetBadge = function (a) {
+      var akaTxt = (isAdminSurface && a.internalAka) ? (' <span class="text-[9.5px] text-amber-300 font-normal">· AKA ' + esc(a.internalAka) + '</span>') : '';
+      var aliasTxt = a.shortAlias ? (' <span class="text-[9.5px] text-amber-200 font-normal">(' + esc(a.shortAlias) + ')</span>') : '';
+      return '<div class="p-2 rounded-xl bg-slate-950/95 border border-slate-800 flex items-center justify-between gap-2">' +
+        '<div class="min-w-0">' +
+          '<div class="font-mono-num text-[11px] font-extrabold text-white truncate">' + esc(a.displayName) + aliasTxt + akaTxt + '</div>' +
+          '<div class="text-[10px] text-slate-400 truncate">' + esc(a.tierLabel) + '</div>' +
+        '</div>' +
+        '<span class="px-1.5 py-0.5 rounded font-mono-num text-[9px] font-extrabold shrink-0" style="background:' + a.accent + '22;color:' + a.accent + ';border:1px solid ' + a.accent + '55;">' + esc(a.slRule) + '</span>' +
+      '</div>';
+    };
+
+    return '' +
+      '<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">' +
+        '<div>' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/60 text-[10px] font-mono-num font-extrabold text-sky-200">🏛️ WALL ST EQUALIZER · ORGANIZATION CHART (' + (isAdminSurface ? 'ADMIN CONSOLE' : 'CFO CONSOLE') + ')</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-pink-500/15 border border-pink-400/55 text-[10px] font-mono-num font-extrabold text-pink-200">🎂 BORN JAN 1, 2027</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/50 text-[10px] font-mono-num font-extrabold text-amber-200">HUMANS: 4 CORE (INCL. CFO) + ' + scaleX + ' (1→X) 3P HITM</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/50 text-[10px] font-mono-num font-extrabold text-emerald-200">AI AGENTS: ' + h.totalAiCount + ' (6 COUNCIL · 1 HOST OPS · 8 TIER → HAL)</span>' +
+          '</div>' +
+          '<h3 class="text-base sm:text-lg font-extrabold text-white mt-1">🧭 Executive Human Leadership, Commission CA Team, Scalable 3rd-Party HITM (1→X) &amp; AI Command Hierarchy</h3>' +
+          '<p class="text-xs text-slate-400">Synchronized across Admin Console &amp; CFO Console. All 8 blind Tier Agents report directly to HAL; VERA reports to ELARA and supports scalable 3rd-Party HITM Hosts (1→X).</p>' +
+        '</div>' +
+        '<div class="flex items-center gap-2 shrink-0 font-mono-num text-xs">' +
+          '<span class="text-[10.5px] text-cyan-300 font-bold">3P HITM Scale (X):</span>' +
+          '<button type="button" data-org-scalex="-1" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-white font-extrabold cursor-pointer">−</button>' +
+          '<span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/55 text-cyan-100 font-black">X = ' + scaleX + '</span>' +
+          '<button type="button" data-org-scalex="1" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-white font-extrabold cursor-pointer">+</button>' +
+        '</div>' +
+      '</div>' +
+
+      /* LEVEL 1: FOUNDER / MASTER OPERATOR (TOP NODE) */
+      '<div class="flex flex-col items-center">' +
+        '<div class="w-full max-w-2xl p-3.5 rounded-2xl bg-gradient-to-r from-[#0a1d38] via-[#0e2444] to-[#0a1d38] border-2 border-amber-400/70 shadow-lg text-center">' +
+          '<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 font-mono-num text-[10px] font-extrabold text-amber-200">👑 LEVEL 1 · EXECUTIVE LEADERSHIP (HUMAN)</div>' +
+          '<div class="text-base font-black text-white mt-1">' + esc(h.owner.name) + '</div>' +
+          '<div class="text-xs font-bold text-sky-300">' + esc(h.owner.title) + '</div>' +
+          '<div class="text-[11px] text-slate-300 mt-1">' + esc(h.owner.scope) + '</div>' +
+        '</div>' +
+        '<div class="w-0.5 h-4 bg-sky-500/50"></div>' +
+      '</div>' +
+
+      /* LEVEL 2A: HUMAN ORGANIZATION (COMMISSION-BASED CA TEAM + SCALABLE 3RD-PARTY HITM SEAT 1..X) */
+      '<div class="grid grid-cols-1 lg:grid-cols-12 gap-3">' +
+        '<div class="lg:col-span-7 p-3.5 rounded-2xl bg-slate-950/90 border border-amber-500/45 space-y-2.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<span class="font-mono-num text-[10.5px] font-extrabold text-amber-300 uppercase">👤 HUMAN FINANCE (CFO) &amp; COMMISSION CA TEAM (REPORT → FOUNDER)</span>' +
+            '<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 font-mono-num text-[9.5px] font-bold text-amber-200">MILESTONE EQUITY + COMMISSION · $0 FIXED BASE</span>' +
+          '</div>' +
+          (h.humans.cfo ? (
+            '<div class="p-2.5 rounded-xl bg-[#071a26] border border-emerald-500/45 flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2 flex-wrap"><b class="text-sm text-white">' + esc(h.humans.cfo.name) + '</b><span class="px-1.5 py-0.5 rounded font-mono-num text-[9.5px] font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/50">CFO · 1.50%–2.00% EQUITY</span></div>' +
+                '<div class="text-[11px] text-slate-300 mt-0.5">' + esc(h.humans.cfo.scope) + '</div>' +
+              '</div>' +
+            '</div>'
+          ) : '') +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+            h.humans.caTeam.map(function (m) {
+              var isInside = m.side === 'Inside';
+              return '<div class="p-3 rounded-xl bg-[#09142c] border ' + (isInside ? 'border-emerald-500/45' : 'border-sky-500/45') + ' space-y-1">' +
+                '<div class="flex items-center justify-between gap-1.5">' +
+                  '<b class="text-sm text-white">' + esc(m.name) + '</b>' +
+                  '<span class="px-1.5 py-0.5 rounded font-mono-num text-[9.5px] font-extrabold ' + (isInside ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50' : 'bg-sky-500/20 text-sky-200 border border-sky-400/50') + '">' + esc(m.side.toUpperCase()) + '</span>' +
+                '</div>' +
+                '<div class="text-xs font-bold ' + (isInside ? 'text-emerald-300' : 'text-sky-300') + '">' + esc(m.title) + '</div>' +
+                '<div class="text-[10.5px] font-mono-num text-amber-300 font-bold">Comp: ' + esc(m.compModel) + '</div>' +
+                '<div class="text-[11px] text-slate-300 leading-snug">' + esc(m.scope) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        /* SCALABLE 3RD-PARTY HITM SEAT (1 -> X) */
+        '<div class="lg:col-span-5 p-3.5 rounded-2xl bg-slate-950/90 border border-cyan-500/45 space-y-2.5 flex flex-col justify-between">' +
+          '<div class="space-y-2">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<span class="font-mono-num text-[10.5px] font-extrabold text-cyan-300 uppercase">🤝 SCALABLE 3RD-PARTY HITM SEAT (1 → X)</span>' +
+              '<span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 font-mono-num text-[9.5px] font-extrabold text-cyan-200">ACTIVE CAPACITY: ' + scaleX + ' SEAT' + (scaleX === 1 ? '' : 'S') + '</span>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-[#07192c] border border-cyan-500/40 space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<b class="text-sm text-white">External Partner HITM Seat (HITM-3P-1 .. ' + scaleX + ')</b>' +
+                '<span class="font-mono-num text-[9.5px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/45 font-extrabold">SCALES TO X</span>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-200 leading-snug">' + esc(h.humans.thirdPartyHitm.scope) + '</div>' +
+              '<div class="flex flex-wrap items-center gap-1.5 pt-1 font-mono-num text-[10px]">' +
+                '<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">Oversight: Tony Breland (Master Veto)</span>' +
+                '<span class="px-2 py-0.5 rounded bg-slate-900 border border-cyan-500/45 text-cyan-200">Host Support: ' + esc(veraName) + ' (→ ELARA)</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="text-[10.5px] font-mono-num text-slate-400 flex items-center justify-between pt-1 border-t border-slate-800/80">' +
+            '<span>Model: 1 Delegated HITM Seat per White-Label Tenant</span>' +
+            '<span class="text-emerald-300 font-bold">Closed by Skip Williams (Outside)</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      /* LEVEL 2B: AI COUNCIL (6 LEADS REPORT DIRECTLY TO FOUNDER / ADMIN) */
+      '<div class="p-3.5 rounded-2xl bg-slate-950/90 border border-sky-500/40 space-y-3">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<span class="font-mono-num text-[10.5px] font-extrabold text-sky-300 uppercase">🧠 LEVEL 2 · AI COUNCIL (6 AGENTS · REPORT DIRECTLY TO ADMIN)</span>' +
+          '<span class="font-mono-num text-[10px] text-slate-400">HAL commands all 8 Tier Agents · ELARA manages Host Ops (' + esc(veraName) + ')</span>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">' +
+          h.council.map(function (c) {
+            var subNote = c.key === 'HAL' ? 'Commands 8 Tier Agents ↓'
+              : (c.key === 'ELARA' ? ('Direct Report: ' + veraName + ' ↓')
+              : (c.key === 'BIGEAR' ? 'WOW! 1420 MHz · 1Y'
+              : (c.key === 'GUARDIAN' ? 'L0 Gate · Flagship HITM'
+              : (c.key === 'REDLINE' ? 'Shadow Audit · Veto' : '113-Seat Master Core'))));
+            return '<div class="p-2.5 rounded-xl bg-[#09142c] border border-slate-800 space-y-1">' +
+              '<div class="flex items-center justify-between gap-1">' +
+                '<b class="font-mono-num text-xs text-white">' + esc(c.displayName) + '</b>' +
+                '<span class="px-1.5 py-0.5 rounded font-mono-num text-[9px] font-extrabold" style="background:' + c.accent + '22;color:' + c.accent + ';border:1px solid ' + c.accent + '55;">' + esc(c.badge) + '</span>' +
+              '</div>' +
+              '<div class="text-[10.5px] text-slate-300 font-semibold">' + esc(c.tierLabel) + '</div>' +
+              '<div class="text-[9.5px] font-mono-num text-sky-300">' + esc(subNote) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+
+        /* LEVEL 3: DIRECT REPORTS UNDER HAL (8 BLIND TIER AGENTS) + DIRECT REPORT UNDER ELARA (VERA) */
+        '<div class="grid grid-cols-1 xl:grid-cols-12 gap-3 pt-1">' +
+          '<div class="xl:col-span-9 p-3 rounded-xl bg-[#061124] border border-emerald-500/40 space-y-2.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<span class="font-mono-num text-[10px] font-extrabold text-emerald-300 uppercase">🤖 LEVEL 3 · ALL 8 AUTONOMOUS TIER AGENTS (REPORT DIRECTLY TO HAL · INTER-AGENT BLIND)</span>' +
+              '<span class="font-mono-num text-[9.5px] text-slate-400">5 Mineral (-8% STD) + 3 Constellation (-14% AGG) · FRIDAY Dropped</span>' +
+            '</div>' +
+            '<div class="space-y-2">' +
+              '<div>' +
+                '<div class="font-mono-num text-[9.5px] font-bold text-amber-300 mb-1.5">MINERAL FLEET (5 · -8% STD)</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">' +
+                  h.mineralFleet.slice().reverse().map(fmtFleetBadge).join('') +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="font-mono-num text-[9.5px] font-bold text-emerald-300 mb-1.5">CONSTELLATION FLEET (3 · -14% AGG)</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+                  h.constellationFleet.map(fmtFleetBadge).join('') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="xl:col-span-3 p-3 rounded-xl bg-[#0b1126] border border-pink-500/40 flex flex-col justify-between gap-2">' +
+            '<div class="space-y-1.5">' +
+              '<div class="font-mono-num text-[10px] font-extrabold text-pink-300 uppercase">✨ LEVEL 3 · REPORTS → ELARA</div>' +
+              '<div class="p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/45 space-y-1">' +
+                '<div class="flex items-center justify-between gap-1">' +
+                  '<b class="font-mono-num text-xs text-white">' + esc(veraName) + '</b>' +
+                  '<span class="px-1.5 py-0.5 rounded font-mono-num text-[9px] font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/50">HOST OPS</span>' +
+                '</div>' +
+                '<div class="text-[10.5px] font-bold text-cyan-300">3rd-Party Host Enablement Agent</div>' +
+                '<div class="text-[10.5px] text-slate-300 leading-snug">Dedicated assistant supporting all 3rd-Party HITM Hosts (1→' + scaleX + '), brand skins, tenant onboarding &amp; escalations to Elara.</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-[10px] font-mono-num text-slate-400 pt-1 border-t border-slate-800/80">Named by Elara · Editable via Admin Console</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function bindScaleButtons(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-org-scalex]').forEach(function (btn) {
+      btn.onclick = function () {
+        if (!window.WSE_AGENT_REGISTRY) return;
+        var delta = parseInt(btn.getAttribute('data-org-scalex'), 10) || 0;
+        var cur = window.WSE_AGENT_REGISTRY.getThirdPartyHitmScaleX();
+        window.WSE_AGENT_REGISTRY.setThirdPartyHitmScaleX(Math.max(1, cur + delta));
+        renderOrgChartsEverywhere();
+      };
+    });
+  }
+
+  function renderOrgChartsEverywhere() {
+    /* 1. Mount inside ADMIN CONSOLE (#ws-admin) */
+    var adminRoot = document.getElementById('ws-admin');
+    if (adminRoot) {
+      var adminTabHost = adminRoot.querySelector('[data-admintab]') ? adminRoot.querySelector('[data-admintab]').parentElement : null;
+      if (adminTabHost && !document.getElementById('wseAdminOrgChartJumpBtn')) {
+        var jBtn = document.createElement('button');
+        jBtn.id = 'wseAdminOrgChartJumpBtn';
+        jBtn.type = 'button';
+        jBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border border-amber-400/60 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 cursor-pointer shrink-0';
+        jBtn.textContent = '🏛️ Org Chart';
+        jBtn.onclick = function () {
+          var p = document.getElementById('wseAdminOrgChartPanel');
+          if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        adminTabHost.appendChild(jBtn);
+      }
+      var admPanel = document.getElementById('wseAdminOrgChartPanel');
+      if (!admPanel) {
+        admPanel = document.createElement('div');
+        admPanel.id = 'wseAdminOrgChartPanel';
+        admPanel.className = 'mt-4 rounded-2xl bg-[#071024]/95 border border-sky-500/50 p-4 sm:p-5 space-y-4 shadow-xl';
+        var logHost = document.getElementById('wseAdminLoggingVaultPanel');
+        var wlHost = document.getElementById('wseWhiteLabelOpsPanel');
+        if (wlHost && wlHost.parentElement === adminRoot) wlHost.insertAdjacentElement('afterend', admPanel);
+        else if (logHost && logHost.parentElement === adminRoot) logHost.insertAdjacentElement('afterend', admPanel);
+        else adminRoot.appendChild(admPanel);
+      }
+      admPanel.innerHTML = buildOrgChartHtml('admin');
+      bindScaleButtons(admPanel);
+    }
+
+    /* 2. Mount inside CFO CONSOLE (#ws-cfo) — Visible across CFO Live Ops & What-If Simulator, hidden on CA Desk */
+    var cfoRoot = document.getElementById('ws-cfo');
+    if (cfoRoot) {
+      var cfoPanel = document.getElementById('wseCfoOrgChartPanel');
+      if (!cfoPanel) {
+        cfoPanel = document.createElement('div');
+        cfoPanel.id = 'wseCfoOrgChartPanel';
+        cfoPanel.setAttribute('data-wse-desk', 'cfo-all');
+        cfoPanel.className = 'mt-4 rounded-2xl bg-[#071024]/95 border border-emerald-500/45 p-4 sm:p-5 space-y-4 shadow-xl';
+        var liveOps = document.getElementById('wseCfoLiveOpsCard');
+        if (liveOps && liveOps.parentElement === cfoRoot) liveOps.insertAdjacentElement('afterend', cfoPanel);
+        else cfoRoot.appendChild(cfoPanel);
+      }
+      var deskBanner = document.getElementById('wseCfoCaDeskBanner');
+      var isCaActive = deskBanner && /CA DESK ACTIVE/i.test(deskBanner.textContent || '');
+      cfoPanel.style.display = isCaActive ? 'none' : '';
+      cfoPanel.innerHTML = buildOrgChartHtml('cfo');
+      bindScaleButtons(cfoPanel);
+    }
+  }
+
+  window.WSE_ORG_CHART = {
+    render: renderOrgChartsEverywhere,
+    getHierarchy: function () { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.getHierarchy() : null; }
+  };
+
+  window.addEventListener('wse:enforcer-sync', renderOrgChartsEverywhere);
+  window.addEventListener('wse:agent-registry-updated', renderOrgChartsEverywhere);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderOrgChartsEverywhere);
+  else renderOrgChartsEverywhere();
+  setTimeout(renderOrgChartsEverywhere, 950);
+  setInterval(function () {
+    var adm = document.getElementById('ws-admin');
+    var cfo = document.getElementById('ws-cfo');
+    if ((adm && !adm.classList.contains('hidden') && !document.getElementById('wseAdminOrgChartPanel')) ||
+        (cfo && !cfo.classList.contains('hidden') && !document.getElementById('wseCfoOrgChartPanel'))) {
+      renderOrgChartsEverywhere();
+    }
+  }, 3000);
+})();
+
+
+/* ==================== CFO CONSOLE: INVESTOR BRIEF & DYNAMIC PRIVATE EQUITY STACK SIMULATOR (10M SHARES · CFO ALLOCATION · OPTIONAL FIRST TRANCHE · ANTI-SHARK GUARDRAILS) (v5.0.12) ==================== */
+(function initWseCfoInvestorEquityDeskV12() {
+  'use strict';
+  if (window.__WSE_CFO_INVESTOR_EQUITY_V12__) return;
+  window.__WSE_CFO_INVESTOR_EQUITY_V12__ = true;
+
+  var LS_EQ_DESK = 'wse_cfo_investor_equity_desk_v1';
+  var TOTAL_AUTHORIZED_SHARES = 10000000;
+
+  /* 5 Dynamic Business Unit (BU) Growth Stages:
+     As the BU grows, valuation steps up (shrinking shares needed per dollar raised, or 0 shares if never needed),
+     and internal CFO / CA milestone equity unlocks from the unissued Engineering/Ops pool rather than diluting Founder shares. */
+  var BU_STAGES = [
+    {
+      key: 'S0',
+      shortLabel: 'Stage 0 · Bootstrapped ($0)',
+      name: 'Stage 0 — Self-Funded / Organic Cash Flow (No Outside Raise Needed)',
+      postMoneyVal: 10000000,
+      sharePrice: 1.00,
+      defaultRaise: 0,
+      arrNote: 'Pre-Scale / Organic Charter-350 Cash Flow',
+      cfoShares: 150000,      /* 1.50% (50K initial fractional + 100K milestone escrow) */
+      imanShares: 100000,     /* 1.00% Inside CA + cash commissions */
+      skipShares: 100000,     /* 1.00% Outside CA + cash commissions */
+      warrantShares: 150000,  /* 1.50% (1.00% Anchor WL #2/#3 + 0.50% Legal/Quant Advisor) */
+      opsPoolShares: 700000,  /* 7.00% Unissued Future Eng/Ops Reserve */
+      rationale: 'Platform v5.0.12 is already built on serverless infra with a $0-base commission CA team. Zero investor shares are issued unless you elect to pull the trigger.'
+    },
+    {
+      key: 'S1',
+      shortLabel: 'Stage 1 · Tranche 1 ($10M)',
+      name: 'Stage 1 — Pre-Launch / Charter-350 Ignition (First Tranche Private Offer)',
+      postMoneyVal: 10000000,
+      sharePrice: 1.00,
+      defaultRaise: 250000,
+      arrNote: 'Launch → Charter 350 & Pilot WL Blitz',
+      cfoShares: 150000,      /* 1.50% */
+      imanShares: 100000,     /* 1.00% */
+      skipShares: 100000,     /* 1.00% */
+      warrantShares: 150000,  /* 1.50% */
+      opsPoolShares: 700000,  /* 7.00% */
+      rationale: 'Flagship First Tranche option: $250,000 from a trusted private investor exchanges for 250,000 shares (2.50% at $1.00/sh) to accelerate live feeds, legal opinion & creator acquisition.'
+    },
+    {
+      key: 'S2',
+      shortLabel: 'Stage 2 · Charter + 1 WL ($15M)',
+      name: 'Stage 2 — Charter 350 Filled + 1st White-Label Tenant (~$386K Modeled ARR)',
+      postMoneyVal: 15000000,
+      sharePrice: 1.50,
+      defaultRaise: 250000,
+      arrNote: '~$386K Modeled ARR · X = 1 WL Tenant',
+      cfoShares: 175000,      /* 1.75% (+25K unlocked from Ops Pool for multi-tenant billing governance) */
+      imanShares: 100000,     /* 1.00% */
+      skipShares: 100000,     /* 1.00% */
+      warrantShares: 150000,  /* 1.50% */
+      opsPoolShares: 675000,  /* 6.75% */
+      rationale: 'Waiting until Charter 350 + Tenant #2 proof cuts a $250,000 First Tranche down to 166,667 shares (1.67% at $1.50/sh); CFO steps up to 1.75% from internal pool.'
+    },
+    {
+      key: 'S3',
+      shortLabel: 'Stage 3 · 5 WL Tenants ($25M)',
+      name: 'Stage 3 — Multi-Tenant White-Label Ramp (~$1.52M Modeled ARR · X = 5 Tenants)',
+      postMoneyVal: 25000000,
+      sharePrice: 2.50,
+      defaultRaise: 250000,
+      arrNote: '~$1.52M Modeled ARR · X = 5 WL Tenants',
+      cfoShares: 200000,      /* 2.00% Full Strategic CFO allocation */
+      imanShares: 115000,     /* 1.15% stretch ARR milestone step-up */
+      skipShares: 115000,     /* 1.15% stretch WL tenant step-up */
+      warrantShares: 150000,  /* 1.50% */
+      opsPoolShares: 620000,  /* 6.20% */
+      rationale: 'At ~$1.52M modeled ARR, $250,000 costs just 100,000 shares (1.00% at $2.50/sh). CFO reaches 2.00% (200K shs) and CA leads earn stretch options out of the Ops Reserve.'
+    },
+    {
+      key: 'S4',
+      shortLabel: 'Stage 4 · 15 WL Network ($40M)',
+      name: 'Stage 4 — Scaled B2C + Syndicate Network (~$4.77M Modeled ARR · X = 15 Tenants)',
+      postMoneyVal: 40000000,
+      sharePrice: 4.00,
+      defaultRaise: 250000,
+      arrNote: '~$4.77M Modeled ARR · X = 15 WL Tenants',
+      cfoShares: 200000,      /* 2.00% */
+      imanShares: 125000,     /* 1.25% */
+      skipShares: 125000,     /* 1.25% */
+      warrantShares: 150000,  /* 1.50% */
+      opsPoolShares: 600000,  /* 6.00% */
+      rationale: 'Self-funding cash engine (~80%–85% modeled margin): $250K requires only 62,500 shares (0.63%), or a $1.0M strategic tranche takes the same 250,000 shares (2.50%) as Stage 1.'
+    }
+  ];
+
+  var RAISE_OPTIONS = [0, 100000, 150000, 250000, 500000, 1000000];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function loadState() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_EQ_DESK) || 'null');
+      if (raw && typeof raw === 'object' && raw.stageKey) return raw;
+    } catch (_) {}
+    return {
+      stageKey: 'S1',
+      trancheRaiseUsd: 250000,
+      instrument: 'DIRECT_SHARES', /* 'DIRECT_SHARES' | 'CAP_SAFE_BUYBACK' */
+      expandedOnLive: true
+    };
+  }
+
+  function saveState(st) {
+    try { localStorage.setItem(LS_EQ_DESK, JSON.stringify(st)); } catch (_) {}
+  }
+
+  function computeCapTable(stageKey, raiseUsd) {
+    var stg = BU_STAGES.find(function (s) { return s.key === stageKey; }) || BU_STAGES[1];
+    var effRaise = stageKey === 'S0' ? 0 : Math.max(0, Number(raiseUsd || 0));
+    var invShares = effRaise > 0 ? Math.round((effRaise / stg.postMoneyVal) * TOTAL_AUTHORIZED_SHARES) : 0;
+    var fixedInternal = stg.cfoShares + stg.imanShares + stg.skipShares + stg.warrantShares + stg.opsPoolShares;
+    var founderShares = Math.max(0, TOTAL_AUTHORIZED_SHARES - fixedInternal - invShares);
+    var preMoneyVal = Math.max(0, stg.postMoneyVal - effRaise);
+    var issuedNow = founderShares + invShares; /* Options/warrants vest on milestones; unissued pool sits in treasury */
+    var founderVotingPct = issuedNow > 0 ? ((founderShares / issuedNow) * 100) : 100;
+    var scaleX = window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.getThirdPartyHitmScaleX() : 3;
+
+    var rows = [
+      {
+        role: 'Tony Breland (Founder, Platform Architect & Master HITM)',
+        type: 'Voting Common Stock',
+        shares: founderShares,
+        pct: (founderShares / TOTAL_AUTHORIZED_SHARES) * 100,
+        color: '#facc15',
+        notes: 'Sole Board seat & executive control (~' + founderVotingPct.toFixed(1) + '% issued voting power); holds all unissued investor reserve when raise = $0.'
+      },
+      {
+        role: 'First Tranche Private Investor Offer (No-Shark Private Placement)',
+        type: effRaise === 0 ? 'Unissued (Standby Option)' : 'Class B Non-Voting Seed / Cap-Only SAFE',
+        shares: invShares,
+        pct: (invShares / TOTAL_AUTHORIZED_SHARES) * 100,
+        color: '#38bdf8',
+        notes: effRaise === 0
+          ? '0 shares issued — BU operates organically; tranche stays in reserve until/unless needed.'
+          : ('$' + effRaise.toLocaleString() + ' exchanged for ' + invShares.toLocaleString() + ' shares @ $' + stg.sharePrice.toFixed(2) + '/sh ($' + (stg.postMoneyVal / 1e6).toFixed(1) + 'M post-money · 0 board/veto rights).')
+      },
+      {
+        role: 'CFO Seat (Fractional → Strategic Finance Officer)',
+        type: 'Milestone Options / Restricted Stock',
+        shares: stg.cfoShares,
+        pct: (stg.cfoShares / TOTAL_AUTHORIZED_SHARES) * 100,
+        color: '#10b981',
+        notes: '4-yr vest (1-yr & audit cliff); scales 1.50% → 2.00% from internal reserve as multi-tenant ARR & private-placement reporting grow.'
+      },
+      {
+        role: 'Iman Breland (Inside CA & Content Creation)',
+        type: 'Milestone Options + Cash Commission',
+        shares: stg.imanShares,
+        pct: (stg.imanShares / TOTAL_AUTHORIZED_SHARES) * 100,
+        color: '#34d399',
+        notes: '4-yr vest (25% cliff tied to Charter 350 & inbound funnel conversions) + recurring commission on collected net revenue.'
+      },
+      {
+        role: 'Skip Williams (Outside Sales & White-Label Closing)',
+        type: 'Milestone Options + Cash Commission',
+        shares: stg.skipShares,
+        pct: (stg.skipShares / TOTAL_AUTHORIZED_SHARES) * 100,
+        color: '#22d3ee',
+        notes: '4-yr vest (25% cliff tied to closing first 2 paying WL Tenants & creator promo deals) + recurring commission.'
+      },
+      {
+        role: 'Anchor WL Tenants (#2 & #3) + Legal/Quant Advisor Warrants',
+        type: 'Performance Warrants / Advisory',
+        shares: stg.warrantShares,
+        pct: (stg.warrantShares / TOTAL_AUTHORIZED_SHARES) * 100,
+        color: '#a78bfa',
+        notes: '100,000 shs (1.00%) vest only if Anchor Tenants #2/#3 deliver 1,500+ active paid subs; 50,000 shs (0.50%) fintech/quant counsel.'
+      },
+      {
+        role: 'Unissued Engineering & Ops Option Reserve',
+        type: 'Treasury Option Pool (Unissued)',
+        shares: stg.opsPoolShares,
+        pct: (stg.opsPoolShares / TOTAL_AUTHORIZED_SHARES) * 100,
+        color: '#64748b',
+        notes: 'Held unissued in treasury for future post-revenue quant/infra hires & internal CFO/CA milestone step-ups.'
+      },
+      {
+        role: '3rd-Party Partner HITM Hosts (Scales 1 → ' + scaleX + ' Tenants)',
+        type: '70/30 or 80/20 Commercial Rev-Share',
+        shares: 0,
+        pct: 0,
+        color: '#f97316',
+        notes: '0 parent shares issued — scaling external HITM seats 1..X causes 0.00% parent cap-table dilution.'
+      }
+    ];
+
+    return {
+      stage: stg,
+      raiseUsd: effRaise,
+      preMoneyVal: preMoneyVal,
+      postMoneyVal: stg.postMoneyVal,
+      sharePrice: stg.sharePrice,
+      investorShares: invShares,
+      investorPct: (invShares / TOTAL_AUTHORIZED_SHARES) * 100,
+      founderShares: founderShares,
+      founderPct: (founderShares / TOTAL_AUTHORIZED_SHARES) * 100,
+      founderVotingPct: founderVotingPct,
+      cfoShares: stg.cfoShares,
+      cfoPct: (stg.cfoShares / TOTAL_AUTHORIZED_SHARES) * 100,
+      totalShares: TOTAL_AUTHORIZED_SHARES,
+      rows: rows
+    };
+  }
+
+  function exportCapTable(format) {
+    var st = loadState();
+    var model = computeCapTable(st.stageKey, st.trancheRaiseUsd);
+    if (format === 'csv') {
+      var hdr = ['Stakeholder_Role', 'Instrument', 'Share_Count', 'Fully_Diluted_Pct', 'Governance_And_Milestone_Notes'];
+      var lines = [hdr.join(',')].concat(model.rows.map(function (r) {
+        return [
+          '"' + r.role.replace(/"/g, '""') + '"',
+          '"' + r.type.replace(/"/g, '""') + '"',
+          r.shares,
+          r.pct.toFixed(2) + '%',
+          '"' + r.notes.replace(/"/g, '""') + '"'
+        ].join(',');
+      }));
+      var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'wse_equity_stack_' + st.stageKey.toLowerCase() + '.csv';
+      a.click();
+    } else {
+      var payload = {
+        officialPlatformBirthday: '2027-01-01 (Official Birthday of The Wall St. Equalizer SaaS Platform)',
+        release: window.SENTINEL_BUILD_META.release,
+        generatedAt: new Date().toISOString(),
+        authorizedShares: TOTAL_AUTHORIZED_SHARES,
+        selectedStage: model.stage.name,
+        selectedInstrument: st.instrument,
+        firstTrancheRaiseUsd: model.raiseUsd,
+        sharePriceUsd: model.sharePrice,
+        postMoneyValuationUsd: model.postMoneyVal,
+        investorSharesOffered: model.investorShares,
+        investorStakePct: +model.investorPct.toFixed(2),
+        cfoSharesAllocated: model.cfoShares,
+        cfoStakePct: +model.cfoPct.toFixed(2),
+        founderSharesRetained: model.founderShares,
+        founderStakePct: +model.founderPct.toFixed(2),
+        antiSharkTerms: [
+          'Zero Board seats or observer vetoes ceded',
+          'Zero participating preferred or >1x liquidation preferences',
+          'Zero forced-exit / drag-along mandates against Founder',
+          'Optional Company cash-flow buyback / profit-distribution flexibility',
+          'Proprietary 15-Agent Sentinel OS IP ring-fenced inside Company'
+        ],
+        capTable: model.rows
+      };
+      var blobJ = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var aJ = document.createElement('a');
+      aJ.href = URL.createObjectURL(blobJ);
+      aJ.download = 'wse_investor_brief_equity_stack_' + st.stageKey.toLowerCase() + '.json';
+      aJ.click();
+    }
+    if (typeof window.showToast === 'function') {
+      window.showToast('⬇ Equity Stack Exported', model.stage.shortLabel + ' cap table saved (' + format.toUpperCase() + ').');
+    }
+  }
+
+  function renderCfoInvestorEquityPanel() {
+    var cfoRoot = document.getElementById('ws-cfo');
+    if (!cfoRoot) return;
+
+    var panel = document.getElementById('wseCfoInvestorEquityPanel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'wseCfoInvestorEquityPanel';
+      panel.setAttribute('data-wse-desk', 'cfo-live-eq');
+      panel.className = 'mt-4 rounded-2xl bg-[#071024]/95 border border-sky-500/50 p-4 sm:p-5 space-y-4 shadow-xl';
+      var liveOps = document.getElementById('wseCfoLiveOpsCard');
+      if (liveOps && liveOps.parentElement === cfoRoot) liveOps.insertAdjacentElement('afterend', panel);
+      else cfoRoot.appendChild(panel);
+    }
+
+    var deskBanner = document.getElementById('wseCfoCaDeskBanner');
+    var isCaActive = deskBanner && /CA DESK ACTIVE/i.test(deskBanner.textContent || '');
+    var isSimActive = deskBanner && /bg-amber-400/.test(deskBanner.innerHTML || '');
+    if (isCaActive || isSimActive) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = '';
+
+    var st = loadState();
+    var isDedicatedEqTab = deskBanner && /bg-sky-400/.test(deskBanner.innerHTML || '');
+    var showFullBody = isDedicatedEqTab || st.expandedOnLive !== false;
+    var model = computeCapTable(st.stageKey, st.trancheRaiseUsd);
+
+    /* Stacked Ownership Bar */
+    var barSegmentsHtml = model.rows.filter(function (r) { return r.pct > 0; }).map(function (r) {
+      return '<div title="' + esc(r.role + ': ' + r.shares.toLocaleString() + ' shs (' + r.pct.toFixed(2) + '%)') + '" style="width:' + r.pct.toFixed(3) + '%;background:' + r.color + ';height:100%;transition:width 0.25s ease;"></div>';
+    }).join('');
+
+    /* 5-Stage Comparison Matrix for the Selected Capital Amount (Default $250K comparison when Stage 0 is viewed) */
+    var refRaise = st.trancheRaiseUsd > 0 ? st.trancheRaiseUsd : 250000;
+    var stageMatrixRows = BU_STAGES.map(function (sg) {
+      var m = computeCapTable(sg.key, sg.key === 'S0' ? 0 : refRaise);
+      var isCur = sg.key === st.stageKey;
+      return '<tr class="border-b border-slate-800/70 ' + (isCur ? 'bg-sky-500/15' : 'hover:bg-slate-900/60') + '">' +
+        '<td class="py-2 px-2.5 font-bold ' + (isCur ? 'text-sky-200' : 'text-white') + '">' + (isCur ? '▶ ' : '') + esc(sg.shortLabel) + '<div class="text-[10px] font-normal text-slate-400">' + esc(sg.arrNote) + '</div></td>' +
+        '<td class="py-2 px-2 font-mono-num text-slate-200">$' + (sg.postMoneyVal / 1e6).toFixed(1) + 'M <span class="text-slate-400">($' + sg.sharePrice.toFixed(2) + '/sh)</span></td>' +
+        '<td class="py-2 px-2 font-mono-num font-extrabold text-sky-300">' + (sg.key === 'S0' ? '0 shs (0.00%)' : (m.investorShares.toLocaleString() + ' shs (' + m.investorPct.toFixed(2) + '%)')) + '</td>' +
+        '<td class="py-2 px-2 font-mono-num font-bold text-emerald-300">' + m.cfoShares.toLocaleString() + ' (' + m.cfoPct.toFixed(2) + '%)</td>' +
+        '<td class="py-2 px-2 font-mono-num text-teal-200">' + (sg.imanShares + sg.skipShares).toLocaleString() + ' (' + (((sg.imanShares + sg.skipShares) / TOTAL_AUTHORIZED_SHARES) * 100).toFixed(2) + '%)</td>' +
+        '<td class="py-2 px-2 font-mono-num text-slate-400">' + sg.opsPoolShares.toLocaleString() + ' (' + ((sg.opsPoolShares / TOTAL_AUTHORIZED_SHARES) * 100).toFixed(2) + '%)</td>' +
+        '<td class="py-2 px-2.5 font-mono-num font-black text-amber-300 text-right">' + m.founderShares.toLocaleString() + ' (' + m.founderPct.toFixed(2) + '%)</td>' +
+      '</tr>';
+    }).join('');
+
+    panel.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">' +
+        '<div>' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/60 text-[10px] font-mono-num font-extrabold text-sky-200">🏛️ INVESTOR BRIEF &amp; DYNAMIC EQUITY STACK · 10,000,000 SHARE BASE</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/60 text-[10px] font-mono-num font-extrabold text-amber-200">🎂 OFFICIAL SaaS BIRTHDAY: JAN 1, 2027</span>' +
+            '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/50 text-[10px] font-mono-num font-extrabold text-emerald-200">🛡️ PRIVATE INVESTOR · NO SHARKS</span>' +
+          '</div>' +
+          '<h3 class="text-base sm:text-lg font-extrabold text-white mt-1">💼 First Tranche Share Offer, CFO Equity Allocation &amp; BU Growth Stage Modeler</h3>' +
+          '<p class="text-xs text-slate-400">Model exact share counts offered for a private fundraise across BU growth stages—or keep Tranche 1 at $0 (0 shares issued) if organic cash flow covers growth.</p>' +
+        '</div>' +
+        '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+          '<button type="button" id="wseEqExportCsvBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300 text-xs font-extrabold cursor-pointer">⬇ CSV</button>' +
+          '<button type="button" id="wseEqExportJsonBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300 text-xs font-extrabold cursor-pointer">⬇ JSON</button>' +
+          (!isDedicatedEqTab ? '<button type="button" id="wseEqCollapseBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold cursor-pointer">' + (showFullBody ? '▾ Collapse' : '▸ Expand Equity Desk') + '</button>' : '') +
+        '</div>' +
+      '</div>' +
+
+      /* Top KPI Summary Cards (Always Visible) */
+      '<div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 font-mono-num">' +
+        '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/45">' +
+          '<div class="text-[10px] text-sky-300 font-bold">TRANCHE 1 SHARE OFFER</div>' +
+          '<div class="text-xl font-black text-white mt-0.5">' + model.investorShares.toLocaleString() + ' <span class="text-xs text-sky-300">shs</span></div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">' + model.investorPct.toFixed(2) + '% for $' + model.raiseUsd.toLocaleString() + '</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl bg-slate-950 border border-cyan-500/40">' +
+          '<div class="text-[10px] text-cyan-300 font-bold">SHARE PRICE &amp; CAP</div>' +
+          '<div class="text-xl font-black text-white mt-0.5">$' + model.sharePrice.toFixed(2) + ' <span class="text-xs text-cyan-300">/sh</span></div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">$' + (model.postMoneyVal / 1e6).toFixed(1) + 'M Post-Money</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40">' +
+          '<div class="text-[10px] text-emerald-300 font-bold">CFO SHARE ALLOCATION</div>' +
+          '<div class="text-xl font-black text-emerald-300 mt-0.5">' + model.cfoShares.toLocaleString() + ' <span class="text-xs">shs</span></div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">' + model.cfoPct.toFixed(2) + '% Milestone-Vested</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/45">' +
+          '<div class="text-[10px] text-amber-300 font-bold">FOUNDER RETAINED</div>' +
+          '<div class="text-xl font-black text-amber-300 mt-0.5">' + model.founderShares.toLocaleString() + ' <span class="text-xs">shs</span></div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">' + model.founderPct.toFixed(2) + '% FD · ' + model.founderVotingPct.toFixed(1) + '% Vote</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl bg-slate-950 border border-teal-500/40 col-span-2 lg:col-span-1">' +
+          '<div class="text-[10px] text-teal-300 font-bold">3P HITM DILUTION (1→X)</div>' +
+          '<div class="text-xl font-black text-teal-200 mt-0.5">0 <span class="text-xs">shs (0.00%)</span></div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">70/30 &amp; 80/20 Rev-Share Only</div>' +
+        '</div>' +
+      '</div>' +
+
+      (!showFullBody ? '' : (
+        /* Interactive BU Stage, First Tranche Capital & Private Instrument Controls */
+        '<div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<span class="font-mono-num text-[10.5px] font-extrabold text-sky-300 uppercase">⚙️ 1. SELECT BUSINESS UNIT (BU) GROWTH STAGE (WATCH SHARE ALLOCATION SHIFT)</span>' +
+            '<span class="font-mono-num text-[10px] text-slate-400">Authorized Base: 10,000,000 Common Shares</span>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+            BU_STAGES.map(function (sg) {
+              var act = sg.key === st.stageKey;
+              return '<button type="button" data-eq-stage="' + sg.key + '" class="px-2.5 py-1.5 rounded-xl font-mono-num text-[11px] font-extrabold border cursor-pointer ' +
+                (act ? 'bg-sky-400 text-slate-950 border-sky-200' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-sky-400 hover:text-white') + '">' +
+                esc(sg.shortLabel) + '</button>';
+            }).join('') +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-1">' +
+            '<div class="lg:col-span-7 space-y-1.5">' +
+              '<div class="font-mono-num text-[10px] font-extrabold text-amber-300 uppercase">💵 2. OPTIONAL FIRST TRANCHE PRIVATE RAISE AMOUNT</div>' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                RAISE_OPTIONS.map(function (amt) {
+                  var effAmt = st.stageKey === 'S0' ? 0 : st.trancheRaiseUsd;
+                  var act = effAmt === amt;
+                  var lbl = amt === 0 ? '$0 (Not Needed)' : ('$' + (amt >= 1000000 ? (amt / 1e6).toFixed(1) + 'M' : (amt / 1e3) + 'K') + (amt === 250000 ? ' · Tranche 1' : ''));
+                  return '<button type="button" data-eq-raise="' + amt + '" class="px-2.5 py-1 rounded-lg font-mono-num text-[11px] font-extrabold border cursor-pointer ' +
+                    (act ? 'bg-emerald-400 text-slate-950 border-emerald-200' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-400 hover:text-white') + '">' +
+                    lbl + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="lg:col-span-5 space-y-1.5">' +
+              '<div class="font-mono-num text-[10px] font-extrabold text-emerald-300 uppercase">🤝 3. PRIVATE INVESTOR INSTRUMENT (NO SHARKS)</div>' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                '<button type="button" data-eq-inst="DIRECT_SHARES" class="px-2.5 py-1 rounded-lg font-mono-num text-[10.5px] font-extrabold border cursor-pointer ' +
+                  (st.instrument === 'DIRECT_SHARES' ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">Class B Non-Voting Shares (Dividend Eligible)</button>' +
+                '<button type="button" data-eq-inst="CAP_SAFE_BUYBACK" class="px-2.5 py-1 rounded-lg font-mono-num text-[10.5px] font-extrabold border cursor-pointer ' +
+                  (st.instrument === 'CAP_SAFE_BUYBACK' ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white') + '">Cap-Only SAFE + Buyback Option</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="p-2.5 rounded-xl bg-[#07182d] border border-sky-500/35 text-xs text-slate-200">' +
+            '<b class="text-sky-300">' + esc(model.stage.name) + ':</b> ' + esc(model.stage.rationale) +
+          '</div>' +
+        '</div>' +
+
+        /* Visual Stacked Ownership Bar */
+        '<div class="space-y-1.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 font-mono-num text-[10px] text-slate-400">' +
+            '<span>FULLY DILUTED 10,000,000-SHARE ALLOCATION BAR</span>' +
+            '<span>Founder ' + model.founderPct.toFixed(2) + '% · Investor ' + model.investorPct.toFixed(2) + '% · CFO ' + model.cfoPct.toFixed(2) + '% · CA ' + (((model.stage.imanShares + model.stage.skipShares) / TOTAL_AUTHORIZED_SHARES) * 100).toFixed(2) + '% · Warrants/Pool ' + (((model.stage.warrantShares + model.stage.opsPoolShares) / TOTAL_AUTHORIZED_SHARES) * 100).toFixed(2) + '%</span>' +
+          '</div>' +
+          '<div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-700">' + barSegmentsHtml + '</div>' +
+        '</div>' +
+
+        /* Full Cap-Table Allocation Table */
+        '<div class="overflow-x-auto rounded-xl border border-slate-800">' +
+          '<table class="w-full text-left text-xs border-collapse">' +
+            '<thead><tr class="bg-[#0b1630] text-slate-400 text-[10px] font-mono-num uppercase border-b border-slate-800">' +
+              '<th class="py-2 px-3">Stakeholder / BU Seat</th>' +
+              '<th class="py-2 px-2">Security / Structure</th>' +
+              '<th class="py-2 px-2 text-right">Share Count</th>' +
+              '<th class="py-2 px-2 text-right">FD Stake</th>' +
+              '<th class="py-2 px-3">Milestone, Vesting &amp; Governance Mechanics</th>' +
+            '</tr></thead>' +
+            '<tbody class="divide-y divide-slate-800/70">' +
+              model.rows.map(function (r) {
+                return '<tr class="hover:bg-slate-900/70">' +
+                  '<td class="py-2 px-3 font-bold text-white"><span class="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style="background:' + r.color + ';"></span>' + esc(r.role) + '</td>' +
+                  '<td class="py-2 px-2 font-mono-num text-[11px] text-sky-200">' + esc(r.type) + '</td>' +
+                  '<td class="py-2 px-2 font-mono-num font-extrabold text-right text-white">' + r.shares.toLocaleString() + '</td>' +
+                  '<td class="py-2 px-2 font-mono-num font-extrabold text-right" style="color:' + r.color + ';">' + r.pct.toFixed(2) + '%</td>' +
+                  '<td class="py-2 px-3 text-[11px] text-slate-300">' + esc(r.notes) + '</td>' +
+                '</tr>';
+              }).join('') +
+              '<tr class="bg-[#0b1630] font-mono-num font-black text-white border-t border-slate-700">' +
+                '<td class="py-2 px-3">TOTAL AUTHORIZED SHARE STACK</td>' +
+                '<td class="py-2 px-2 text-emerald-300">Common + Standby Reserve</td>' +
+                '<td class="py-2 px-2 text-right">10,000,000</td>' +
+                '<td class="py-2 px-2 text-right text-emerald-300">100.00%</td>' +
+                '<td class="py-2 px-3 font-sans text-[11px] font-semibold text-slate-300">Unissued options &amp; unused investor shares remain in Company treasury under Founder control.</td>' +
+              '</tr>' +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+
+        /* Dynamic BU Growth Matrix + Anti-Shark Private Investor Guardrails */
+        '<div class="grid grid-cols-1 xl:grid-cols-12 gap-3">' +
+          '<div class="xl:col-span-8 p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<span class="font-mono-num text-[10.5px] font-extrabold text-amber-300 uppercase">📈 HOW SHARE ALLOCATIONS SHIFT AS THE BU GROWS (FOR $' + refRaise.toLocaleString() + ' TRANCHE)</span>' +
+              '<span class="font-mono-num text-[10px] text-slate-400">Click any stage above to load</span>' +
+            '</div>' +
+            '<div class="overflow-x-auto">' +
+              '<table class="w-full text-left text-[11px] border-collapse">' +
+                '<thead><tr class="text-[9.5px] font-mono-num uppercase text-slate-400 border-b border-slate-800">' +
+                  '<th class="py-1.5 px-2.5">BU Growth Stage</th>' +
+                  '<th class="py-1.5 px-2">Post-Money</th>' +
+                  '<th class="py-1.5 px-2">Tranche 1 Offer</th>' +
+                  '<th class="py-1.5 px-2">CFO Shs</th>' +
+                  '<th class="py-1.5 px-2">CA Team</th>' +
+                  '<th class="py-1.5 px-2">Ops Pool</th>' +
+                  '<th class="py-1.5 px-2.5 text-right">Founder Shs</th>' +
+                '</tr></thead>' +
+                '<tbody>' + stageMatrixRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="xl:col-span-4 p-3 rounded-xl bg-[#071928] border border-emerald-500/45 space-y-2">' +
+            '<div class="font-mono-num text-[10.5px] font-extrabold text-emerald-300 uppercase">🛡️ PRIVATE INVESTOR · ANTI-SHARK TERMS</div>' +
+            '<ul class="space-y-1.5 text-[11px] text-slate-200 leading-snug list-none pl-0">' +
+              '<li>✔ <b class="text-white">Private Accredited Partner Only:</b> Structured for a trusted private individual or family office—not predatory VC funds.</li>' +
+              '<li>✔ <b class="text-white">Zero Governance Surrender:</b> 0 Board seats ceded, 0 operational/budget vetoes, and 0 forced-sale / drag-along clauses.</li>' +
+              '<li>✔ <b class="text-white">Clean 1x Economics:</b> Non-participating Class B Common or Cap-Only SAFE—no 2x–3x liquidation traps or full-ratchet dilution.</li>' +
+              '<li>✔ <b class="text-white">Cash-Flow Return Valve:</b> ' + (st.instrument === 'DIRECT_SHARES'
+                ? 'Eligible for pro-rata annual profit distributions once cash reserves exceed operating targets—no forced exit required.'
+                : 'Includes optional Company-elected 2.5x–3.0x cash-flow redemption window after Month 36 (subject to counsel drafting).') + '</li>' +
+              '<li>✔ <b class="text-white">Ring-Fenced Agent IP:</b> All 15 AI Agents &amp; Sentinel OS core stay locked as proprietary WSE IP.</li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>'
+      ));
+
+    /* Bind Interactive Handlers */
+    panel.querySelectorAll('[data-eq-stage]').forEach(function (btn) {
+      btn.onclick = function () {
+        var nextKey = btn.getAttribute('data-eq-stage');
+        var cur = loadState();
+        cur.stageKey = nextKey;
+        if (nextKey === 'S0') cur.trancheRaiseUsd = 0;
+        else if (cur.trancheRaiseUsd === 0) cur.trancheRaiseUsd = 250000;
+        saveState(cur);
+        renderCfoInvestorEquityPanel();
+      };
+    });
+    panel.querySelectorAll('[data-eq-raise]').forEach(function (btn) {
+      btn.onclick = function () {
+        var amt = parseInt(btn.getAttribute('data-eq-raise'), 10) || 0;
+        var cur = loadState();
+        cur.trancheRaiseUsd = amt;
+        if (amt === 0) cur.stageKey = 'S0';
+        else if (cur.stageKey === 'S0') cur.stageKey = 'S1';
+        saveState(cur);
+        renderCfoInvestorEquityPanel();
+      };
+    });
+    panel.querySelectorAll('[data-eq-inst]').forEach(function (btn) {
+      btn.onclick = function () {
+        var cur = loadState();
+        cur.instrument = btn.getAttribute('data-eq-inst');
+        saveState(cur);
+        renderCfoInvestorEquityPanel();
+      };
+    });
+    var colBtn = document.getElementById('wseEqCollapseBtn');
+    if (colBtn) {
+      colBtn.onclick = function () {
+        var cur = loadState();
+        cur.expandedOnLive = !(cur.expandedOnLive !== false);
+        saveState(cur);
+        renderCfoInvestorEquityPanel();
+      };
+    }
+    var csvBtn = document.getElementById('wseEqExportCsvBtn');
+    if (csvBtn) csvBtn.onclick = function () { exportCapTable('csv'); };
+    var jsonBtn = document.getElementById('wseEqExportJsonBtn');
+    if (jsonBtn) jsonBtn.onclick = function () { exportCapTable('json'); };
+  }
+
+  window.WSE_INVESTOR_EQUITY_DESK = {
+    getStages: function () { return BU_STAGES; },
+    compute: computeCapTable,
+    exportCapTable: exportCapTable,
+    render: renderCfoInvestorEquityPanel
+  };
+
+  window.addEventListener('wse:enforcer-sync', renderCfoInvestorEquityPanel);
+  window.addEventListener('wse:agent-registry-updated', renderCfoInvestorEquityPanel);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderCfoInvestorEquityPanel);
+  else renderCfoInvestorEquityPanel();
+  setTimeout(renderCfoInvestorEquityPanel, 1000);
+  setInterval(function () {
+    var cfo = document.getElementById('ws-cfo');
+    if (cfo && !cfo.classList.contains('hidden') && !document.getElementById('wseCfoInvestorEquityPanel')) {
+      renderCfoInvestorEquityPanel();
+    }
+  }, 3000);
+})();
+
+
+/* ==================== CLOSING WIRING & OFFICIAL PLATFORM BIRTHDAY (JAN 1, 2027): WSE_CFO_WL PARTNER/HOST CLOUD + CA COMMISSION LEDGER, OPTION A/B VALVE, 15-AGENT/v5.0.13 DOM PARITY & EDGE WEBHOOK (v5.0.13) ==================== */
+(function initWseClosingWiringAndBirthdayV13() {
+  'use strict';
+  if (window.__WSE_CLOSING_WIRING_V13__) return;
+  window.__WSE_CLOSING_WIRING_V13__ = true;
+
+  var LS_WL_CFO_KEY = 'wse_cfo_partner_wl_ledger_v1';
+  var BIRTHDAY_TEXT = '🎂 Official SaaS Platform Birthday: January 1, 2027';
+
+  /* 1. Default Outbound Alert Webhook -> Supabase Edge Function (send-trade-alert) */
+  if (!window.WSE_ALERT_WEBHOOK_URL) {
+    var baseSb = window.WSE_SUPABASE_URL || 'https://vonmhktjanhjajxaebct.supabase.co';
+    window.WSE_ALERT_WEBHOOK_URL = baseSb.replace(/\/+$/, '') + '/functions/v1/send-trade-alert';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* 2. Sync DOM Version Badges (5.0.12 -> 5.0.13, DB 1.7 -> 1.8), Admin 15-Agent Pill & Official Birthday Charter Crest */
+  function syncReleaseParityAndBirthdayCrest() {
+    var reg = window.WSE_AGENT_REGISTRY;
+    var h = (reg && typeof reg.getHierarchy === 'function') ? reg.getHierarchy() : null;
+
+    /* Stamp script tag metadata for 1-standard audit inspection */
+    var enfScript = document.getElementById('wse-entitlement-enforcer');
+    if (enfScript) {
+      enfScript.setAttribute('data-wse-release', '5.0.13');
+      enfScript.setAttribute('data-wse-db', '1.8');
+      enfScript.setAttribute('data-wse-official-birthday', '2027-01-01');
+    }
+
+    /* Upgrade static Admin Console hierarchy badge & any stale 5.0.12 text pills */
+    var adminSec = document.getElementById('ws-admin');
+    if (adminSec && h) {
+      var spans = adminSec.querySelectorAll('span');
+      for (var i = 0; i < spans.length; i++) {
+        var txt = (spans[i].textContent || '').trim();
+        if (/11-AGENT HIERARCHY/i.test(txt) || /CORE HUMANS · 15 AI AGENTS/i.test(txt)) {
+          spans[i].textContent = h.totalCoreHumans + ' CORE HUMANS · ' + h.totalAiCount + ' AI AGENTS · 3P HITM (1→' + h.thirdPartyHitmScaleX + ') SYNCED';
+          break;
+        }
+      }
+    }
+
+    document.querySelectorAll('span, div, footer p').forEach(function (el) {
+      if (el.children.length === 0) {
+        var t = el.textContent || '';
+        if (t.indexOf('5.0.12') !== -1) {
+          el.textContent = t.replace(/5\.0\.12/g, '5.0.13');
+        }
+      }
+    });
+
+    /* Mount Sleek Official Platform Birthday Crest (January 1, 2027) on Public Landing & Global Footer */
+    var landingSec = document.getElementById('ws-landing');
+    if (landingSec && !document.getElementById('wseOfficialBirthdayRibbon')) {
+      var rib = document.createElement('div');
+      rib.id = 'wseOfficialBirthdayRibbon';
+      rib.className = 'mb-3 rounded-2xl border border-amber-400/45 bg-gradient-to-r from-[#07152b]/95 via-[#0b1f3a]/95 to-[#071a26]/95 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg';
+      rib.innerHTML =
+        '<div class="flex items-center gap-2.5 flex-wrap text-xs">' +
+          '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 font-mono-num text-[10px] font-extrabold text-amber-200">🎂 OFFICIAL GENESIS · JANUARY 1, 2027</span>' +
+          '<span class="font-bold text-white">Official Birthday of The Wall St. Equalizer SaaS Platform</span>' +
+          '<span class="text-slate-400 hidden sm:inline">· Powered by Sentinel OS v5.0.13 · Founded by Tony Breland (Raleigh-Durham, NC)</span>' +
+        '</div>' +
+        '<span class="font-mono-num text-[10px] font-extrabold text-emerald-300">“The future belongs to those who can see it coming!”</span>';
+      landingSec.insertBefore(rib, landingSec.firstChild);
+    }
+
+    var footer = document.querySelector('footer');
+    if (footer && !document.getElementById('wseFooterBirthdaySeal')) {
+      var seal = document.createElement('div');
+      seal.id = 'wseFooterBirthdaySeal';
+      seal.className = 'mt-2 pt-2 border-t border-slate-800/70 text-center font-mono-num text-[10.5px] text-amber-300/90';
+      seal.textContent = BIRTHDAY_TEXT + ' · The Wall St. Equalizer SaaS Platform (Sentinel OS v5.0.13 · DB v1.8 · Logic v14.9.60) · Raleigh-Durham, NC';
+      footer.appendChild(seal);
+    }
+  }
+
+  /* 3. Persistent State for CFO Partner / White-Label & CA Commission Model */
+  function loadWlCfoState() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_WL_CFO_KEY) || 'null');
+      if (raw && typeof raw === 'object') return raw;
+    } catch (_) {}
+    return {
+      activeTenantsX: window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.getThirdPartyHitmScaleX() : 3,
+      avgSubsPerTenant: 300,
+      partnerSubArpu: 68,
+      splitKey: '70_30',
+      platformFeePerTenant: 1500,
+      agentIpAddOnPerTenant: 0,
+      flagshipCharterSubs: 350,
+      flagshipBlendedArpu: 78,
+      imanCommPct: 15,
+      skipCommPct: 20,
+      ceoOverrideApproved: false,
+      gateStatus: {
+        gate1Demo: 'COMPLETE',
+        gate2NdaDocusign: 'READY FOR DOCUSIGN',
+        gate3VeraProvision: 'STANDBY'
+      }
+    };
+  }
+
+  function saveWlCfoState(st) {
+    try { localStorage.setItem(LS_WL_CFO_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+
+  var SPLIT_CATALOG = {
+    '80_20': { label: '80 / 20 Boutique Host (WSE 80% · Host 20%)', wseTake: 0.80, hostTake: 0.20, requiresCeo: false },
+    '75_25': { label: '75 / 25 Growth Host (WSE 75% · Host 25%)',   wseTake: 0.75, hostTake: 0.25, requiresCeo: false },
+    '70_30': { label: '70 / 30 Standard WL (WSE 70% · Host 30%)',   wseTake: 0.70, hostTake: 0.30, requiresCeo: false },
+    '65_35': { label: '65 / 35 Anchor Kicker (Host 35% > 30% Cap)', wseTake: 0.65, hostTake: 0.35, requiresCeo: true  }
+  };
+
+  function computeWlAndCaEconomics(st) {
+    var sp = SPLIT_CATALOG[st.splitKey] || SPLIT_CATALOG['70_30'];
+    var effSp = (sp.requiresCeo && !st.ceoOverrideApproved) ? SPLIT_CATALOG['70_30'] : sp;
+
+    var tenantsX = Math.max(1, Math.min(100, Number(st.activeTenantsX) || 1));
+    var totalWlSubs = tenantsX * Math.max(10, Number(st.avgSubsPerTenant) || 300);
+    var grossWlSubMrr = totalWlSubs * Math.max(19, Number(st.partnerSubArpu) || 68);
+    var stripeConnectFees = +(grossWlSubMrr * 0.036 + totalWlSubs * 0.30).toFixed(2);
+    var netDistributableWl = Math.max(0, grossWlSubMrr - stripeConnectFees);
+
+    var hostPartnerPayout = +(netDistributableWl * effSp.hostTake).toFixed(2);
+    var wseRevShareRetained = +(netDistributableWl * effSp.wseTake).toFixed(2);
+    var wseTenantPlatformFees = tenantsX * (Number(st.platformFeePerTenant || 0) + Number(st.agentIpAddOnPerTenant || 0));
+    var wseGrossWlNetMrr = +(wseRevShareRetained + wseTenantPlatformFees).toFixed(2);
+
+    var b2cSubs = Math.max(0, Number(st.flagshipCharterSubs) || 350);
+    var b2cGrossMrr = +(b2cSubs * Math.max(29.95, Number(st.flagshipBlendedArpu) || 78)).toFixed(2);
+    var b2cStripeFee = +(b2cGrossMrr * 0.036 + b2cSubs * 0.30).toFixed(2);
+    var b2cNetCollected = Math.max(0, b2cGrossMrr - b2cStripeFee);
+
+    var imanEligibleBase = +(b2cNetCollected * 0.55).toFixed(2);
+    var imanCommissionMo = +(imanEligibleBase * (Math.max(0, Number(st.imanCommPct) || 15) / 100)).toFixed(2);
+
+    var skipEligibleBase = wseGrossWlNetMrr;
+    var skipCommissionMo = +(skipEligibleBase * (Math.max(0, Number(st.skipCommPct) || 20) / 100)).toFixed(2);
+
+    var infraEstimateMo = +(685 + tenantsX * 95 + (totalWlSubs + b2cSubs) * 0.22).toFixed(2);
+    var combinedWseNetMrr = +(b2cNetCollected + wseGrossWlNetMrr - imanCommissionMo - skipCommissionMo - infraEstimateMo).toFixed(2);
+    var combinedWseNetArr = +(combinedWseNetMrr * 12).toFixed(2);
+
+    return {
+      sp: effSp,
+      ceoGateBlocked: sp.requiresCeo && !st.ceoOverrideApproved,
+      tenantsX: tenantsX,
+      totalWlSubs: totalWlSubs,
+      grossWlSubMrr: grossWlSubMrr,
+      hostPartnerPayout: hostPartnerPayout,
+      wseTenantPlatformFees: wseTenantPlatformFees,
+      wseGrossWlNetMrr: wseGrossWlNetMrr,
+      b2cSubs: b2cSubs,
+      b2cNetCollected: b2cNetCollected,
+      imanCommissionMo: imanCommissionMo,
+      skipCommissionMo: skipCommissionMo,
+      infraEstimateMo: infraEstimateMo,
+      combinedWseNetMrr: combinedWseNetMrr,
+      combinedWseNetArr: combinedWseNetArr
+    };
+  }
+
+  /* 4. Mount & Open WSE_CFO_WL Modal (#wseCfoWlModal) */
+  function openCfoWlModal() {
+    var modal = document.getElementById('wseCfoWlModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'wseCfoWlModal';
+      modal.className = 'fixed inset-0 z-[88] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function (ev) {
+        if (ev.target === modal) closeCfoWlModal();
+      });
+    }
+    modal.classList.remove('hidden');
+    renderCfoWlModal();
+  }
+
+  function closeCfoWlModal() {
+    var modal = document.getElementById('wseCfoWlModal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function renderCfoWlModal() {
+    var modal = document.getElementById('wseCfoWlModal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    var st = loadWlCfoState();
+    var m = computeWlAndCaEconomics(st);
+    var wlOps = (window.WSE_WHITE_LABEL_OPS && typeof window.WSE_WHITE_LABEL_OPS.getState === 'function')
+      ? window.WSE_WHITE_LABEL_OPS.getState()
+      : { masterEnabled: false, tenants: [] };
+    var veraName = window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HOST_ASSIST') : 'VERA';
+
+    modal.innerHTML =
+      '<div class="w-[96vw] max-w-5xl rounded-2xl bg-[#071024] border border-emerald-400/55 shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col text-xs">' +
+        '<div class="px-5 py-3.5 bg-[#0a162f] border-b border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 shrink-0">' +
+          '<div>' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/60 font-mono-num text-[10px] font-extrabold text-emerald-200">🤝 EQUALIZER HOST CLOUD · MULTI-TENANT WL &amp; CA SETTLEMENT MODEL</span>' +
+              '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/50 font-mono-num text-[10px] font-extrabold text-cyan-200">HOST OPS: ' + esc(veraName) + ' → ELARA</span>' +
+              '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/50 font-mono-num text-[10px] font-extrabold text-amber-200">🎂 EST. JAN 1, 2027 · 0.00% PARENT DILUTION</span>' +
+            '</div>' +
+            '<h3 class="text-base sm:text-lg font-extrabold text-white mt-1">Partner / White-Label Economics (1 → X Tenants), CA Commissions &amp; 3-Gate Legal Packet</h3>' +
+          '</div>' +
+          '<button type="button" id="wseCloseCfoWlBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold cursor-pointer">✕ Close</button>' +
+        '</div>' +
+
+        '<div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">' +
+          '<div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 font-mono-num">' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/45"><div class="text-[10px] text-emerald-300 font-bold">ACTIVE WL TENANTS (X)</div><div class="text-xl font-black text-white mt-0.5">X = ' + m.tenantsX + '</div><div class="text-[10px] text-slate-400">' + m.totalWlSubs.toLocaleString() + ' Partner Subs</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-[10px] text-sky-300 font-bold">WSE WL NET TAKE / MO</div><div class="text-xl font-black text-sky-200 mt-0.5">$' + Math.round(m.wseGrossWlNetMrr).toLocaleString() + '</div><div class="text-[10px] text-slate-400">Incl. $' + m.wseTenantPlatformFees.toLocaleString() + ' Lic. Fees</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-amber-500/40"><div class="text-[10px] text-amber-300 font-bold">HOST PAYOUT / MO</div><div class="text-xl font-black text-amber-200 mt-0.5">$' + Math.round(m.hostPartnerPayout).toLocaleString() + '</div><div class="text-[10px] text-slate-400">Stripe Connect Split</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-fuchsia-500/40"><div class="text-[10px] text-fuchsia-300 font-bold">CA COMMISSIONS / MO</div><div class="text-xl font-black text-fuchsia-200 mt-0.5">$' + Math.round(m.imanCommissionMo + m.skipCommissionMo).toLocaleString() + '</div><div class="text-[10px] text-slate-400">$0 Fixed Base Payroll</div></div>' +
+            '<div class="p-3 rounded-xl bg-slate-950 border border-teal-400/50 col-span-2 lg:col-span-1"><div class="text-[10px] text-teal-300 font-bold">MODELED WSE NET ARR</div><div class="text-xl font-black text-emerald-300 mt-0.5">$' + Math.round(m.combinedWseNetArr).toLocaleString() + '</div><div class="text-[10px] text-slate-400">$' + Math.round(m.combinedWseNetMrr).toLocaleString() + '/mo Net Operating</div></div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-3">' +
+            '<div class="lg:col-span-7 p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3">' +
+              '<div class="font-mono-num text-[10.5px] font-extrabold text-sky-300 uppercase">⚙️ Multi-Tenant White-Label &amp; Revenue-Split Controls</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+                '<label class="block p-2.5 rounded-lg bg-slate-900 border border-slate-800">' +
+                  '<div class="flex justify-between font-mono-num text-[10px] text-slate-400"><span>WL TENANTS (1→X)</span><b class="text-emerald-300">' + m.tenantsX + '</b></div>' +
+                  '<input id="wseWlScaleRange" type="range" min="1" max="25" step="1" value="' + m.tenantsX + '" class="w-full accent-emerald-400 mt-1.5 cursor-pointer"/>' +
+                '</label>' +
+                '<label class="block p-2.5 rounded-lg bg-slate-900 border border-slate-800">' +
+                  '<div class="flex justify-between font-mono-num text-[10px] text-slate-400"><span>SUBS / TENANT</span><b class="text-sky-300">' + st.avgSubsPerTenant + '</b></div>' +
+                  '<input id="wseWlSubsRange" type="range" min="50" max="1500" step="25" value="' + st.avgSubsPerTenant + '" class="w-full accent-sky-400 mt-1.5 cursor-pointer"/>' +
+                '</label>' +
+                '<label class="block p-2.5 rounded-lg bg-slate-900 border border-slate-800">' +
+                  '<div class="flex justify-between font-mono-num text-[10px] text-slate-400"><span>WL ARPU ($/MO)</span><b class="text-amber-300">$' + st.partnerSubArpu + '</b></div>' +
+                  '<input id="wseWlArpuRange" type="range" min="29" max="149" step="3" value="' + st.partnerSubArpu + '" class="w-full accent-amber-400 mt-1.5 cursor-pointer"/>' +
+                '</label>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+                '<label class="block">' +
+                  '<span class="font-mono-num text-[10px] text-slate-400 block mb-1">REVENUE DISTRIBUTION SCHEDULE</span>' +
+                  '<select id="wseWlSplitSelect" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono-num text-[11px]">' +
+                    Object.keys(SPLIT_CATALOG).map(function (k) {
+                      return '<option value="' + k + '"' + (st.splitKey === k ? ' selected' : '') + '>' + esc(SPLIT_CATALOG[k].label) + '</option>';
+                    }).join('') +
+                  '</select>' +
+                '</label>' +
+                '<label class="block">' +
+                  '<span class="font-mono-num text-[10px] text-slate-400 block mb-1">FEE-GATED AGENT-IP ADD-ON / TENANT</span>' +
+                  '<select id="wseWlAgentIpFeeSelect" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono-num text-[11px]">' +
+                    '<option value="0"' + (Number(st.agentIpAddOnPerTenant) === 0 ? ' selected' : '') + '>$1,500/mo Base Host Cloud Only (Agent IP Ring-Fenced)</option>' +
+                    '<option value="1000"' + (Number(st.agentIpAddOnPerTenant) === 1000 ? ' selected' : '') + '>$2,500/mo (+$1,000 Commercial Arena Bot License)</option>' +
+                  '</select>' +
+                '</label>' +
+              '</div>' +
+
+              '<div class="p-2.5 rounded-lg bg-[#09152b] border ' + (m.ceoGateBlocked ? 'border-rose-400/60' : 'border-emerald-500/35') + ' flex flex-wrap items-center justify-between gap-2">' +
+                '<span class="text-[11px] text-slate-200">' +
+                  (m.ceoGateBlocked
+                    ? '🔒 <b class="text-rose-300">CEO Governance Gate Active:</b> Host share &gt;30% capped at 30% until written Founder/CEO override is toggled.'
+                    : '🛡️ <b class="text-emerald-300">Locked Governance:</b> Wake County, NC venue · WSE billing custody &amp; ring-fenced Sentinel OS IP.') +
+                '</span>' +
+                '<label class="inline-flex items-center gap-1.5 font-mono-num text-[10.5px] text-amber-200 cursor-pointer">' +
+                  '<input id="wseWlCeoApproveChk" type="checkbox" class="accent-amber-400"' + (st.ceoOverrideApproved ? ' checked' : '') + '/>' +
+                  '<span>Written CEO &gt;30% Approval</span>' +
+                '</label>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="lg:col-span-5 p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3">' +
+              '<div class="font-mono-num text-[10.5px] font-extrabold text-fuchsia-300 uppercase">💼 CA Commission Settlement ($0 Fixed Base)</div>' +
+              '<div class="space-y-2 font-mono-num text-[11px]">' +
+                '<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">' +
+                  '<div><b class="text-white">Iman Breland</b> <span class="text-emerald-300">(Inside CA · ' + st.imanCommPct + '%)</span><div class="text-[10px] text-slate-400 font-sans">Content funnels, Promo Codes &amp; Charter 350 inbound</div></div>' +
+                  '<span class="text-sm font-black text-emerald-300">$' + Math.round(m.imanCommissionMo).toLocaleString() + '/mo</span>' +
+                '</div>' +
+                '<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">' +
+                  '<div><b class="text-white">Skip Williams</b> <span class="text-cyan-300">(Outside CA · ' + st.skipCommPct + '%)</span><div class="text-[10px] text-slate-400 font-sans">White-Label Tenant &amp; 3rd-Party HITM deal closing</div></div>' +
+                  '<span class="text-sm font-black text-cyan-300">$' + Math.round(m.skipCommissionMo).toLocaleString() + '/mo</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="pt-1 border-t border-slate-800 space-y-1.5">' +
+                '<div class="font-mono-num text-[10px] font-extrabold text-amber-300 uppercase">📜 3-Gate Partner Legal &amp; Provisioning Packet</div>' +
+                '<div class="space-y-1 text-[11px]">' +
+                  '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-800 flex justify-between"><span>Gate 1: Controlled Show-and-Tell (No Remote Access)</span><b class="text-emerald-300 font-mono-num">' + esc(st.gateStatus.gate1Demo) + '</b></div>' +
+                  '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-800 flex justify-between"><span>Gate 2: Mutual NDA + WL Master Agreement (DocuSign)</span><b class="text-amber-300 font-mono-num">' + esc(st.gateStatus.gate2NdaDocusign) + '</b></div>' +
+                  '<div class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-800 flex justify-between"><span>Gate 3: Isolated Tenant Skin + ' + esc(veraName) + ' Host Onboarding</span><b class="text-sky-300 font-mono-num">' + (wlOps.masterEnabled ? 'LIVE PREVIEW' : esc(st.gateStatus.gate3VeraProvision)) + '</b></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="px-5 py-3 bg-[#0a162f] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">' +
+          '<span class="text-[10.5px] font-mono-num text-slate-400">Synced with Dual-Console Org Chart (1→X = ' + m.tenantsX + ') &amp; Admin Multi-Tenant Carve-Out Ops</span>' +
+          '<div class="flex items-center gap-2">' +
+            '<button type="button" id="wseJumpAdminWlBtn" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/55 text-sky-200 font-extrabold cursor-pointer">🏢 Open Admin Tenant Skins →</button>' +
+            '<button type="button" id="wseJumpEquityTabBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold cursor-pointer">🏛️ Sync to Investor Equity Stack</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('wseCloseCfoWlBtn').onclick = closeCfoWlModal;
+    document.getElementById('wseWlScaleRange').oninput = function (e) {
+      var nx = parseInt(e.target.value, 10) || 3;
+      st.activeTenantsX = nx;
+      saveWlCfoState(st);
+      if (window.WSE_AGENT_REGISTRY && typeof window.WSE_AGENT_REGISTRY.setThirdPartyHitmScaleX === 'function') {
+        window.WSE_AGENT_REGISTRY.setThirdPartyHitmScaleX(nx);
+      }
+      syncReleaseParityAndBirthdayCrest();
+      renderCfoWlModal();
+    };
+    document.getElementById('wseWlSubsRange').oninput = function (e) {
+      st.avgSubsPerTenant = parseInt(e.target.value, 10) || 300;
+      saveWlCfoState(st);
+      renderCfoWlModal();
+    };
+    document.getElementById('wseWlArpuRange').oninput = function (e) {
+      st.partnerSubArpu = parseInt(e.target.value, 10) || 68;
+      saveWlCfoState(st);
+      renderCfoWlModal();
+    };
+    document.getElementById('wseWlSplitSelect').onchange = function (e) {
+      st.splitKey = e.target.value;
+      saveWlCfoState(st);
+      renderCfoWlModal();
+    };
+    document.getElementById('wseWlAgentIpFeeSelect').onchange = function (e) {
+      st.agentIpAddOnPerTenant = parseInt(e.target.value, 10) || 0;
+      saveWlCfoState(st);
+      renderCfoWlModal();
+    };
+    document.getElementById('wseWlCeoApproveChk').onchange = function (e) {
+      st.ceoOverrideApproved = !!e.target.checked;
+      saveWlCfoState(st);
+      renderCfoWlModal();
+    };
+    document.getElementById('wseJumpAdminWlBtn').onclick = function () {
+      closeCfoWlModal();
+      if (typeof window.activateWseWorkspace === 'function') window.activateWseWorkspace('admin');
+      setTimeout(function () {
+        var p = document.getElementById('wseWhiteLabelOpsPanel');
+        if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    };
+    document.getElementById('wseJumpEquityTabBtn').onclick = function () {
+      closeCfoWlModal();
+      if (typeof window.setWseCfoSubMode === 'function') window.setWseCfoSubMode('equity');
+    };
+  }
+
+  window.WSE_CFO_WL = {
+    open: openCfoWlModal,
+    close: closeCfoWlModal,
+    compute: function () { return computeWlAndCaEconomics(loadWlCfoState()); }
+  };
+
+  /* 5. Inject Option A (Dividend) vs. Option B (Month-36+ Buyback Valve) + Official Birthday Strip into #wseCfoInvestorEquityPanel */
+  function augmentInvestorEquityPanelWithTermSheets() {
+    var panel = document.getElementById('wseCfoInvestorEquityPanel');
+    if (!panel || panel.style.display === 'none') return;
+    if (document.getElementById('wseTermSheetAbValveStrip')) return;
+
+    var eqState = { stageKey: 'S1', trancheRaiseUsd: 250000, instrument: 'DIRECT_SHARES' };
+    try {
+      var parsed = JSON.parse(localStorage.getItem('wse_cfo_investor_equity_desk_v1') || 'null');
+      if (parsed && parsed.stageKey) eqState = parsed;
+    } catch (_) {}
+    if (eqState.expandedOnLive === false && !/bg-sky-400/.test((document.getElementById('wseCfoCaDeskBanner') || {}).innerHTML || '')) return;
+
+    var desk = window.WSE_INVESTOR_EQUITY_DESK;
+    if (!desk || typeof desk.compute !== 'function') return;
+    var cap = desk.compute(eqState.stageKey, eqState.trancheRaiseUsd);
+    var wlModel = computeWlAndCaEconomics(loadWlCfoState());
+
+    var annualOperatingCash = Math.max(0, wlModel.combinedWseNetArr);
+    var sixMoReserveBuffer = Math.round((wlModel.infraEstimateMo + 4500) * 6);
+    var distributablePool = Math.max(0, annualOperatingCash - sixMoReserveBuffer);
+    var optADividendYr = Math.round(distributablePool * (cap.investorPct / 100));
+    var optBBuyback25x = Math.round(cap.raiseUsd * 2.5);
+    var optBBuyback30x = Math.round(cap.raiseUsd * 3.0);
+
+    var strip = document.createElement('div');
+    strip.id = 'wseTermSheetAbValveStrip';
+    strip.className = 'p-3.5 rounded-xl bg-[#061529] border border-sky-400/45 space-y-2 text-xs';
+    strip.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<span class="font-mono-num text-[10.5px] font-extrabold text-sky-300 uppercase">📄 TERM-SHEET PACKETS (OPTION A vs. OPTION B · OFFICIAL SaaS BIRTHDAY: JAN 1, 2027)</span>' +
+        '<button type="button" id="wseCopyActiveTermSheetBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/55 font-mono-num text-[10.5px] font-extrabold text-sky-200 cursor-pointer">📋 Copy Active Term-Sheet Summary</button>' +
+      '</div>' +
+      '<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">' +
+        '<div class="p-2.5 rounded-lg bg-slate-950/90 border ' + (eqState.instrument === 'DIRECT_SHARES' ? 'border-emerald-400/70' : 'border-slate-800') + '">' +
+          '<div class="font-mono-num font-extrabold text-emerald-300 text-[10.5px]">OPTION A · CLASS B NON-VOTING SEED SHARES (DIVIDEND ELIGIBLE)</div>' +
+          '<div class="text-[11px] text-slate-300 mt-1">Fixed <b>' + cap.investorShares.toLocaleString() + ' shares (' + cap.investorPct.toFixed(2) + '%)</b> · 0 Board/veto rights · Modeled pro-rata annual dividend at current WL scale (X=' + wlModel.tenantsX + ', post 6-mo buffer): <b class="text-emerald-300 font-mono-num">~$' + optADividendYr.toLocaleString() + '/yr</b> + Month-36+ Company call/ROFR.</div>' +
+        '</div>' +
+        '<div class="p-2.5 rounded-lg bg-slate-950/90 border ' + (eqState.instrument === 'CAP_SAFE_BUYBACK' ? 'border-amber-400/70' : 'border-slate-800') + '">' +
+          '<div class="font-mono-num font-extrabold text-amber-300 text-[10.5px]">OPTION B · CAP-ONLY POST-MONEY SAFE + VOLUNTARY BUYBACK RIDER</div>' +
+          '<div class="text-[11px] text-slate-300 mt-1"><b>$' + (cap.postMoneyVal / 1e6).toFixed(1) + 'M Cap (' + cap.investorPct.toFixed(2) + '% ceiling)</b> · 0% interest / not debt · Unilateral Company-elected cash-flow buyback after Month 36: <b class="text-amber-300 font-mono-num">$' + optBBuyback25x.toLocaleString() + ' (2.5x Mos. 36–48)</b> or <b class="text-amber-300 font-mono-num">$' + optBBuyback30x.toLocaleString() + ' (3.0x Mo. 49+)</b> returning shares to treasury.</div>' +
+        '</div>' +
+      '</div>';
+
+    panel.appendChild(strip);
+
+    var cpBtn = document.getElementById('wseCopyActiveTermSheetBtn');
+    if (cpBtn) {
+      cpBtn.onclick = function () {
+        var isOptA = eqState.instrument === 'DIRECT_SHARES';
+        var summary =
+          'THE WALL ST. EQUALIZER SaaS PLATFORM (SENTINEL OS v5.0.13) — NON-BINDING PRIVATE TERM SHEET SUMMARY\n' +
+          'Official Platform Birthday & Production Genesis: January 1, 2027 (Founded by Tony Breland, Raleigh-Durham, NC)\n' +
+          'Option: ' + (isOptA ? 'Option A — Class B Non-Voting Seed Shares (Dividend-Eligible)' : 'Option B — Post-Money Cap-Only SAFE + Voluntary Month-36+ Buyback Rider') + '\n' +
+          'Stage: ' + cap.stage.name + '\n' +
+          'Tranche Amount: $' + cap.raiseUsd.toLocaleString() + ' @ $' + (cap.postMoneyVal / 1e6).toFixed(1) + 'M Post-Money ($' + cap.sharePrice.toFixed(2) + '/sh on 10,000,000 base)\n' +
+          'Investor Allocation: ' + cap.investorShares.toLocaleString() + ' shares (' + cap.investorPct.toFixed(2) + '% FD) | Founder: ' + cap.founderShares.toLocaleString() + ' (' + cap.founderPct.toFixed(2) + '% FD) | CFO: ' + cap.cfoShares.toLocaleString() + ' (' + cap.cfoPct.toFixed(2) + '%)\n' +
+          'No-Sharks Covenants: 0 Board seats ceded, 0 operational vetoes, 1x non-participating economics, 0 forced-sale mandates, 15-Agent Sentinel OS IP ring-fenced (subject to counsel-drafted agreements).';
+        try { navigator.clipboard.writeText(summary); } catch (_) {}
+        if (typeof window.showToast === 'function') {
+          window.showToast('📋 Term Sheet Summary Copied', (isOptA ? 'Option A (Class B Non-Voting)' : 'Option B (Cap-Only SAFE + Buyback)') + ' copied with Jan 1, 2027 Birthday stamp.');
+        }
+      };
+    }
+  }
+
+  function hookEquityDeskRender() {
+    var d = window.WSE_INVESTOR_EQUITY_DESK;
+    if (d && typeof d.render === 'function' && !d.render.__wseAbWrapped) {
+      var origRender = d.render;
+      var wrapped = function () {
+        var r = origRender.apply(this, arguments);
+        augmentInvestorEquityPanelWithTermSheets();
+        return r;
+      };
+      wrapped.__wseAbWrapped = true;
+      d.render = wrapped;
+    }
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeCfoWlModal();
+  });
+
+  function bootClosingWiring() {
+    syncReleaseParityAndBirthdayCrest();
+    hookEquityDeskRender();
+    augmentInvestorEquityPanelWithTermSheets();
+  }
+
+  window.addEventListener('wse:enforcer-sync', bootClosingWiring);
+  window.addEventListener('wse:agent-registry-updated', bootClosingWiring);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootClosingWiring);
+  else bootClosingWiring();
+  setTimeout(bootClosingWiring, 1100);
+  setInterval(bootClosingWiring, 3500);
+})();
+
+/* === END OF wse_pyramid_enforcer.js v5.0.13 (Born 2027-01-01) === */
