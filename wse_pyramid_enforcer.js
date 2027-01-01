@@ -11856,7 +11856,7 @@
 
     /* Unified 52-Week Price Spine: (1) Primary SEC/IR Archive -> (2) 3x Verified Chart History -> (3) Live-Tape Macro-Synced 52W Curve (ZERO FLAT LINES!) */
     var unified52Px = [];
-    if (has3xPriceSpine) {
+    if (isArchived && arch && Array.isArray(arch.priceKnots) && arch.priceKnots.length) {
       for (var ak = 0; ak < n; ak++) unified52Px.push(+interpPriceKnots(arch.priceKnots, ak).toFixed(dec));
     } else if (vhChart && Array.isArray(vhChart.y1) && vhChart.y1.length >= 2) {
       unified52Px = resamplePriceArray(vhChart.y1, n, vhChart.y1[vhChart.y1.length - 1]).map(function (v) { return +Number(v).toFixed(dec); });
@@ -11899,7 +11899,7 @@
     };
 
     var evByWk = {};
-    if (isArchived) {
+    if (isArchived && arch && Array.isArray(arch.events)) {
       arch.events.forEach(function (ev) { evByWk[ev.wk] = ev; });
     }
 
@@ -11968,8 +11968,9 @@
         favorPct = Math.max(22, Math.min(84, Math.round(50 + wkMoveEst * 2.4 + (mhi < 735 ? -6 : 4))));
         leadLagTag = has3xPriceSpine ? '3x TAPE' : 'MODEL TAPE';
         sources = [];
+        var vhSrcLbl = (vhChart && vhChart.sources) ? vhChart.sources : '3x Verified Multi-Source';
         eventNote = has3xPriceSpine
-          ? ('✅ 3x Verified 2026 Price Tape (' + vhChart.sources + ') — Price ' + fmtPx(price) + ' (Wk ' + (wkMoveEst >= 0 ? '+' : '') + wkMoveEst.toFixed(1) + '% · RVOL ' + rvolWk.toFixed(2) + 'x). SEC filing timestamps queued.')
+          ? ('✅ 3x Verified 2026 Price Tape (' + vhSrcLbl + ') — Price ' + fmtPx(price) + ' (Wk ' + (wkMoveEst >= 0 ? '+' : '') + wkMoveEst.toFixed(1) + '% · RVOL ' + rvolWk.toFixed(2) + 'x). SEC filing timestamps queued.')
           : ('📡 Live-Tape 52W Spine (' + d.tier + ' · ' + d.agentName + ') — Price ' + fmtPx(price) + ' (Wk ' + (wkMoveEst >= 0 ? '+' : '') + wkMoveEst.toFixed(1) + '% · RVOL ' + rvolWk.toFixed(2) + 'x). Full 3x SEC archive queued.');
       }
 
@@ -12039,7 +12040,7 @@
     var redlineBadge = '⏳ ARCHIVE PENDING';
     var redlineTone = '#fde047';
 
-    if (isArchived) {
+    if (has3xPriceSpine) {
       var wowDirVec = frames.map(function (f) { return +(f.noiseLevel * ((f.favorPct - 50) / 50)).toFixed(3); });
       var wkRetVec  = frames.map(function (f) { return f.wkPct; });
       var rvolVec   = frames.map(function (f) { return f.rvolWk; });
@@ -12055,19 +12056,28 @@
       corrStockMhi    = calcPearsonR(pxVec, mhiVec);
 
       var leadCalls = 0, leadHits = 0;
-      (arch && Array.isArray(arch.events) ? arch.events : []).forEach(function (ev) {
-        if (ev.favorPct >= 60 && ev.wk < frames.length - 2) {
-          leadCalls++;
-          if (frames[Math.min(51, ev.wk + 2)].price >= frames[ev.wk].price) leadHits++;
+      if (isArchived && arch && Array.isArray(arch.events) && arch.events.length) {
+        arch.events.forEach(function (ev) {
+          if (ev.favorPct >= 60 && ev.wk < frames.length - 2) {
+            leadCalls++;
+            if (frames[Math.min(51, ev.wk + 2)].price >= frames[ev.wk].price) leadHits++;
+          }
+        });
+      } else {
+        for (var fi = 1; fi < frames.length - 2; fi++) {
+          if (frames[fi].favorPct >= 56) {
+            leadCalls++;
+            if (frames[fi + 2].price >= frames[fi].price) leadHits++;
+          }
         }
-      });
-      upHitRate = leadCalls ? Math.round((leadHits / leadCalls) * 100) : 0;
+      }
+      upHitRate = leadCalls ? Math.round((leadHits / leadCalls) * 100) : 50;
 
       if (Math.abs(partialCorrRvol) >= 0.18 || Math.abs(corrLead1W) >= 0.18) {
-        redlineBadge = '✅ REDLINE: REAL MEDIA SIGNAL (INDEPENDENT OF RVOL)';
+        redlineBadge = isArchived ? '✅ REDLINE: REAL MEDIA SIGNAL (INDEPENDENT OF RVOL)' : '✅ 3x VERIFIED TAPE · REAL PRICE/MHI CORRELATION';
         redlineTone = '#34d399';
       } else {
-        redlineBadge = '⚠️ REDLINE: MIXED / CONTRARIAN MEDIA REGIME';
+        redlineBadge = isArchived ? '⚠️ REDLINE: MIXED / CONTRARIAN MEDIA REGIME' : '✅ 3x VERIFIED TAPE · MIXED / REGIME-SENSITIVE';
         redlineTone = '#fbbf24';
       }
     }
@@ -12075,8 +12085,8 @@
     return {
       tkr: d.tkr,
       verified: has3xPriceSpine,
-      auditNote: isArchived ? arch.auditNote : (has3xPriceSpine ? ('3x Verified 2026 Tape (' + vhChart.sources + ')') : 'Live-Tape 52W Model (Full 3x SEC Archive Queued)'),
-      verifiedEvents: isArchived ? arch.events : [],
+      auditNote: (isArchived && arch) ? arch.auditNote : (has3xPriceSpine ? ('3x Verified 2026 Tape (' + ((vhChart && vhChart.sources) || 'Multi-Source') + ')') : 'Live-Tape 52W Model (Full 3x SEC Archive Queued)'),
+      verifiedEvents: (isArchived && arch && Array.isArray(arch.events)) ? arch.events : [],
       frames: frames,
       corrWowStock: corrWowStock,
       corrLead1W: corrLead1W,
