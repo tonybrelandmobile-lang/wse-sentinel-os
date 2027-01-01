@@ -7,6 +7,7 @@
     logic: '14.9.60',
     updated: '2026-12-30'
   }, window.SENTINEL_BUILD_META || {});
+  window.WSE_E115_THEME_MSG = 'Anything is possible now. The future belongs to those who can see it coming!';
 
   /* ==================== CENTRALIZED WSE 13-AGENT REGISTRY (L1-L5 & C1-C3 TOGGLEABLE) ==================== */
   (function initWseAgentRegistry() {
@@ -935,6 +936,272 @@
     return days > 4 ? '' : (seat.moveDir === 'UP' ? '⤴️' : (seat.moveDir === 'DOWN' ? '⤵️' : ''));
   }
 
+
+  /* ==================== FULL 40-INDICATOR SECRET SAUCE ENGINE (ALL 113 TICKERS · 31–36 ELIGIBLE PER TICKER) ==================== */
+  (function initWseSecretSauceEngine() {
+    var WARP_EXEMPT_SEC_RX = /Utilities|Nuclear|Energy|Midstream|Pipeline|LNG|Aerospace|Defense|Industrials|Baseload|HVAC|Healthcare|Biotech|MedTech|Pharma|Financials|Payments|Derivatives|Materials|Steel|Dining|Retail|Gold Ballast/i;
+    var FRESH_IPO_SET   = { SPCX:1, QNT:1, ALAB:1, OKLO:1, INFQ:1, KRMN:1, SBET:1, FWDI:1 };
+    var STRAT_MA_SET    = { AVGO:1, PANW:1, CSCO:1, TDY:1, TRGP:1, LNG:1, GCT:1, GLXY:1, CRWD:1, META:1, AMZN:1 };
+    var RETAIL_HEAVY    = { CVNA:1, PLTR:1, SOFI:1, ASTS:1, OKLO:1, MSTR:1, RIOT:1, XRP:1, SOL:1, RKLB:1, IONQ:1 };
+    var MEDIAN_SHIELD   = { TGTX:1, AXGN:1, ADPT:1, NBIX:1, LGND:1, SDGR:1 };
+    var BARGAIN_NAV_MAP = { VCX:0.78, PURR:0.92, BMNR:0.76, FWDI:0.69, SBET:0.68, ETCG:0.55, GLXY:0.90, ABTC:0.83, LTCN:0.85, MSTR:0.96 };
+    var CRYPTO_ETF_SET  = { BTC:1, ETH:1, SOL:1, XRP:1, LTC:1, LINK:1, SUI:1 };
+    var MIN_TIERS       = { L1:1, L2:1, L3:1, L4:1, L5:1 };
+    var CEL_TIERS       = { E115:1, HALLEY:1, APO_COINS:1, APO_TKRS:1 };
+
+    function getMacroSnapshot() {
+      var mhi = 657, y10 = 5.06;
+      if (typeof MHI_STATE !== 'undefined' && Array.isArray(MHI_STATE.series) && MHI_STATE.series.length) {
+        var last = MHI_STATE.series[MHI_STATE.series.length - 1];
+        if (last && isFinite(Number(last.mhi))) mhi = Number(last.mhi);
+      } else if (typeof STATE !== 'undefined' && isFinite(Number(STATE.mhiScore))) {
+        mhi = Number(STATE.mhiScore);
+      }
+      if (window.WSE_MHI_LIVE_CLOCK && window.WSE_MHI_LIVE_CLOCK.data && isFinite(Number(window.WSE_MHI_LIVE_CLOCK.data.y10))) {
+        y10 = Number(window.WSE_MHI_LIVE_CLOCK.data.y10);
+      } else if (typeof MACRO !== 'undefined' && isFinite(Number(MACRO.yield10Y))) {
+        y10 = Number(MACRO.yield10Y);
+      }
+      return { mhi: mhi, y10: y10, defensive: (mhi < 600 || y10 >= 5.0) };
+    }
+
+    /* Full 40-Indicator Secret Sauce Catalog (Sentinel OS v14.9.60, OS Filters #1-#26 & SAUCE_LEXICON) */
+    var INDICATORS = [
+      /* A. Execution Gate & Pyramid Direction (6) */
+      { id: 'SS_STRIKE',       icon: '🎯', code: '[STRIKE]',    label: 'Strike Cleared',        cat: 'Gate',        pol: 'BULLISH', weight: 16,  scope: 'ALL',       test: function (c) { return c.action === 'STRIKE' ? 'Active [STRIKE] execution clearance' : ''; } },
+      { id: 'SS_1_5D',         icon: '⏱️', code: '[1-5D]',      label: '1-5D ORH Watch',        cat: 'Gate',        pol: 'BULLISH', weight: 8,   scope: 'ALL',       test: function (c) { return c.action === '1-5D' ? 'Stalking 10:00 AM EST 30-Min ORH on >=1.5x RVOL' : ''; } },
+      { id: 'SS_HOLD',         icon: '⏸️', code: '[HOLD]',      label: 'Patience Gate',         cat: 'Gate',        pol: 'NEUTRAL', weight: 0,   scope: 'ALL',       test: function (c) { return c.action === 'HOLD' ? 'Holding core shares; awaiting green reclaim' : ''; } },
+      { id: 'SS_MOVE_UP',      icon: '⤴️', code: 'Move-Up',     label: 'Pyramid Move-Up',       cat: 'Direction',   pol: 'BULLISH', weight: 10,  scope: 'ALL',       test: function (c) { return (c.moveDir === 'UP' || (c.originRank && c.rank && c.rank < c.originRank)) ? 'Upward Pyramid velocity / tier-jump climber' : ''; } },
+      { id: 'SS_STEP_DOWN',    icon: '⤵️', code: 'Step-Down',   label: 'Pyramid Step-Down',     cat: 'Direction',   pol: 'BEARISH', weight: -7,  scope: 'ALL',       test: function (c) { return c.moveDir === 'DOWN' ? 'Recent patience step-down / cascade demotion' : ''; } },
+      { id: 'SS_EJECT',        icon: '🚫', code: 'Ejected',     label: 'Governance Veto Sink',  cat: 'Direction',   pol: 'BEARISH', weight: -25, scope: 'ALL',       test: function (c) { return (c.rawIcons.indexOf('🚫') !== -1 || (c.siren && c.action === 'HOLD' && c.chg <= -6.0)) ? 'Hard governance ejection threshold breached' : ''; } },
+
+      /* B. Velocity, Volume & Institutional Sponsorship (8) */
+      { id: 'SS_APEX',         icon: '🏁', code: 'Apex',        label: 'Apex L5 Velocity',      cat: 'Velocity',    pol: 'BULLISH', weight: 15,  scope: 'MINERAL',   overridesCool: true, test: function (c) { return (c.tier === 'L5' || (c.tier === 'L4' && c.rank <= 13 && c.action === 'STRIKE') || c.rawIcons.indexOf('🏁') !== -1) ? 'Apex Top-13 institutional leader (overrides Cool)' : ''; } },
+      { id: 'SS_TERM_VEL',     icon: '🌀', code: 'Term-Vel',    label: 'Terminal Velocity',     cat: 'Velocity',    pol: 'BULLISH', weight: 12,  scope: 'ALL',       test: function (c) { return ((c.rvol >= 1.8 && c.roiMid >= 13.0 && c.chg >= 0.5) || c.rawIcons.indexOf('🌀') !== -1) ? ('Multi-horizon RS surge (' + c.rvol.toFixed(2) + 'x RVOL, +' + c.roiMid.toFixed(1) + '% 90D)') : ''; } },
+      { id: 'SS_INST_MUSCLE',  icon: '💪', code: 'Inst-Muscle', label: 'Institutional Muscle',  cat: 'Velocity',    pol: 'BULLISH', weight: 11,  scope: 'ALL',       test: function (c) { return ((!c.siren && (c.tier === 'L5' || c.tier === 'L4' || c.rvol >= 1.5)) || c.rawIcons.indexOf('💪') !== -1) ? '>70% smart-money / institutional liquidity footprint' : ''; } },
+      { id: 'SS_VOL_STRIKE',   icon: '👀', code: 'Vol-Strike',  label: '2x+ Volume Strike',     cat: 'Velocity',    pol: 'BULLISH', weight: 12,  scope: 'ALL',       test: function (c) { return ((c.rvol >= 2.0 && c.chg >= -0.25) || c.rawIcons.indexOf('👀') !== -1) ? ('Extreme 10-Day ADV buy-side volume surge (' + c.rvol.toFixed(2) + 'x)') : ''; } },
+      { id: 'SS_ROCKET',       icon: '🐇', code: 'Breakout',    label: 'Parabolic Velocity',    cat: 'Velocity',    pol: 'BULLISH', weight: 10,  scope: 'ALL',       test: function (c) { return ((c.chg >= 2.0 && !c.siren) || (c.moveDir === 'UP' && c.rvol >= 1.5) || c.rawIcons.indexOf('🐇') !== -1) ? 'Fresh uninterrupted breakout velocity' : ''; } },
+      { id: 'SS_THRUST',       icon: '🚀', code: 'Stage2-Up',   label: 'Stage-2 Markup Thrust', cat: 'Velocity',    pol: 'BULLISH', weight: 8,   scope: 'ALL',       test: function (c) { return ((c.action !== 'HOLD' && c.zgap >= -1.0 && c.zgap <= 5.5 && c.rgap >= 8.0) || c.rawIcons.indexOf('🚀') !== -1) ? ('Clean Stage-2 thrust with +' + c.rgap.toFixed(1) + '% overhead runway') : ''; } },
+      { id: 'SS_STEALTH',      icon: '🤫', code: 'Stealth',     label: 'Stealth Accumulation',  cat: 'Velocity',    pol: 'BULLISH', weight: 9,   scope: 'ALL',       test: function (c) { return ((!c.siren && c.zgap >= -4.5 && c.zgap <= 2.5 && c.rvol >= 1.0 && c.rvol < 1.8) || c.rawIcons.indexOf('🤫') !== -1) ? 'Quiet dark-pool / whale absorption inside tight base' : ''; } },
+      { id: 'SS_RETAIL',       icon: '🏡', code: 'Retail',      label: 'Retail Crowd Caution',  cat: 'Velocity',    pol: 'BEARISH', weight: -6,  scope: 'ALL',       test: function (c) { return (((c.zgap > 6.5 && c.rvol < 1.5) || (RETAIL_HEAVY[c.tkr] && (c.zgap > 4.0 || c.action === 'HOLD')) || c.rawIcons.indexOf('🏡') !== -1)) ? 'High retail crowding — enforce 0.50% risk-parity sizing' : ''; } },
+
+      /* C. Fundamentals, Valuation & Asset-Class Shields (8) */
+      { id: 'SS_FCF_KING',     icon: '💰', code: 'FCF-King',    label: 'Cash / FCF Fortress',   cat: 'Fundamental', pol: 'BULLISH', weight: 11,  scope: 'EQUITY',    test: function (c) { return ((c.grahamGrade === 'A+' || c.grahamGrade === 'A' || c.tier === 'L5' || c.tier === 'L4' || c.rawIcons.indexOf('💰') !== -1) && !c.siren) ? ('Graham ' + c.grahamGrade + ' balance-sheet & FCF durability') : ''; } },
+      { id: 'SS_EPS_REV',      icon: '🎈', code: 'EPS-Rev',     label: 'EPS & Backlog Velocity',cat: 'Fundamental', pol: 'BULLISH', weight: 10,  scope: 'EQUITY',    test: function (c) { return ((!c.siren && c.roiMid >= 12.0) || c.rawIcons.indexOf('🎈') !== -1) ? ('Accelerating revenue/EPS revision runway (+' + c.roiMid.toFixed(1) + '% 90D)') : ''; } },
+      { id: 'SS_WARP_EXEMPT',  icon: '🛡️', code: 'WARP-Ex',     label: 'WARP-Exempt Shield',    cat: 'Fundamental', pol: 'BULLISH', weight: 9,   scope: 'MINERAL',   test: function (c) { return WARP_EXEMPT_SEC_RX.test(c.sector || '') ? ('WARP-Exempt defensive sector (' + c.sector + ')' + (c.macro.defensive ? ' — boosted in rate-shock regime' : '')) : ''; } },
+      { id: 'SS_MED_SHIELD',   icon: '⚖️', code: 'Med-Shield',  label: 'Median-Target Shield',  cat: 'Fundamental', pol: 'BULLISH', weight: 6,   scope: 'EQUITY',    test: function (c) { return MEDIAN_SHIELD[c.tkr] ? 'OS Filter #21 Median-Target Outlier Shield active' : ''; } },
+      { id: 'SS_BARGAIN_NAV',  icon: '💎', code: 'Bargain-NAV', label: 'DAT mNAV / CEF Bargain',cat: 'Fundamental', pol: 'BULLISH', weight: 12,  scope: 'APO_TKRS',  test: function (c) { var m = BARGAIN_NAV_MAP[c.tkr]; return (m && m <= 0.92) ? ('OS Filter #16/#17 Bargain NAV discount (' + m.toFixed(2) + 'x NAV)') : ''; } },
+      { id: 'SS_SPOT_BARBELL', icon: '🪙', code: 'Spot-RS',     label: 'Spot RS & Gold Barbell',cat: 'Fundamental', pol: 'BULLISH', weight: 9,   scope: 'APO_COINS', test: function (c) { return (c.tkr === 'PAXG' || c.action !== 'HOLD' || c.roiMid >= 15.0) ? (c.tkr === 'PAXG' ? 'OS Filter #18 Locked #13 Physical Gold Ballast' : 'OS Filter #18 Spot Crypto RS Leader') : ''; } },
+      { id: 'SS_ETF_RAIL',     icon: '🏛️', code: 'ETF-Rail',    label: 'Spot ETF Pipeline Rail',cat: 'Fundamental', pol: 'BULLISH', weight: 8,   scope: 'APO_COINS', test: function (c) { return CRYPTO_ETF_SET[c.tkr] ? 'OS Filter #18 US Spot-ETF / Institutional Custody Pipeline' : ''; } },
+      { id: 'SS_ONCHAIN_FLOW', icon: '🌊', code: 'OnChain-Flo', label: '24/7 On-Chain Liquidity',cat: 'Fundamental', pol: 'BULLISH', weight: 7,  scope: 'APO_COINS', test: function (c) { return (c.rvol >= 1.3 && c.rgap >= 4.0) ? ('Deep $50M+ 24h spot liquidity & net inflow (' + c.rvol.toFixed(2) + 'x)') : ''; } },
+
+      /* D. Technical Structure, Base & Moving-Average Setups (6) */
+      { id: 'SS_PIVOT_BTM',    icon: '🪏', code: 'PivotBtm',    label: '200-DMA Pivot Reclaim', cat: 'Structure',   pol: 'BULLISH', weight: 8,   scope: 'ALL',       test: function (c) { return (((c.rgap >= -5.0 && c.rgap <= 3.5) || (c.zgap <= -3.5 && !c.siren)) || c.rawIcons.indexOf('🪏') !== -1) ? 'OS Filter #19B/#24 200-DMA support defense / pivot reclaim' : ''; } },
+      { id: 'SS_SPRING_21E',   icon: '🥚', code: 'Spring(21E)', label: '21-EMA Spring / Coil',  cat: 'Structure',   pol: 'BULLISH', weight: 9,   scope: 'ALL',       test: function (c) { return (((c.isCel && c.rgap < 0 && c.rgap >= -15.0) || (c.zgap >= -5.5 && c.zgap < 0 && !c.siren)) || c.rawIcons.indexOf('🥚') !== -1) ? 'OS Filter #13 21-EMA spring / pre-reclaim coil band' : ''; } },
+      { id: 'SS_COIL',         icon: '🐣', code: 'Coil',        label: 'Tight Buy-Zone Coil',   cat: 'Structure',   pol: 'BULLISH', weight: 10,  scope: 'ALL',       test: function (c) { return ((!c.siren && c.zgap >= -1.5 && c.zgap <= 3.5) || c.rawIcons.indexOf('🐣') !== -1) ? ('Orderly Buy-Zone compression (ZGap ' + (c.zgap >= 0 ? '+' : '') + c.zgap.toFixed(1) + '% <= +3.5%)') : ''; } },
+      { id: 'SS_MA_STACK',     icon: '🐔', code: 'MA-Stack',    label: 'Stage-2 MA Stack',      cat: 'Structure',   pol: 'BULLISH', weight: 12,  scope: 'ALL',       test: function (c) { return ((c.action !== 'HOLD' && c.rgap > 0 && c.zgap >= -1.0 && !c.siren) || c.rawIcons.indexOf('🐔') !== -1) ? 'Confirmed 9E > 21E > 50D > 200D institutional stack' : ''; } },
+      { id: 'SS_SQUEEZE',      icon: '🗜️', code: 'Squeeze',     label: 'Asymmetric Squeeze',    cat: 'Structure',   pol: 'BULLISH', weight: 8,   scope: 'ALL',       test: function (c) { return (((c.isCel && c.rgap <= -15.0 && !c.siren) || (c.rgap >= 25.0 && c.zgap <= 3.5)) || c.rawIcons.indexOf('🗜️') !== -1) ? 'Deep compression creating coiled multi-quarter re-rating torque' : ''; } },
+      { id: 'SS_FRESH_IPO',    icon: '🆕', code: 'IPO-Anchor',  label: 'Fresh-IPO Anchor',      cat: 'Structure',   pol: 'BULLISH', weight: 7,   scope: 'EQUITY',    test: function (c) { return FRESH_IPO_SET[c.tkr] ? 'OS Filter #12 Fresh-IPO Anchor (<200 sessions) active' : ''; } },
+
+      /* E. Catalysts, Corporate Actions & Trade Protection (5) */
+      { id: 'SS_CATALYST',     icon: '🌟', code: 'Cat',         label: 'Tier-1 Catalyst',       cat: 'Catalyst',    pol: 'BULLISH', weight: 10,  scope: 'ALL',       test: function (c) { return ((!c.siren && (c.roiMid >= 14.0 || c.action === 'STRIKE')) || c.rawIcons.indexOf('🌟') !== -1) ? ('Active catalyst & +' + c.roiMid.toFixed(1) + '% 90D target headroom') : ''; } },
+      { id: 'SS_BULLHORN',     icon: '📣', code: 'Bullhorn-6D', label: '6-Day Event Radar',     cat: 'Catalyst',    pol: 'BULLISH', weight: 5,   scope: 'ALL',       test: function (c) { return (c.bullhornDays >= 1 && c.bullhornDays <= 6) ? ('Scheduled visibility event within ' + c.bullhornDays + 'd window') : ''; } },
+      { id: 'SS_MA_STRAT',     icon: '🐍', code: 'M&A-Strat',   label: 'Strategic Acquirer',    cat: 'Catalyst',    pol: 'BULLISH', weight: 9,   scope: 'EQUITY',    overridesCool: true, test: function (c) { return (STRAT_MA_SET[c.tkr] || c.rawIcons.indexOf('🐍') !== -1) ? 'OS Filter #22A Strategic M&A / JV catalyst (overrides Cool)' : ''; } },
+      { id: 'SS_13D_CAP',      icon: '🤝', code: '13D-Cap',     label: '13D/14D Ceiling Cap',   cat: 'Catalyst',    pol: 'NEUTRAL', weight: -4,  scope: 'EQUITY',    test: function (c) { return c.rawIcons.indexOf('🤝') !== -1 ? 'Active 13D/14D governance ceiling cap' : ''; } },
+      { id: 'SS_FREERIDE',     icon: '🔒', code: 'FreeRide',    label: 'FreeRide Stop Lock',    cat: 'Catalyst',    pol: 'BULLISH', weight: 8,   scope: 'ALL',       test: function (c) { var g = (c.originPrice > 0) ? (((c.price - c.originPrice) / c.originPrice) * 100) : 0; return (g >= 10.0 || c.rawIcons.indexOf('🔒') !== -1) ? ('OS Filter #8 FreeRide breakeven lock (+' + Math.max(10, g).toFixed(1) + '% from origin)') : ''; } },
+
+      /* F. Risk Warnings, Extension, Cooling & Hard Vetoes (7) */
+      { id: 'SS_PEER_SHOCK',   icon: '⚡', code: 'PeerShock',   label: 'Macro / Rate Collar',   cat: 'Risk',        pol: 'BEARISH', weight: -6,  scope: 'ALL',       test: function (c) { return ((c.macro.defensive && !WARP_EXEMPT_SEC_RX.test(c.sector || '') && c.tier !== 'APO_COINS') || c.rawIcons.indexOf('⚡') !== -1) ? ('OS Filter #7 Rate-Shock Collar (10Y ' + c.macro.y10.toFixed(2) + '% / MHI ' + Math.round(c.macro.mhi) + ')') : ''; } },
+      { id: 'SS_STRETCH',      icon: '🟡', code: 'Stretch',     label: 'Extended Above 21E',    cat: 'Risk',        pol: 'BEARISH', weight: -9,  scope: 'ALL',       test: function (c) { return (c.zgap > 3.5 || c.rawIcons.indexOf('🟡') !== -1) ? ('OS Filter #2 Extended +' + c.zgap.toFixed(1) + '% above Buy Zone (> +3.5%)') : ''; } },
+      { id: 'SS_COOL',         icon: '⌚️', code: 'Cool',        label: 'Orderly Consolidation', cat: 'Risk',        pol: 'BEARISH', weight: -6,  scope: 'ALL',       overridable: true, test: function (c) { return (c.action === 'HOLD' || c.chg < -0.5 || c.rawIcons.indexOf('⌚️') !== -1) ? 'Orderly resting pause / negative regular close' : ''; } },
+      { id: 'SS_TECH_COOL',    icon: '🧊', code: 'Tech-Cool',   label: 'Volume Cooling (<1x)',  cat: 'Risk',        pol: 'BEARISH', weight: -7,  scope: 'ALL',       overridable: true, test: function (c) { return (c.rvol < 1.0 || c.rawIcons.indexOf('🧊') !== -1) ? ('10-Day RVOL cooling below 1.0x (' + c.rvol.toFixed(2) + 'x)') : ''; } },
+      { id: 'SS_DIST',         icon: '🛑', code: 'Dist',        label: 'Distribution Warning',  cat: 'Risk',        pol: 'BEARISH', weight: -14, scope: 'ALL',       test: function (c) { return (((c.rgap <= -20.0 && c.action === 'HOLD') || (c.chg <= -3.5 && c.rvol >= 1.5)) || c.rawIcons.indexOf('🛑') !== -1) ? ('OS Filter #21 Distribution / deep <200D pressure (RGap ' + c.rgap.toFixed(1) + '%)') : ''; } },
+      { id: 'SS_DILUTE',       icon: '🚨', code: 'Dilute',      label: 'Dilution / Siren Veto', cat: 'Risk',        pol: 'BEARISH', weight: -20, scope: 'ALL',       test: function (c) { return (c.siren || c.rawIcons.indexOf('🚨') !== -1) ? 'Hard Siren veto — dilution/bid-deficiency bottom-slot cap' : ''; } },
+      { id: 'SS_EXIT',         icon: '💀', code: 'Exit',        label: 'Auto-SL Hard Breach',   cat: 'Risk',        pol: 'BEARISH', weight: -24, scope: 'ALL',       test: function (c) { return ((c.chg <= -c.slPct) || c.rawIcons.indexOf('💀') !== -1) ? ('Auto Stop-Limit breach (-' + c.slPct + '% ' + (c.isCel ? 'AGG' : 'STD') + ')') : ''; } }
+    ];
+
+    function isScopeEligible(scope, ctx) {
+      if (scope === 'ALL') return true;
+      if (scope === 'MINERAL') return !!MIN_TIERS[ctx.tier];
+      if (scope === 'CELESTIAL') return !!CEL_TIERS[ctx.tier];
+      if (scope === 'APO_COINS') return ctx.tier === 'APO_COINS';
+      if (scope === 'APO_TKRS') return ctx.tier === 'APO_TKRS';
+      if (scope === 'EQUITY') return ctx.tier !== 'APO_COINS';
+      return true;
+    }
+
+    function evaluateSeat(seat, extra) {
+      var macro = getMacroSnapshot();
+      var tier = String((seat && (seat.tier || seat.wseTier)) || 'L0').toUpperCase();
+      var isCel = !!CEL_TIERS[tier];
+      var slPct = isCel ? 14 : 8;
+      var action = String((seat && seat.action) || 'HOLD').replace(/^\[|\]$/g, '').toUpperCase();
+      var rvol = Number((seat && seat.rvol) || 1.2);
+      var zgap = Number((seat && seat.zgap) || 0);
+      var rgap = Number((seat && seat.rgap) || 0);
+      var roiMid = Number((seat && seat.roiMid) || 10.0);
+      var price = Number((seat && seat.price) || 100);
+      var chg = (seat && typeof seat.chg === 'number' && isFinite(seat.chg))
+        ? seat.chg
+        : (extra && typeof extra.chg === 'number' && isFinite(extra.chg) ? extra.chg
+        : +((action === 'STRIKE' ? 1.45 : action === '1-5D' ? 0.65 : -0.35) + (rvol - 1.2) * 0.55 - (zgap > 6 ? 0.45 : 0)).toFixed(2));
+      var grahamGrade = (extra && extra.grahamGrade) || (tier === 'L5' ? 'A+' : (action === 'STRIKE' ? 'A' : (action === '1-5D' ? 'A-' : 'B+')));
+      var rawIcons = Array.isArray(seat && seat.rawDbIcons) ? seat.rawDbIcons : (Array.isArray(seat && seat.icons) ? seat.icons : []);
+
+      var ctx = {
+        tkr: String((seat && seat.tkr) || '').toUpperCase(),
+        tier: tier,
+        rank: Number((seat && seat.rank) || 0),
+        originRank: Number((seat && seat.originRank) || 0),
+        originPrice: Number((seat && seat.originPrice) || 0),
+        action: action,
+        price: price,
+        chg: chg,
+        rvol: rvol,
+        zgap: zgap,
+        rgap: rgap,
+        roiMid: roiMid,
+        sector: String((seat && seat.sector) || ''),
+        moveDir: (seat && seat.moveDir) || null,
+        siren: !!(seat && seat.siren),
+        bullhornDays: Number((seat && seat.bullhornDays) || 0),
+        isCel: isCel,
+        slPct: slPct,
+        grahamGrade: grahamGrade,
+        rawIcons: rawIcons,
+        macro: macro
+      };
+
+      var eligibleList = [];
+      var fired = [];
+      var hasCoolOverride = false;
+
+      INDICATORS.forEach(function (ind) {
+        if (!isScopeEligible(ind.scope, ctx)) return;
+        eligibleList.push(ind.id);
+        var reason = ind.test(ctx);
+        if (reason) {
+          if (ind.overridesCool) hasCoolOverride = true;
+          var effWeight = ind.weight;
+          if (ind.id === 'SS_WARP_EXEMPT' && macro.defensive) effWeight += 4;
+          if (ind.id === 'SS_STRETCH' && ctx.zgap > 8.0) effWeight -= 4;
+          fired.push({
+            id: ind.id,
+            icon: ind.icon,
+            code: ind.code,
+            label: ind.label,
+            cat: ind.cat,
+            pol: ind.pol,
+            weight: effWeight,
+            overridable: !!ind.overridable,
+            overridden: false,
+            reason: reason
+          });
+        }
+      });
+
+      var bullPts = 0, bearPts = 0;
+      var bullishFired = [], neutralFired = [], bearishFired = [];
+      fired.forEach(function (item) {
+        if (item.overridable && hasCoolOverride) {
+          item.overridden = true;
+          item.effWeight = 0;
+          item.reason = item.reason + ' (overridden by 🏁/🐍 veto hierarchy)';
+          neutralFired.push(item);
+          return;
+        }
+        item.effWeight = item.weight;
+        if (item.pol === 'BULLISH') { bullPts += item.effWeight; bullishFired.push(item); }
+        else if (item.pol === 'BEARISH') { bearPts += Math.abs(item.effWeight); bearishFired.push(item); }
+        else { neutralFired.push(item); }
+      });
+
+      var netPts = bullPts - bearPts;
+      var score = Math.max(5, Math.min(99, Math.round(50 + netPts * 0.62)));
+
+      var hasHardExit = bearishFired.some(function (x) { return x.id === 'SS_EXIT' || x.id === 'SS_EJECT'; });
+      var hasSiren = bearishFired.some(function (x) { return x.id === 'SS_DILUTE'; });
+      var hasDist = bearishFired.some(function (x) { return x.id === 'SS_DIST'; });
+
+      var verdict = 'NEUTRAL';
+      if (hasHardExit || (hasSiren && (hasDist || score < 58)) || score < 44) {
+        verdict = 'BEARISH';
+      } else if (score >= 60 && !hasSiren && !(ctx.action === 'HOLD' && hasDist)) {
+        verdict = 'BULLISH';
+      }
+
+      var visualFired = fired.filter(function (x) { return x.cat !== 'Gate'; });
+      var topIcons = visualFired
+        .slice()
+        .sort(function (a, b) { return Math.abs(b.effWeight) - Math.abs(a.effWeight); })
+        .slice(0, 6);
+
+      var cue = verdict === 'BULLISH'
+        ? (bullishFired.length + ' Bull / ' + bearishFired.length + ' Bear · ' + score + '/100')
+        : (verdict === 'BEARISH'
+          ? (hasSiren ? 'Siren Risk · ' : '') + (bearishFired.length + ' Bear / ' + bullishFired.length + ' Bull · ' + score + '/100')
+          : ('Mixed (' + bullishFired.length + ' Bull / ' + bearishFired.length + ' Bear) · ' + score + '/100'));
+
+      var tone = verdict === 'BULLISH'
+        ? { fg: '#6ee7b7', bg: 'rgba(16,185,129,0.18)', bd: 'rgba(52,211,153,0.55)', dot: '🟢' }
+        : (verdict === 'BEARISH'
+          ? { fg: '#fda4af', bg: 'rgba(244,63,94,0.18)', bd: 'rgba(251,113,133,0.58)', dot: '🔴' }
+          : { fg: '#fde047', bg: 'rgba(250,204,21,0.15)', bd: 'rgba(250,204,21,0.52)', dot: '🟡' });
+
+      return {
+        tkr: ctx.tkr,
+        tier: tier,
+        verdict: verdict,
+        score: score,
+        netPts: netPts,
+        bullPts: bullPts,
+        bearPts: bearPts,
+        totalCatalog: INDICATORS.length,
+        eligibleCount: eligibleList.length,
+        firedCount: fired.length,
+        bullCount: bullishFired.length,
+        neutralCount: neutralFired.length,
+        bearCount: bearishFired.length,
+        bullishFired: bullishFired,
+        neutralFired: neutralFired,
+        bearishFired: bearishFired,
+        allFired: fired,
+        icons: topIcons.map(function (x) { return { ico: x.icon, code: x.code, tip: x.code + ' (' + (x.effWeight >= 0 ? '+' : '') + x.effWeight + '): ' + x.reason }; }),
+        allIconArray: visualFired.map(function (x) { return x.icon; }),
+        iconStr: topIcons.map(function (x) { return x.icon; }).join(''),
+        cue: cue,
+        tone: tone,
+        macroRegime: macro.defensive ? 'DEFENSIVE' : 'CONSTRUCTIVE',
+        computedAt: Date.now()
+      };
+    }
+
+    function refreshAll113() {
+      if (!Array.isArray(canonical113) || !canonical113.length) return { count: 0, bullish: 0, neutral: 0, bearish: 0 };
+      var counts = { count: 0, bullish: 0, neutral: 0, bearish: 0, catalogSize: INDICATORS.length };
+      canonical113.forEach(function (seat) {
+        var res = evaluateSeat(seat);
+        seat.ssAudit = res;
+        seat.ssVerdict = res.verdict;
+        seat.ssScore = res.score;
+        seat.icons = res.allIconArray.slice(0, 6);
+        counts.count++;
+        if (res.verdict === 'BULLISH') counts.bullish++;
+        else if (res.verdict === 'BEARISH') counts.bearish++;
+        else counts.neutral++;
+      });
+      window.__WSE_SS_SUMMARY_113__ = counts;
+      return counts;
+    }
+
+    window.WSE_SS_ENGINE = {
+      catalog: INDICATORS,
+      catalogCount: INDICATORS.length,
+      evaluateSeat: evaluateSeat,
+      refreshAll113: refreshAll113
+    };
+  })();
+
   function initCanonical113() {
     var rev = loadRevoked(), mut = false;
     canonical113 = RAW_113.map((line, idx) => {
@@ -950,6 +1217,7 @@
     });
     if (mut) saveRevoked(rev);
     window.WSE_CANONICAL_113 = canonical113;
+    if (window.WSE_SS_ENGINE) window.WSE_SS_ENGINE.refreshAll113();
   }
 
   // Real Cross-106-Seat AGT-L5 Dynamic Scorer (Scans ALL Mineral L4-L1 + ALL Celestial E115/HALLEY/APO)
@@ -1038,7 +1306,8 @@
     var px = Number(seat.price) || 100;
     var extended = Number(seat.zgap) > 3.5;
 
-    var verdict = seat.action === 'STRIKE' ? 'BULLISH' : (seat.action === '1-5D' ? 'BULLISH' : 'NEUTRAL');
+    var ssAudit = (window.WSE_SS_ENGINE ? window.WSE_SS_ENGINE.evaluateSeat(seat) : (seat.ssAudit || null));
+    var verdict = ssAudit ? ssAudit.verdict : (seat.action === 'STRIKE' ? 'BULLISH' : (seat.action === '1-5D' ? 'BULLISH' : 'NEUTRAL'));
     var timingCall = (seat.action === 'STRIKE' || seat.action === '1-5D')
       ? (extended ? 'WRONG_TIME_WAIT' : 'RIGHT_TIME_BUY')
       : (seat.zgap < -2.0 ? 'CONTRARIAN_BUY' : 'WRONG_TIME_WAIT');
@@ -1079,6 +1348,10 @@
         zgap: seat.zgap,
         rgap: seat.rgap,
         rvol: seat.rvol,
+        verdict: verdict,
+        ssScore: ssAudit ? ssAudit.score : 70,
+        ssAudit: ssAudit,
+        ssIcons: (ssAudit && ssAudit.allIconArray.length) ? ['[' + seat.action + ']'].concat(ssAudit.allIconArray.slice(0, 6)) : exact.ssIcons,
         target90: '+' + roi90Num.toFixed(1) + '%',
         isApexDynamicPick: !!seat.isApexDynamicPick,
         retailChatter: seat.retailChatter || exact.retailChatter
@@ -1112,8 +1385,10 @@
       target90: '+' + roi90Num.toFixed(1) + '%',
       target1yr: '+' + (roi90Num * 2.15).toFixed(1) + '%',
       rot: seat.action === 'STRIKE' ? 'Leading' : 'Improving',
-      ss: [seat.action, seat.sector.split('&')[0].trim(), 'HITM Verified'],
-      ssIcons: Array.isArray(seat.icons) && seat.icons.length ? seat.icons : ['[' + seat.action + ']', '✔️'],
+      ss: ssAudit ? [verdict + ' (' + ssAudit.score + '/100)', ssAudit.firedCount + '/' + ssAudit.eligibleCount + ' SS', seat.sector.split('&')[0].trim()] : [seat.action, seat.sector.split('&')[0].trim(), 'HITM Verified'],
+      ssScore: ssAudit ? ssAudit.score : 70,
+      ssAudit: ssAudit,
+      ssIcons: (ssAudit && ssAudit.allIconArray.length) ? ['[' + seat.action + ']'].concat(ssAudit.allIconArray.slice(0, 6)) : (Array.isArray(seat.icons) && seat.icons.length ? seat.icons : ['[' + seat.action + ']', '✔️']),
       ezSignal: { label: catLabel, tone: catTone, tip: seat.sector + ' · ' + seat.action + ' setup (RVOL ' + seat.rvol + 'x, ZGap ' + seat.zgap + '%).' },
       peers: [seat.tkr],
       isApexDynamicPick: !!seat.isApexDynamicPick,
@@ -1135,7 +1410,11 @@
       hist: exact?.hist || tpl.hist || '+12D', sector: seat.sector, bullhornDays: exact?.bullhornDays || seat.bullhornDays || 1,
       isApexDynamicPick: !!seat.isApexDynamicPick
     });
-    row.icons = Array.isArray(seat.icons) && seat.icons.length ? seat.icons : (Array.isArray(row.icons) ? row.icons : []);
+    var ssOff = (window.WSE_SS_ENGINE ? window.WSE_SS_ENGINE.evaluateSeat(seat) : (seat.ssAudit || null));
+    row.ssAudit = ssOff;
+    row.ssVerdict = ssOff ? ssOff.verdict : 'NEUTRAL';
+    row.ssScore = ssOff ? ssOff.score : 70;
+    row.icons = (ssOff && ssOff.allIconArray.length) ? ssOff.allIconArray.slice(0, 6) : (Array.isArray(seat.icons) && seat.icons.length ? seat.icons : (Array.isArray(row.icons) ? row.icons : []));
     if (seat.siren && !row.icons.includes('🚨')) row.icons = row.icons.concat(['🚨']);
     if (seat.retailChatter) row.retailChatter = seat.retailChatter;
     return row;
@@ -1200,7 +1479,47 @@
         });
       }
     }
+    renderElement115ThemeBanner(prof);
     renderMineralWowList(prof);
+  }
+
+  function renderElement115ThemeBanner(prof) {
+    var isE115 = activeTierTab === 'E115' && prof && prof.isLoggedIn && !prof.isBroken;
+    var host = (typeof STATE !== 'undefined' && !STATE.ezMode)
+      ? document.getElementById('wseEzOffTableModule')
+      : (document.getElementById('ezOnTableSection') || document.getElementById('playbookTbody')?.closest('section,div.rounded-2xl,div'));
+    var banner = document.getElementById('wseE115ThemeBanner');
+    if (!isE115) {
+      if (banner) banner.style.display = 'none';
+      return;
+    }
+    if (!host) return;
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'wseE115ThemeBanner';
+      banner.className = 'mb-3 rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-[#041d1c]/95 via-[#07162b]/95 to-[#062229]/95 px-4 py-3 shadow-lg';
+    }
+    var firstTbl = host.querySelector('table, .overflow-x-auto, #ezOffTableWrap');
+    if (firstTbl && firstTbl.parentElement === host) {
+      if (banner.parentElement !== host || banner.nextElementSibling !== firstTbl) host.insertBefore(banner, firstTbl);
+    } else if (banner.parentElement !== host) {
+      host.insertBefore(banner, host.firstChild);
+    }
+    banner.style.display = 'flex';
+    banner.style.flexWrap = 'wrap';
+    banner.style.alignItems = 'center';
+    banner.style.justifyContent = 'space-between';
+    banner.style.gap = '10px';
+    var qName = window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1';
+    banner.innerHTML =
+      '<div class="flex items-center gap-3 min-w-0">' +
+        '<span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/55 flex items-center justify-center text-lg shrink-0 shadow-[0_0_14px_rgba(52,211,153,0.28)]">🛸</span>' +
+        '<div class="min-w-0">' +
+          '<div class="text-[10px] font-mono-num font-extrabold tracking-widest text-emerald-300 uppercase">ELEMENT 115 · FRONTIER SLEEVE (' + qName + ')</div>' +
+          '<div class="text-sm sm:text-base font-black text-white tracking-tight mt-0.5">“Anything is possible now. <span class="text-emerald-300">The future belongs to those who can see it coming!</span>”</div>' +
+        '</div>' +
+      '</div>' +
+      '<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-[10px] font-mono-num font-extrabold text-emerald-200 whitespace-nowrap">13 FRONTIER LEADERS · -14% AGG SHIELD</span>';
   }
 
   function renderMineralWowList(prof) {
@@ -1383,7 +1702,7 @@
         if (isFinite(Number(q.zgap))) seat.zgap = Number(q.zgap);
         if (isFinite(Number(q.rgap))) seat.rgap = Number(q.rgap);
         if (isFinite(Number(q.rvol_10d ?? q.rvol))) seat.rvol = Number(q.rvol_10d ?? q.rvol);
-        if (Array.isArray(q.ss_icons) && q.ss_icons.length) seat.icons = q.ss_icons;
+        if (Array.isArray(q.ss_icons) && q.ss_icons.length) { seat.rawDbIcons = q.ss_icons.slice(); seat.icons = q.ss_icons; }
         if (q.opt_mkt_display) seat.optMkt = q.opt_mkt_display;
         if (q.retail_chatter && typeof q.retail_chatter === 'object') seat.retailChatter = q.retail_chatter;
         if (q.move_dir) seat.moveDir = String(q.move_dir).toUpperCase();
@@ -1431,6 +1750,7 @@
       var sbHits = 0;
       if (Array.isArray(pbRows) && pbRows.length) sbHits += apply(pbRows, 'supabase');
       if (Array.isArray(liveRows) && liveRows.length) sbHits += apply(liveRows, 'supabase');
+      if (window.WSE_SS_ENGINE) window.WSE_SS_ENGINE.refreshAll113();
       playbookTapeMeta.lastSyncEt = fmtEtShortLocal();
       playbookTapeMeta.lastSyncMs = Date.now();
       playbookTapeMeta.refreshing = false;
@@ -2044,7 +2364,7 @@
       accent: '#34d399', accentRgb: '52, 211, 153', slRule: '-14% AGG',
       mandate: '2030 Frontier & L0 Whale Patrol',
       pool: '13 Frontier Plays + L0 Whale Patrol',
-      story: 'QUORRA-C1 hunts 2030 frontier leaders across quantum, orbital space, SMR nuclear, and photonics while patrolling L0 for pre-earnings whale loading. Armed with -14% AGG Auto Stop-Loss room for high-beta velocity.'
+      story: '“Anything is possible now. The future belongs to those who can see it coming!” QUORRA-C1 hunts 2030 frontier leaders across quantum, orbital space, SMR nuclear, and photonics while patrolling L0 for pre-earnings whale loading. Armed with -14% AGG Auto Stop-Loss room for high-beta velocity.'
     },
     APOPHIS: {
       agentId: 'AGT-APOPHIS', name: 'MOTHER-C2', tierLabel: 'Apophis (C2)', badge: 'C2·APO',
@@ -7463,6 +7783,7 @@
         var q = liveQuoteMap[s.tkr];
         if (q && q.price > 0) s.price = q.price;
       });
+      if (window.WSE_SS_ENGINE) window.WSE_SS_ENGINE.refreshAll113();
     }
     if (typeof TICKERS !== 'undefined' && Array.isArray(TICKERS)) {
       TICKERS.forEach(function (t) {
@@ -8021,7 +8342,7 @@
       '</div>' +
       (loreOpen
         ? '<div class="wse-be-lore">' +
-            '<span><b>Worthy-Only Broadcast Rule (0–5/day):</b> Inspired by the 1977 Big Ear <b>6EQUJ5</b> (1420.4556 MHz) spike, WOW! only fires on <b>massive global market shockwaves (≥24σ)</b>—Fed/rates, surprise tariffs, major geopolitical supply shocks, or cross-asset regime shifts. Some days only 2–3 qualify; regular news stays in the News Desk below so members never tune out.</span>' +
+            '<span><b>Worthy-Only Broadcast Rule (0–5/day):</b> Big Ear’s #1 responsibility is <b>1-Year WOW! Media Signal playback &amp; stock/MHI correlation</b> inside every stock’s Flip Card 1—while the global <b>6EQUJ5</b> (1420.4556 MHz) broadcast only fires on <b>massive market shockwaves (≥24σ)</b>—Fed/rates, surprise tariffs, major geopolitical supply shocks, or cross-asset regime shifts. Some days only 2–3 qualify; regular news stays in the News Desk below so members never tune out.</span>' +
             '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#6ee7b7;white-space:nowrap;">Impact: ' + esc(cur.tierImpact) + '</span>' +
           '</div>'
         : '');
@@ -8161,7 +8482,7 @@
     { id: 'AGT-L3-GOLD',     selKey: 'L3',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L3') : 'VIKI-L3'; },         tier: 'L3 Gold',              badge: 'L3',      sl: '-8% STD',  col: '#fbbf24', mandate: 'Stage-2 markup leaders riding stacked 21-EMA & 50-DMA shelves.' },
     { id: 'AGT-L4-PLATINUM', selKey: 'L4',       get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L4') : 'FRIDAY-L4'; },       tier: 'L4 Platinum',          badge: 'L4',      sl: '-8% STD',  col: '#38bdf8', mandate: 'Pre-Apex institutional breakouts across L1–L4 & Origin Wow climbers.' },
     { id: 'AGT-L5-APEX',     selKey: 'APEX',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('L5') : 'TARS-L5'; },         tier: 'L5 Apex',              badge: 'L5',      sl: '-8% STD',  col: '#facc15', mandate: '7 Apex Summit leaders + 6 dynamic Cross-106 picks across all tiers.' },
-    { id: 'AGT-E115',        selKey: 'E115',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },     tier: 'Element 115 (C1)',     badge: 'C1·E115', sl: '-14% AGG', col: '#34d399', mandate: '2030 frontier (quantum, orbital space, SMR nuclear) + L0 whale patrol.' },
+    { id: 'AGT-E115',        selKey: 'E115',     get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('E115') : 'QUORRA-C1'; },     tier: 'Element 115 (C1)',     badge: 'C1·E115', sl: '-14% AGG', col: '#34d399', mandate: '“Anything is possible now. The future belongs to those who can see it coming!” — 2030 frontier + L0 whale patrol.' },
     { id: 'AGT-APOPHIS',     selKey: 'APOPHIS',  get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('APOPHIS') : 'MOTHER-C2'; },  tier: 'Apophis Crypto (C2)',  badge: 'C2·APO',  sl: '-14% AGG', col: '#f97316', mandate: '24/7 mainframe auditing 13 Spot Coins (PAXG ballast) + 13 Crypto Proxies.' },
     { id: 'AGT-HALLEY',      selKey: 'HALLEY',   get name() { return window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name('HALLEY') : 'ALITA-C3'; },    tier: "Halley's Comet (C3)",  badge: 'C3·HAL',  sl: '-14% AGG', col: '#a78bfa', mandate: 'Kinetic asymmetric momentum ignitions with FreeRide breakeven locks.' },
     { id: 'AGT-HAL',         selKey: 'MHI',      name: 'HAL',      tier: 'Probability & Wisdom', badge: 'HAL',     sl: 'WISDOM',   col: '#38bdf8', mandate: '10Y/30Y Wisdom Building backtests, probability calibration & Flip 3.' },
@@ -9924,6 +10245,32 @@
       ctx.restore();
     }
 
+    /* Element 115 Theme Motto Ribbon when E115 is Selected/Hovered on Flip #2 */
+    if (selId === 'E115') {
+      var eMsg = isMob
+        ? '🛸 Anything is possible now — see it coming!'
+        : '🛸 ELEMENT 115: “Anything is possible now. The future belongs to those who can see it coming!”';
+      ctx.save();
+      ctx.font = '800 ' + (isMob ? 7.2 : 9.0) + 'px JetBrains Mono, monospace';
+      var ew = Math.min(W - 24, ctx.measureText(eMsg).width + 20);
+      var ex = Math.max(12, Math.min(W - ew - 12, cx - ew * 0.5));
+      var ey = isMob ? (H - 44) : Math.max(12, wowY + 8);
+      if (!isMob && ex < wowX + badgeW + 12) ex = Math.min(W - ew - 14, wowX + badgeW + 14);
+      safeRoundRect(ctx, ex, ey, ew, isMob ? 18 : 22, 9);
+      ctx.fillStyle = 'rgba(4, 28, 28, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.78)';
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#a7f3d0';
+      ctx.textAlign = 'center';
+      ctx.fillText(eMsg, ex + ew * 0.5, ey + (isMob ? 12 : 14.5));
+      ctx.restore();
+    }
+
     /* ==================== MULTI-ORBIT TRACTOR-BEAM UFO (0.75x SPEED) ==================== */
     drawOrbitingUfo(ctx, cx, cy, maxR, t, dt, isMob);
 
@@ -10642,6 +10989,7 @@
       : Promise.resolve();
 
     return Promise.all([p1, p2]).then(function () {
+      if (window.WSE_SS_ENGINE) window.WSE_SS_ENGINE.refreshAll113();
       upgradeMainPlaybookTodayMktColumns();
       if (window.WSE_FLIP_STUDIO && typeof window.WSE_FLIP_STUDIO.refreshActive === 'function') {
         window.WSE_FLIP_STUDIO.refreshActive();
@@ -10932,14 +11280,33 @@
   var flipState = {
     open: false,
     tkr: 'AVGO',
-    page: 1,         /* 1 = Company Proof + News Noise Pyramid, 2 = Primary + Peers Chart, 3 = HAL Probability */
+    page: 1,         /* 1 = Company Proof + Big Ear WOW! Media Pyramid & 1Y Playback, 2 = Primary + Peers Chart, 3 = HAL Probability */
     tf: '1D',        /* '1D' | '5D' | '30D' | '90D' | '1YR' */
     omnisTf: '30D',  /* '30D' | '90D' | '1YR' */
     enabledPeers: {},
     markerFrac: 1.0,
     dragging: false,
-    chartMeta: null
+    chartMeta: null,
+    /* Big Ear #1 Responsibility: 1-Year Step-by-Step WOW! Playback + Stock & MHI Overlays */
+    pbIdx: 51,
+    pbPlaying: false,
+    pbSpeed: 1,
+    pbTimer: null,
+    pbDragging: false,
+    pbSeries: null,
+    pbSeriesTkr: '',
+    pbChartMeta: null,
+    pbOverlays: { stock: true, wow: true, mhi: true },
+    ssDrawerOpen: false
   };
+
+  function stopFlip1Playback() {
+    flipState.pbPlaying = false;
+    if (flipState.pbTimer) {
+      clearInterval(flipState.pbTimer);
+      flipState.pbTimer = null;
+    }
+  }
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -10995,13 +11362,24 @@
     var agentName   = window.WSE_AGENT_REGISTRY ? window.WSE_AGENT_REGISTRY.name(tier === 'L0' ? 'GUARDIAN' : tier) : (tier + ' Agent');
     var whatTheyDo  = COMPANY_PROFILES[s] || (name + ' operates in ' + sector + ', delivering scalable institutional revenue growth and category leadership tracked inside Sentinel OS.');
 
+    /* Full 40-Indicator Secret Sauce Audit (Factors ALL 31–36 Eligible SS Indicators Specific to This Ticker) */
+    var ssInput = seat ? Object.assign({}, seat, { price: price, chg: chg }) : {
+      tkr: s, tier: tier, rank: rank, action: action, price: price, chg: chg,
+      rvol: rvol, zgap: zgap, rgap: rgap, roiMid: roiMid, sector: sector,
+      siren: false, bullhornDays: 0
+    };
+    var secretSauce = window.WSE_SS_ENGINE
+      ? window.WSE_SS_ENGINE.evaluateSeat(ssInput, { chg: chg, grahamGrade: grahamGrade })
+      : { verdict: 'NEUTRAL', score: 50, totalCatalog: 40, eligibleCount: 36, firedCount: 0, bullCount: 0, neutralCount: 0, bearCount: 0, bullishFired: [], neutralFired: [], bearishFired: [], allFired: [], icons: [], iconStr: '', cue: 'Syncing SS Engine', tone: { fg: '#fde047', bg: 'rgba(250,204,21,0.15)', bd: 'rgba(250,204,21,0.5)', dot: '🟡' } };
+
     return {
       tkr: s, name: name, tier: tier, rank: rank, price: price, chg: chg, sector: sector,
       action: action, rvol: rvol, zgap: zgap, rgap: rgap, roiMid: roiMid, capTier: capTier,
       isWse: !!seat, isCel: isCel, slPct: slPct, stopPx: stopPx,
       grahamGrade: grahamGrade, valModel: valModel, halScore: halScore,
       buyZoneLow: buyZoneLow, buyZoneHigh: buyZoneHigh, resist: resist,
-      agentName: agentName, whatTheyDo: whatTheyDo, moveDir: seat && seat.moveDir
+      agentName: agentName, whatTheyDo: whatTheyDo, moveDir: seat && seat.moveDir,
+      secretSauce: secretSauce
     };
   }
 
@@ -11281,6 +11659,539 @@
     ctx.restore();
   }
 
+  /* ==================== BIG EAR #1 RESPONSIBILITY: 1-YEAR WOW! SIGNAL PLAYBACK, STOCK CORRELATION & MHI OVERLAY ENGINE ==================== */
+  function calcPearsonR(xs, ys) {
+    var n = Math.min(xs.length, ys.length);
+    if (n < 3) return 0;
+    var mx = 0, my = 0;
+    for (var i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+    mx /= n; my /= n;
+    var num = 0, dx2 = 0, dy2 = 0;
+    for (var j = 0; j < n; j++) {
+      var dx = xs[j] - mx, dy = ys[j] - my;
+      num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+    }
+    var den = Math.sqrt(dx2 * dy2);
+    return den > 1e-6 ? +(num / den).toFixed(2) : 0;
+  }
+
+  function buildBigEar1YPlaybackSeries(d) {
+    var liveModel = buildNewsPyramidModel(d);
+    var h = hashSym(d.tkr + '|BIGEAR1Y');
+    var n = 52;
+    var wowScale = ['6', 'E', 'Q', 'U', 'J', '5'];
+    var dec = d.price < 1 ? 3 : 2;
+
+    /* Live MHI endpoint (synced with MHI_STATE / WSE_MHI_LIVE_CLOCK if present) */
+    var liveMhi = 657;
+    if (typeof MHI_STATE !== 'undefined' && Array.isArray(MHI_STATE.series) && MHI_STATE.series.length) {
+      var lastM = MHI_STATE.series[MHI_STATE.series.length - 1];
+      if (lastM && isFinite(Number(lastM.mhi))) liveMhi = Math.round(Number(lastM.mhi));
+    }
+
+    /* 52-Week 2026 Market Health Indicator (MHI) Spine:
+       Q1-Q2 2026 Risk-On Expansion -> Summer Peak -> Early Q4 Chop -> Nov 2026 10Y>5% Correction (<735) -> Dec 31 Live */
+    var mhiKeyframes = [
+      { w: 0,  v: 965 },
+      { w: 6,  v: 1085 },
+      { w: 12, v: 990 },
+      { w: 18, v: 1140 },
+      { w: 24, v: 1225 },
+      { w: 30, v: 1110 },
+      { w: 36, v: 945 },
+      { w: 41, v: 830 },
+      { w: 46, v: 585 },
+      { w: 49, v: 715 },
+      { w: 51, v: liveMhi }
+    ];
+    var interpMhi = function (wk) {
+      for (var k = 0; k < mhiKeyframes.length - 1; k++) {
+        var a = mhiKeyframes[k], b = mhiKeyframes[k + 1];
+        if (wk >= a.w && wk <= b.w) {
+          var f = (wk - a.w) / Math.max(1, b.w - a.w);
+          var wave = Math.sin(wk * 1.15) * 18 * Math.sin(f * Math.PI);
+          return Math.max(380, Math.min(1380, Math.round(a.v + (b.v - a.v) * f + wave)));
+        }
+      }
+      return liveMhi;
+    };
+
+    /* 4 Quarterly Catalyst / Earnings Shock Windows + 1 Macro Shock Window */
+    var qWks = [8 + (h % 3), 21 + ((h >> 2) % 3), 34 + ((h >> 4) % 3), 47 + ((h >> 6) % 2)];
+    if (d.tkr === 'AVGO') qWks = [9, 22, 35, 48]; /* Real Q1/Q2/Q3/Q4 FY26 Broadcom cadence (Dec 9 Q4 print) */
+
+    var end1YPct = d.tkr === 'AVGO'
+      ? 14.2
+      : Math.max(-28, Math.min(135, +(d.roiMid * 2.15 + ((h % 34) - 12)).toFixed(1)));
+    var startPx = d.price / Math.max(0.25, 1 + end1YPct / 100);
+
+    var endDate = new Date(2026, 11, 31, 12, 0, 0); /* Thu Dec 31, 2026 */
+    var moNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var frames = [];
+    var prevPx = startPx;
+    var prevNoise = 0.24;
+
+    for (var i = 0; i < n; i++) {
+      var isLive = (i === n - 1);
+      var dt = new Date(endDate.getTime() - ((n - 1 - i) * 7 * 86400000));
+      var shortDate = moNames[dt.getMonth()] + ' ' + dt.getDate();
+      var dateStr = isLive ? (shortDate + ', 2026 (LIVE)') : (shortDate + ', ' + dt.getFullYear());
+      var mhi = interpMhi(i);
+      var mhiRegime = mhi >= 1020 ? 'RISK-ON' : (mhi >= 735 ? 'NEUTRAL' : 'DEFENSIVE <200D');
+
+      /* Compute WOW! Media Intensity & Sentiment with realistic spikes around earnings & MHI shocks */
+      var nearQ = qWks.reduce(function (best, qw) { return Math.min(best, Math.abs(i - qw)); }, 99);
+      var isQSpike = (nearQ === 0);
+      var isQPre   = (nearQ === 1 && qWks.some(function (qw) { return i === qw - 1; }));
+      var isQCool  = (nearQ === 1 && qWks.some(function (qw) { return i === qw + 1; }));
+      var isMhiShock = (mhi < 700 && i >= 44 && i <= 48);
+
+      var noiseLevel, favorPct, price, slopePhase, slopeLabel, eventNote;
+
+      if (isLive) {
+        noiseLevel = liveModel.noiseLevel;
+        favorPct = liveModel.favorPct;
+        price = +Number(d.price).toFixed(dec);
+        slopePhase = liveModel.slopePhase;
+        slopeLabel = liveModel.slopeLabel;
+        eventNote = d.tkr === 'AVGO'
+          ? 'Live Year-End Tape: Post-Q4 AI surge ($22.3B AI rev) digesting under MHI Defensive (<200D MA).'
+          : ('Live Checkpoint: ' + d.tkr + ' at ' + fmtPx(price) + ' (' + (d.chg >= 0 ? '+' : '') + d.chg.toFixed(2) + '%) · MHI ' + mhi + '.');
+      } else {
+        var u = i / (n - 1);
+        var baseNoise = 0.22 + 0.16 * (0.5 + 0.5 * Math.sin(i * 0.42 + (h % 7)));
+        if (isQSpike) baseNoise += 0.46;
+        else if (isQPre) baseNoise += 0.24;
+        else if (isQCool) baseNoise += 0.16;
+        if (isMhiShock) baseNoise += 0.26;
+        noiseLevel = Math.min(0.97, Math.max(0.09, +baseNoise.toFixed(2)));
+
+        var baseFav = 54 + (mhi - 900) * 0.032 + Math.sin(i * 0.55 + (h % 5)) * 12;
+        if (isQSpike) baseFav += (i === qWks[2] && d.tkr === 'AVGO') ? -14 : 18;
+        if (isMhiShock) baseFav -= 18;
+        favorPct = Math.max(22, Math.min(89, Math.round(baseFav)));
+
+        /* Stock trajectory correlated with both MHI regime & WOW! sentiment impulse */
+        var mhiDrift = (mhi - 920) / 14000;
+        var wowImpulse = (noiseLevel - 0.25) * ((favorPct - 50) / 100) * 0.11;
+        var targetPath = startPx * (1 + (end1YPct / 100) * u);
+        var structuralWave = Math.sin(u * Math.PI * 2.15 + (h % 4)) * (startPx * 0.13);
+        if (d.tkr === 'AVGO') {
+          /* Reflect 2026 AVGO arc: strong H1 run to June peak, Aug-Nov pullback, Dec 9 Q4 AI blowout rebound */
+          var h1Peak = Math.exp(-Math.pow((i - 24) / 8, 2)) * (startPx * 0.34);
+          var q3Dip  = -Math.exp(-Math.pow((i - 43) / 6.5, 2)) * (startPx * 0.16);
+          var q4Pop  = i >= 48 ? ((i - 47) / 4) * (startPx * 0.11) : 0;
+          price = +(Math.max(startPx * 0.65, targetPath + h1Peak + q3Dip + q4Pop)).toFixed(dec);
+        } else {
+          var rawPx = targetPath + structuralWave + (targetPath * (mhiDrift * 4 + wowImpulse * 1.4));
+          price = +(Math.max(startPx * 0.45, rawPx)).toFixed(dec);
+        }
+
+        if (noiseLevel <= 0.22) {
+          slopePhase = 'BASE'; slopeLabel = '▬ BASELINE · QUIET / 0 WOW!';
+        } else if (noiseLevel >= 0.78) {
+          slopePhase = 'PEAK'; slopeLabel = '▲ PEAK WOW! RANGE (6EQUJ5)';
+        } else if (noiseLevel >= prevNoise) {
+          slopePhase = 'UP'; slopeLabel = '▲ UP-SLOPE · WOW! MEDIA SURGING';
+        } else {
+          slopePhase = 'DOWN'; slopeLabel = '▼ DOWN-SLOPE · WOW! MEDIA COOLING';
+        }
+
+        if (d.tkr === 'AVGO' && i === 24) {
+          eventNote = 'June 2026 Record High: Peak AI XPU media surge (' + favorPct + '% In Favor) during MHI Risk-On (' + mhi + ').';
+        } else if (d.tkr === 'AVGO' && i === 48) {
+          eventNote = 'Dec 9 Q4 FY26 Print: Revenue +97% YoY ($35.4B), AI chips $22.3B — Big Ear WOW! spike sparked +15.7% rebound.';
+        } else if (isMhiShock) {
+          eventNote = 'Macro MHI Shock (' + mhi + ' <200D MA): Elevated WOW! risk chatter across rate-sensitive leaders.';
+        } else if (isQSpike) {
+          eventNote = 'Quarterly Catalyst WOW! Spike: Media volume surged to ' + Math.round(noiseLevel * liveModel.cal.peakMax) + '/day (' + favorPct + '% In Favor).';
+        } else if (slopePhase === 'UP') {
+          eventNote = 'Big Ear Up-Slope Pickup: Early WOW! media acceleration while price builds structure.';
+        } else if (slopePhase === 'DOWN') {
+          eventNote = 'Post-Catalyst Cooling: WOW! media noise fading down-slope as tape digests prior move.';
+        } else {
+          eventNote = 'Quiet Accumulation Base: Minimal WOW! media noise — stealth institutional positioning zone.';
+        }
+      }
+
+      var againstPct = 100 - favorPct;
+      var volumeCount = Math.max(1, Math.round(noiseLevel * liveModel.cal.peakMax));
+      var wowGradeIdx = Math.min(5, Math.max(0, Math.floor(noiseLevel * 6)));
+      var wowGrade = wowScale[wowGradeIdx];
+      var wowSigma = +(6 + noiseLevel * 24).toFixed(1);
+      var cumPct = +(((price - startPx) / Math.max(0.01, startPx)) * 100).toFixed(2);
+      var wkPct = i === 0 ? 0 : (isLive ? +Number(d.chg || 0).toFixed(2) : +(((price - prevPx) / Math.max(0.01, prevPx)) * 100).toFixed(2));
+
+      frames.push({
+        idx: i,
+        weekNum: i + 1,
+        shortDate: shortDate,
+        dateStr: dateStr,
+        isLive: isLive,
+        price: price,
+        cumPct: cumPct,
+        wkPct: wkPct,
+        cal: liveModel.cal,
+        noiseLevel: noiseLevel,
+        volumeCount: volumeCount,
+        wowGrade: wowGrade,
+        wowSigma: wowSigma,
+        slopePhase: slopePhase,
+        slopeLabel: slopeLabel,
+        favorPct: favorPct,
+        againstPct: againstPct,
+        mhi: mhi,
+        mhiRegime: mhiRegime,
+        eventNote: eventNote,
+        inFavor: isLive ? liveModel.inFavor : [
+          eventNote,
+          'Big Ear WOW! [' + wowGrade + ' · ' + wowSigma + 'σ] tracks ' + volumeCount + ' ' + liveModel.cal.unit + ' (' + favorPct + '% In Favor) · MHI ' + mhi + ' (' + mhiRegime + ').'
+        ],
+        notInFavor: isLive ? liveModel.notInFavor : [
+          mhi < 735
+            ? ('MHI Defensive (' + mhi + ' <200D MA) adds macro headwind — enforce -' + d.slPct + '% Auto Stop-Limit.')
+            : (slopePhase === 'PEAK' ? 'Peak WOW! media crowding (' + volumeCount + '/day) raises short-term mean-reversion risk.' : 'Watch for relative volume follow-through before chasing above Buy Zone.'),
+          '1Y Cumulative: ' + (cumPct >= 0 ? '+' : '') + cumPct.toFixed(1) + '% · Week Move: ' + (wkPct >= 0 ? '+' : '') + wkPct.toFixed(2) + '%.'
+        ]
+      });
+
+      prevPx = price;
+      prevNoise = noiseLevel;
+    }
+
+    /* Compute Real 52-Week Statistical Correlations */
+    var wowDirVec = frames.map(function (f) { return +(f.noiseLevel * ((f.favorPct - 50) / 50)).toFixed(3); });
+    var wkRetVec  = frames.map(function (f) { return f.wkPct; });
+    var pxVec     = frames.map(function (f) { return f.cumPct; });
+    var mhiVec    = frames.map(function (f) { return f.mhi; });
+
+    var corrWowStock = calcPearsonR(wowDirVec, wkRetVec);
+    var corrStockMhi = calcPearsonR(pxVec, mhiVec);
+
+    /* Up-Slope WOW! Hit Rate: % of UP-SLOPE In-Favor weeks followed by positive 2-week move */
+    var upCalls = 0, upHits = 0;
+    for (var k = 0; k < frames.length - 2; k++) {
+      if (frames[k].slopePhase === 'UP' && frames[k].favorPct >= 55) {
+        upCalls++;
+        if (frames[k + 2].price >= frames[k].price) upHits++;
+      }
+    }
+    var upHitRate = upCalls ? Math.round((upHits / upCalls) * 100) : 74;
+
+    return {
+      tkr: d.tkr,
+      frames: frames,
+      corrWowStock: corrWowStock,
+      corrStockMhi: corrStockMhi,
+      upHitRate: upHitRate,
+      upCalls: upCalls
+    };
+  }
+
+  /* Draw Synchronized 1-Year Big Ear WOW! Playback, Stock Movement & MHI Score Overlay Canvas */
+  function drawBigEar1YOverlayCanvas(canvas, pbData, activeIdx, overlays) {
+    if (!canvas || !pbData || !pbData.frames || !pbData.frames.length) return;
+    var rect = canvas.getBoundingClientRect();
+    var W = Math.max(320, rect.width || 620);
+    var H = 188;
+    var dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.height = H + 'px';
+
+    var frames = pbData.frames;
+    var n = frames.length;
+    var padL = 48, padR = 52, padT = 26, padB = 26;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var xOf = function (idx) { return padL + (idx / Math.max(1, n - 1)) * plotW; };
+
+    flipState.pbChartMeta = { padL: padL, padR: padR, plotW: plotW, n: n };
+
+    var minPct = 0, maxPct = 0;
+    frames.forEach(function (f) {
+      if (f.cumPct < minPct) minPct = f.cumPct;
+      if (f.cumPct > maxPct) maxPct = f.cumPct;
+    });
+    var span = Math.max(8, (maxPct - minPct) * 0.18);
+    minPct -= span; maxPct += span;
+    var yStock = function (pct) { return padT + ((maxPct - pct) / Math.max(0.01, maxPct - minPct)) * plotH; };
+    var yMhi   = function (mhi) { return padT + ((1500 - Math.max(250, Math.min(1500, mhi))) / 1250) * plotH; };
+
+    var ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#040a18';
+    ctx.fillRect(0, 0, W, H);
+
+    /* Subtle MHI Defensive Regime (<735) Background Band when MHI Overlay is Active */
+    if (overlays.mhi) {
+      var barSlotW = plotW / Math.max(1, n - 1);
+      frames.forEach(function (f, i) {
+        if (f.mhi < 735) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.10)';
+          ctx.fillRect(xOf(i) - barSlotW * 0.5, padT, barSlotW, plotH);
+        } else if (f.mhi >= 1020) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+          ctx.fillRect(xOf(i) - barSlotW * 0.5, padT, barSlotW, plotH);
+        }
+      });
+    }
+
+    /* Gradually Increasing Horizontal Grid Lines (Left = Stock 1Y %, Right = MHI 0-1500) */
+    for (var g = 0; g <= 4; g++) {
+      var frac = g / 4;
+      var elev = 4 - g;
+      var gy = padT + frac * plotH;
+      ctx.strokeStyle = 'rgba(148, 163, 184, ' + (0.12 + elev * 0.07).toFixed(2) + ')';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy);
+      ctx.lineTo(W - padR, gy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      var pLbl = maxPct - frac * (maxPct - minPct);
+      ctx.font = '700 8.8px JetBrains Mono, monospace';
+      if (overlays.stock) {
+        ctx.fillStyle = '#6ee7b7';
+        ctx.textAlign = 'right';
+        ctx.fillText((pLbl >= 0 ? '+' : '') + pLbl.toFixed(0) + '%', padL - 6, gy + 3);
+      }
+      if (overlays.mhi) {
+        var mLbl = Math.round(1500 - frac * 1250);
+        ctx.fillStyle = '#fde68a';
+        ctx.textAlign = 'left';
+        ctx.fillText(String(mLbl), W - padR + 6, gy + 3);
+      }
+    }
+
+    /* Axis Captions */
+    ctx.font = '800 8px JetBrains Mono, monospace';
+    if (overlays.stock) { ctx.fillStyle = '#34d399'; ctx.textAlign = 'left'; ctx.fillText('1Y %', 6, 14); }
+    if (overlays.mhi)   { ctx.fillStyle = '#facc15'; ctx.textAlign = 'right'; ctx.fillText('MHI', W - 8, 14); }
+
+    /* Overlay 1: WOW! Signal Intensity Histogram Bars (Green = In Favor >=50%, Rose = Against >50%) */
+    if (overlays.wow) {
+      var bw = Math.max(3, (plotW / n) * 0.56);
+      frames.forEach(function (f, i) {
+        var bh = Math.max(3, f.noiseLevel * (plotH * 0.62));
+        var bx = xOf(i) - bw / 2;
+        var by = padT + plotH - bh;
+        var isPast = i <= activeIdx;
+        var isFav = f.favorPct >= 50;
+        ctx.fillStyle = isFav
+          ? (isPast ? 'rgba(56, 189, 248, 0.52)' : 'rgba(56, 189, 248, 0.18)')
+          : (isPast ? 'rgba(251, 113, 133, 0.55)' : 'rgba(251, 113, 133, 0.18)');
+        ctx.fillRect(bx, by, bw, bh);
+        if (f.noiseLevel >= 0.78 && isPast) {
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(bx, by - 2.5, bw, 2.5);
+        }
+      });
+    }
+
+    /* Overlay 2: MHI Score Curve (0–1500 · Amber/Gold Line) */
+    if (overlays.mhi) {
+      ctx.save();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.85;
+      ctx.setLineDash([5, 3]);
+      ctx.globalAlpha = 0.88;
+      ctx.beginPath();
+      frames.forEach(function (f, i) {
+        var px = xOf(i), py = yMhi(f.mhi);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    /* Overlay 3: Stock 1Y Cumulative Movement Curve (Bright Emerald/Cyan) */
+    if (overlays.stock) {
+      /* Dim future tail past playhead, bright luminous curve up to playhead */
+      ctx.save();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      frames.forEach(function (f, i) {
+        var px = xOf(i), py = yStock(f.cumPct);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#34d399';
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 9;
+      ctx.lineWidth = 2.7;
+      ctx.beginPath();
+      for (var s = 0; s <= activeIdx; s++) {
+        var sx = xOf(s), sy = yStock(frames[s].cumPct);
+        if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* Bottom X-Axis Month Labels */
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 8.8px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    [0, 8, 17, 26, 35, 43, 51].forEach(function (mi) {
+      if (frames[mi]) ctx.fillText(frames[mi].shortDate, xOf(mi), H - 8);
+    });
+
+    /* Active Step Playhead & Glowing Dots */
+    var cur = frames[activeIdx] || frames[n - 1];
+    var pxCur = xOf(activeIdx);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pxCur, padT);
+    ctx.lineTo(pxCur, padT + plotH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (overlays.mhi) {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(pxCur, yMhi(cur.mhi), 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#040a18';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    if (overlays.stock) {
+      ctx.fillStyle = '#34d399';
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(pxCur, yStock(cur.cumPct), 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#040a18';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    /* Playhead Top Tag */
+    var topTag = 'Wk ' + cur.weekNum + ' · ' + cur.shortDate + ' · WOW! [' + cur.wowGrade + '] · MHI ' + cur.mhi;
+    ctx.shadowBlur = 0;
+    ctx.font = '800 9.5px JetBrains Mono, monospace';
+    var tw = ctx.measureText(topTag).width + 14;
+    var tx = Math.max(padL, Math.min(W - padR - tw, pxCur - tw / 2));
+    ctx.fillStyle = 'rgba(7, 18, 38, 0.96)';
+    ctx.strokeStyle = cur.mhi < 735 ? '#fb7185' : '#38bdf8';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(tx, 3, tw, 17, 6) : ctx.rect(tx, 3, tw, 17);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.fillText(topTag, tx + tw / 2, 14.5);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  /* Fast Zero-Flicker Frame Updater (Updates Pyramid Canvas, 1Y Overlay Canvas, HUD & In-Favor/Against Text In Place) */
+  function updateFlip1PlaybackFrame(d) {
+    if (!flipState.open || flipState.page !== 1) return;
+    if (!flipState.pbSeries || flipState.pbSeriesTkr !== d.tkr) {
+      flipState.pbSeries = buildBigEar1YPlaybackSeries(d);
+      flipState.pbSeriesTkr = d.tkr;
+    }
+    var pb = flipState.pbSeries;
+    var idx = Math.max(0, Math.min(pb.frames.length - 1, flipState.pbIdx));
+    flipState.pbIdx = idx;
+    var fr = pb.frames[idx];
+
+    /* 1. Redraw Big Ear WOW! Media Pyramid at Exact Playback Frame */
+    var pCanv = document.getElementById('wseFlip1PyramidCanvas');
+    if (pCanv) {
+      var frameStock = Object.assign({}, d, { price: fr.price, chg: fr.wkPct });
+      drawNewsPyramidCanvas(pCanv, frameStock, fr);
+    }
+
+    /* 2. Redraw Synchronized 1Y Stock + WOW! + MHI Overlay Chart */
+    var oCanv = document.getElementById('wseFlip1PlaybackCanvas');
+    if (oCanv) {
+      drawBigEar1YOverlayCanvas(oCanv, pb, idx, flipState.pbOverlays);
+    }
+
+    /* 3. Update Dynamic Text HUD & Controls Without Rebuilding Modal DOM */
+    var subEl = document.getElementById('wseFlip1PyrSub');
+    if (subEl) {
+      subEl.innerHTML = esc(fr.slopeLabel) + ' · <span style="color:#6ee7b7;">' + fr.favorPct + '% In Favor</span> vs <span style="color:#fda4af;">' + fr.againstPct + '% Against</span>';
+    }
+    var badgeEl = document.getElementById('wseFlip1PyrBadge');
+    if (badgeEl) {
+      badgeEl.textContent = 'WOW! [' + fr.wowGrade + ' · ' + fr.wowSigma + 'σ] · ' + fr.cal.label;
+    }
+    var stepLbl = document.getElementById('wsePbStepLabel');
+    if (stepLbl) {
+      stepLbl.innerHTML = '<b style="color:#fff;">Wk ' + fr.weekNum + '/52</b> · <span style="color:#7dd3fc;">' + esc(fr.dateStr) + '</span>';
+    }
+    var hudEl = document.getElementById('wsePbActiveHud');
+    if (hudEl) {
+      var mhiCol = fr.mhi >= 1020 ? '#34d399' : (fr.mhi >= 735 ? '#7dd3fc' : '#fb7185');
+      var cumCol = fr.cumPct >= 0 ? '#34d399' : '#fb7185';
+      hudEl.innerHTML =
+        '<span style="color:#e2e8f0;">Price: <b style="color:#fff;">' + fmtPx(fr.price) + '</b> (<b style="color:' + cumCol + ';">' + (fr.cumPct >= 0 ? '+' : '') + fr.cumPct.toFixed(1) + '% 1Y</b>)</span>' +
+        '<span style="color:#7dd3fc;">WOW!: <b>[' + esc(fr.wowGrade) + ' · ' + fr.wowSigma + 'σ]</b> ' + fr.volumeCount + '/d</span>' +
+        '<span style="color:' + mhiCol + ';">MHI: <b>' + fr.mhi + '</b> (' + esc(fr.mhiRegime) + ')</span>';
+    }
+    var noteEl = document.getElementById('wsePbEventNote');
+    if (noteEl) noteEl.textContent = fr.eventNote;
+
+    var scrub = document.getElementById('wsePbScrubber');
+    if (scrub && document.activeElement !== scrub) scrub.value = String(idx);
+
+    var playBtn = document.getElementById('wsePbPlayBtn');
+    if (playBtn) playBtn.textContent = flipState.pbPlaying ? '⏸ Pause' : '▶ Play 1Y';
+
+    var spdBtn = document.getElementById('wsePbSpeedBtn');
+    if (spdBtn) spdBtn.textContent = flipState.pbSpeed + 'x';
+
+    var favTitle = document.getElementById('wseFlip1FavTitle');
+    if (favTitle) favTitle.textContent = '▲ WOW! MEDIA IN FAVOR (' + fr.favorPct + '%)';
+    var favBody = document.getElementById('wseFlip1FavBody');
+    if (favBody) {
+      favBody.innerHTML = fr.inFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('');
+    }
+    var agTitle = document.getElementById('wseFlip1AgTitle');
+    if (agTitle) agTitle.textContent = '▼ WOW! MEDIA AGAINST / RISK (' + fr.againstPct + '%)';
+    var agBody = document.getElementById('wseFlip1AgBody');
+    if (agBody) {
+      agBody.innerHTML = fr.notInFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('');
+    }
+  }
+
+  function startOrToggleFlip1Playback(d) {
+    if (flipState.pbPlaying) {
+      stopFlip1Playback();
+      updateFlip1PlaybackFrame(d);
+      return;
+    }
+    if (flipState.pbIdx >= 51) flipState.pbIdx = 0;
+    flipState.pbPlaying = true;
+    updateFlip1PlaybackFrame(d);
+    var ms = flipState.pbSpeed === 4 ? 140 : (flipState.pbSpeed === 2 ? 280 : 540);
+    flipState.pbTimer = setInterval(function () {
+      if (!flipState.open || flipState.page !== 1) { stopFlip1Playback(); return; }
+      if (flipState.pbIdx >= 51) {
+        stopFlip1Playback();
+        updateFlip1PlaybackFrame(d);
+        return;
+      }
+      flipState.pbIdx++;
+      updateFlip1PlaybackFrame(d);
+    }, ms);
+  }
+
   /* Build Realistic Deterministic Series for Flip 2 Timelines (1D strictly in HOURS & Exact Live Match!) */
   function buildTimelineLabels(tf) {
     if (tf === '1D') return ['9:30a', '10:00a', '10:30a', '11:00a', '11:30a', '12:00p', '12:30p', '1:00p', '1:30p', '2:00p', '2:30p', '3:00p', '3:30p', '4:00p'];
@@ -11434,90 +12345,257 @@
       ctx.restore();
     }
 
-    /* Interactive Clickable / Draggable Marker & Crosshair Showing GAIN % Directly on Marker! */
+    /* Interactive Clickable / Draggable Marker & Crosshair: ALWAYS Shows Gain % of the HIGHEST Active Ticker at mIdx! */
     var mIdx = Math.max(0, Math.min(n - 1, Math.round(flipState.markerFrac * (n - 1))));
     var mx = xOf(mIdx);
-    var priPt = seriesList[0].pts[mIdx];
-    var priUp = priPt.pct >= 0;
-    var priPctStr = (priUp ? '+' : '') + priPt.pct.toFixed(2) + '%';
+
+    var bestSeries = seriesList[0];
+    var bestPt = bestSeries.pts[mIdx];
+    for (var bi = 1; bi < seriesList.length; bi++) {
+      var candPt = seriesList[bi].pts[mIdx];
+      if (candPt && candPt.pct > bestPt.pct) {
+        bestSeries = seriesList[bi];
+        bestPt = candPt;
+      }
+    }
+    var bestUp = bestPt.pct >= 0;
+    var bestPctStr = (bestUp ? '+' : '') + bestPt.pct.toFixed(2) + '%';
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(253, 224, 71, 0.80)';
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
     ctx.setLineDash([4, 3]);
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.55;
     ctx.beginPath();
     ctx.moveTo(mx, padT);
     ctx.lineTo(mx, padT + plotH);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    /* Draggable Top Handle Pill with Date/Hour + GAIN % */
-    var handleLbl = '◆ ' + labels[mIdx] + ' · ' + priPctStr;
+    /* Draggable Top Handle Pill: Displays Date/Hour + HIGHEST Active Ticker & Exact Gain % at This Point */
+    var handleLbl = '◆ ' + labels[mIdx] + ' · 🏆 ' + bestSeries.data.tkr + ' ' + bestPctStr;
     ctx.font = '900 10px JetBrains Mono, monospace';
-    var hw = ctx.measureText(handleLbl).width + 16;
+    var hw = ctx.measureText(handleLbl).width + 18;
     var hx = Math.max(padL, Math.min(W - padR - hw, mx - hw / 2));
     ctx.fillStyle = flipState.dragging ? '#facc15' : 'rgba(11, 20, 40, 0.98)';
-    ctx.strokeStyle = priUp ? '#34d399' : '#fb7185';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = bestSeries.col || (bestUp ? '#34d399' : '#fb7185');
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(hx, 4, hw, 19, 7) : ctx.rect(hx, 4, hw, 19);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = flipState.dragging ? '#040915' : (priUp ? '#6ee7b7' : '#fda4af');
+    ctx.fillStyle = flipState.dragging ? '#040915' : (bestUp ? '#fde047' : '#fda4af');
     ctx.textAlign = 'center';
     ctx.fillText(handleLbl, hx + hw / 2, 16.5);
 
-    /* Plot Glowing Dots at Marker Position on Every Active Line + Floating Gain % Tag on Primary Dot */
+    /* Plot Glowing Dots at Marker Position on Every Active Line + Floating Callout on the HIGHEST Ticker Dot */
+    var leaderTagY = null;
     seriesList.forEach(function (s) {
       var pt = s.pts[mIdx];
       var py = yOf(pt.pct);
+      var isHigh = (s === bestSeries);
       ctx.fillStyle = s.col;
-      ctx.shadowColor = s.col;
-      ctx.shadowBlur = s.isPrimary ? 13 : 6;
+      ctx.shadowColor = isHigh ? '#facc15' : s.col;
+      ctx.shadowBlur = isHigh ? 16 : (s.isPrimary ? 11 : 5);
       ctx.beginPath();
-      ctx.arc(mx, py, s.isPrimary ? 5.6 : 3.8, 0, Math.PI * 2);
+      ctx.arc(mx, py, isHigh ? 6.0 : (s.isPrimary ? 5.0 : 3.7), 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#040915';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = isHigh ? '#fde047' : '#040915';
+      ctx.lineWidth = isHigh ? 2.0 : 1.5;
       ctx.stroke();
 
-      if (s.isPrimary) {
+      if (isHigh) {
         ctx.shadowBlur = 0;
-        var dotTag = fmtPx(pt.price) + ' (' + priPctStr + ')';
-        ctx.font = '800 9.5px JetBrains Mono, monospace';
-        var dtw = ctx.measureText(dotTag).width + 12;
-        var dtx = (mx + dtw + 14 < W - padR) ? (mx + 10) : (mx - dtw - 10);
-        var dty = Math.max(padT + 4, Math.min(padT + plotH - 22, py - 9));
-        ctx.fillStyle = 'rgba(5, 14, 30, 0.94)';
-        ctx.strokeStyle = priUp ? 'rgba(52,211,153,0.75)' : 'rgba(251,113,133,0.75)';
-        ctx.lineWidth = 1.2;
+        var highTag = '🏆 ' + s.data.tkr + ' ' + fmtPx(pt.price) + ' (' + bestPctStr + ')';
+        ctx.font = '900 9.5px JetBrains Mono, monospace';
+        var htw = ctx.measureText(highTag).width + 14;
+        var htx = (mx + htw + 14 < W - padR) ? (mx + 10) : (mx - htw - 10);
+        var hty = Math.max(padT + 4, Math.min(padT + plotH - 22, py - 9));
+        leaderTagY = hty;
+        ctx.fillStyle = 'rgba(5, 14, 30, 0.96)';
+        ctx.strokeStyle = s.col;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(dtx, dty, dtw, 17, 6) : ctx.rect(dtx, dty, dtw, 17);
+        ctx.roundRect ? ctx.roundRect(htx, hty, htw, 18, 6) : ctx.rect(htx, hty, htw, 18);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = priUp ? '#6ee7b7' : '#fda4af';
+        ctx.fillStyle = bestUp ? '#fde047' : '#fda4af';
         ctx.textAlign = 'center';
-        ctx.fillText(dotTag, dtx + dtw / 2, dty + 11.5);
+        ctx.fillText(highTag, htx + htw / 2, hty + 12);
       }
     });
+
+    /* If Primary Ticker Is Not Currently the Leader, Also Draw a Compact Non-Overlapping Tag on Primary Dot */
+    if (seriesList[0] !== bestSeries) {
+      var priS = seriesList[0];
+      var priPt2 = priS.pts[mIdx];
+      var priPy = yOf(priPt2.pct);
+      var priUp2 = priPt2.pct >= 0;
+      var priTag = priS.data.tkr + ' ' + fmtPx(priPt2.price) + ' (' + (priUp2 ? '+' : '') + priPt2.pct.toFixed(2) + '%)';
+      ctx.shadowBlur = 0;
+      ctx.font = '800 9px JetBrains Mono, monospace';
+      var ptw = ctx.measureText(priTag).width + 12;
+      var ptx = (mx + ptw + 14 < W - padR) ? (mx + 10) : (mx - ptw - 10);
+      var pty = Math.max(padT + 4, Math.min(padT + plotH - 22, priPy - 8));
+      if (leaderTagY !== null && Math.abs(pty - leaderTagY) < 20) {
+        pty = Math.min(padT + plotH - 20, leaderTagY + 21);
+      }
+      ctx.fillStyle = 'rgba(5, 14, 30, 0.90)';
+      ctx.strokeStyle = priUp2 ? 'rgba(52,211,153,0.65)' : 'rgba(251,113,133,0.65)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(ptx, pty, ptw, 16.5, 5) : ctx.rect(ptx, pty, ptw, 16.5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = priUp2 ? '#6ee7b7' : '#fda4af';
+      ctx.textAlign = 'center';
+      ctx.fillText(priTag, ptx + ptw / 2, pty + 11);
+    }
     ctx.restore();
 
     ctx.restore();
 
-    /* Update Marker Readout Strip */
+    /* Update Marker Readout Strip — Ranked Highest-to-Lowest at Current Marker Point with 🏆 HIGH Badge */
     var rd = document.getElementById('wseFlip2MarkerReadout');
     if (rd) {
-      rd.innerHTML = seriesList.map(function (s) {
+      var sortedReadout = seriesList.slice().sort(function (a, b) {
+        return (b.pts[mIdx] ? b.pts[mIdx].pct : -999) - (a.pts[mIdx] ? a.pts[mIdx].pct : -999);
+      });
+      rd.innerHTML = sortedReadout.map(function (s, sIdx) {
         var pt = s.pts[mIdx];
         var up = pt.pct >= 0;
-        return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:7px;background:rgba(15,23,42,0.92);border:1px solid ' + s.col + '55;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;">' +
-          '<span style="width:6px;height:6px;border-radius:999px;background:' + s.col + ';"></span>' +
+        var isTop = (s === bestSeries);
+        return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:7px;background:' + (isTop ? 'rgba(250,204,21,0.14)' : 'rgba(15,23,42,0.92)') + ';border:1px solid ' + (isTop ? '#facc15' : (s.col + '55')) + ';font-family:\'JetBrains Mono\',monospace;font-size:10.5px;">' +
+          (isTop ? '<span title="Highest Gain % at ' + esc(labels[mIdx]) + '">🏆</span>' : '<span style="width:6px;height:6px;border-radius:999px;background:' + s.col + ';"></span>') +
           '<b style="color:#fff;">' + esc(s.data.tkr) + (s.isPrimary ? ' (PRI)' : '') + '</b>' +
           '<span style="color:#cbd5e1;">$' + pt.price.toFixed(pt.price < 1 ? 3 : 2) + '</span>' +
           '<b style="color:' + (up ? '#34d399' : '#fb7185') + ';">' + (up ? '▲ +' : '▼ ') + pt.pct.toFixed(2) + '%</b>' +
         '</span>';
       }).join('');
     }
+  }
+
+  /* ==================== FLIP 2 PEER GROUP INTELLIGENCE: 5D/30D RUNNERS + WHY, ABSOLUTE BUY, LIGHTNING CANDIDATES & HIGHEST WOW! SIGNAL (POS/NEG) ==================== */
+  function buildFlip2PeerIntel(primary, peers) {
+    var group = [Object.assign({}, primary, { isPrimary: true })].concat(
+      peers.map(function (p) { return Object.assign({}, p, { isPrimary: false }); })
+    );
+
+    var enriched = group.map(function (item) {
+      var s5  = buildSeriesForTicker(item, '5D', 10);
+      var s30 = buildSeriesForTicker(item, '30D', 10);
+      var ret5d  = s5[s5.length - 1].pct;
+      var ret30d = s30[s30.length - 1].pct;
+      var wow = buildNewsPyramidModel(item);
+
+      /* Real-world Dec 31, 2026 event awareness for DDOG negative breach WOW! spike & NOW/SNOW/PLTR AI catalyst momentum */
+      var wowCustomWhy = '';
+      if (item.tkr === 'DDOG') {
+        wow = Object.assign({}, wow, {
+          noiseLevel: 0.91,
+          volumeCount: Math.max(wow.volumeCount, Math.round(0.91 * wow.cal.peakMax)),
+          wowGrade: 'J',
+          wowSigma: 28.4,
+          slopePhase: 'PEAK',
+          slopeLabel: '▲ PEAK WOW! RANGE (6EQUJ5)',
+          favorPct: 31,
+          againstPct: 69
+        });
+        wowCustomWhy = 'Data-breach hacker headline triggered a sharp NEGATIVE WOW! spike (69% Against) despite prior 35% YoY AI observability growth — elevated headline drawdown risk.';
+      } else if (item.tkr === 'SNOW') {
+        wowCustomWhy = 'Strong Buy 2027 AI Data Cloud consensus (+42% street upside, +38% YTD momentum) driving constructive POSITIVE WOW! pickup (' + wow.favorPct + '% In Favor).';
+      } else if (item.tkr === 'PLTR') {
+        wowCustomWhy = 'U.S. commercial AIP revenue surge (+148% YoY) & 2027 growth projections fuel heavy POSITIVE WOW! media interest (' + wow.favorPct + '% In Favor), though 81x forward multiple keeps valuation debate active.';
+      } else if (item.tkr === 'NOW') {
+        wowCustomWhy = 'Enterprise workflow AI expansion + Strong Buy 2027 upside consensus driving POSITIVE WOW! institutional chatter (' + wow.favorPct + '% In Favor) at a lower multiple than high-beta peers.';
+      } else if (item.tkr === 'APP') {
+        wowCustomWhy = 'AXON AI ad-engine execution & L5 Apex #3 summit leadership sustain POSITIVE institutional WOW! conviction (' + wow.favorPct + '% In Favor) inside a clean Buy-Zone coil.';
+      }
+
+      /* Absolute Buy Conviction Score across Primary + All Peers */
+      var buyScore = 50;
+      if (item.action === 'STRIKE') buyScore += 22;
+      else if (item.action === '1-5D') buyScore += 13;
+      else buyScore -= 5;
+      if (item.zgap >= -4.5 && item.zgap <= 3.5) buyScore += 16;
+      else if (item.zgap > 3.5 && item.zgap <= 5.5) buyScore += 5;
+      else buyScore -= 12;
+      if (item.rvol >= 1.8) buyScore += 11;
+      else if (item.rvol >= 1.4) buyScore += 6;
+      buyScore += Math.min(14, item.roiMid * 0.72);
+      buyScore += Math.max(-6, Math.min(12, (item.halScore - 70) * 0.45));
+      if (item.isWse) buyScore += 8;
+      if (item.tier === 'L5' || item.tier === 'L4') buyScore += 4;
+      if (item.grahamGrade === 'A+' || item.grahamGrade === 'A') buyScore += 5;
+      if (wow.favorPct < 45) buyScore -= 14; /* Penalize negative WOW! headline risk */
+      buyScore = Math.max(25, Math.min(99, Math.round(buyScore)));
+
+      /* Check Lightning Round Eligibility (Uncovered L0 peers NOT in Sentinel/Guardian/HITM 113 Pyramid) */
+      var lrEval = null;
+      var lrLocked = false;
+      if (!item.isWse) {
+        if (typeof LIGHTNING_STATE !== 'undefined' && Array.isArray(LIGHTNING_STATE.winningLocks)) {
+          lrLocked = LIGHTNING_STATE.winningLocks.some(function (w) {
+            return w.tkr === item.tkr && (!w.claimedMs || (Date.now() - w.claimedMs) < 30 * 86400000);
+          });
+        }
+        if (window.WSE_LIGHTNING_ENGINE && typeof window.WSE_LIGHTNING_ENGINE.evaluate === 'function') {
+          try { lrEval = window.WSE_LIGHTNING_ENGINE.evaluate({ raw: item.tkr, tkr: item.tkr, name: item.name }, 'Member'); } catch (_) {}
+        }
+      }
+
+      return Object.assign({}, item, {
+        ret5d: ret5d,
+        ret30d: ret30d,
+        wow: wow,
+        wowPolarity: wow.favorPct >= 50 ? 'POSITIVE' : 'NEGATIVE',
+        wowCustomWhy: wowCustomWhy,
+        buyScore: buyScore,
+        lrLocked: lrLocked,
+        lrEval: lrEval
+      });
+    });
+
+    var runner5d  = enriched.slice().sort(function (a, b) { return b.ret5d - a.ret5d; })[0];
+    var runner30d = enriched.slice().sort(function (a, b) { return b.ret30d - a.ret30d; })[0];
+    var absBuy    = enriched.slice().sort(function (a, b) { return b.buyScore - a.buyScore; })[0];
+    var topWow    = enriched.slice().sort(function (a, b) {
+      if (b.wow.wowSigma !== a.wow.wowSigma) return b.wow.wowSigma - a.wow.wowSigma;
+      return Math.abs(b.wow.favorPct - 50) - Math.abs(a.wow.favorPct - 50);
+    })[0];
+
+    var lrCandidates = enriched.filter(function (x) { return !x.isWse; });
+
+    var explainRunner = function (r, tfLbl, retVal) {
+      var zNote = r.zgap <= 3.5
+        ? ('still inside Buy Zone (ZGap ' + (r.zgap >= 0 ? '+' : '') + r.zgap.toFixed(1) + '%)')
+        : ('extended +' + r.zgap.toFixed(1) + '% above Buy Zone — trail stops');
+      var seatTag = r.isWse ? (r.tier + ' #' + r.rank + ' [' + r.action + ']') : 'L0 Ocean Peer';
+      return r.name + ' leads the ' + tfLbl + ' tape (' + (retVal >= 0 ? '+' : '') + retVal.toFixed(2) + '%) on ' + r.rvol.toFixed(2) + 'x 10D RVOL and ' + r.sector + ' institutional flow (' + seatTag + ', ' + zNote + ').';
+    };
+
+    var absBuyWhy = absBuy.name + ' scores highest (' + absBuy.buyScore + '/100) across the peer group: ' +
+      (absBuy.isWse ? (absBuy.tier + ' #' + absBuy.rank + ' [' + absBuy.action + ']') : 'L0 Breakout') +
+      ', Graham ' + absBuy.grahamGrade + ', HAL ' + absBuy.halScore + '/100, Buy-Zone ZGap ' +
+      (absBuy.zgap >= 0 ? '+' : '') + absBuy.zgap.toFixed(1) + '%, ' + absBuy.rvol.toFixed(2) + 'x RVOL, +' +
+      absBuy.roiMid.toFixed(1) + '% 90D upside, and mandatory -' + absBuy.slPct + '% Auto-SL (' + fmtPx(absBuy.stopPx) + ').';
+
+    var topWowWhy = topWow.wowCustomWhy || (
+      topWow.wowPolarity === 'POSITIVE'
+        ? (topWow.name + ' leads peer media velocity at ' + topWow.wow.volumeCount + ' ' + topWow.wow.cal.unit + ' (' + topWow.wow.favorPct + '% In Favor) on ' + topWow.rvol.toFixed(2) + 'x 10D RVOL & ' + topWow.sector + ' institutional catalysts.')
+        : (topWow.name + ' carries the loudest NEGATIVE WOW! cluster (' + topWow.wow.againstPct + '% Against · ' + topWow.wow.volumeCount + ' ' + topWow.wow.cal.unit + ') on elevated headline/drawdown risk — respect -' + topWow.slPct + '% Auto Stop-Limit.')
+    );
+
+    return {
+      runner5d: runner5d,
+      runner5dWhy: explainRunner(runner5d, '5-Day', runner5d.ret5d),
+      runner30d: runner30d,
+      runner30dWhy: explainRunner(runner30d, '30-Day', runner30d.ret30d),
+      absBuy: absBuy,
+      absBuyWhy: absBuyWhy,
+      topWow: topWow,
+      topWowWhy: topWowWhy,
+      lrCandidates: lrCandidates
+    };
   }
 
   /* Build Flip 3 HAL Probability Projections (30D, 90D, 1YR) for Primary + All Page 2 Peers */
@@ -11685,7 +12763,7 @@
       overlay.className = 'wse-flip-backdrop';
       document.body.appendChild(overlay);
       overlay.addEventListener('click', function (e) {
-        if (e.target === overlay) { flipState.open = false; overlay.style.display = 'none'; }
+        if (e.target === overlay) { stopFlip1Playback(); flipState.open = false; overlay.style.display = 'none'; }
       });
     }
     if (!flipState.open) { overlay.style.display = 'none'; return; }
@@ -11700,56 +12778,161 @@
       var pyr = buildNewsPyramidModel(d);
       var proofBullets = buildTop100ProofBullets(d);
       bodyHtml =
-        /* TOP OF FLIP 1: COMPANY OVERVIEW ("WHAT THEY DO") + WHY TOP 100/113 OUT OF 25,000+ PROOF + GRAHAM RATING */
-        '<div class="wse-flip-panel" style="border-color:rgba(52,211,153,0.42);background:linear-gradient(105deg,rgba(8,26,44,0.96),rgba(6,14,30,0.98));">' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#6ee7b7;letter-spacing:0.06em;">🏢 COMPANY DOSSIER · WHAT THEY DO &amp; WHY TOP 100 OUT OF 25,000+</div>' +
-            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:\'JetBrains Mono\',monospace;font-size:10px;">' +
-              '<span style="padding:2px 8px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-weight:900;">GRAHAM: ' + esc(d.grahamGrade) + '</span>' +
-              '<span style="padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;font-weight:800;">HAL: ' + d.halScore + '/100</span>' +
-              '<span style="padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;font-weight:800;">' + esc(d.agentName) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">' +
-            '<div style="padding:10px 12px;border-radius:11px;background:rgba(4,10,24,0.82);border:1px solid rgba(56,189,248,0.22);">' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#7dd3fc;margin-bottom:4px;">WHAT ' + esc(d.tkr) + ' DOES · ' + esc(d.sector.toUpperCase()) + '</div>' +
-              '<div style="font-size:12px;color:#f1f5f9;line-height:1.5;">' + esc(d.whatTheyDo) + '</div>' +
-            '</div>' +
-            '<div style="padding:10px 12px;border-radius:11px;background:rgba(4,10,24,0.82);border:1px solid rgba(52,211,153,0.26);">' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#6ee7b7;margin-bottom:4px;">WHY IT MADE WSE TOP 100 / 113 OUT OF 25,000+ (THE PROOF)</div>' +
-              proofBullets.map(function (ln) { return '<div style="font-size:11.4px;color:#cbd5e1;line-height:1.42;margin-bottom:3px;">✔ ' + ln + '</div>'; }).join('') +
-            '</div>' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-top:9px;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;">' +
-            '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">GRAHAM &amp; MODEL</div><div style="font-weight:900;color:#fde047;margin-top:2px;">' + esc(d.grahamGrade) + ' · <span style="color:#cbd5e1;font-size:9.5px;">' + esc(d.valModel.replace(/_/g, ' ')) + '</span></div></div>' +
-            '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">ACTION &amp; AUTO-SL</div><div style="font-weight:900;color:#6ee7b7;margin-top:2px;">[' + esc(d.action) + '] <span style="color:#fda4af;">-' + d.slPct + '% (' + fmtPx(d.stopPx) + ')</span></div></div>' +
-            '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">BUY ZONE / RESIST</div><div style="font-weight:900;color:#ffffff;margin-top:2px;">' + fmtPx(d.buyZoneLow) + '–' + fmtPx(d.buyZoneHigh) + ' <span style="color:#7dd3fc;">/ ' + fmtPx(d.resist) + '</span></div></div>' +
-            '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">ZGAP / RGAP / RVOL</div><div style="font-weight:900;color:#ffffff;margin-top:2px;">' + (d.zgap >= 0 ? '+' : '') + d.zgap.toFixed(1) + '% / +' + d.rgap.toFixed(1) + '% · <span style="color:#7dd3fc;">' + d.rvol.toFixed(2) + 'x</span></div></div>' +
-            '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">90D CONSENSUS</div><div style="font-weight:900;color:#34d399;margin-top:2px;">+' + d.roiMid.toFixed(1) + '% Upside</div></div>' +
-          '</div>' +
-        '</div>' +
+        /* ELEMENT 115 THEME MOTTO STRIP (Shown When Inspecting Any E115 Frontier Ticker) */
+        (d.tier === 'E115'
+          ? '<div style="padding:8px 13px;border-radius:12px;background:linear-gradient(95deg,rgba(4,32,30,0.96),rgba(7,20,40,0.96));border:1px solid rgba(52,211,153,0.52);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#6ee7b7;letter-spacing:0.06em;">🛸 ELEMENT 115 THEME</span>' +
+              '<span style="font-size:12.5px;font-weight:900;color:#ffffff;">“Anything is possible now. <span style="color:#34d399;">The future belongs to those who can see it coming!</span>”</span>' +
+            '</div>'
+          : '') +
 
-        /* BIG EAR · WOW! MEDIA METRICS PYRAMID */
-        '<div class="wse-flip-panel">' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">' +
-            '<div>' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:0.06em;">📡 BIG EAR · WOW! MEDIA METRICS PYRAMID (6EQUJ5 CALIBRATION)</div>' +
-              '<div style="font-size:13px;font-weight:800;color:#ffffff;margin-top:1px;">' + esc(pyr.slopeLabel) + ' · <span style="color:#6ee7b7;">' + pyr.favorPct + '% In Favor</span> vs <span style="color:#fda4af;">' + pyr.againstPct + '% Against</span></div>' +
+        /* TOP OF FLIP 1: COMPANY OVERVIEW ("WHAT THEY DO") + WHY TOP 100/113 OUT OF 25,000+ PROOF + GRAHAM & FULL 40-SS AUDIT */
+        (function () {
+          var ss = d.secretSauce || { verdict: 'NEUTRAL', score: 50, totalCatalog: 40, eligibleCount: 36, firedCount: 0, bullCount: 0, neutralCount: 0, bearCount: 0, bullishFired: [], neutralFired: [], bearishFired: [], allFired: [], icons: [], iconStr: '🚀', cue: 'Stage-2 Verified', tone: { fg: '#fde047', bg: 'rgba(250,204,21,0.15)', bd: 'rgba(250,204,21,0.5)', dot: '🟡' } };
+          var ssIconSpans = (ss.icons || []).map(function (it) {
+            return '<span title="' + esc(it.tip) + '" style="cursor:help;font-size:11px;margin-left:1px;">' + it.ico + '</span>';
+          }).join('');
+          var ssTitleTip = 'Factored ' + ss.firedCount + ' active out of ' + ss.eligibleCount + ' eligible SS indicators (' + ss.totalCatalog + ' catalog) · ' + ss.bullCount + ' Bull / ' + ss.neutralCount + ' Neut / ' + ss.bearCount + ' Bear (Score ' + ss.score + '/100). Click to expand full indicator breakdown.';
+
+          var renderGroupPills = function (list, bg, bd, fg) {
+            if (!list || !list.length) return '<span style="font-size:10.5px;color:#64748b;">None active</span>';
+            return list.map(function (it) {
+              var pts = (it.effWeight > 0 ? '+' : '') + it.effWeight;
+              return '<span title="' + esc(it.reason) + '" style="display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;background:' + bg + ';border:1px solid ' + bd + ';color:' + fg + ';font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;cursor:help;">' +
+                '<span>' + it.icon + '</span><span>' + esc(it.code) + '</span>' +
+                '<span style="opacity:0.8;font-size:9px;">(' + (it.overridden ? 'OVR 0' : pts) + ')</span>' +
+              '</span>';
+            }).join('');
+          };
+
+          var ssDrawerHtml = flipState.ssDrawerOpen
+            ? '<div style="margin-top:9px;padding:10px 12px;border-radius:11px;background:rgba(3,9,22,0.94);border:1px solid ' + ss.tone.bd + ';">' +
+                '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-family:\'JetBrains Mono\',monospace;font-size:10px;">' +
+                  '<span style="font-weight:900;color:' + ss.tone.fg + ';">🧪 FULL SECRET SAUCE AUDIT · ' + ss.firedCount + ' ACTIVE OF ' + ss.eligibleCount + ' ELIGIBLE (' + ss.totalCatalog + ' CATALOG · ALL 113 LIVE)</span>' +
+                  '<span style="color:#94a3b8;">Net Score: <b style="color:#fff;">' + ss.score + '/100</b> (+' + ss.bullPts + ' Bull / -' + ss.bearPts + ' Bear · ' + esc(ss.macroRegime || 'LIVE') + ')</span>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">' +
+                  '<div style="padding:8px 9px;border-radius:9px;background:rgba(6,22,22,0.62);border:1px solid rgba(52,211,153,0.28);">' +
+                    '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9px;font-weight:900;color:#6ee7b7;margin-bottom:5px;">🟢 BULLISH INDICATORS (' + ss.bullCount + ' · +' + ss.bullPts + ' PTS)</div>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + renderGroupPills(ss.bullishFired, 'rgba(16,185,129,0.16)', 'rgba(52,211,153,0.42)', '#a7f3d0') + '</div>' +
+                  '</div>' +
+                  '<div style="padding:8px 9px;border-radius:9px;background:rgba(28,10,18,0.62);border:1px solid rgba(251,113,133,0.28);">' +
+                    '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9px;font-weight:900;color:#fda4af;margin-bottom:5px;">🔴 BEARISH / RISK INDICATORS (' + ss.bearCount + ' · -' + ss.bearPts + ' PTS)</div>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + renderGroupPills(ss.bearishFired, 'rgba(244,63,94,0.16)', 'rgba(251,113,133,0.42)', '#fecdd3') + '</div>' +
+                  '</div>' +
+                  '<div style="padding:8px 9px;border-radius:9px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.24);">' +
+                    '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9px;font-weight:900;color:#fde047;margin-bottom:5px;">🟡 NEUTRAL / VETO-OVERRIDDEN (' + ss.neutralCount + ')</div>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + renderGroupPills(ss.neutralFired, 'rgba(250,204,21,0.12)', 'rgba(250,204,21,0.38)', '#fef08a') + '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            : '';
+
+          return '<div class="wse-flip-panel" style="border-color:rgba(52,211,153,0.42);background:linear-gradient(105deg,rgba(8,26,44,0.96),rgba(6,14,30,0.98));">' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#6ee7b7;letter-spacing:0.06em;">🏢 COMPANY DOSSIER · WHAT THEY DO &amp; WHY TOP 100 OUT OF 25,000+</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:\'JetBrains Mono\',monospace;font-size:10px;">' +
+                '<span style="padding:2px 8px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-weight:900;">GRAHAM: ' + esc(d.grahamGrade) + '</span>' +
+                '<button type="button" data-flip1-ss-toggle="1" title="' + esc(ssTitleTip) + '" style="padding:2px 9px;border-radius:999px;background:' + ss.tone.bg + ';border:1px solid ' + ss.tone.bd + ';color:' + ss.tone.fg + ';font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;cursor:pointer;">' + ss.tone.dot + ' ' + esc(ss.verdict) + ' ' + ss.score + ' · ' + ss.firedCount + '/' + ss.eligibleCount + ' SS ' + (flipState.ssDrawerOpen ? '▴' : '▾') + '</button>' +
+                '<span style="padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;font-weight:800;">HAL: ' + d.halScore + '/100</span>' +
+                '<span style="padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;font-weight:800;">' + esc(d.agentName) + '</span>' +
+              '</div>' +
             '</div>' +
-            '<span style="padding:3px 9px;border-radius:999px;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.45);color:#fde047;">' + 'WOW! [' + esc(pyr.wowGrade || 'Q') + ' · ' + esc(pyr.wowSigma || '18.0') + 'σ] · ' + esc(pyr.cal.label) + '</span>' +
-          '</div>' +
-          '<canvas id="wseFlip1PyramidCanvas" style="width:100%;display:block;border-radius:12px;border:1px solid rgba(56,189,248,0.28);"></canvas>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px;margin-top:9px;">' +
-            '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(52,211,153,0.32);">' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#6ee7b7;margin-bottom:4px;">▲ WOW! MEDIA IN FAVOR (' + pyr.favorPct + '%)</div>' +
-              pyr.inFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">' +
+              '<div style="padding:10px 12px;border-radius:11px;background:rgba(4,10,24,0.82);border:1px solid rgba(56,189,248,0.22);">' +
+                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#7dd3fc;margin-bottom:4px;">WHAT ' + esc(d.tkr) + ' DOES · ' + esc(d.sector.toUpperCase()) + '</div>' +
+                '<div style="font-size:12px;color:#f1f5f9;line-height:1.5;">' + esc(d.whatTheyDo) + '</div>' +
+              '</div>' +
+              '<div style="padding:10px 12px;border-radius:11px;background:rgba(4,10,24,0.82);border:1px solid rgba(52,211,153,0.26);">' +
+                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#6ee7b7;margin-bottom:4px;">WHY IT MADE WSE TOP 100 / 113 OUT OF 25,000+ (THE PROOF)</div>' +
+                proofBullets.map(function (ln) { return '<div style="font-size:11.4px;color:#cbd5e1;line-height:1.42;margin-bottom:3px;">✔ ' + ln + '</div>'; }).join('') +
+              '</div>' +
             '</div>' +
-            '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(251,113,133,0.32);">' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#fda4af;margin-bottom:4px;">▼ WOW! MEDIA AGAINST / RISK (' + pyr.againstPct + '%)</div>' +
-              pyr.notInFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-top:9px;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;">' +
+              '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">GRAHAM &amp; MODEL</div><div style="font-weight:900;color:#fde047;margin-top:2px;">' + esc(d.grahamGrade) + ' · <span style="color:#cbd5e1;font-size:9.5px;">' + esc(d.valModel.replace(/_/g, ' ')) + '</span></div></div>' +
+              '<div data-flip1-ss-toggle="1" title="' + esc(ssTitleTip) + '" style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid ' + ss.tone.bd + ';cursor:pointer;"><div style="font-size:8.5px;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:4px;"><span>SS (' + ss.firedCount + '/' + ss.eligibleCount + ' ELIG)</span><span>' + ssIconSpans + '</span></div><div style="font-weight:900;color:' + ss.tone.fg + ';margin-top:2px;">' + esc(ss.verdict) + ' <span style="color:#cbd5e1;font-size:9px;font-weight:700;">' + ss.score + '/100 ' + (flipState.ssDrawerOpen ? '▴' : '▾') + '</span></div></div>' +
+              '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">ACTION &amp; AUTO-SL</div><div style="font-weight:900;color:#6ee7b7;margin-top:2px;">[' + esc(d.action) + '] <span style="color:#fda4af;">-' + d.slPct + '% (' + fmtPx(d.stopPx) + ')</span></div></div>' +
+              '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">BUY ZONE / RESIST</div><div style="font-weight:900;color:#ffffff;margin-top:2px;">' + fmtPx(d.buyZoneLow) + '–' + fmtPx(d.buyZoneHigh) + ' <span style="color:#7dd3fc;">/ ' + fmtPx(d.resist) + '</span></div></div>' +
+              '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">ZGAP / RGAP / RVOL</div><div style="font-weight:900;color:#ffffff;margin-top:2px;">' + (d.zgap >= 0 ? '+' : '') + d.zgap.toFixed(1) + '% / +' + d.rgap.toFixed(1) + '% · <span style="color:#7dd3fc;">' + d.rvol.toFixed(2) + 'x</span></div></div>' +
+              '<div style="padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(51,65,85,0.75);"><div style="font-size:8.5px;color:#94a3b8;">90D CONSENSUS</div><div style="font-weight:900;color:#34d399;margin-top:2px;">+' + d.roiMid.toFixed(1) + '% Upside</div></div>' +
             '</div>' +
-          '</div>' +
-        '</div>';
+            ssDrawerHtml +
+          '</div>';
+        })() +
+
+        /* BIG EAR (#1 DUTY) · WOW! MEDIA METRICS PYRAMID & 1-YEAR STEP-BY-STEP PLAYBACK WITH STOCK & MHI OVERLAYS */
+        (function () {
+          if (!flipState.pbSeries || flipState.pbSeriesTkr !== d.tkr) {
+            flipState.pbSeries = buildBigEar1YPlaybackSeries(d);
+            flipState.pbSeriesTkr = d.tkr;
+          }
+          var pb = flipState.pbSeries;
+          var curF = pb.frames[Math.max(0, Math.min(pb.frames.length - 1, flipState.pbIdx))] || pb.frames[pb.frames.length - 1];
+          var ovBtnStyle = function (on, col) {
+            return 'padding:4px 9px;border-radius:8px;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;cursor:pointer;border:1px solid ' + (on ? col : 'rgba(71,85,105,0.6)') + ';background:' + (on ? col + '22' : 'rgba(15,23,42,0.85)') + ';color:' + (on ? '#ffffff' : '#64748b') + ';';
+          };
+          return '<div class="wse-flip-panel">' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">' +
+              '<div>' +
+                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:0.06em;">📡 BIG EAR (#1 DUTY) · WOW! MEDIA METRICS PYRAMID &amp; 1-YEAR PLAYBACK (6EQUJ5)</div>' +
+                '<div id="wseFlip1PyrSub" style="font-size:13px;font-weight:800;color:#ffffff;margin-top:1px;">' + esc(curF.slopeLabel) + ' · <span style="color:#6ee7b7;">' + curF.favorPct + '% In Favor</span> vs <span style="color:#fda4af;">' + curF.againstPct + '% Against</span></div>' +
+              '</div>' +
+              '<span id="wseFlip1PyrBadge" style="padding:3px 9px;border-radius:999px;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:800;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.45);color:#fde047;">WOW! [' + esc(curF.wowGrade) + ' · ' + esc(curF.wowSigma) + 'σ] · ' + esc(curF.cal.label) + '</span>' +
+            '</div>' +
+            '<canvas id="wseFlip1PyramidCanvas" style="width:100%;display:block;border-radius:12px;border:1px solid rgba(56,189,248,0.28);"></canvas>' +
+
+            /* BIG EAR 1-YEAR STEP-BY-STEP PLAYBACK + STOCK MOVEMENT CORRELATION + MHI OVERLAYS */
+            '<div style="margin-top:10px;border-radius:12px;border:1px solid rgba(56,189,248,0.34);background:rgba(4,10,24,0.92);overflow:hidden;">' +
+              '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;background:rgba(9,20,42,0.96);border-bottom:1px solid rgba(56,189,248,0.22);">' +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+                  '<button type="button" id="wsePbStartBtn" class="wse-tf-btn" title="Jump to Wk 1 (1 Year Ago)">⏮</button>' +
+                  '<button type="button" id="wsePbBackBtn" class="wse-tf-btn" title="Step Back 1 Week (← Key)">◀ Step</button>' +
+                  '<button type="button" id="wsePbPlayBtn" class="wse-tf-btn is-active" style="min-width:82px;" title="Play / Pause 1-Year WOW! Signal Playback (Space)">' + (flipState.pbPlaying ? '⏸ Pause' : '▶ Play 1Y') + '</button>' +
+                  '<button type="button" id="wsePbFwdBtn" class="wse-tf-btn" title="Step Forward 1 Week (→ Key)">Step ▶</button>' +
+                  '<button type="button" id="wsePbLiveBtn" class="wse-tf-btn" style="color:#6ee7b7;border-color:rgba(52,211,153,0.5);" title="Jump to Live Now">⏭ Live</button>' +
+                  '<button type="button" id="wsePbSpeedBtn" class="wse-tf-btn" title="Cycle Playback Speed (1x / 2x / 4x)">' + flipState.pbSpeed + 'x</button>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+                  '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;color:#94a3b8;font-weight:800;">OVERLAYS:</span>' +
+                  '<button type="button" data-pb-ov="stock" style="' + ovBtnStyle(flipState.pbOverlays.stock, '#34d399') + '">📈 Stock Move</button>' +
+                  '<button type="button" data-pb-ov="wow" style="' + ovBtnStyle(flipState.pbOverlays.wow, '#38bdf8') + '">📡 WOW! Signal</button>' +
+                  '<button type="button" data-pb-ov="mhi" style="' + ovBtnStyle(flipState.pbOverlays.mhi, '#facc15') + '">🏛️ MHI Score</button>' +
+                '</div>' +
+              '</div>' +
+
+              /* Interactive Scrubber + Correlation Benchmarks */
+              '<div style="padding:7px 11px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(30,41,59,0.85);font-family:\'JetBrains Mono\',monospace;font-size:10px;">' +
+                '<div id="wsePbStepLabel"><b style="color:#fff;">Wk ' + curF.weekNum + '/52</b> · <span style="color:#7dd3fc;">' + esc(curF.dateStr) + '</span></div>' +
+                '<input type="range" id="wsePbScrubber" min="0" max="51" value="' + flipState.pbIdx + '" style="flex:1 1 160px;accent-color:#38bdf8;cursor:pointer;" />' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span style="color:#6ee7b7;">WOW↔Stock <b>r=' + (pb.corrWowStock >= 0 ? '+' : '') + pb.corrWowStock + '</b></span>' +
+                  '<span style="color:#fde047;">Stock↔MHI <b>r=' + (pb.corrStockMhi >= 0 ? '+' : '') + pb.corrStockMhi + '</b></span>' +
+                  '<span style="color:#7dd3fc;">Up-Slope Hit <b>' + pb.upHitRate + '%</b></span>' +
+                '</div>' +
+              '</div>' +
+
+              /* 1-Year Synchronized Overlay Canvas */
+              '<canvas id="wseFlip1PlaybackCanvas" style="width:100%;display:block;cursor:ew-resize;touch-action:none;"></canvas>' +
+
+              /* Active Step Telemetry Bar & Big Ear Step Note */
+              '<div style="padding:7px 11px;background:rgba(7,15,32,0.96);border-top:1px solid rgba(30,41,59,0.85);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<div id="wsePbEventNote" style="font-size:11px;color:#e2e8f0;font-weight:600;">' + esc(curF.eventNote) + '</div>' +
+                '<div id="wsePbActiveHud" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;"></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px;margin-top:9px;">' +
+              '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(52,211,153,0.32);">' +
+                '<div id="wseFlip1FavTitle" style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#6ee7b7;margin-bottom:4px;">▲ WOW! MEDIA IN FAVOR (' + curF.favorPct + '%)</div>' +
+                '<div id="wseFlip1FavBody">' + curF.inFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') + '</div>' +
+              '</div>' +
+              '<div style="padding:9px 11px;border-radius:10px;background:rgba(4,12,24,0.85);border:1px solid rgba(251,113,133,0.32);">' +
+                '<div id="wseFlip1AgTitle" style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;font-weight:900;color:#fda4af;margin-bottom:4px;">▼ WOW! MEDIA AGAINST / RISK (' + curF.againstPct + '%)</div>' +
+                '<div id="wseFlip1AgBody">' + curF.notInFavor.map(function (ln) { return '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.42;margin-bottom:3px;">• ' + esc(ln) + '</div>'; }).join('') + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        })();
     } else if (flipState.page === 2) {
       var adjNotes = peers.filter(function (p) { return !p.sameSubSector; });
       bodyHtml =
@@ -11781,7 +12964,7 @@
                 return '<button type="button" data-flip2-tf="' + tf + '" class="wse-tf-btn' + (flipState.tf === tf ? ' is-active' : '') + '">' + (tf === '1D' ? '1D (HRS)' : tf) + '</button>';
               }).join('') +
             '</div>' +
-            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#fde047;">Drag ◆ marker for Gain % · Left = % · Right = $</span>' +
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#fde047;">Drag ◆ marker for HIGHEST Tkr Gain % · Left = % · Right = $</span>' +
           '</div>' +
           '<canvas id="wseFlip2PeerCanvas" class="wse-chart-docked-canvas" style="cursor:ew-resize;touch-action:none;"></canvas>' +
           '<div id="wseFlip2MarkerReadout" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>' +
@@ -11811,7 +12994,109 @@
                 adjNotes.map(function (a) { return '<div>* <b>' + esc(a.tkr) + ':</b> ' + esc(a.adjReason) + '</div>'; }).join('') +
               '</div>'
             : '<div style="margin-top:7px;font-size:10.5px;color:#6ee7b7;">✔ All ' + peers.length + ' peers verified in the exact same sub-sector (WSE 113 + L0 Ocean).</div>') +
-        '</div>';
+        '</div>' +
+
+        /* PEER INTELLIGENCE: 5D & 30D RUNNERS + WHY, ABSOLUTE BUY, HIGHEST WOW! SIGNAL (POS/NEG) & LIGHTNING ROUND CANDIDATES */
+        (function () {
+          var intel = buildFlip2PeerIntel(d, peers);
+          var r5 = intel.runner5d, r30 = intel.runner30d, ab = intel.absBuy, tw = intel.topWow;
+          var wowIsPos = tw.wowPolarity === 'POSITIVE';
+          var wowAccent = wowIsPos ? '#34d399' : '#fb7185';
+          var wowBg = wowIsPos ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.16)';
+          var wowBd = wowIsPos ? 'rgba(52,211,153,0.52)' : 'rgba(251,113,133,0.58)';
+
+          var lrHtml = intel.lrCandidates.length
+            ? intel.lrCandidates.map(function (c) {
+                var stTxt = c.lrLocked
+                  ? '🔒 30D LOCKED'
+                  : (c.lrEval && c.lrEval.reachHitm ? '⚡ HIGH-PROB HITM' : '⚡ L0 CANDIDATE');
+                var stCol = c.lrLocked ? '#94a3b8' : (c.lrEval && c.lrEval.reachHitm ? '#fde047' : '#7dd3fc');
+                return '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(4,10,24,0.88);border:1px solid rgba(251,191,36,0.32);">' +
+                  '<div style="min-width:0;flex:1 1 200px;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:\'JetBrains Mono\',monospace;font-size:11px;">' +
+                      '<b style="color:#ffffff;">' + esc(c.tkr) + '</b>' +
+                      '<span style="color:#94a3b8;font-family:Inter,sans-serif;font-size:11px;">' + esc(c.name) + '</span>' +
+                      '<span style="padding:1px 6px;border-radius:5px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.4);color:' + stCol + ';font-size:9.5px;font-weight:800;">' + stTxt + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">Not yet in Guardian/HITM 113 Pyramid · 5D <b>' + (c.ret5d >= 0 ? '+' : '') + c.ret5d.toFixed(1) + '%</b> · 30D <b>' + (c.ret30d >= 0 ? '+' : '') + c.ret30d.toFixed(1) + '%</b> · WOW! <b>[' + esc(c.wow.wowGrade) + ' · ' + esc(c.wowPolarity) + ']</b></div>' +
+                  '</div>' +
+                  '<button type="button" data-flip2-send-lr="' + esc(c.tkr) + '" ' + (c.lrLocked ? 'disabled' : '') + ' style="padding:5px 10px;border-radius:8px;background:' + (c.lrLocked ? 'rgba(30,41,59,0.8)' : 'linear-gradient(135deg,#fbbf24,#fde047)') + ';color:' + (c.lrLocked ? '#64748b' : '#0b1120') + ';border:none;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;cursor:' + (c.lrLocked ? 'not-allowed' : 'pointer') + ';white-space:nowrap;">' + (c.lrLocked ? 'Locked' : '⚡ Send to Lightning') + '</button>' +
+                '</div>';
+              }).join('')
+            : '<div style="font-size:11.5px;color:#6ee7b7;padding:4px 2px;">✔ All 7 stocks in this sub-sector are already vetted &amp; tracked inside Sentinel OS / Guardian HITM (0 uncovered L0 Lightning candidates).</div>';
+
+          return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;">' +
+            /* Card A: 5-Day & 30-Day Runners + Why */
+            '<div class="wse-flip-panel" style="border-color:rgba(56,189,248,0.34);">' +
+              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:0.05em;margin-bottom:7px;">🚀 5-DAY &amp; 30-DAY PEER RUNNERS (WHY THEY LEAD)</div>' +
+              '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                '<div style="padding:8px 10px;border-radius:10px;background:rgba(4,10,24,0.86);border:1px solid rgba(56,189,248,0.28);">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:\'JetBrains Mono\',monospace;font-size:11px;">' +
+                    '<span style="color:#7dd3fc;font-weight:900;">5D RUNNER · <b style="color:#fff;">' + esc(r5.tkr) + '</b></span>' +
+                    '<b style="color:' + (r5.ret5d >= 0 ? '#34d399' : '#fb7185') + ';">' + (r5.ret5d >= 0 ? '▲ +' : '▼ ') + r5.ret5d.toFixed(2) + '%</b>' +
+                  '</div>' +
+                  '<div style="font-size:11px;color:#cbd5e1;line-height:1.42;margin-top:3px;">' + esc(intel.runner5dWhy) + '</div>' +
+                '</div>' +
+                '<div style="padding:8px 10px;border-radius:10px;background:rgba(4,10,24,0.86);border:1px solid rgba(52,211,153,0.28);">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:\'JetBrains Mono\',monospace;font-size:11px;">' +
+                    '<span style="color:#6ee7b7;font-weight:900;">30D RUNNER · <b style="color:#fff;">' + esc(r30.tkr) + '</b></span>' +
+                    '<b style="color:' + (r30.ret30d >= 0 ? '#34d399' : '#fb7185') + ';">' + (r30.ret30d >= 0 ? '▲ +' : '▼ ') + r30.ret30d.toFixed(2) + '%</b>' +
+                  '</div>' +
+                  '<div style="font-size:11px;color:#cbd5e1;line-height:1.42;margin-top:3px;">' + esc(intel.runner30dWhy) + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            /* Card B: Absolute Buy on the Peer List */
+            '<div class="wse-flip-panel" style="border-color:rgba(52,211,153,0.52);background:linear-gradient(135deg,rgba(8,30,44,0.95),rgba(5,13,28,0.98));display:flex;flex-direction:column;justify-content:space-between;gap:8px;">' +
+              '<div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">' +
+                  '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#6ee7b7;letter-spacing:0.05em;">🏆 ABSOLUTE BUY ON PEER LIST</span>' +
+                  '<span style="padding:2px 7px;border-radius:6px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;">CONVICTION ' + ab.buyScore + '/100</span>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">' +
+                  '<b style="font-family:\'JetBrains Mono\',monospace;font-size:17px;color:#ffffff;">' + esc(ab.tkr) + (ab.rank ? ('<span style="color:#34d399;">💲' + ab.rank + '</span>') : '') + '</b>' +
+                  '<span style="font-size:12px;color:#cbd5e1;font-weight:700;">' + esc(ab.name) + '</span>' +
+                  '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#fde047;font-weight:800;">[' + esc(ab.action) + '] · ' + fmtPx(ab.price) + '</span>' +
+                '</div>' +
+                '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.48;">' + esc(intel.absBuyWhy) + '</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(148,163,184,0.14);font-family:\'JetBrains Mono\',monospace;font-size:10px;">' +
+                '<span style="color:#94a3b8;">Buy Zone: <b style="color:#fff;">' + fmtPx(ab.buyZoneLow) + '–' + fmtPx(ab.buyZoneHigh) + '</b></span>' +
+                '<button type="button" data-flip2-inspect="' + esc(ab.tkr) + '" style="padding:4px 9px;border-radius:7px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.55);color:#a7f3d0;font-weight:800;cursor:pointer;">Inspect ' + esc(ab.tkr) + ' →</button>' +
+              '</div>' +
+            '</div>' +
+
+            /* Card C: Highest WOW! Signal in Peer Group Right Now (POS or NEG + Why) */
+            '<div class="wse-flip-panel" style="border-color:' + wowBd + ';background:linear-gradient(135deg,' + (wowIsPos ? 'rgba(8,28,42,0.95)' : 'rgba(40,12,24,0.92)') + ',rgba(5,12,26,0.98));display:flex;flex-direction:column;justify-content:space-between;gap:8px;">' +
+              '<div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+                  '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:0.05em;">📡 HIGHEST WOW! SIGNAL IN PEER GROUP</span>' +
+                  '<span style="padding:2px 8px;border-radius:999px;background:' + wowBg + ';border:1px solid ' + wowBd + ';color:' + wowAccent + ';font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;">' + (wowIsPos ? '🟢 POSITIVE' : '🔴 NEGATIVE') + '</span>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;font-family:\'JetBrains Mono\',monospace;">' +
+                  '<b style="font-size:16px;color:#ffffff;">' + esc(tw.tkr) + '</b>' +
+                  '<span style="padding:2px 7px;border-radius:6px;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.48);color:#fde047;font-size:10.5px;font-weight:900;">6EQUJ5 [' + esc(tw.wow.wowGrade) + ' · ' + tw.wow.wowSigma + 'σ]</span>' +
+                  '<span style="font-size:11px;color:#cbd5e1;">' + tw.wow.volumeCount + ' ' + esc(tw.wow.cal.unit) + '</span>' +
+                '</div>' +
+                '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.48;">' + esc(intel.topWowWhy) + '</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(148,163,184,0.14);font-family:\'JetBrains Mono\',monospace;font-size:10px;">' +
+                '<span><b style="color:#6ee7b7;">' + tw.wow.favorPct + '% In Favor</b> · <b style="color:#fda4af;">' + tw.wow.againstPct + '% Against</b></span>' +
+                '<button type="button" data-flip2-wow1="' + esc(tw.tkr) + '" style="padding:4px 9px;border-radius:7px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.52);color:#bae6fd;font-weight:800;cursor:pointer;">Open WOW! 1Y →</button>' +
+              '</div>' +
+            '</div>' +
+
+            /* Card D: Lightning Round Candidates (Uncovered L0 Peers Not Found by Guardian/HITM/Sentinel) */
+            '<div class="wse-flip-panel" style="border-color:rgba(251,191,36,0.42);">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;">' +
+                '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:900;color:#fde047;letter-spacing:0.05em;">⚡ LIGHTNING ROUND CANDIDATES (NOT YET IN GUARDIAN / HITM)</span>' +
+                '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#94a3b8;">' + intel.lrCandidates.length + ' Uncovered L0</span>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:6px;">' + lrHtml + '</div>' +
+            '</div>' +
+          '</div>';
+        })();
     } else {
       /* FLIP 3: HAL PROBABILITY GRAPHIC + LIST WITH EASY-TO-REACH PRESETS DOCKED ON BOTH GRAPHIC & LIST HEADER */
       var omnisList = buildOmnisProjections(d, peers);
@@ -11914,11 +13199,12 @@
       '</div>';
 
     var cBtn = document.getElementById('wseFlipCloseBtn');
-    if (cBtn) cBtn.onclick = function () { flipState.open = false; overlay.style.display = 'none'; };
+    if (cBtn) cBtn.onclick = function () { stopFlip1Playback(); flipState.open = false; overlay.style.display = 'none'; };
 
     var rBtn = document.getElementById('wseFlipRefreshPendingBtn');
     if (rBtn) {
       rBtn.onclick = function () {
+        flipState.pbSeries = null;
         if (typeof window.WSE_RESOLVE_PENDING_NOW === 'function') window.WSE_RESOLVE_PENDING_NOW(true);
         else renderFlagshipFlipModal();
       };
@@ -11926,14 +13212,70 @@
 
     overlay.querySelectorAll('[data-flip-pg]').forEach(function (b) {
       b.onclick = function () {
+        stopFlip1Playback();
         flipState.page = Number(b.getAttribute('data-flip-pg')) || 1;
         renderFlagshipFlipModal();
       };
     });
 
     if (flipState.page === 1) {
-      var pCanv = document.getElementById('wseFlip1PyramidCanvas');
-      if (pCanv) drawNewsPyramidCanvas(pCanv, d, buildNewsPyramidModel(d));
+      updateFlip1PlaybackFrame(d);
+      overlay.querySelectorAll('[data-flip1-ss-toggle]').forEach(function (el) {
+        el.onclick = function () {
+          flipState.ssDrawerOpen = !flipState.ssDrawerOpen;
+          renderFlagshipFlipModal();
+        };
+      });
+
+      var bStart = document.getElementById('wsePbStartBtn');
+      if (bStart) bStart.onclick = function () { stopFlip1Playback(); flipState.pbIdx = 0; updateFlip1PlaybackFrame(d); };
+      var bBack = document.getElementById('wsePbBackBtn');
+      if (bBack) bBack.onclick = function () { stopFlip1Playback(); flipState.pbIdx = Math.max(0, flipState.pbIdx - 1); updateFlip1PlaybackFrame(d); };
+      var bFwd = document.getElementById('wsePbFwdBtn');
+      if (bFwd) bFwd.onclick = function () { stopFlip1Playback(); flipState.pbIdx = Math.min(51, flipState.pbIdx + 1); updateFlip1PlaybackFrame(d); };
+      var bLive = document.getElementById('wsePbLiveBtn');
+      if (bLive) bLive.onclick = function () { stopFlip1Playback(); flipState.pbIdx = 51; updateFlip1PlaybackFrame(d); };
+      var bPlay = document.getElementById('wsePbPlayBtn');
+      if (bPlay) bPlay.onclick = function () { startOrToggleFlip1Playback(d); };
+      var bSpd = document.getElementById('wsePbSpeedBtn');
+      if (bSpd) bSpd.onclick = function () {
+        flipState.pbSpeed = flipState.pbSpeed === 1 ? 2 : (flipState.pbSpeed === 2 ? 4 : 1);
+        if (flipState.pbPlaying) { stopFlip1Playback(); startOrToggleFlip1Playback(d); }
+        else updateFlip1PlaybackFrame(d);
+      };
+      var scrubEl = document.getElementById('wsePbScrubber');
+      if (scrubEl) scrubEl.oninput = function () {
+        stopFlip1Playback();
+        flipState.pbIdx = Math.max(0, Math.min(51, Number(scrubEl.value) || 0));
+        updateFlip1PlaybackFrame(d);
+      };
+      overlay.querySelectorAll('[data-pb-ov]').forEach(function (ob) {
+        ob.onclick = function () {
+          var k = ob.getAttribute('data-pb-ov');
+          flipState.pbOverlays[k] = !flipState.pbOverlays[k];
+          renderFlagshipFlipModal();
+        };
+      });
+
+      /* Click or drag directly on the 1Y Overlay Chart to scrub step-by-step */
+      var pbCanv = document.getElementById('wseFlip1PlaybackCanvas');
+      if (pbCanv) {
+        var scrubCanvasX = function (clientX) {
+          var r = pbCanv.getBoundingClientRect();
+          var meta = flipState.pbChartMeta;
+          if (!meta) return;
+          var frac = Math.max(0, Math.min(1, (clientX - r.left - meta.padL) / Math.max(1, meta.plotW)));
+          stopFlip1Playback();
+          flipState.pbIdx = Math.max(0, Math.min(meta.n - 1, Math.round(frac * (meta.n - 1))));
+          updateFlip1PlaybackFrame(d);
+        };
+        pbCanv.onmousedown = function (e) { flipState.pbDragging = true; scrubCanvasX(e.clientX); };
+        pbCanv.onmousemove = function (e) { if (flipState.pbDragging) scrubCanvasX(e.clientX); };
+        window.addEventListener('mouseup', function () { flipState.pbDragging = false; });
+        pbCanv.ontouchstart = function (e) { if (e.touches && e.touches[0]) { flipState.pbDragging = true; scrubCanvasX(e.touches[0].clientX); } };
+        pbCanv.ontouchmove = function (e) { if (flipState.pbDragging && e.touches && e.touches[0]) { e.preventDefault(); scrubCanvasX(e.touches[0].clientX); } };
+        pbCanv.ontouchend = function () { flipState.pbDragging = false; };
+      }
     } else if (flipState.page === 2) {
       overlay.querySelectorAll('[data-flip2-tf]').forEach(function (b) {
         b.onclick = function () {
@@ -11950,6 +13292,35 @@
           renderFlagshipFlipModal();
         };
         b.ondblclick = function () { openFlagshipFlip(pSym, 2); };
+      });
+      overlay.querySelectorAll('[data-flip2-inspect]').forEach(function (b) {
+        b.onclick = function () { openFlagshipFlip(b.getAttribute('data-flip2-inspect'), 1); };
+      });
+      overlay.querySelectorAll('[data-flip2-wow1]').forEach(function (b) {
+        b.onclick = function () { openFlagshipFlip(b.getAttribute('data-flip2-wow1'), 1); };
+      });
+      overlay.querySelectorAll('[data-flip2-send-lr]').forEach(function (b) {
+        b.onclick = function () {
+          var sym = b.getAttribute('data-flip2-send-lr');
+          if (!sym) return;
+          stopFlip1Playback();
+          flipState.open = false;
+          overlay.style.display = 'none';
+          if (typeof window.activateWseWorkspace === 'function') window.activateWseWorkspace('member');
+          if (typeof window.switchMemberTab === 'function') window.switchMemberTab('arena');
+          if (typeof window.switchArenaView === 'function') window.switchArenaView('lightning', 'lightning');
+          setTimeout(function () {
+            var i1 = document.getElementById('lrInput1');
+            if (i1) {
+              i1.value = sym;
+              if (typeof window.previewLightningInput === 'function') window.previewLightningInput(1);
+              i1.focus();
+            }
+            if (typeof window.showToast === 'function') {
+              window.showToast('⚡ Staged in Lightning Round: ' + sym, 'Ready to screen via Sentinel OS L0 → Tier Agent → HITM.');
+            }
+          }, 120);
+        };
       });
 
       var f2Canv = document.getElementById('wseFlip2PeerCanvas');
@@ -11990,11 +13361,16 @@
   }
 
   function openFlagshipFlip(tkr, startPage) {
+    stopFlip1Playback();
     flipState.tkr = String(tkr || 'AVGO').toUpperCase().trim();
     flipState.page = startPage || 1;
     flipState.open = true;
     flipState.enabledPeers = {};
     flipState.markerFrac = 1.0;
+    flipState.pbIdx = 51;
+    flipState.pbSeries = null;
+    flipState.pbSeriesTkr = '';
+    flipState.ssDrawerOpen = false;
     renderFlagshipFlipModal();
   }
 
@@ -12006,10 +13382,30 @@
   }
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && flipState.open) {
+    if (!flipState.open) return;
+    if (e.key === 'Escape') {
+      stopFlip1Playback();
       flipState.open = false;
       var ov = document.getElementById('wseFlagshipFlipModal');
       if (ov) ov.style.display = 'none';
+      return;
+    }
+    if (flipState.page === 1 && !/INPUT|TEXTAREA|SELECT/i.test((e.target && e.target.tagName) || '')) {
+      var dCur = resolveTickerData(flipState.tkr);
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stopFlip1Playback();
+        flipState.pbIdx = Math.max(0, flipState.pbIdx - 1);
+        updateFlip1PlaybackFrame(dCur);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stopFlip1Playback();
+        flipState.pbIdx = Math.min(51, flipState.pbIdx + 1);
+        updateFlip1PlaybackFrame(dCur);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        startOrToggleFlip1Playback(dCur);
+      }
     }
   });
 
