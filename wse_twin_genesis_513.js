@@ -1,5 +1,5 @@
 /* ============================================================================
- * Wall St. Equalizer — Standalone Modular Engine (v5.0.22)
+ * Wall St. Equalizer — Standalone Modular Engine (v5.0.23)
  * - Clean Agent Names (Strips -L1..-L5 suffix everywhere: VALKYRIE, CASSANDRA,
  *   SOLARIS, GERTY, JARVIS)
  * - Bright 3-Layer Digital Twin (18-Node Infra + 15-Agent Mesh + Sentinel L0/
@@ -10,13 +10,13 @@
  * - CFO Console Easy-Read Button Hub + Complete 3P Partner What-If Ramp Modeler
  *   (Referrals -> 200K -> 100Ks -> 500K+ WL Onboarding w/ Snap-In Dropdowns &
  *   WSE Rev/Cost Style Line/Area Charting)
- * Build: v5.0.22 (DB v1.9.2 · Logic v14.9.69 · Born 2027-01-01)
+ * Build: v5.0.23 (DB v1.9.2 · Logic v14.9.70 · Born 2027-01-01)
  * Drop-In Replacement for wse_twin_genesis_513.js (Zero index.html edits)
  * ============================================================================ */
 (function initWseTwinGenesis515() {
   'use strict';
-  if (window.__WSE_TWIN_GENESIS_513__ === '5.0.22') return;
-  window.__WSE_TWIN_GENESIS_513__ = '5.0.22';
+  if (window.__WSE_TWIN_GENESIS_513__ === '5.0.23') return;
+  window.__WSE_TWIN_GENESIS_513__ = '5.0.23';
 
   /* 1. Build Parity & Official Platform Birthday (January 1, 2027) */
   window.WSE_PLATFORM_BIRTHDAY = Object.assign({
@@ -31,10 +31,10 @@
   }, window.WSE_PLATFORM_BIRTHDAY || {});
 
   window.SENTINEL_BUILD_META = Object.assign({}, window.SENTINEL_BUILD_META || {}, {
-    release: '5.0.22',
-    app: '5.0.22',
+    release: '5.0.23',
+    app: '5.0.23',
     db: '1.9.2',
-    logic: '14.9.69',
+    logic: '14.9.70',
     updated: '2027-01-01',
     officialBirthday: '2027-01-01',
     officialBirthdayLabel: 'January 1, 2027 — Official Birthday of The Wall St. Equalizer SaaS Platform'
@@ -139,14 +139,17 @@
     };
   }
 
-  /* 3. Global Styles for v5.0.22 Admin, CFO Easy-Read Buttons, Drawers & HITM Cards */
+  /* 3. Global Styles for v5.0.23 Admin, CFO Easy-Read Buttons, Drawers & HITM Cards */
   function injectV515Styles() {
     if (document.getElementById('wse-v514-styles')) return;
     var st = document.createElement('style');
     st.id = 'wse-v514-styles';
     st.textContent = [
-      '#e2eTopoCanvas { min-height: 520px !important; height: 540px !important; background: #071226 !important; }',
-      '@media (max-width: 720px) { #e2eTopoCanvas { min-height: 420px !important; height: 430px !important; } }',
+      '#e2eTopoCanvas { min-height: 660px !important; height: 680px !important; background: #071226 !important; cursor: grab !important; touch-action: none; }',
+      '#e2eTopoCanvas.wse-grabbing { cursor: grabbing !important; }',
+      '.wse523-twin-fs { position: fixed !important; inset: 12px !important; z-index: 9995 !important; background: #060e20 !important; border: 2px solid #38bdf8 !important; border-radius: 18px !important; padding: 12px !important; box-shadow: 0 0 80px rgba(0,0,0,0.92) !important; }',
+      '.wse523-twin-fs #e2eTopoCanvas { height: calc(100vh - 96px) !important; min-height: 640px !important; }',
+      '@media (max-width: 720px) { #e2eTopoCanvas { min-height: 480px !important; height: 500px !important; } }',
       '.wse514-fullpage-overlay { position: fixed; inset: 0; z-index: 9990; background: rgba(3, 8, 20, 0.96); backdrop-filter: blur(10px); overflow-y: auto; padding: 20px; }',
       '.wse514-fullpage-inner { max-width: 1280px; margin: 0 auto; background: #09142a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 20px 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.75); }',
       '.wse514-drawer-btn { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 16px 18px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.28); background: linear-gradient(160deg, rgba(13, 27, 56, 0.95), rgba(7, 15, 34, 0.98)); text-align: left; transition: all 0.16s ease; cursor: pointer; }',
@@ -168,7 +171,7 @@
   function syncDataObjectsAndStaticLabels() {
     patchAgentRegistryCleanNames();
     var fDate = document.getElementById('flashDrawerDate');
-    if (fDate) fDate.textContent = 'Jan 1, 2027 · Genesis v5.0.22';
+    if (fDate) fDate.textContent = 'Jan 1, 2027 · Genesis v5.0.23';
 
     var mVal = document.getElementById('mhiValDateBadge');
     if (mVal && /Dec 26, 2026|GENESIS/i.test(mVal.textContent || '')) {
@@ -277,7 +280,7 @@
   /* ============================================================================
    * 5. BRIGHT, HIGH-CONTRAST 3-LAYER DIGITAL TWIN
    * ============================================================================ */
-  var TOPO_CAM = { scale: 1, tx: 0, ty: 0, min: 1, max: 3.5 };
+  var TOPO_CAM = { scale: 1, tx: 0, ty: 0, min: 0.65, max: 3.5 };
 
   var INFRA_18 = [
     { id:'twelvedata', col:0, row:0.0, lbl:'Twelve Data API', short:'Quotes', proto:'HTTPS/JSON' },
@@ -291,7 +294,7 @@
     { id:'stripe', col:2, row:3.2, lbl:'Stripe + CFO', short:'Stripe', proto:'MRR Sync' },
     { id:'agents', col:3, row:0.95, lbl:'8 Tier Agents', short:'8 Agents', proto:'4/Wk Cap' },
     { id:'edge_alert', col:3, row:2.55, lbl:'send-trade-alert', short:'Edge Fn', proto:'Deno/Edge' },
-    { id:'cloudflare', col:4, row:0.4, lbl:'Cloudflare Pages', short:'Pages', proto:'v5.0.22' },
+    { id:'cloudflare', col:4, row:0.4, lbl:'Cloudflare Pages', short:'Pages', proto:'v5.0.23' },
     { id:'wl_host_cloud', col:4, row:1.8, lbl:'Host Cloud (1→X)', short:'WL Cloud', proto:'80/20 WL' },
     { id:'comms', col:4, row:3.2, lbl:'Resend + Twilio', short:'Comms', proto:'Email / SMS' },
     { id:'dns_edge', col:5, row:0.75, lbl:'Cloudflare DNS', short:'DNS', proto:'Anycast' },
@@ -311,8 +314,8 @@
   function buildAgent15Nodes() {
     var x = getScaleX();
     return [
-      { id:'AGT-GRD-L0', col:0, row:0.35, lbl:agName('GUARDIAN','GUARDIAN'), short:'GUARDIAN', group:'INTEL', tierScope:'L0 Ocean 25k+', sl:'HITM CARDS', role:'L0 25k+ Screener, S-3/14D9 Shield & HITM Flip Card Builder' },
-      { id:'AGT-CHT-14D', col:0, row:1.75, lbl:agName('BIGEAR','BIG EAR'), short:'BIG EAR', group:'INTEL', tierScope:'1420 MHz Pulse', sl:'14D MEDIA', role:'14D Media & Retail Chatter Scout (CNBC, YouTube, X)' },
+      { id:'AGT-GRD-L0', col:0, row:0.35, lbl:agName('GUARDIAN','GUARDIAN'), short:'GUARDIAN', group:'GUARDIAN_CYAN', tierScope:'L0 Ocean 25k+', sl:'HITM CARDS', role:'L0 25k+ Screener, S-3/14D9 Shield & HITM Flip Card Builder' },
+      { id:'AGT-CHT-14D', col:0, row:1.75, lbl:agName('BIGEAR','BIG EAR'), short:'BIG EAR', group:'BIGEAR_SKY', tierScope:'1420 MHz Pulse', sl:'14D MEDIA', role:'14D Media & Retail Chatter Scout (CNBC, YouTube, X)' },
       { id:'AGT-CHALLENGER', col:0, row:3.15, lbl:agName('REDLINE','REDLINE'), short:'REDLINE', group:'INTEL', tierScope:'Trade Audit', sl:'CHALLENGER', role:'Adversarial Trade Accuracy & Bear-Case Stress Validator' },
       { id:'AGT-SNT-00', col:1, row:0.15, lbl:agName('SENTINEL','Sentinel OS'), short:'SENTINEL', group:'TRIAD', tierScope:'Master OS', sl:'100% PARITY', role:'Master Quant Pipeline & Kill-Switch Orchestrator' },
       { id:'AGT-ORC-01', col:1, row:1.25, lbl:agName('HAL','HAL'), short:'HAL', group:'TRIAD', tierScope:'Fleet Lead', sl:'4/WK CAP', role:'Commands 8 Blind Tier Agents · Enforces 4/Wk Churn Cap & Weakest-Link Gate' },
@@ -357,7 +360,7 @@
     { id:'ARC-EMAIL', col:3, row:1.65, lbl:'Email / Digest Bus', short:'Resend Mail', group:'COMMS', tierScope:'Resend SMTP', sl:'1-EMAIL', role:'Elara 1-Email Admin Digest, monthly tier newsletters & login verification emails.' },
     { id:'ARC-SMS', col:3, row:2.85, lbl:'SMS / Bell Alerts', short:'Twilio SMS', group:'COMMS', tierScope:'TCPA Quiet', sl:'STOP_HIT', role:'Twilio A2P SMS & Member Hub Bell for STRIKE alerts, HITM approvals & stop-loss hits.' },
     { id:'ARC-SUPA', col:4, row:0.85, lbl:'Supabase DB v1.8', short:'Supabase', group:'HOST', tierScope:'Postgres RLS', sl:'4-YR LOG', role:'Stores profiles, wl_tenants, cfo_settlement_ledger, HITM cards & 4-yr compliance logs.' },
-    { id:'ARC-HUB', col:4, row:2.45, lbl:'Member & Admin Hubs', short:'UI Clients', group:'HOST', tierScope:'CF Pages', sl:'v5.0.22', role:'Cloudflare Pages frontends for Flagship Members, Admin Console, CFO & WL Tenants.' }
+    { id:'ARC-HUB', col:4, row:2.45, lbl:'Member & Admin Hubs', short:'UI Clients', group:'HOST', tierScope:'CF Pages', sl:'v5.0.23', role:'Cloudflare Pages frontends for Flagship Members, Admin Console, CFO & WL Tenants.' }
   ];
 
   var SENTINEL_ARCH_EDGES = [
@@ -429,17 +432,34 @@
     var c = document.getElementById('e2eTopoCanvas');
     if (!c) return;
     TOPO_CAM.scale = Math.max(TOPO_CAM.min, Math.min(TOPO_CAM.max, +TOPO_CAM.scale.toFixed(3)));
-    var W = c.clientWidth || 720, H = c.clientHeight || 520;
-    if (TOPO_CAM.scale <= 1.01) {
-      TOPO_CAM.scale = 1; TOPO_CAM.tx = 0; TOPO_CAM.ty = 0;
-    } else {
-      TOPO_CAM.tx = Math.max(W - W * TOPO_CAM.scale, Math.min(0, TOPO_CAM.tx));
-      TOPO_CAM.ty = Math.max(H - H * TOPO_CAM.scale, Math.min(0, TOPO_CAM.ty));
-    }
+    var W = c.clientWidth || 1200, H = c.clientHeight || 680;
+    /* Allow generous free-grab panning at ALL zoom levels (including 100% & zoom-out) */
+    var maxPanX = Math.max(W * 0.45, W * TOPO_CAM.scale * 0.65);
+    var maxPanY = Math.max(H * 0.45, H * TOPO_CAM.scale * 0.65);
+    TOPO_CAM.tx = Math.max(-maxPanX, Math.min(maxPanX, TOPO_CAM.tx));
+    TOPO_CAM.ty = Math.max(-maxPanY, Math.min(maxPanY, TOPO_CAM.ty));
     var rd = document.getElementById('topoZoomReadout');
     if (rd) rd.textContent = Math.round(TOPO_CAM.scale * 100) + '%';
-    if (c.parentElement) c.parentElement.style.cursor = TOPO_CAM.scale > 1.01 ? 'grab' : 'default';
+    c.style.cursor = 'grab';
   }
+
+  window.fitEntireTopoMap = function () {
+    TOPO_CAM.scale = 0.88;
+    var c = document.getElementById('e2eTopoCanvas');
+    var W = (c && c.clientWidth) || 1200, H = (c && c.clientHeight) || 680;
+    TOPO_CAM.tx = Math.round(W * 0.06);
+    TOPO_CAM.ty = Math.round(H * 0.06);
+    clampTopoCam();
+  };
+
+  window.toggleTopoFullscreen2K = function () {
+    var c = document.getElementById('e2eTopoCanvas');
+    if (!c || !c.parentElement) return;
+    c.parentElement.classList.toggle('wse523-twin-fs');
+    var btn = document.getElementById('topoFs2kBtn');
+    if (btn) btn.textContent = c.parentElement.classList.contains('wse523-twin-fs') ? '✕ Exit 2K' : '⛶ 2K Full';
+    window.resetTopoZoom();
+  };
 
   window.adjustTopoZoom = function (delta, fx, fy) {
     var c = document.getElementById('e2eTopoCanvas');
@@ -467,27 +487,30 @@
     hud.id = 'topoZoomHud';
     hud.className = 'hero-zoom-hud';
     hud.innerHTML =
-      '<button type="button" onclick="adjustTopoZoom(-0.35)" title="Zoom Out">−</button>' +
-      '<span id="topoZoomReadout" class="hero-zoom-badge" onclick="resetTopoZoom()" title="Reset Zoom">100%</span>' +
-      '<button type="button" onclick="adjustTopoZoom(0.35)" title="Zoom In">+</button>' +
+      '<button type="button" onclick="adjustTopoZoom(-0.25)" title="Zoom Out">−</button>' +
+      '<span id="topoZoomReadout" class="hero-zoom-badge" onclick="resetTopoZoom()" title="Reset 100%">100%</span>' +
+      '<button type="button" onclick="adjustTopoZoom(0.25)" title="Zoom In">+</button>' +
+      '<button type="button" onclick="fitEntireTopoMap()" title="Fit Entire Map">⊞ Fit</button>' +
+      '<button id="topoFs2kBtn" type="button" onclick="toggleTopoFullscreen2K()" title="2K Fullscreen Map">⛶ 2K Full</button>' +
       '<button type="button" onclick="resetTopoZoom()" title="Reset">↺</button>';
     c.parentElement.appendChild(hud);
 
     var drag = false, moved = false, sx = 0, sy = 0, stx = 0, sty = 0;
     c.addEventListener('wheel', function (e) {
-      if (!e.ctrlKey && !e.metaKey && TOPO_CAM.scale <= 1.01) return;
       e.preventDefault();
       var r = c.getBoundingClientRect();
-      window.adjustTopoZoom(e.deltaY < 0 ? 0.28 : -0.28, e.clientX - r.left, e.clientY - r.top);
+      window.adjustTopoZoom(e.deltaY < 0 ? 0.20 : -0.20, e.clientX - r.left, e.clientY - r.top);
     }, { passive: false });
     c.addEventListener('dblclick', function (e) {
       var r = c.getBoundingClientRect();
       if (TOPO_CAM.scale > 1.15) window.resetTopoZoom();
-      else window.adjustTopoZoom(0.85, e.clientX - r.left, e.clientY - r.top);
+      else window.adjustTopoZoom(0.65, e.clientX - r.left, e.clientY - r.top);
     });
+    /* Always grabbable at ANY zoom level (mouse + touch) */
     c.addEventListener('mousedown', function (e) {
-      if (e.button !== 0 || TOPO_CAM.scale <= 1.01) return;
+      if (e.button !== 0) return;
       drag = true; moved = false; sx = e.clientX; sy = e.clientY; stx = TOPO_CAM.tx; sty = TOPO_CAM.ty;
+      c.classList.add('wse-grabbing');
     });
     window.addEventListener('mousemove', function (e) {
       if (!drag) return;
@@ -497,9 +520,22 @@
     });
     window.addEventListener('mouseup', function () {
       if (!drag) return;
-      drag = false; clampTopoCam();
+      drag = false; c.classList.remove('wse-grabbing'); clampTopoCam();
       if (moved) { c.dataset.suppressClick = '1'; setTimeout(function () { c.dataset.suppressClick = ''; }, 120); }
     });
+    c.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      drag = true; moved = false;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; stx = TOPO_CAM.tx; sty = TOPO_CAM.ty;
+    }, { passive: true });
+    c.addEventListener('touchmove', function (e) {
+      if (!drag || e.touches.length !== 1) return;
+      e.preventDefault();
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      TOPO_CAM.tx = stx + dx; TOPO_CAM.ty = sty + dy; clampTopoCam();
+    }, { passive: false });
+    c.addEventListener('touchend', function () { drag = false; clampTopoCam(); });
   }
 
   function ensureLayer3ArchButton() {
@@ -618,7 +654,15 @@
     ensureLayer3ArchButton();
     var c = document.getElementById('e2eTopoCanvas');
     if (!c || c.offsetParent === null) return;
-    if (typeof resizeCanvasById === 'function') resizeCanvasById('e2eTopoCanvas');
+    /* 2K HiDPI Canvas Backing Store (2560px target sharpness) */
+    var cssW = c.clientWidth || 1200;
+    var cssH = c.clientHeight || 680;
+    var dpr = Math.min(3, Math.max(window.devicePixelRatio || 1, 2560 / Math.max(cssW, 640)));
+    var targetW = Math.round(cssW * dpr), targetH = Math.round(cssH * dpr);
+    if (c.width !== targetW || c.height !== targetH) {
+      c.width = targetW;
+      c.height = targetH;
+    }
 
     var twin = window.WSE_LIVE_TWIN ? window.WSE_LIVE_TWIN.state : { layer: 'arch', rects: [], pausedAgents: new Set(), nodes: {} };
     if (twin.layer !== lastSyncL) {
@@ -627,8 +671,7 @@
     }
 
     var ctx = c.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = c.width / dpr, H = c.height / dpr, isMob = W < 760;
+    var W = cssW, H = cssH, isMob = W < 760;
     var mode = twin.layer || 'infra';
 
     ctx.save();
@@ -658,19 +701,19 @@
       ctx.strokeRect(colW * i + 2, 28, colW - 4, H - 54);
 
       ctx.fillStyle = '#e0f2fe';
-      ctx.font = '800 ' + (isMob ? 8.5 : 11.2) + 'px JetBrains Mono, monospace';
+      ctx.font = '800 ' + (isMob ? 10 : 13.5) + 'px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(lbl, colW * i + colW / 2, 20);
+      ctx.fillText(lbl, colW * i + colW / 2, 22);
     });
 
     var nodesList = mode === 'arch' ? SENTINEL_ARCH_NODES : (mode === 'agents' ? buildAgent15Nodes() : INFRA_18);
     var edgesList = mode === 'arch' ? SENTINEL_ARCH_EDGES : (mode === 'agents' ? AGENT_15_EDGES : INFRA_18_EDGES);
 
-    var nw = Math.min(colW - (isMob ? 10 : 18), isMob ? 104 : (mode === 'infra' ? 148 : 196));
-    var nh = isMob ? 42 : 56;
+    var nw = Math.min(colW - (isMob ? 8 : 14), isMob ? 116 : (mode === 'infra' ? 172 : 228));
+    var nh = isMob ? 48 : 68;
     var nodePos = {};
     nodesList.forEach(function (n) {
-      nodePos[n.id] = { x: colW * n.col + colW / 2, y: 62 + n.row * ((H - 118) / 3.5), n: n };
+      nodePos[n.id] = { x: colW * n.col + colW / 2, y: 74 + n.row * ((H - 140) / 3.5), n: n };
     });
 
     var baseSpd = 0.00055;
@@ -731,6 +774,8 @@
       if (n.group === 'TRIAD') { fillCol = '#2a210d'; borderCol = '#fbbf24'; }
       else if (n.group === 'L0') { fillCol = '#0d2b2e'; borderCol = '#2dd4bf'; }
       else if (n.group === 'COMMS') { fillCol = '#26143b'; borderCol = '#c084fc'; }
+      else if (n.group === 'GUARDIAN_CYAN') { fillCol = '#082f49'; borderCol = '#22d3ee'; }
+      else if (n.group === 'BIGEAR_SKY') { fillCol = '#0c2442'; borderCol = '#38bdf8'; }
       else if (n.group === 'INTEL') { fillCol = '#2d1222'; borderCol = '#fb7185'; }
       else if (n.group === 'HOST') { fillCol = '#0a2936'; borderCol = '#22d3ee'; }
       else if (n.group === 'CELESTIAL') { fillCol = '#1e1640'; borderCol = '#a78bfa'; }
@@ -748,14 +793,14 @@
       ctx.beginPath(); ctx.arc(p.x - nw / 2 + 10, p.y - nh / 2 + 11, 3.6, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 ' + (isMob ? 9.5 : 12.2) + 'px Inter, sans-serif';
+      ctx.font = '800 ' + (isMob ? 11 : 14.5) + 'px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(isMob ? n.short : n.lbl, p.x + 3, p.y - 3);
+      ctx.fillText(isMob ? n.short : n.lbl, p.x + 4, p.y - 5);
 
       var subTxt = mode === 'infra' ? (st.status + (st.latency ? ' · ' + st.latency + 'ms' : '')) : (n.tierScope + ' · ' + (n.sl || st.metric));
-      ctx.fillStyle = '#bae6fd';
-      ctx.font = '700 ' + (isMob ? 7.8 : 9.6) + 'px JetBrains Mono, monospace';
-      ctx.fillText(subTxt, p.x, p.y + 14);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = '700 ' + (isMob ? 9 : 11.2) + 'px JetBrains Mono, monospace';
+      ctx.fillText(subTxt, p.x, p.y + 17);
 
       twin.rects.push({
         x: (p.x - nw / 2) * TOPO_CAM.scale + TOPO_CAM.tx,
@@ -927,7 +972,7 @@
     } else if (modKey === 'redline') {
       bodyHtml =
         '<div class="p-4 rounded-xl bg-rose-950/30 border border-rose-500/50 mb-4 text-xs text-rose-100">' +
-          '<b>REDLINE AUDIT FINDING:</b> Prior Arena leaderboard showed 31/31 synthetic green trades with 0 red positions and random Apophis coin picks. <b>v5.0.22</b> strips synthetic positive drift, binds P&amp;L to <code>verified_tape.json</code>, enforces <b>-8% STD / -14% AGG Auto Stop-Loss</b>, and locks HAL&#39;s <b>4 new picks/week per tier churn cap</b>.' +
+          '<b>REDLINE AUDIT FINDING:</b> Prior Arena leaderboard showed 31/31 synthetic green trades with 0 red positions and random Apophis coin picks. <b>v5.0.23</b> strips synthetic positive drift, binds P&amp;L to <code>verified_tape.json</code>, enforces <b>-8% STD / -14% AGG Auto Stop-Loss</b>, and locks HAL&#39;s <b>4 new picks/week per tier churn cap</b>.' +
         '</div>' +
         '<div class="overflow-x-auto"><table class="w-full text-left text-xs font-mono-num border-collapse">' +
           '<thead><tr class="border-b border-slate-700 text-slate-400"><th class="py-2 pr-4">TIER AGENT</th><th class="py-2 pr-4">WEEKLY CHURN</th><th class="py-2 pr-4">SIGNAL GATE</th><th class="py-2 pr-4">AUTO SL</th><th class="py-2">REDLINE STATUS</th></tr></thead>' +
@@ -1108,14 +1153,14 @@
       };
       pushAgentBroadcast517(
         tgt === 'COUNCIL' ? 'HAL + REDLINE + GUARDIAN' : tgt,
-        replyMap[tgt] || ('ACK [' + tgt + ']: Synced on v5.0.22 95%+ Elite HITM Gate & 4/wk churn cap.')
+        replyMap[tgt] || ('ACK [' + tgt + ']: Synced on v5.0.23 95%+ Elite HITM Gate & 4/wk churn cap.')
       );
       renderChat();
     };
   }
 
   /* ============================================================================
-   * 9. UNIFIED 1-QUEUE HITM GATE — v5.0.22
+   * 9. UNIFIED 1-QUEUE HITM GATE — v5.0.23
    *    - Suppresses Legacy index.html Duplicate hitmQueue (MP/NBIS/IONQ & Test Leaks)
    *    - Enforces Strict Owning-Agent Attribution (Never Elara Covering for Tier Agent)
    *    - Clear Dual-Lane Layout: 📥 INBOUND QUEUE alongside 📤 EXIT QUEUE (3 Trading Days)
@@ -1449,8 +1494,8 @@
     var canvas = document.getElementById(canvasId);
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = canvas.clientWidth || 760, H = 300;
+    var W = canvas.clientWidth || 920, H = 380;
+    var dpr = Math.min(3, Math.max(window.devicePixelRatio || 1, 2560 / Math.max(W, 640)));
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.scale(dpr, dpr);
 
@@ -1505,13 +1550,13 @@
     maxP += span * 0.08;
     minP -= span * 0.06;
 
-    var padL = 12, padR = 66, chartW = W - padL - padR;
+    var padL = 14, padR = 86, chartW = W - padL - padR;
     function xAt(idx) { return padL + (idx / (n - 1)) * chartW; }
-    function yP(val) { return 20 + (1 - (val - minP) / Math.max(0.01, maxP - minP)) * 144; }
+    function yP(val) { return 28 + (1 - (val - minP) / Math.max(0.01, maxP - minP)) * 188; }
 
     ctx.strokeStyle = 'rgba(148,163,184,0.12)';
     ctx.lineWidth = 1;
-    [36, 86, 136, 174, 224, 276].forEach(function (gy) {
+    [46, 108, 170, 226, 286, 348].forEach(function (gy) {
       ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
     });
 
@@ -1534,9 +1579,9 @@
       var top = yP(Math.max(b.o, b.c)), bot = yP(Math.min(b.o, b.c));
       ctx.fillRect(x - bw / 2, top, bw, Math.max(1.5, bot - top));
 
-      var vh = Math.min(38, b.v * 13);
-      ctx.fillStyle = up ? 'rgba(52,211,153,0.45)' : 'rgba(251,113,133,0.45)';
-      ctx.fillRect(x - bw / 2, 218 - vh, bw, vh);
+      var vh = Math.min(48, b.v * 16);
+      ctx.fillStyle = up ? 'rgba(52,211,153,0.48)' : 'rgba(251,113,133,0.48)';
+      ctx.fillRect(x - bw / 2, 280 - vh, bw, vh);
     });
 
     function drawLine(arr, color, dash, lw) {
@@ -1554,18 +1599,18 @@
       var minO = Math.min.apply(null, obvArr), maxO = Math.max.apply(null, obvArr);
       ctx.save(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6; ctx.beginPath();
       obvArr.forEach(function (v, idx) {
-        var yo = 216 - ((v - minO) / Math.max(0.01, maxO - minO)) * 34;
+        var yo = 278 - ((v - minO) / Math.max(0.01, maxO - minO)) * 44;
         if (idx === 0) ctx.moveTo(xAt(idx), yo); else ctx.lineTo(xAt(idx), yo);
       });
       ctx.stroke(); ctx.restore();
     }
 
     var maxM = Math.max.apply(null, macdLine.map(Math.abs).concat([0.5]));
-    function yM(v) { return 254 - (v / maxM) * 20; }
+    function yM(v) { return 326 - (v / maxM) * 24; }
     hist.forEach(function (h, idx) {
       var x = xAt(idx), ym = yM(h);
       ctx.fillStyle = h >= 0 ? 'rgba(52,211,153,0.65)' : 'rgba(251,113,133,0.65)';
-      ctx.fillRect(x - bw / 2, Math.min(254, ym), bw, Math.abs(254 - ym));
+      ctx.fillRect(x - bw / 2, Math.min(326, ym), bw, Math.abs(326 - ym));
     });
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.3; ctx.beginPath();
     macdLine.forEach(function (v, idx) { if (idx === 0) ctx.moveTo(xAt(idx), yM(v)); else ctx.lineTo(xAt(idx), yM(v)); });
@@ -1584,28 +1629,28 @@
     var lastY = -99;
     ctx.textAlign = 'right';
     yLabels.forEach(function (lbl) {
-      var drawY = Math.max(14, Math.min(168, lbl.y));
-      if (drawY - lastY < 14) drawY = lastY + 14;
+      var drawY = Math.max(18, Math.min(218, lbl.y));
+      if (drawY - lastY < 18) drawY = lastY + 18;
       lastY = drawY;
       ctx.fillStyle = lbl.col;
-      ctx.font = (lbl.bold ? '800' : '700') + ' 9.5px JetBrains Mono, monospace';
-      ctx.fillText(lbl.txt, W - 4, drawY + 3);
+      ctx.font = (lbl.bold ? '800' : '700') + ' 12px JetBrains Mono, monospace';
+      ctx.fillText(lbl.txt, W - 6, drawY + 4);
     });
 
     ctx.textAlign = 'left';
-    ctx.font = '700 9.5px JetBrains Mono, monospace';
-    ctx.fillStyle = '#38bdf8'; ctx.fillText('9 EMA', padL + 4, 13);
-    ctx.fillStyle = '#fbbf24'; ctx.fillText('21 EMA', padL + 48, 13);
-    ctx.fillStyle = '#f472b6'; ctx.fillText('200D SMA', padL + 98, 13);
-    ctx.fillStyle = '#fb7185'; ctx.fillText('--- ' + (c.slRule || 'SL'), padL + 162, 13);
-    ctx.fillStyle = '#94a3b8'; ctx.fillText('VOL (10D ADV)' + (showObv ? ' + OBV' : ''), padL + 4, 186);
-    ctx.fillStyle = '#94a3b8'; ctx.fillText('MACD (12,26,9)', padL + 4, 236);
+    ctx.font = '800 12px JetBrains Mono, monospace';
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('9 EMA', padL + 4, 16);
+    ctx.fillStyle = '#fbbf24'; ctx.fillText('21 EMA', padL + 62, 16);
+    ctx.fillStyle = '#f472b6'; ctx.fillText('200D SMA', padL + 126, 16);
+    ctx.fillStyle = '#fb7185'; ctx.fillText('--- ' + (c.slRule || 'SL'), padL + 206, 16);
+    ctx.fillStyle = '#cbd5e1'; ctx.fillText('VOL (10D ADV)' + (showObv ? ' + OBV' : ''), padL + 4, 240);
+    ctx.fillStyle = '#cbd5e1'; ctx.fillText('MACD (12,26,9)', padL + 4, 304);
 
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#cbd5e1';
     ctx.textAlign = 'center';
-    ctx.font = '700 9px JetBrains Mono, monospace';
+    ctx.font = '800 11.5px JetBrains Mono, monospace';
     [['Oct 1', 0], ['Nov 1', 21], ['Dec 1', 43], ['Jan 1', 64]].forEach(function (dt) {
-      ctx.fillText(dt[0], xAt(dt[1]), 292);
+      ctx.fillText(dt[0], xAt(dt[1]), 368);
     });
   }
 
@@ -1697,7 +1742,7 @@
               '<button id="wse516ObvBtn" type="button" onclick="window.__toggleHitmObv516(\'' + c.id + '\')" class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400/60 text-purple-200 text-[10px] font-bold">OBV: ON</button>' +
             '</div>' +
           '</div>' +
-          '<canvas id="wse514HitmCanvas" style="width:100%;height:300px;display:block;"></canvas>' +
+          '<canvas id="wse514HitmCanvas" style="width:100%;height:380px;display:block;"></canvas>' +
         '</div>' +
 
         '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">' +
@@ -2162,8 +2207,8 @@
     var c = document.getElementById(canvasId);
     if (!c) return;
     var ctx = c.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = c.clientWidth || 880, H = 310;
+    var W = c.clientWidth || 920, H = 380;
+    var dpr = Math.min(3, Math.max(window.devicePixelRatio || 1, 2560 / Math.max(W, 640)));
     c.width = W * dpr; c.height = H * dpr;
     ctx.scale(dpr, dpr);
 
@@ -2180,7 +2225,7 @@
     function xAt(idx) { return padL + (idx / Math.max(1, rows.length - 1)) * cw; }
     function yAt(val) { return padT + (1 - val / maxVal) * ch; }
 
-    ctx.font = '700 10px JetBrains Mono, monospace';
+    ctx.font = '800 12px JetBrains Mono, monospace';
     for (var g = 0; g <= 4; g++) {
       var gy = padT + (g / 4) * ch;
       var gv = maxVal * (1 - g / 4);
@@ -2227,7 +2272,7 @@
       if (r.m === 1 || r.m % 3 === 0 || r.m === rows.length) {
         ctx.fillStyle = '#94a3b8';
         ctx.textAlign = 'center';
-        ctx.font = '700 9.5px JetBrains Mono, monospace';
+        ctx.font = '800 11.5px JetBrains Mono, monospace';
         ctx.fillText('M' + r.m, x, H - 12);
       }
       if (r.event) {
@@ -2248,14 +2293,14 @@
                        r.event.indexOf('150K') >= 0 ? '+150K' :
                        r.event.indexOf('100K') >= 0 ? '+100K' : 'REF';
         ctx.fillStyle = '#e0f2fe';
-        ctx.font = '800 9.5px JetBrains Mono, monospace';
+        ctx.font = '800 11.5px JetBrains Mono, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(shortPin, x, Math.max(padT + 10, y - 10));
+        ctx.fillText(shortPin, x, Math.max(padT + 12, y - 12));
       }
     });
 
     ctx.textAlign = 'left';
-    ctx.font = '800 10.5px JetBrains Mono, monospace';
+    ctx.font = '800 12px JetBrains Mono, monospace';
     var lx = padL;
     [
       ['● Total WSE Net MRR', '#34d399'],
@@ -2265,7 +2310,7 @@
     ].forEach(function (item) {
       ctx.fillStyle = item[1];
       ctx.fillText(item[0], lx, 18);
-      lx += 152;
+      lx += 182;
     });
   }
 
@@ -2329,7 +2374,7 @@
           '<div class="text-xs font-extrabold text-white">📈 Referral → White-Label Revenue vs. Infra Cost (' + CFO_PARTNER_STATE.horizon + 'M Ramp)</div>' +
           '<div class="text-[11px] text-slate-400">' + esc(sim.preset.desc) + '</div>' +
         '</div>' +
-        '<canvas id="wse515PartnerChart" style="width:100%;height:310px;display:block;"></canvas>' +
+        '<canvas id="wse515PartnerChart" style="width:100%;height:380px;display:block;"></canvas>' +
       '</div>' +
 
       '<div class="rounded-2xl border border-slate-800 bg-slate-950/90 p-3.5 overflow-x-auto">' +
@@ -2975,8 +3020,8 @@
       '<div class="p-4 rounded-2xl border border-pink-500/45 bg-slate-950/95 space-y-3">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<div>' +
-            '<div class="text-[10.5px] font-mono-num uppercase tracking-wider text-pink-300 font-bold">ELARA + HAL TRAINING COMMAND · REDLINE PROACTIVE QA WATCHDOG</div>' +
-            '<h3 class="text-sm sm:text-base font-black text-white">🎓 Agent Training Academy (' + certifiedCnt + ' / 8 Tier Agents Certified) &amp; Pre-Flight Invariants</h3>' +
+            '<div class="text-[10.5px] font-mono-num uppercase tracking-wider text-pink-300 font-bold">ELARA + HAL + REDLINE TRAINING COMMAND · SCHEDULED AT MARKET CLOSE (4:20 PM ET MON–FRI)</div>' +
+            '<h3 class="text-sm sm:text-base font-black text-white">🎓 Agent Training Academy (' + certifiedCnt + ' / 8 Certified) · Next Mkt-Close Session: Mon 4:20 PM ET</h3>' +
           '</div>' +
           '<div class="flex flex-wrap gap-2">' +
             '<button type="button" onclick="window.__runProactiveQaSweep520(false)" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 text-xs font-extrabold">🚨 Run Proactive QA Sweep</button>' +
@@ -2992,6 +3037,20 @@
           '<span class="wse514-pill bg-emerald-500/15 border-emerald-400/50 text-emerald-200">✓ 0 Cross-Tier Overlaps</span>' +
           '<span class="wse514-pill bg-amber-500/20 border-amber-400/60 text-amber-200">✓ N-MHI 440 Risk-Off · US10Y 5.21%</span>' +
           '<span class="wse514-pill bg-sky-500/20 border-sky-400/50 text-sky-200">Last Drill: ' + esc(tr.lastDrillTs) + '</span>' +
+        '</div>' +
+
+        /* ELARA MARKET-CLOSE SCHEDULE + REDLINE TWO-STEPS-AHEAD ADVISORY */
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 text-[11.5px]">' +
+          '<div class="p-3 rounded-xl bg-slate-900/95 border border-pink-500/40 space-y-1">' +
+            '<div class="text-[10.5px] font-mono-num font-extrabold text-pink-300">📅 ELARA SCHEDULED MARKET-CLOSE TRAINING CADENCE</div>' +
+            '<div class="text-slate-200">• <b>Mon–Fri 4:20 PM ET (Post-Close):</b> 15-Min Live Tape Drill with HAL (Brier calibration, MHI 440 Collar &amp; weakest-link check).</div>' +
+            '<div class="text-slate-200">• <b>Fri 4:45 PM ET (Weekly Deep Dive):</b> Full Weekly Patrol Rollup, HITM Pass/Fail audit &amp; next-week module build with REDLINE.</div>' +
+          '</div>' +
+          '<div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/50 space-y-1">' +
+            '<div class="text-[10.5px] font-mono-num font-extrabold text-rose-300">🚨 REDLINE TWO-STEPS-AHEAD ADVISORY (CO-BUILDING WITH ELARA)</div>' +
+            '<div class="text-slate-200">• <b>Step 1 (Mon Jan 4 Open):</b> Watch <b>IONQ</b> S&amp;P 400 inclusion for sell-the-news fade &amp; guard <b>SITM</b> ($169.50) for 3D Exit Queue.</div>' +
+            '<div class="text-slate-200">• <b>Step 2 (Macro Landmines):</b> Pre-drilling all 8 Tier Agents for <b>Jan 8 Payrolls</b> &amp; <b>Jan 13 CPI</b> under 5.21% 10Y yields before vol spikes.</div>' +
+          '</div>' +
         '</div>' +
 
         /* 8-Agent Training Certification Matrix */
@@ -3226,7 +3285,7 @@
   }
 
   /* ============================================================================
-   * 10E. GUARDIAN PATROL & HAL CONTINUAL LEARNING CONSOLE (v5.0.22)
+   * 10E. GUARDIAN PATROL & HAL CONTINUAL LEARNING CONSOLE (v5.0.23)
    *      - Guardian's 100% Role: Hunt 25k+ L0 Ocean + News Feeds -> Fill All L0
    *        Tiers (WildCat, Scout, AI 13, Nitro 13, NEWS_1M_RUN)
    *      - Clear Rockets (>=95% + HAL >=75%) -> Direct to Inbound HITM
