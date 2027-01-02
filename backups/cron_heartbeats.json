@@ -1,31 +1,79 @@
 {
   "service_version": "SVC v3.5.0",
-  "updated_at_utc": "2027-01-02T03:12:14.120941+00:00",
+  "updated_at_utc": "2027-01-02T08:16:05.951324+00:00",
   "latest": {
-    "slot_et": "06:00 PM ET",
-    "cron_expr": "0 23 * * 1-5",
-    "ring": "active",
+    "slot_et": "08:30 PM ET",
+    "cron_expr": "30 1 * * 2-6",
+    "ring": "l0-500",
     "flags": [
       "--ring",
-      "active",
+      "both",
       "--roster",
       "index.html",
       "--hist-mode",
       "trading",
-      "--bullhorn",
-      "pm",
+      "--seal-830p",
+      "--hitm-batch",
       "--emit-heartbeat",
       "--commit"
     ],
-    "owner_agent": "AGT-SNT-00",
+    "owner_agent": "AGT-GRD-L0",
     "status": "SUCCESS",
-    "duration_ms": 18579,
+    "duration_ms": 30670,
     "failover_used": false,
-    "records_synced": 111,
-    "tape_sha256": "a10b3a45954bf8e56b6b99e6858eb336342e00f5e8093205ea89d9f3b5d34516",
-    "recorded_at_utc": "2027-01-02T03:12:14.120941+00:00"
+    "records_synced": 469,
+    "tape_sha256": "5f5608f7541fada7936dfe3d0e3149948cf434ef8c4ac3f55b73e1c43aacb1a7",
+    "recorded_at_utc": "2027-01-02T08:16:05.951324+00:00"
   },
   "recent_runs": [
+    {
+      "slot_et": "08:30 PM ET",
+      "cron_expr": "30 1 * * 2-6",
+      "ring": "l0-500",
+      "flags": [
+        "--ring",
+        "both",
+        "--roster",
+        "index.html",
+        "--hist-mode",
+        "trading",
+        "--seal-830p",
+        "--hitm-batch",
+        "--emit-heartbeat",
+        "--commit"
+      ],
+      "owner_agent": "AGT-GRD-L0",
+      "status": "SUCCESS",
+      "duration_ms": 30670,
+      "failover_used": false,
+      "records_synced": 469,
+      "tape_sha256": "5f5608f7541fada7936dfe3d0e3149948cf434ef8c4ac3f55b73e1c43aacb1a7",
+      "recorded_at_utc": "2027-01-02T08:16:05.951324+00:00"
+    },
+    {
+      "slot_et": "08:30 PM ET",
+      "cron_expr": "30 1 * * 2-6",
+      "ring": "830p_seal",
+      "flags": [
+        "--ring",
+        "both",
+        "--roster",
+        "index.html",
+        "--hist-mode",
+        "trading",
+        "--seal-830p",
+        "--hitm-batch",
+        "--emit-heartbeat",
+        "--commit"
+      ],
+      "owner_agent": "AGT-SNT-00",
+      "status": "SUCCESS",
+      "duration_ms": 25950,
+      "failover_used": false,
+      "records_synced": 111,
+      "tape_sha256": "5ea970f92d5d9fdd8ca72b855c06f1c27b974cf0f227b75e89a58fe053ebf48c",
+      "recorded_at_utc": "2027-01-02T08:15:35.278580+00:00"
+    },
     {
       "slot_et": "06:00 PM ET",
       "cron_expr": "0 23 * * 1-5",
@@ -1155,53 +1203,6 @@
       "records_synced": 111,
       "tape_sha256": "679d37fc1cc837cfda04e5c4e2b4d39bf1f81a26802f91f807bfcb84f9e61abb",
       "recorded_at_utc": "2026-12-26T02:17:19.845833+00:00"
-    },
-    {
-      "slot_et": "06:00 PM ET",
-      "cron_expr": "0 23 * * 1-5",
-      "ring": "active",
-      "flags": [
-        "--ring",
-        "active",
-        "--roster",
-        "index.html",
-        "--hist-mode",
-        "trading",
-        "--bullhorn",
-        "pm",
-        "--emit-heartbeat",
-        "--commit"
-      ],
-      "owner_agent": "AGT-SNT-00",
-      "status": "SUCCESS",
-      "duration_ms": 18720,
-      "failover_used": false,
-      "records_synced": 111,
-      "tape_sha256": "eeb5e6ac4f5e2a51d64f6e33d33f5b462186f0819ce519fe2930e2a47d9b9ef9",
-      "recorded_at_utc": "2026-12-25T23:30:00.638473+00:00"
-    },
-    {
-      "slot_et": "04:25 PM ET",
-      "cron_expr": "25 21 * * 1-5",
-      "ring": "active",
-      "flags": [
-        "--ring",
-        "active",
-        "--roster",
-        "index.html",
-        "--hist-mode",
-        "trading",
-        "--emit-heartbeat",
-        "--settle-lr",
-        "--commit"
-      ],
-      "owner_agent": "AGT-SNT-00",
-      "status": "SUCCESS",
-      "duration_ms": 18432,
-      "failover_used": false,
-      "records_synced": 111,
-      "tape_sha256": "c5133ac5ef7bc39341ceca402c006f59e0e48a4e3fc5ed19bf9d85ccb94cd645",
-      "recorded_at_utc": "2026-12-25T21:56:50.905097+00:00"
     }
   ]
 }
